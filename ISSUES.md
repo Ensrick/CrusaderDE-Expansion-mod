@@ -34,6 +34,26 @@ Updated 2026-09-21. This is the active priority record; the workspace is a local
 
 Status vocabulary (the column is the truth): `Open` -> `In progress` -> `Installed <version>; QA pending (<headless stamp>)` -> `Verified <version>` or `Reopened: <user's words>`. Only the user's in-game verdict moves a row to Verified.
 
+## Release scope (user decisions, 2026-09-22)
+
+**Initial release is the RANGER ONLY.** Releases go one unit at a time. The gate is
+**"when the Barracks is complete"** - the Barracks GUI finished and QA'd, not the whole roster.
+Work on later units (SH2 Hobilar, Spearman) is groundwork and must not enter a release build.
+
+| ID | Status | Item |
+|---|---|---|
+| REL-01 | Open | **Development build and a regular build.** Two streams, as in the author's other projects: a dev build for testing and a clean-versioned release build. Nothing exists yet - `RangerBuildScope` only toggles GuiOnly. Needs a `-dev` version suffix, separate install target or plugin folder so both can coexist, and a rule that only clean versions are packaged by `scripts/package-release.ps1`. |
+| AI-02 | Open - required for release readiness? user to confirm | **Integrate the Ranger into AI lords' castle AIVs and their armies** where applicable. Distinct from MVP-04 (which only staged a Wolf/Bullseye recruitment addon): this covers the AIV castle layouts as well as army rosters. |
+| AI-03 | Open | **AI lords need adequate bows and swords**, through production or trade, or they can never actually field Rangers. Must cover both: a lord whose economy makes neither weapon has to trade for them. Check each lord's AIC economy/trade settings before adding Rangers to its roster. |
+| AI-04 | Roster captured 2026-09-22 | **Full AI lord list**, read from `AIVLoader.cs` rather than memory. 29 base lords: `abbot, baibars, baldwin, bullseye, caliph, canary, croc, emir, frederick, jewel, kahinah, lioness, marshal, nizar, nomad, phillip, pig, rat, richard, saladin, sentinel, sergeant, sheriff, snake, sultan, surgeon, trader, wazir, wolf`. Each also has `Evrey_<name>` and `Evrey_Hist_<name>` alternate AIV sets (61 tables total). **Open question for the user:** the Ranger is a European unit, so the Arabic lords (saladin, caliph, sultan, wazir, emir, nizar, baibars, kahinah, nomad) presumably should NOT field it - confirm before any roster edit. |
+
+## Next unit groundwork (not in the initial release)
+
+| ID | Status | Item |
+|---|---|---|
+| UNIT-05a | Textures proven 2026-09-22; model import still unproven | **SH2 Hobilar (light cavalry) as the frontier test** of whether this process works for a much older, never-remastered game. **Textures are fine**: `meshes/units/models/light_cavalry.dds` is an ordinary 256x256 DXT3 atlas that Pillow decodes directly, as are `spearman.dds` and `horse_light_cavalry.dds`. **The blocker is unchanged and is the models**: every SH2 mesh is Granny `.GR2` (`light_cavalry.high.GR2`, `light_cavalry_lance.GR2`, `light_cavalry_shield.GR2`, `animals/horse_light_cavalry.GR2`) and the SC2/SH3 Vision importer cannot read them. Texture work therefore proves nothing about the import; that still needs a working GR2 reader. |
+| UNIT-05b | Candidate ready 2026-09-22 | **Red cross on the Hobilar's tabard.** Done as a retexture of the leather jerkin (texels x150-226, y34-126 of the 256x256 atlas), applied as a multiply tint so the leather weave, folds and buckle shading show through instead of reading as a flat sticker. Alpha is untouched - on this texture the alpha channel is a **specular mask, not transparency**, which any further edit must preserve. Output `output/sh2-hobilar/light_cavalry-redcross.png` with a torso comparison beside it. **Known adjustments pending the user's eye:** the cross sits slightly right of the garment's centre seam and its lower arm runs past the waist buckle. Delivered as PNG; converting back to DXT3 DDS needs a tool Pillow does not provide. |
+
 ## Process (PROC) items
 
 | ID | Status | Item |
