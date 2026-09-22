@@ -5,9 +5,12 @@ This mod builds Stronghold Crusader DE units from 3D models in other Firefly Str
 
 > **Derived forms travel. Originals stay on the author's machine.**
 
-Firefly has not objected to their own assets being reused across the games they own; the line is
-distributing their **original files**. So this repository carries the transformed, mod-specific
-output, and never the extracted source it was made from.
+**Correction 2026-09-22:** this rule is a *git hygiene* rule, not a licence. Firefly's published policy
+(help-centre FAQ 545, quoted in `FIREFLY_PERMISSION.md`) requires express written permission for any use
+of their assets, forbids modifying them unless authorised, and forbids monetisation. That covers the
+rendered sprites (modified) and the donor audio (originals) alike. A written request is drafted
+(`LEGAL-01`); **no public release until Firefly answers.** The repository still carries only the
+transformed, mod-specific output, never the extracted source it was made from.
 
 ## What is in this repository
 
