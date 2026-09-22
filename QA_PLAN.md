@@ -1,9 +1,36 @@
 # Ranger GUI QA plan
 
-Updated 2026-09-21. Installed **0.2.8 GuiOnly** (GUI-01 + GUI-03). Read `CLAUDE.md` for the loop and
-`ISSUES.md` for the tracker. GUI-02 and the ART-* backlog are deliberately untouched here.
+Updated 2026-09-21. Installed **0.2.9 GuiOnly**, carrying **three** separately-labelled fixes:
+GUI-01 + GUI-03 (troop-selection shield, 0.2.8) and GUI-02 (Barracks card size, 0.2.9). Read
+`CLAUDE.md` for the loop and `ISSUES.md` for the tracker.
 
-## What to look at (0.2.8)
+## Launch verification (asked for 2026-09-21)
+
+The game was launched twice, headless, against 0.2.9 - no visible window, no desktop interaction:
+
+- `-Editor` run `20260921-210517`: **PASS, exit 0.** Full end-to-end: game started, plugin
+  `Loading [Ranger Prototype 0.2.9]`, editor integration and combat stages all passed, clean exit.
+- `-Recruitment` run `20260921-210355`: all stages passed - `RANGER_BARRACKS_UI_PASS`,
+  `RANGER_BARRACKS_HOVER_PASS`, recruitment, payment, rejection, save/load, melee, audio - with no
+  Ranger errors and no portrait-size assertion failure. Its overall verdict is FAIL only in the
+  trailing visual-motion audit (`renders=0, bound=False`), the known batch-mode limitation with no
+  bound renderer, present on every run including 0.2.6.
+
+So: the game starts and loads the mod cleanly. What it cannot prove is how any of this *looks*.
+
+## What to look at - GUI-02 (Barracks screen, new in 0.2.9)
+
+Open the European Stone Barracks. **The Ranger card portrait is smaller than before.** It was
+rendering its body at 47.7, taller than every native card (natives span 34.3-45.2); it now matches
+the native Archer's 39.4, displayed at 25.8 x 47.9. Check it reads as one of the row rather than
+looming over it, and that its feet still sit on the shared baseline with the other seven.
+Offline comparison, natives beside the old and new Ranger:
+[`output/ranger-troop-shield/barracks-card-preview.png`](output/ranger-troop-shield/barracks-card-preview.png).
+
+If it is now a touch *too small*, that is one constant: `nativeArcherBody` in
+`EuropeanBarracksCatalog.PortraitDimensions` (and the matching headless assertion).
+
+## What to look at - GUI-01 + GUI-03 (0.2.8)
 
 **Select a Ranger, then look at the troop-selection bar at the bottom of the HUD.**
 
@@ -29,8 +56,11 @@ It is an offline composition, **not a game screenshot**.
 
 ## Known and deliberate
 
-- **The Barracks-screen icon is still a touch too big** (GUI-02). Not addressed here; it is a different
-  widget and gets its own build.
+- **EDITOR-01 (editor placement ghost still an Archer) is not in this build.** Investigated: the ghost
+  is not a spawned unit, so the sprite runtime never sees it; it needs the native cursor-preview
+  renderer located. Its own build. See ISSUES.md.
+- **ASSET-01 (audio compiled in, not loose) is not in this build.** The engine takes a file path, so it
+  needs a runtime-unpack design decision first. See ISSUES.md.
 - A faint mottle can remain at the centre of the recovered plate where almost every native unit paints
   something, so no sample ever shows bare stone there. The Ranger's body covers it; say so if you can
   see it around the figure.

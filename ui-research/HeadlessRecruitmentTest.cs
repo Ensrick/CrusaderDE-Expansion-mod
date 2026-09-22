@@ -1145,8 +1145,11 @@ namespace RangerPrototype
                     nativePortraitBottom = entry.PortraitScreenBottom;
                 }
                 else if (entry.Kind == BarracksEntryKind.Ranger)
-                    Require(Math.Abs(entry.PortraitWidth - 31f) < .75f &&
-                        Math.Abs(entry.PortraitHeight - 58f) < .75f &&
+                    // GUI-02: sized by body height against the native Archer (39.4 at the shared
+                    // scale), not the old hand-set 31x58 which put the Ranger's body at 47.7 -
+                    // taller than every native card. See EuropeanBarracksCatalog.PortraitDimensions.
+                    Require(Math.Abs(entry.PortraitWidth - 25.8f) < .75f &&
+                        Math.Abs(entry.PortraitHeight - 47.9f) < .75f &&
                         Math.Abs(entry.PortraitScreenBottom - nativePortraitBottom) < 1f,
                         "Ranger portrait lost its size or shared foot line: measured=" +
                         entry.PortraitWidth + "x" + entry.PortraitHeight +

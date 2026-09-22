@@ -281,10 +281,21 @@ namespace RangerPrototype
                 case 5: sourceWidth = 107; sourceHeight = 201; break; // Swordsman
                 case 6: sourceWidth = 133; sourceHeight = 220; break; // Knight
                 default:
-                    // Ranger is a different 3D render, calibrated against the native
-                    // human figures after the front-facing Barracks crop is finalized.
-                    width = 31;
-                    height = 58;
+                    // Ranger is a different 3D render at its own camera scale, so the shared
+                    // source-pixel scale above cannot be applied to it directly. Size it by
+                    // BODY height against the native figures instead - the same rule the
+                    // troop-selection shield uses, so the Ranger reads at one stature in both
+                    // places. Measured with scripts/, at the shared scale: native card bodies
+                    // span 34.3 (Knight) to 45.2 (Spearman), mean 39.1, and the Archer - the
+                    // Ranger's own carrier - is 39.4. The Ranger art is 112x208 with its body
+                    // occupying rows 26..197 (171px), because it holds its bow raised above its
+                    // head, so 39.4/171 sets the scale. 31x58 put its body at 47.7, taller than
+                    // every native, which is GUI-02.
+                    const float rangerBodyPixels = 171f, rangerSource = 208f, rangerWidthPx = 112f;
+                    const float nativeArcherBody = 39.4f;
+                    float rangerFit = nativeArcherBody / rangerBodyPixels;
+                    width = rangerWidthPx * rangerFit;   // 25.8
+                    height = rangerSource * rangerFit;   // 47.9
                     return;
             }
             width = sourceWidth * scale;

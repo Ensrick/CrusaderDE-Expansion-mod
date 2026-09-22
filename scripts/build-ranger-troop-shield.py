@@ -128,6 +128,11 @@ def repair_residue(plate):
                     .filter(ImageFilter.MinFilter(INTERIOR_ERODE))
     ip = interior.load()
     bad = set()
+    # Deliberately a narrow rule. A row-local "warmer than this row's stone" criterion was
+    # tried and is WORSE: it repaired 1,148 px instead of 116 and left a grey vertical band
+    # and a dark smudge down the plate, because the interpolation source itself is partly
+    # covered on those rows. Repairing less leaves a faint warm mottle the Ranger's body
+    # covers, which is the better failure.
     for y in range(h):
         for x in range(w):
             r, g, b, a = src[x, y]
@@ -319,7 +324,15 @@ def main():
     # relit, so an independently measured hover box only differs by mask noise - and any
     # difference would make the Ranger visibly change size/position under the cursor.
     box_h = box_n
-    print(f'native archer: full figure (incl. bow)={full_n}  body={box_n}')
+    # The body box is derived by differencing against the recovered plate, so a change to the
+    # plate estimator can quietly widen it and slide the Ranger off centre (seen: left edge
+    # 30 -> 7, an 11px shift). Refuse a measurement outside the plausible range rather than
+    # shipping a displaced figure.
+    bw, bh_px = box_n[2] - box_n[0], box_n[3] - box_n[1]
+    if not (20 <= bw <= 45 and 80 <= bh_px <= 115):
+        raise SystemExit(f'Implausible native archer body box {box_n} ({bw}x{bh_px}); expected '
+                         f'width 20-45 and height 80-115. The plate estimate probably regressed.')
+    print(f'native archer: full figure (incl. bow)={full_n}  body={box_n} ({bw}x{bh_px})')
     print(f'  hover body measured {box_measured_h}; using the normal body box for both '
           f'so the Ranger cannot change size under the cursor')
 

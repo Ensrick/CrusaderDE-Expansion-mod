@@ -7,7 +7,32 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
 
 ## Unreleased
 
-- Next planned: GUI-02 (Barracks card icon a touch smaller), then the ART-* backlog (see ISSUES.md).
+- Next planned: EDITOR-01 and ASSET-01 each need their own build; see ISSUES.md for why.
+
+## 0.2.9 - 2026-09-21 - Barracks card Ranger sized against the native figures (GUI-02)
+
+- **The Barracks-screen Ranger icon is no longer taller than every native card.** The seven
+  native portraits derive their size from real extracted source dimensions times a shared
+  `34/133` scale, but the Ranger was hand-set to `31x58`. Measured at that shared scale, native
+  card **bodies** span 34.3 (Knight) to 45.2 (Spearman), mean 39.1, with the Archer at 39.4 -
+  while the Ranger's body was rendering at **47.7**, taller than all of them. That is GUI-02.
+- Now sized by body height against the native Archer, the Ranger's own carrier: **25.8 x 47.9**
+  display, putting its body at 39.4. Same rule as the troop-selection shield in 0.2.8, so the
+  Ranger reads at one stature in both places. The Ranger art is measured body-only (rows
+  26..197 of 208) because it holds its bow raised, exactly as the native Archer's bow is
+  excluded from its body box.
+- The shared foot baseline is unaffected: the card image is `VerticalAlignment=Bottom` inside
+  the 34x82 viewport, so only the box size changed. The headless assertion moved off the old
+  hardcoded 31x58 to the measured values.
+- `scripts/build-ranger-troop-shield.py` now refuses an implausible native body box (width
+  outside 20-45 or height outside 80-115) instead of silently sliding the Ranger off centre -
+  a plate-estimator change was observed moving the box's left edge from 30 to 7.
+- No asset change: the 0.2.8 shield sprites are byte-identical.
+- **Negative result, recorded so it is not retried:** a row-local "warmer than this row's own
+  stone" residue rule was tried against the faint mottle left on the recovered plate. It is
+  worse - 1,148 px repaired instead of 116, producing a grey vertical band and a dark smudge,
+  because on the worst rows the interpolation source is itself partly covered. The narrow
+  hue+saturation rule stands; the remaining mottle sits under the Ranger's body.
 
 ## 0.2.8 - 2026-09-21 - Clean shield plate and body-matched Ranger scale (GUI-01, GUI-03)
 

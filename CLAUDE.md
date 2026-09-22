@@ -1,7 +1,9 @@
 # CrusaderDE-Expansion-mod - operating manual
 
-> **Now:** 0.2.8 installed, GUI-01 + GUI-03 awaiting the user's in-game look (`QA_PLAN.md`).
-> Next build: GUI-02. Remotes: GitHub `Ensrick/CrusaderDE-Expansion-mod` (`github`) and GitLab
+> **Now:** 0.2.9 installed, carrying GUI-01 + GUI-03 (shield) and GUI-02 (card size), all awaiting
+> the user's in-game look (`QA_PLAN.md`). Launch verified headless: editor run `20260921-210517`
+> PASS exit 0. Next: EDITOR-01 and ASSET-01, each needing its own build for the reasons in
+> `ISSUES.md`. Remotes: GitHub `Ensrick/CrusaderDE-Expansion-mod` (`github`) and GitLab
 > `ensrick7/CrusaderDE-Expansion-mod` (`origin`), both **private**; push both on every commit.
 > Asset policy in `ASSETS.md` - donor originals, including the voice pack, never enter git.
 
