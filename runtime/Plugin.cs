@@ -183,9 +183,15 @@ namespace RangerPrototype
                     Logger.LogWarning("Ranger Barracks placement request rejected; no resources were spent.");
             };
             hud.Initialize();
+            // The troop-selection button needs sprites that INCLUDE the native stone shield plate
+            // (built by scripts/build-ranger-troop-shield.py from the native K-series art, whose
+            // single image holds plate plus figure); the ChimpPanel single-unit detail keeps the
+            // plateless full-body portrait.
             selectedPortrait = new RangerSelectedUnitPortrait(Logger, IsRanger, () => CanInteract() || CanEdit(),
                 Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-barracks-fullbody.png"),
-                fallbackPortraitPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"));
+                fallbackPortraitPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"),
+                shieldNormalPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-normal.png"),
+                shieldHoverPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-hover.png"));
             placement = new NativeRangerPlacement(Logger, CanInteract, (id, global) => identities.AddBuilding(global), CanEdit, IsRangerBarracks,
                 hasLegacyBuildingIdentity: identities.IsBuilding);
             placement.Initialize(handle, image);

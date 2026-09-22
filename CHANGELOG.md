@@ -7,11 +7,64 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
 
 ## Unreleased
 
-- Process scaffolding, no gameplay change (2026-09-21): local git repo, single-sourced version
-  (`PluginInfo.cs`), canonical `scripts/install.ps1` with backup / hash manifest / rollback, this
-  changelog, `CLAUDE.md` operating manual. The next build (0.2.7) also corrects the BepInPlugin
-  attribute version, which 0.2.6 still reported as 0.2.5.
-- Next planned: GUI-01, GUI-02, GUI-03 one at a time (see ISSUES.md).
+- Next planned: GUI-02 (Barracks card icon a touch smaller), then the ART-* backlog (see ISSUES.md).
+
+## 0.2.8 - 2026-09-21 - Clean shield plate and body-matched Ranger scale (GUI-01, GUI-03)
+
+Corrects 0.2.7's two art defects, found by rendering the sprite at its real 45x86 button size
+(`scripts/preview-troop-shield.py`) before handing it over. Same feature, corrected art.
+
+- **The recovered plate no longer carries a red ghost.** A per-pixel *median* over the 34
+  native shields returns "average unit" wherever more than half the figures overlap, which
+  left a red tabard smear across the plate centre - visible around the Ranger. The atlas has
+  no empty shield to copy (all 2,222 sprites were scored; every 100x190 one carries a figure),
+  so the plate is now the **densest per-pixel colour cluster**: the stone colour forms one
+  tight cluster from the units whose figure misses that pixel, while figure colours scatter.
+  Alpha is a majority vote, which also removed a fringe of protruding weapon tips above the
+  plate. The small torso remnant the cluster cannot clear - where almost every unit paints
+  something - is inpainted horizontally, limited to reddish hues inside an eroded interior so
+  the frame's gold rivets are never touched (116 px repaired, down from 7,004 when the test
+  was a naive saturation threshold; the stone is itself warm, median saturation 0.176).
+- **The Ranger is no longer short and sitting low.** 0.2.7 matched the Ranger image's *whole*
+  trimmed height to the native archer's *body* height, but the Ranger art holds its bow raised
+  above its head, so its body came out shorter than every native. Both are now measured
+  body-to-body, ignoring a weapon held clear of the body, and aligned on body centre and foot
+  baseline. The Ranger renders at **28.8 x 53.6** logical px with its body at the native 44.1.
+- Verified against native art at button size: plate clean with rivets intact, no clipping
+  (`clippedAbovePlate: false`), Ranger silhouette entirely inside the plate.
+
+## 0.2.7 - 2026-09-21 - Selected Ranger keeps its shield (GUI-01, GUI-03)
+
+Installed briefly and superseded by 0.2.8 in the same session; never QA'd by the user. The
+runtime work below is unchanged and still current - only the two sprites were rebuilt.
+
+- **The stone shield is back behind a selected Ranger.** Every `*Selected` troop button in
+  `HUD_Troops.xaml` is 45x86 with `Sprite1` = a native `UI-Buttons K<odd>` image and
+  `Sprite2`/`Sprite3` = the `K<even>` hover image, and each of those sprites is a *single* 100x190
+  image holding the stone shield plate **and** the unit figure painted on it - the plate is not a
+  separate layer. 0.2.6 replaced those sprites with a transparent full-body Ranger cut-out, which
+  deleted the shield.
+- **The Ranger now matches native figure size there.** A 112x208 full-body image uniform-fit into
+  45x86 rendered at roughly 45x84 - practically the whole button. The Ranger is now composited onto
+  the native plate at the native archer's own body height: **23.4 x 44.1 logical px**, against the
+  native archer body's 14.4 x 44.1.
+- New `scripts/build-ranger-troop-shield.py` derives this from native art only: it extracts all 34
+  troop shields, recovers a bare plate by per-pixel median (the frame is identical across units, so
+  it survives while each unit's figure cancels out), measures the native archer's **body** box by
+  differencing it against that plate - excluding the bow, a 1-2px shaft reaching above the head that
+  would otherwise key the scale - then fits the Ranger to that body height, centred on its column
+  and sharing its foot baseline. Provenance in `output/ranger-troop-shield/provenance.json`.
+- Hover now uses a real hover sprite (`Sprite2` = `Sprite3`) built from the native hover plate,
+  instead of one image in all four slots, and is deliberately composited at the *normal* body box so
+  the Ranger cannot change size under the cursor.
+- `Sprite4` (the disabled-state image) is no longer written. The native XAML leaves it unset on
+  every troop button; 0.2.6 set it. The headless audit now asserts this, that the loaded sprite is
+  the shield-bearing one, and that hover and pressed match.
+- If the shield sprites are missing, the troop button is now left **entirely native** rather than
+  overridden with a plateless portrait.
+- The single-unit ChimpPanel detail portrait still uses the plateless full-body art; unchanged.
+- Also corrects the BepInPlugin attribute version, which 0.2.6 still reported as 0.2.5 (PROC-02),
+  and adds `scripts/extract-native-troop-shields.py` for the measurement on its own.
 
 ## 0.2.6 - 2026-09-21 - Ranger Barracks icon, lower angle (MVP-03)
 

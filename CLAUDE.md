@@ -1,5 +1,10 @@
 # CrusaderDE-Expansion-mod - operating manual
 
+> **Now:** 0.2.8 installed, GUI-01 + GUI-03 awaiting the user's in-game look (`QA_PLAN.md`).
+> Next build: GUI-02. Remotes: GitHub `Ensrick/CrusaderDE-Expansion-mod` (`github`) and GitLab
+> `ensrick7/CrusaderDE-Expansion-mod` (`origin`), both **private**; push both on every commit.
+> Asset policy in `ASSETS.md` - donor originals, including the voice pack, never enter git.
+
 Stronghold Crusader DE (SHCDE) mod that ports 3D unit models from Stronghold Crusader 2 / Stronghold 2 /
 Stronghold 3 into 2.5D sprite units on top of SHCDE-SE + BepInEx. First unit: the SC2 **Ranger**.
 Plugin GUID/folder is still `RangerPrototype` (rename is a migration, tracked as PROC-01).

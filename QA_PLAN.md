@@ -1,13 +1,58 @@
 # Ranger GUI QA plan
 
-Updated 2026-09-21. Installed **0.2.6 GuiOnly** awaits the user's visible QA. The user requested one cohesive change at a time and a Claude handoff. Read CLAUDE_HANDOFF.md before continuing; keep the inactive AI recruitment addon, Tweaker settings and world art separate from this GUI icon change.
+Updated 2026-09-21. Installed **0.2.8 GuiOnly** (GUI-01 + GUI-03). Read `CLAUDE.md` for the loop and
+`ISSUES.md` for the tracker. GUI-02 and the ART-* backlog are deliberately untouched here.
 
-The ordinary Stone Barracks has exactly **14 original-art slots in one row** (seven native, Ranger, six disabled planned, zero reserved), with **Champion** in the final planned slot. Implemented units use current-cost order; unpriced future units have provisional positions. The seven native portraits share one source-pixel scale and foot baseline. Ranger's transparent, subtly outlined portrait was AI-adjusted from the user's render to a lower view and measures 31×58 logical pixels in Noesis. The first lower equipment recess has its complete soft shadow, copied from neighboring native art. Ranger hover switches to a brighter portrait and highlights **both bow and sword** requirement boxes; leaving or moving to Archer clears the Ranger highlights. Standard restores the original recruit controls, rally flags and frame source. The small editor popup stays on European Units only. No Ranger Barracks build card. The selected-unit portrait helper still needs visible QA.
+## What to look at (0.2.8)
 
-Installer: `scripts/install-ranger-ai15-icon.ps1`; pre-change backup `output/pre-ranger-ai15-icon-20260921-191031`. Installed DLL SHA256 `FDDAB9F7F4CF6680AE0F547A32E451A2F950ADB9D625C3E3A53B25A3C5AB5B5F`. Frame SHA256 `F046F5C60DD9B255E5A1D4EFDC4D650CA798CDF520C2C054D496F0DFE24EA86F`; normal/hover Ranger icon SHA256 `117103C6F103CAE8362AEE9C88DD142460BC8FA30B335BB615BA2C6C184392AE` / `E9B4992C639020F8E6FC5119124067527C13EB88A7A807D91E5B0BD82FFA8BD0`. Approved world sprites, editor icon, audio, Tweaker and configs are unchanged. GuiOnly excludes AI and settings bridge activation.
+**Select a Ranger, then look at the troop-selection bar at the bottom of the HUD.**
 
-Build: zero warnings/errors. The 0.2.6 [recruitment result](output/headless-tests/20260921-191501-result.json) logged `RANGER_BARRACKS_UI_PASS` for measured 14-slot Noesis bounds, native portrait scale/baseline and new Ranger 31×58 size, frame swap/Standard restoration, live sorting and retained controls. It logged `RANGER_BARRACKS_HOVER_PASS` for Ranger portrait and bow/sword highlights, plus cleanup on Archer transition and Ranger leave. Stock/Ranger purchases, no-sword/mission rejections, balance, save/load, voice and combat-audio stages passed. **Combined result: FAIL in the later headless motion audit** because neither Ranger nor ordinary Archer had a bound renderer. No game screenshot was produced. Earlier integrated editor run `20260921-165347` passed; editor behavior was not changed in this revision. An earlier optional selected-unit portrait audit used an invalid native selection setup and is separate. The portrait is **not yet verified**; see runtime-research/SELECTED_UNIT_PORTRAIT_AUDIT.md.
+1. **The stone shield is behind the Ranger.** This is the fix. In 0.2.6 the shield vanished, because
+   each native troop button is one image holding the plate *and* the figure, and we replaced the whole
+   thing with a transparent cut-out. Compare the Ranger's button against the Spearman / Swordsman /
+   Knight buttons: same plate, same gold rivets, same drop shadow.
+2. **The Ranger is now native-sized on that button**, not filling it. It renders about 28.8 x 53.6
+   logical px, with its body at the native archer's 44.1. Previously about 45 x 84 - nearly the whole
+   button.
+3. **Hover it.** The plate should brighten to the native hover stone, and the Ranger must not change
+   size or shift position (hover is deliberately composited at the normal pose's box).
+4. **Press and hold it.** Pressed uses the same image as hover, as the native XAML does.
+5. **Select a Ranger and an ordinary Archer together.** The button must fall back to the plain native
+   Archer art - a mixed selection keeps native presentation.
+6. **Select an ordinary Archer alone.** Completely native, no Ranger art anywhere.
+7. **Select one Ranger and open the single-unit detail.** The large ChimpPanel portrait is unchanged
+   in this build (still the plateless full-body art); it is not part of GUI-01/03.
 
-User QA: check 14 stone arches in one row, Champion at the end, Pikeman at its original relative scale, aligned feet, the Ranger's new lower-angle outlined icon and the first lower recess's complete shadow. Hover Ranger, then leave and hover Archer; compare portrait brightness and both weapon-box highlights before/after. Confirm native equipment counts/rally and Standard mode, Ranger's one bow + one sword + 24 gold + peasant charge, six disabled future slots, selected Ranger alone versus ordinary Archer alone and mixed selection, single-unit detail, small editor popup on European Units only, and save/load. The [offline comparison](output/ranger-user-icon/ranger-ai15-native-comparison.png) is not a game screenshot.
+Offline comparison at real button size, native units beside the Ranger:
+[`output/ranger-troop-shield/button-preview.png`](output/ranger-troop-shield/button-preview.png).
+It is an offline composition, **not a game screenshot**.
 
-Future changes remain in ISSUES.md and EXPANSION_ROADMAP.md. The AI-assisted GUI icon outline does not alter outline-free world sprites. User does visible testing; only `scripts/test-headless.ps1` may launch a batch game if no game exists. Do not resume paused automation.
+## Known and deliberate
+
+- **The Barracks-screen icon is still a touch too big** (GUI-02). Not addressed here; it is a different
+  widget and gets its own build.
+- A faint mottle can remain at the centre of the recovered plate where almost every native unit paints
+  something, so no sample ever shows bare stone there. The Ranger's body covers it; say so if you can
+  see it around the figure.
+- If the shield sprites were ever missing, the button is left **entirely native** rather than showing a
+  plateless portrait.
+
+## Evidence
+
+- Installed manifest `installed.json`; backup `output/backups/0.2.7-20260921-204210`
+  (roll back with `scripts/install.ps1 -Rollback <that dir>`, game closed).
+- Build: zero warnings, zero errors. IL audit passed: attribute version matches, no AI addon, no
+  modded-unit settings in a GuiOnly build.
+- Headless `20260921-204219`: `RANGER_BARRACKS_UI_PASS` and `RANGER_BARRACKS_HOVER_PASS`, plus
+  recruitment, payment, rejection, save/load, melee and audio stages. **No** shield-sprite warnings, so
+  both new sprites loaded and decoded; no Ranger errors.
+- **The selected-unit portrait itself cannot be proven headlessly.** The batch fixture cannot build the
+  required PlayState selection, so that stage logs `RANGER_SELECTED_PORTRAIT_MANUAL_QA` and is skipped.
+  Items 1-7 above are genuinely yours to eyeball.
+- The run's overall verdict is FAIL in the trailing visual-motion audit (`renders=0, bound=False`):
+  the known batch-mode limitation with no bound renderer, present on every run including 0.2.6, not a
+  regression. Every stage before it passed.
+- Plate/scale provenance: `output/ranger-troop-shield/provenance.json`.
+
+Only `scripts/test-headless.ps1` may launch a game, and only when none is running. Do not resume the
+paused automation.

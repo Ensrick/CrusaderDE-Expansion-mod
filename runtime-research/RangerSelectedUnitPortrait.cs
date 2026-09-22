@@ -19,32 +19,51 @@ namespace RangerPrototype
     /// </summary>
     public sealed unsafe class RangerSelectedUnitPortrait : IDisposable
     {
+        /// <summary>
+        /// The three sprite layers HUD_Troops.xaml actually binds on a troop-selection button:
+        /// Sprite1 = normal, Sprite2 = mouse-over, Sprite3 = pressed. Sprite4 is the disabled
+        /// image and the native XAML leaves it unset for every *Selected button, so we leave it
+        /// unset too - writing it would give the button a disabled visual it never had.
+        /// </summary>
         private static readonly DependencyProperty[] PortraitProperties = {
-            PropEx.Sprite1Property, PropEx.Sprite2Property, PropEx.Sprite3Property, PropEx.Sprite4Property };
+            PropEx.Sprite1Property, PropEx.Sprite2Property, PropEx.Sprite3Property };
         private readonly ManualLogSource log;
         private readonly Func<int, bool> isRanger;
         private readonly Func<bool> canPresent;
-        private readonly string portraitPath;
+        private readonly string detailPortraitPath;
         private readonly string fallbackPortraitPath;
+        private readonly string shieldNormalPath;
+        private readonly string shieldHoverPath;
         private readonly object engineLock;
         private HUD_Troops troopPanel;
         private Button archerButton;
         private HUD_Buildings detailPanel;
         private Image detailPortrait;
         private ImageSource portrait;
+        /// <summary>Per-property replacement images, parallel to <see cref="PortraitProperties"/>:
+        /// { shield-normal, shield-hover, shield-hover } mirroring the native K023/K024/K024.</summary>
+        private ImageSource[] shieldLayers;
         private BindingBase[] savedBindings;
         private object[] savedValues;
-        private bool overriding, disposed, warned, missingPortrait;
+        private bool overriding, disposed, warned, missingPortrait, missingShield;
         private Audit audit;
 
+        /// <param name="detailPortraitPath">Full-body art for the single-unit ChimpPanel detail.</param>
+        /// <param name="shieldNormalPath">Troop-button sprite INCLUDING the native stone shield
+        /// plate. The native sprite is one image holding plate plus figure, so a plateless
+        /// cut-out here erases the shield the player expects behind a selected unit.</param>
+        /// <param name="shieldHoverPath">The same, built from the native hover plate.</param>
         public RangerSelectedUnitPortrait(ManualLogSource log, Func<int, bool> isRanger,
-            Func<bool> canPresent, string portraitPath, string fallbackPortraitPath = null)
+            Func<bool> canPresent, string detailPortraitPath, string fallbackPortraitPath = null,
+            string shieldNormalPath = null, string shieldHoverPath = null)
         {
             this.log = log ?? throw new ArgumentNullException(nameof(log));
             this.isRanger = isRanger ?? throw new ArgumentNullException(nameof(isRanger));
             this.canPresent = canPresent ?? throw new ArgumentNullException(nameof(canPresent));
-            this.portraitPath = portraitPath ?? throw new ArgumentNullException(nameof(portraitPath));
+            this.detailPortraitPath = detailPortraitPath ?? throw new ArgumentNullException(nameof(detailPortraitPath));
             this.fallbackPortraitPath = fallbackPortraitPath;
+            this.shieldNormalPath = shieldNormalPath;
+            this.shieldHoverPath = shieldHoverPath;
             engineLock = typeof(global::EngineInterface).GetField("threadLock", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null)
                 ?? throw new MissingFieldException("EngineInterface.threadLock");
         }
@@ -59,23 +78,24 @@ namespace RangerPrototype
                 if (vm == null || !canPresent()) { RestoreTroopPortrait(); HideDetails(); return; }
                 if (portrait == null && !missingPortrait)
                 {
-                    string sourcePath = portraitPath;
+                    string sourcePath = detailPortraitPath;
                     if (!File.Exists(sourcePath) && !string.IsNullOrEmpty(fallbackPortraitPath) && File.Exists(fallbackPortraitPath))
                     {
-                        log.LogWarning("Ranger full-body selected-unit icon missing; diagnostic compact portrait fallback: " + portraitPath);
+                        log.LogWarning("Ranger full-body selected-unit icon missing; diagnostic compact portrait fallback: " + detailPortraitPath);
                         sourcePath = fallbackPortraitPath;
                     }
                     if (!File.Exists(sourcePath))
                     {
                         missingPortrait = true;
-                        log.LogWarning("Ranger selected-unit portrait unavailable: " + portraitPath);
+                        log.LogWarning("Ranger selected-unit portrait unavailable: " + detailPortraitPath);
                     }
                     else portrait = vm.LoadImageFile(File.ReadAllBytes(sourcePath));
                 }
+                EnsureShieldLayers(vm);
                 Attach(vm);
                 Snapshot selection = CaptureSelection();
                 SetTroopPortrait(vm.Show_HUD_Troops && selection.Complete && selection.Rangers > 0 &&
-                    selection.OrdinaryArchers == 0 && portrait != null);
+                    selection.OrdinaryArchers == 0 && shieldLayers != null);
                 bool showDetail = false;
                 lock (engineLock)
                 {
@@ -93,6 +113,34 @@ namespace RangerPrototype
                 if (!warned) { warned = true; log.LogError("Ranger selected-unit portrait disabled for this update: " + error); }
                 FinishAudit(false, error.Message);
             }
+        }
+
+        /// <summary>
+        /// Load the shield-bearing troop-button sprites once. Without them the troop button is
+        /// left entirely native: a plateless portrait there loses the stone shield, so no
+        /// override is better than a wrong one.
+        /// </summary>
+        private void EnsureShieldLayers(MainViewModel vm)
+        {
+            if (shieldLayers != null || missingShield) return;
+            if (string.IsNullOrEmpty(shieldNormalPath) || string.IsNullOrEmpty(shieldHoverPath) ||
+                !File.Exists(shieldNormalPath) || !File.Exists(shieldHoverPath))
+            {
+                missingShield = true;
+                log.LogWarning("Ranger troop-selection shield sprites unavailable; the native Archer " +
+                    "shield stays in place for selected Rangers: " + shieldNormalPath);
+                return;
+            }
+            ImageSource normal = vm.LoadImageFile(File.ReadAllBytes(shieldNormalPath));
+            ImageSource hover = vm.LoadImageFile(File.ReadAllBytes(shieldHoverPath));
+            if (normal == null || hover == null)
+            {
+                missingShield = true;
+                log.LogWarning("Ranger troop-selection shield sprites failed to decode; keeping native art.");
+                return;
+            }
+            // Parallel to PortraitProperties: Sprite1 normal, Sprite2 + Sprite3 hover/pressed.
+            shieldLayers = new[] { normal, hover, hover };
         }
 
         private void Attach(MainViewModel vm)
@@ -159,7 +207,7 @@ namespace RangerPrototype
         private void SetTroopPortrait(bool custom)
         {
             if (!custom) { RestoreTroopPortrait(); return; }
-            if (archerButton == null || overriding) return;
+            if (archerButton == null || overriding || shieldLayers == null) return;
             savedBindings = new BindingBase[PortraitProperties.Length];
             savedValues = new object[PortraitProperties.Length];
             for (int i = 0; i < PortraitProperties.Length; i++)
@@ -168,7 +216,8 @@ namespace RangerPrototype
                 savedValues[i] = archerButton.ReadLocalValue(PortraitProperties[i]);
             }
             overriding = true; // Permit complete restoration if an individual setter fails.
-            foreach (var property in PortraitProperties) archerButton.SetValue(property, portrait);
+            for (int i = 0; i < PortraitProperties.Length; i++)
+                archerButton.SetValue(PortraitProperties[i], shieldLayers[i]);
         }
 
         private void RestoreTroopPortrait()
@@ -177,7 +226,7 @@ namespace RangerPrototype
             for (int i = 0; i < PortraitProperties.Length; i++)
             {
                 // Respect another HUD provider that replaced a value after our override.
-                if (!ReferenceEquals(archerButton.GetValue(PortraitProperties[i]), portrait)) continue;
+                if (!ReferenceEquals(archerButton.GetValue(PortraitProperties[i]), shieldLayers?[i])) continue;
                 if (savedBindings[i] != null) BindingOperations.SetBinding(archerButton, PortraitProperties[i], savedBindings[i]);
                 else if (ReferenceEquals(savedValues[i], DependencyProperty.UnsetValue)) archerButton.ClearValue(PortraitProperties[i]);
                 else archerButton.SetValue(PortraitProperties[i], savedValues[i]);
@@ -195,10 +244,17 @@ namespace RangerPrototype
         {
             Snapshot result = CaptureSelection();
             result.PortraitLoaded = portrait != null;
-            result.RangerPortraitApplied = overriding && archerButton != null;
+            result.ShieldLayersLoaded = shieldLayers != null;
+            result.RangerPortraitApplied = overriding && archerButton != null && shieldLayers != null;
             if (result.RangerPortraitApplied)
-                foreach (var property in PortraitProperties)
-                    result.RangerPortraitApplied &= ReferenceEquals(archerButton.GetValue(property), portrait);
+                for (int i = 0; i < PortraitProperties.Length; i++)
+                    result.RangerPortraitApplied &=
+                        ReferenceEquals(archerButton.GetValue(PortraitProperties[i]), shieldLayers[i]);
+            // Sprite4 is the disabled image; the native XAML never sets it on these buttons and
+            // neither may we. A value here means a leak from an earlier revision.
+            result.DisabledSpriteUntouched =
+                archerButton == null ||
+                ReferenceEquals(archerButton.ReadLocalValue(PropEx.Sprite4Property), DependencyProperty.UnsetValue);
             result.DetailPortraitVisible = detailPortrait?.Visibility == Visibility.Visible;
             result.ArcherButtonVisible = archerButton?.Visibility == Visibility.Visible;
             result.NativeCommandParameter = Convert.ToString(archerButton?.CommandParameter);
@@ -208,6 +264,7 @@ namespace RangerPrototype
         public sealed class Snapshot
         {
             public bool Complete, PortraitLoaded, RangerPortraitApplied, DetailPortraitVisible, ArcherButtonVisible;
+            public bool ShieldLayersLoaded, DisabledSpriteUntouched;
             public int Rangers, OrdinaryArchers, OtherUnits;
             public int[] SelectedIds = Array.Empty<int>();
             public string NativeCommandParameter;
@@ -283,6 +340,15 @@ namespace RangerPrototype
                 state.RangerPortraitApplied != expectCustom || state.NativeCommandParameter != "CHIMP_TYPE_ARCHER" ||
                 (audit.NativeCommand != null && !ReferenceEquals(audit.NativeCommand, archerButton.Command)))
                 throw new InvalidOperationException("Selected-unit portrait or original Archer selection command changed at audit stage " + audit.Stage);
+            // GUI-01: the replacement must be the shield-bearing sprite, not a plateless
+            // cut-out, and Sprite4 (disabled) must stay exactly as the native XAML left it.
+            if (!state.ShieldLayersLoaded)
+                throw new InvalidOperationException("Ranger troop-selection shield sprites did not load at audit stage " + audit.Stage);
+            if (!state.DisabledSpriteUntouched)
+                throw new InvalidOperationException("Sprite4 (disabled image) was written; HUD_Troops.xaml leaves it unset at stage " + audit.Stage);
+            if (expectCustom && !ReferenceEquals(archerButton.GetValue(PropEx.Sprite2Property),
+                                                 archerButton.GetValue(PropEx.Sprite3Property)))
+                throw new InvalidOperationException("Hover and pressed sprites differ; native binds one hover image to both at stage " + audit.Stage);
             if (!expectCustom)
                 for (int i = 0; i < PortraitProperties.Length; i++)
                     if (!Equals(archerButton.GetValue(PortraitProperties[i]), audit.OriginalSprites[i]) ||
