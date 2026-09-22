@@ -1,8 +1,10 @@
 # Stronghold 2 donor import research
 
-Read-only investigation, 21 September 2026. No converter/add-on was installed or run, no game was launched, and no native DLL was called. Only this document was added.
+Initial read-only investigation: 21 September 2026. The import trial below followed on 22 September. No game was launched and no native Granny DLL was called.
 
-**Conclusion:** the installed game contains the complete-looking component sets needed to attempt a Hobelar/light cavalry, Horse Archer, and Spearman render. The next step is a GR2 mesh/skeleton/animation import proof, not a sprite export yet. A published Python-only importer recognizes the actual file header and compression identifiers, but successful SH2 geometry, animation, attachments, and rider/horse synchronization remain untested.
+**22 September import proof:** The Python-only [blendergranny importer](https://github.com/Rasetsuu/blendergranny) at commit `aec91bbd8e244d82277d1f5435dc20feff3086f9` loaded the user's actual SH2 `light_cavalry.high.GR2` in hidden, two-thread Blender 5.2. The rider has 1,050 vertices, 1,340 faces and a 30-bone armature. Separate smoke imports succeeded for the horse (493 vertices, 405 faces, 36 bones), lance (28 vertices, 18 faces), and shield (50 vertices, 62 faces). `lc_idle_1.GR2` produced an action with 210 F-curves over frames 1–39; `horse_ha_idle_look.GR2` produced 252 F-curves over frames 1–441. Logs are local under `output/sh2-hobilar/gr2-smoke/`. A first rider-and-horse still was rendered using `scripts/preview-hobilar.py`, proving their static coordinates align plausibly. This is **not** proof of synchronized motion, weapon attachment, all actions, gameplay integration, or final isometric sprites. The importer source stays in ignored `output/hobilar-gr2-importer/` until its use and redistribution are reviewed.
+
+**Original 21 September conclusion:** the installed game contains the complete-looking component sets needed to attempt a Hobelar/light cavalry, Horse Archer, and Spearman render. The 22 September trial above has since proved a static Hobilar mesh/skeleton/idle import; attachments and synchronized rider/horse motion remain untested. Sprite export is still a separate task.
 
 ## Installed evidence
 
@@ -69,7 +71,7 @@ Representative reproducibility hashes, SHA-256:
 
 4. **Exclude the popular SWTOR-specific GR2 add-on:** its authors explicitly state that its GR2 variant is incompatible with other games. Matching file extensions are insufficient. [SWTOR importer README](https://github.com/SWTOR-Slicers/Granny2-Plug-In-Blender-2.8x/blob/master/README.md).
 
-RAD's own [customer list](https://www.radgametools.com/granny/customers.html) confirms Stronghold 2 as a Granny title. No reproducible, SH2-specific Blender mesh-plus-skeletal-animation success was established from the primary sources inspected here. An old community “GR2 converter” listing could not be inspected successfully and is not evidence of a working Blender export.
+RAD's own [customer list](https://www.radgametools.com/granny/customers.html) confirms Stronghold 2 as a Granny title. At the 21 September research stage, no SH2-specific Blender mesh-plus-skeletal-animation success had been established; the local trial recorded at the top of this document now supplies that bounded proof. An old community “GR2 converter” listing could not be inspected successfully and is not evidence of a working Blender export.
 
 ## Bounded next implementation
 

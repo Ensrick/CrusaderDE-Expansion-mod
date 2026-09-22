@@ -33,6 +33,11 @@ STRING_LINEAR_RGBA = [.57, .49, .36, 1]
 RINGS = ([[16, 17, 18, 19], [12, 13, 14, 15], [8, 9, 10, 11], [4, 5, 6, 7], [0, 1, 2, 3]],
          [[36, 37, 38, 39], [32, 33, 34, 35], [28, 29, 30, 31], [24, 25, 26, 27], [20, 21, 22, 23]])
 ORIGINAL_VERTEX_COUNT, FLEXED_VERTEX_COUNT = 54, 78
+# Draw-detection bounds, in donor world units against a ~200-unit rest string.
+MIN_DRAW = 1.0            # below this the nock is effectively on the rest line: no draw
+MAX_DRAW = 120.0          # beyond this the arrow is stowed or in flight, not nocked
+MAX_BEND_DEGREES = 40.0   # limb travel limit
+STRING_TOLERANCE = 0.75   # cord must still measure its rest length for a nock to be real
 
 
 def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
@@ -130,37 +135,46 @@ def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
         a = bpy.data.objects.get('RangerArrow')
         if not b or not r or not a or len(b.data.vertices) != FLEXED_VERTEX_COUNT:
             return
-        seconds = (s.frame_current + s.frame_subframe - 1) / 30
-        action = r.animation_data.action.name if r.animation_data and r.animation_data.action else ''
+        graph = depsgraph or bpy.context.evaluated_depsgraph_get()
         nock = restcenter.copy()
         attached = False
-        graph = depsgraph or bpy.context.evaluated_depsgraph_get()
-        # The string only follows the arrow while it is actually nocked: through the draw, and
-        # for the first instant of the release before the arrow leaves.
-        if action.endswith('shoot_bow_01') and seconds >= 1.1:
-            B = b.evaluated_get(graph).matrix_world
-            A = a.evaluated_get(graph).matrix_world
-            nock = np.array(B.inverted() @ A @ NOCK_LOCAL)
-            attached = True
-        elif action.endswith('shoot_bow_end_01') and seconds < .03 - 1e-7:
-            B = b.evaluated_get(graph).matrix_world
-            A = a.evaluated_get(graph).matrix_world
-            nock = np.array(B.inverted() @ A @ NOCK_LOCAL)
-            attached = True
         angle, error = 0.0, 0.0
-        if np.linalg.norm(nock - restcenter) > .001:
-            def length(a_):
-                _, tips = geometry(a_)
-                return np.linalg.norm(tips[0] - nock) + np.linalg.norm(tips[1] - nock)
-            lo, hi = 0.0, math.radians(40)
-            for _ in range(28):
-                mid = (lo + hi) / 2
-                if length(mid) > restlength:
-                    lo = mid
-                else:
-                    hi = mid
-            angle = (lo + hi) / 2
-            error = length(angle) - restlength
+
+        # Decide from GEOMETRY, not from a clip name and a timestamp.
+        #
+        # The preview gated this on `action endswith 'shoot_bow_01' and seconds >= 1.1`, tuned to
+        # the preview's own sampling. Against the production clips that gate is wrong: draw_native
+        # samples 0.25-1.533s so five of its eight poses fell below 1.1 and rendered unbent, and
+        # volley_pullback_01 / volley_release_01 matched no name at all, so every volley pose - a
+        # fully drawn bow - had no flex whatever. The user spotted it in the first preview.
+        #
+        # The bow is drawn exactly when the arrow is present and its nock sits far enough behind
+        # the string's rest line for a real solution to exist. If the solver cannot reach the nock
+        # within the limb's travel, the arrow is not nocked (stowed, in flight, or a melee pose)
+        # and the bow stays at rest. That is self-correcting for any clip, present or future.
+        arrow_present = not a.hide_render
+        if arrow_present:
+            B = b.evaluated_get(graph).matrix_world
+            A = a.evaluated_get(graph).matrix_world
+            candidate = np.array(B.inverted() @ A @ NOCK_LOCAL)
+            draw_distance = float(np.linalg.norm(candidate - restcenter))
+            if MIN_DRAW < draw_distance < MAX_DRAW:
+                def length(a_):
+                    _, tips = geometry(a_)
+                    return np.linalg.norm(tips[0] - candidate) + np.linalg.norm(tips[1] - candidate)
+                lo, hi = 0.0, math.radians(MAX_BEND_DEGREES)
+                for _ in range(28):
+                    mid = (lo + hi) / 2
+                    if length(mid) > restlength:
+                        lo = mid
+                    else:
+                        hi = mid
+                solved = (lo + hi) / 2
+                residual = length(solved) - restlength
+                # A real nock gives a cord that still measures its rest length. A large residual
+                # means the limbs hit their travel limit reaching for something that is not nocked.
+                if abs(residual) <= STRING_TOLERANCE:
+                    nock, angle, error, attached = candidate, solved, residual, True
         coords, tips = geometry(angle)
         for i, p in enumerate(coords):
             b.data.vertices[i].co = p
@@ -178,6 +192,12 @@ def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
         state['maxBendDegrees'] = max(state['maxBendDegrees'], math.degrees(angle))
         state['maxStringError'] = max(state['maxStringError'], abs(error))
         state['attachedPoses'] += 1 if attached else 0
+        # Per-clip drawn counts, so a bake can be checked for silently unbent bow poses
+        # instead of the defect only surfacing in a visual preview.
+        act = r.animation_data.action.name if r.animation_data and r.animation_data.action else '?'
+        per = state.setdefault('byAction', {}).setdefault(act, [0, 0])
+        per[0] += 1
+        per[1] += 1 if attached else 0
 
     bpy.app.handlers.frame_change_post.append(update_bow)
     update_bow(scene)
