@@ -8,7 +8,7 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
 ## Unreleased
 
 - Docs only, no build: `LEGAL-01` opened. Firefly's published asset policy located and quoted in
-  `FIREFLY_PERMISSION.md`; permission request drafted to pr@fireflyworlds.com (not sent). Public
+  `FIREFLY_PERMISSION.md`; permission request sent to pr@fireflyworlds.com 2026-09-22. Public
   release is gated on their written answer. ASSETS.md corrected to point at the policy.
 - Next: ART-03 (arrow-death animation) is blocked on one frame trace of a native Archer dying to an
   arrow - the donor clip is ready, but the arrow-death native index block is unknown and guessing

@@ -1,6 +1,6 @@
 # Firefly Studios permission
 
-Status: **request drafted 2026-09-22, not yet sent.** Tracked as `LEGAL-01` in ISSUES.md. Until Firefly
+Status: **request SENT 2026-09-22 18:46 UTC to pr@fireflyworlds.com, awaiting reply.** Tracked as `LEGAL-01` in ISSUES.md. Until Firefly
 answers in writing, a public release (Workshop, Nexus, GitHub release) is blocked. Private testing on the
 author's machines is unaffected.
 
@@ -55,49 +55,42 @@ declined or granted with conditions (for example, sprites yes, audio no).
 | X @fireflyworlds | Content Creator Policy names it for policy questions | Nudge |
 | firefly-studios.helpshift.com | fireflyworlds.com/contact | Support ticket as a last resort; it is a support queue, not a licensing one |
 
-## The request (Gmail draft to pr@fireflyworlds.com; scope widened by the author 2026-09-22)
+## The request AS SENT (2026-09-22 18:46 UTC, from Gmail to pr@fireflyworlds.com)
 
-Subject: Permission request: free fan mod bringing units, buildings and AI lords from other Stronghold
-games into Stronghold Crusader: Definitive Edition
+The author sent his own edit from the open compose window, not the reconciled draft. Attachment:
+`Stronghold Crusader- Definitive Edition - 2026-09-22 12-47-55 PM.mp4` (~16 MB in-game clip).
+Subject: Permission request: free fan mod bringing Stronghold Crusader 2 / Stronghold 2 / Stronghold 3
+units into Stronghold Crusader: Definitive Edition
 
 > Hello Firefly team,
 >
 > I'm Dan Gerber, who mods as "Ensrick" (author of the free Crusader DE Tweaker mod,
-> github.com/Ensrick/crusader-de-tweaker). I have read your help-centre guidelines on using Firefly game
-> assets in fan projects, and this is the full explanation they ask for. I am requesting written permission
-> for one specific, free, non-commercial project.
+> github.com/Ensrick/crusader-de-tweaker [went out as a google.com redirect link; still resolves]). I have
+> read your help-centre guidelines on using Firefly game assets in fan projects, and this is the full
+> explanation they ask for. I am requesting written permission for one specific, free, non-commercial
+> project.
 >
 > THE PROJECT
 >
 > "CrusaderDE Expansion" is a mod for Stronghold Crusader: Definitive Edition that adds new recruitable
-> units, buildings (economic and military), AI lords and environmental art from your other Stronghold
-> games, redrawn in DE's own 2.5D sprite style so they sit alongside the original content. Everything comes
-> only from Firefly titles: Stronghold Crusader 2, Stronghold 2, Stronghold 3, Stronghold: Warlords and
-> Stronghold: Definitive Edition. The first unit, the Ranger from Stronghold Crusader 2, is already working
-> in-game. The first wave of units includes, for example, the Conscript, Men-at-Arms, Sergeant-at-Arms and
-> Templar from Crusader 2, the Hobilar and Horse Archer from Stronghold 2, and the Outlaw, Maceman and
-> two-handed Knight from Stronghold 3.
+> units, economic buildings, AI Lords, buildings and environmental art, from your other Stronghold games,
+> redrawn in DE's own 2.5D sprite style so they sit alongside the original roster. The first unit, the
+> Ranger from Stronghold Crusader 2, is already working in-game. The planned roster comes only from Firefly
+> titles such as Stronghold Crusader 2, Stronghold: Warlords, Stronghold: Definitive Edition, Stronghold 2,
+> and Stronghold 3.
 >
-> I've attached a short work-in-progress clip as an example, but before going further I would like to
-> secure permission.
+> I've attached a clip as an example (WIP), but before going further, I would like to secure permission.
 >
 > EXACTLY HOW YOUR ASSETS ARE USED
 >
-> 1. 3D models, textures and animations (units, buildings, environment props) from my own Steam copies of
->    Stronghold Crusader 2, Stronghold 2, Stronghold 3 and Stronghold: Warlords are extracted on my machine
->    and rendered in Blender into 2.5D sprite sheets (8 directions for units) that match DE's own frame
->    sets. Only these rendered sprite sheets, plus portrait and icon images rendered the same way, are
->    distributed. The original models, textures and animation files are never redistributed.
-> 2. 2D art from Stronghold: Definitive Edition, which already shares Crusader DE's style, would be adapted
->    with minimal changes (recolouring, retiling) to fit Crusader DE. These would be the only original
->    image files redistributed.
-> 3. Voice and combat sound clips for the ported units and AI lords (for example the Crusader 2 Ranger's
->    65 lines) are included unmodified as WAV files inside the mod package, so each unit and lord speaks as
->    it does in its home game.
-> 4. AI lords use their donor portraits and voice lines as above; their castle plans and behaviour are
->    authored new for Crusader DE's AI system, not copied from the donor game data.
-> 5. A few pieces of Crusader DE's own UI art (the Barracks frame) are re-tiled to make room for the new
->    units.
+> 1. 3D unit models, textures and animations from my own Steam copies of SC2, SH2 and SH3 are extracted on
+>    my machine and rendered in Blender into 8-direction 2.5D sprite sheets that match DE's own animation
+>    frame sets. Only these rendered sprite sheets, plus small portrait and icon images rendered the same
+>    way, are distributed. The original models, textures and animation files are never redistributed.
+> 2. The units' voice and combat sound clips from the same games (for example the SC2 Ranger's 65 lines)
+>    are included unmodified as WAV files inside the mod package, so each unit speaks as it does in its
+>    home game.
+> 3. A few pieces of DE's own UI art (the Barracks frame) are re-tiled to make room for the new units.
 >
 > DISTRIBUTION AND CONDITIONS
 >
@@ -114,13 +107,30 @@ games into Stronghold Crusader: Definitive Edition
 > Stronghold artwork.
 >
 > Could you confirm in writing that Firefly permits (a) creating and distributing the derived 2.5D sprite
-> renders, (b) redistributing the unmodified voice and sound clips, and (c) the adapted Stronghold:
-> Definitive Edition art, for the games and content described, within this one project? If it helps, I can
-> send a build, more footage, or the exact list of files used.
+> renders and (b) redistributing the unmodified voice and sound clips, for the games and units listed,
+> within this one project? If it helps, I can send a build, a short video of the Ranger in-game, or the
+> exact list of files used.
 >
 > Thank you for Crusader DE and for supporting the modding community around it.
 >
 > Dan Gerber ("Ensrick")
+
+### Clarifications owed in the reply thread (do not send a second email unprompted)
+
+The sent text names Warlords and Stronghold: DE as donors but only explains the SC2/SH2/SH3 unit case.
+When Firefly replies (or in the Discord nudge after ~2 weeks of silence), add:
+
+1. Warlords is also an owned Steam copy; its models go through the same Blender -> sprite-sheet route.
+2. Buildings and environment props are rendered the same way as units; nothing original redistributed.
+3. Stronghold: DE art is already 2D; it would ship adapted (recolour/retile), i.e. the one case of
+   original image files being redistributed. Ask for it explicitly as item (c).
+4. AI lords: donor portraits + voice lines shipped as-is; castle plans and behaviour authored new for DE.
+5. "Games and units listed" refers to no list; offer the first-wave unit list (Conscript, Men-at-Arms,
+   Sergeant-at-Arms, Templar from SC2; Hobilar, Horse Archer from SH2; Outlaw, Maceman, two-handed Knight
+   from SH3) if they ask for specifics.
+
+The reconciled wording for all five is still in the Gmail draft "Permission request: free fan mod
+bringing units, buildings and AI lords ..." (unsent; source text for the reply).
 
 ## Commitments the letter makes (binding on the mod once sent)
 
@@ -136,4 +146,5 @@ games into Stronghold Crusader: Definitive Edition
 | Date | Event |
 |---|---|
 | 2026-09-22 | Policy located and quoted; Gmail draft created to pr@fireflyworlds.com; `LEGAL-01` opened as the public-release gate. Not sent yet. |
-| 2026-09-22 | Author widened the scope: units, buildings (economic and military), AI lords, environmental art; donors now SC2, SH2, SH3, Warlords and Stronghold: DE. Draft reconciled (usage section, ask, subject, GitHub link de-mangled). Still not sent; the WIP clip must be attached in Gmail (25 MB cap, else a Drive link). |
+| 2026-09-22 | Author widened the scope: units, buildings (economic and military), AI lords, environmental art; donors now SC2, SH2, SH3, Warlords and Stronghold: DE. Draft reconciled (usage section, ask, subject, GitHub link de-mangled). Reconciled draft left unsent. |
+| 2026-09-22 | **SENT 18:46 UTC** from Gmail with a ~16 MB in-game clip attached. The author sent his own edit (scope widened, usage section not widened); see the clarifications list above. Next: wait ~2 weeks, then nudge on the official Discord. |
