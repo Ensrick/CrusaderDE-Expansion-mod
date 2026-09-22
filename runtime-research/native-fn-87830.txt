@@ -1,0 +1,17 @@
+00087830: sub      rsp, 0x28
+00087834: test     ecx, ecx
+00087836: jne      0x8785e
+00087838: mov      edx, dword ptr [rip + 0x885c532]
+0008783e: lea      rcx, [rip + 0x644536b]
+00087845: call     0xb7cf0
+0008784a: mov      eax, 0xffffffff
+0008784f: mov      dword ptr [rip + 0x6025c03], 0
+00087859: add      rsp, 0x28
+0008785d: ret      
+0008785e: call     0x8bd60
+00087863: test     al, al
+00087865: mov      ecx, 0xffffffff
+0008786a: cmovne   ecx, dword ptr [rip + 0x6025beb]
+00087871: mov      eax, ecx
+00087873: add      rsp, 0x28
+00087877: ret      

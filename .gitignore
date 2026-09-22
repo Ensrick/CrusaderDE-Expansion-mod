@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# Asset policy (user rule, 2026-09-21). Creative assets from the donor games
+# (Stronghold Crusader 2 / Stronghold 2 / Stronghold 3) may leave this machine
+# ONLY as the rendered 2.5D sprite form. Donor source models, textures, archives
+# and the extracted voice/combat audio stay local and are never committed.
+# See ASSETS.md.
+# ---------------------------------------------------------------------------
+
+# Donor game extractions, donor 3D source, importer plugins, vendored tools.
+source-assets/
+vendor/
+.deps/
+ui-research/tools/
+**/.store/
+
+# Extracted donor AUDIO - local only, in every form.
+output/ranger-audio/
+**/RangerAudio/
+*.wav
+*.ogg
+*.mp3
+
+# Donor 3D source formats - local only, wherever they land.
+*.gr2
+*.blend
+*.blend1
+*.fbx
+*.max
+*.dds
+*.tga
+
+# Generated work products. The rendered 2.5D sprite atlas is the one exception:
+# it is the shippable derived form and the mod cannot be rebuilt without it.
+output/*
+!output/ranger-atlas-balanced/
+
+__pycache__/
+**/bin/
+**/obj/

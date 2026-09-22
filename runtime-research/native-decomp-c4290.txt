@@ -1,0 +1,45 @@
+/* FUNCTION FUN_1800c4290 VA=0x1800C4290 RVA=0xC4290 */
+
+void FUN_1800c4290(longlong param_1,int param_2)
+
+{
+  int iVar1;
+  short *psVar2;
+  int iVar3;
+  longlong lVar4;
+  
+  iVar3 = 1;
+  lVar4 = (longlong)param_2 * 0x32c + param_1;
+  *(undefined2 *)(lVar4 + 300) = 3;
+  if (DAT_1860ad528 == 0) {
+    *(undefined2 *)(lVar4 + 0x120) = 1;
+  }
+  if (*(short *)(lVar4 + 0x12e) == 0x34) {
+    FUN_1800b82d0(param_1,param_2);
+  }
+  iVar1 = FUN_1800c7280(param_1,param_2);
+  if (iVar1 != 0) {
+    FUN_1800bceb0(&DAT_1864ccbb0);
+  }
+  iVar1 = FUN_1800c7260(param_1,param_2);
+  if (iVar1 != 0) {
+    FUN_1800ccd20(&DAT_18366c210);
+  }
+  iVar1 = *(int *)(lVar4 + 0x304);
+  if ((iVar1 != 0) && (1 < *(int *)(param_1 + 0x50))) {
+    psVar2 = (short *)(param_1 + 0x458);
+    do {
+      if (((*psVar2 != 0) && (*(int *)(psVar2 + 0xec) == iVar1)) &&
+         (*psVar2 = 3, DAT_1860ad528 == 0)) {
+        psVar2[-6] = 1;
+      }
+      iVar3 = iVar3 + 1;
+      psVar2 = psVar2 + 0x196;
+    } while (iVar3 < *(int *)(param_1 + 0x50));
+  }
+  DAT_1860ad528 = 0;
+  return;
+}
+
+
+

@@ -1,0 +1,26 @@
+/* FUNCTION FUN_1801869c0 VA=0x1801869C0 RVA=0x1869C0 */
+
+void FUN_1801869c0(longlong param_1,int param_2)
+
+{
+  longlong lVar1;
+  longlong lVar2;
+  
+  lVar2 = (longlong)param_2;
+  FUN_180186c20(&DAT_1867e8400,param_2);
+  lVar1 = lVar2 * 0x490;
+  FUN_18019a5d0(&DAT_1867e8400,(int)(short)(&DAT_1867e8aee)[lVar2 * 0x248],param_2,0);
+  if (((&DAT_188574bcc)[*(short *)(lVar1 + 0x6ee + param_1)] == -1) &&
+     (*(char *)(lVar1 + 0x984 + param_1) == '\0')) {
+    FUN_1800e6330(&DAT_1860ad660,(int)*(short *)(lVar1 + 0x71c + param_1),
+                  (int)*(short *)(lVar1 + 0x71e + param_1));
+  }
+  FUN_180186ad0(param_1,param_2);
+  FUN_180007490(&DAT_1860ad648,0x490,0,param_1 + 0x658 + lVar1);
+  FUN_180007490(&DAT_1860ad648,1000,0,param_1 + 0xb4fe78 + (longlong)(param_2 * 1000));
+  *(undefined1 *)(param_1 + 0xb23f58 + lVar2 * 0x12) = 0;
+  return;
+}
+
+
+

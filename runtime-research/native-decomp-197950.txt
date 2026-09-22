@@ -1,0 +1,16 @@
+/* FUNCTION FUN_180197950 VA=0x180197950 RVA=0x197950 */
+
+void FUN_180197950(longlong param_1,int param_2)
+
+{
+  longlong lVar1;
+  
+  lVar1 = (longlong)param_2 * 0x490;
+  *(undefined4 *)(lVar1 + 0x752 + param_1) = 0;
+  *(undefined2 *)(lVar1 + 0x92a + param_1) = 0;
+  *(undefined2 *)(lVar1 + 0x8ec + param_1) = 0;
+  return;
+}
+
+
+

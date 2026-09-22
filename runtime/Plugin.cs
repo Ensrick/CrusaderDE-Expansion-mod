@@ -1,0 +1,450 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using BepInEx;
+using R3;
+using SHCDESE.API;
+using SHCDESE.API.LowLevel;
+using SHCDESE.EventAPI;
+using SHCDESE.EventAPI.Units;
+using SHCDESE.Interop;
+
+namespace RangerPrototype
+{
+    [BepInPlugin(Id, PluginInfo.Name, PluginInfo.Version)]
+    [BepInDependency(SHCDESE.BepInEx.Bootstrap.Plugin.PLUGIN_GUID)]
+#if !RANGER_GUI_QA
+    [BepInDependency("CrusaderDETweaker.ModdedUnits", BepInDependency.DependencyFlags.SoftDependency)]
+#endif
+    public sealed unsafe class Plugin : BaseUnityPlugin
+    {
+        public const string Id = "RangerPrototype";
+        private readonly VariantIdentities identities = new VariantIdentities();
+        private readonly List<IDisposable> subscriptions = new List<IDisposable>();
+        private readonly System.Threading.ThreadLocal<Stack<KeyValuePair<int, int>>> buildingDeletes =
+            new System.Threading.ThreadLocal<Stack<KeyValuePair<int, int>>>(() => new Stack<KeyValuePair<int, int>>());
+        private readonly System.Threading.ThreadLocal<Dictionary<int, int>> unitDeletes =
+            new System.Threading.ThreadLocal<Dictionary<int, int>>(() => new Dictionary<int, int>());
+        private PrivateSpriteRuntime sprites;
+        private RangerHudAdapter hud;
+        private RangerSelectedUnitPortrait selectedPortrait;
+        private NativeRangerRecruitment recruitment;
+#if !RANGER_GUI_QA
+        private RangerAiAddon aiAddon;
+#endif
+        private NativeRangerPlacement placement;
+        private HeadlessNativeUnitTrace nativeTrace;
+        private RangerUnitBalanceRuntime balance;
+        private RangerAudioRuntime voices;
+        private RangerCombatAudioRuntime combatAudio;
+        private RangerMeleeRecoveryRuntime meleeRecovery;
+        private HeadlessVoiceAudit voiceAudit;
+        private HeadlessCombatAudioAudit combatAudit;
+        private HeadlessVisualMotionAudit visualAudit;
+        private bool initialized;
+        private bool initializing;
+        private bool inMap;
+        private int unitPlacementDepth;
+        private string assetDirectory;
+        private bool headlessSmoke;
+        private float startedAt;
+        private string smokeResult;
+        private RuntimeDriver driver;
+        private bool headlessEditor;
+        private HeadlessEditorTest editorTest;
+        private bool headlessRecruitment;
+        private bool headlessNativeControl;
+        private HeadlessRecruitmentTest recruitmentTest;
+
+        private void Awake()
+        {
+            UnityEngine.Object.DontDestroyOnLoad(gameObject);
+            startedAt = UnityEngine.Time.realtimeSinceStartup;
+            headlessSmoke = Array.IndexOf(Environment.GetCommandLineArgs(), "-ranger-smoke-test") >= 0;
+            if (headlessSmoke && !UnityEngine.Application.isBatchMode)
+                throw new InvalidOperationException("Ranger automated tests require Unity batch mode.");
+            var args = Environment.GetCommandLineArgs();
+            headlessEditor = Array.IndexOf(args, "-ranger-editor-test") >= 0;
+            headlessRecruitment = Array.IndexOf(args, "-ranger-recruitment-test") >= 0;
+            headlessNativeControl = headlessSmoke && Array.IndexOf(args, "-ranger-native-control") >= 0;
+            int resultArg = Array.IndexOf(args, "-ranger-smoke-result");
+            smokeResult = resultArg >= 0 && resultArg + 1 < args.Length ? args[resultArg + 1] : null;
+            var runtimeObject = new UnityEngine.GameObject("RangerPrototype.Runtime");
+            runtimeObject.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
+            UnityEngine.Object.DontDestroyOnLoad(runtimeObject);
+            driver = runtimeObject.AddComponent<RuntimeDriver>();
+            driver.Tick = Tick;
+            UnityEngine.Application.quitting += DisposeRuntime;
+            assetDirectory = Path.Combine(Path.GetDirectoryName(Info.Location), "RangerAtlas");
+            CrusaderLibrary.Instance.LibraryLoaded += Initialize;
+            Logger.LogInfo("Ranger prototype loaded. Separate identities; experimental singleplayer integration.");
+        }
+        private void Initialize(IntPtr handle, ReadOnlySpan<byte> image)
+        {
+            if (initialized || initializing) return;
+            initializing = true;
+            nativeTrace = HeadlessNativeUnitTrace.CreateForHeadless(Logger, handle);
+            if (headlessNativeControl)
+            {
+                initialized = true;
+                Logger.LogInfo("RANGER_NATIVE_CONTROL: no Ranger native, sprite, identity or HUD hooks installed.");
+                return;
+            }
+            ModSaveDataAPI.Instance.RegisterModDataHandler(Id,
+                context => { var data = identities.Save(); Logger.LogInfo($"Saving Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); return data; },
+                (data, context) => { identities.Load(data); Logger.LogInfo($"Loaded Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); },
+                () => {
+                    identities.Clear(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); placement?.ClearPending(); meleeRecovery?.Reset();
+#if !RANGER_GUI_QA
+                    aiAddon?.ResetSession();
+#endif
+                });
+            subscriptions.Add(MapLoaderR3EventHooks.OnStartMap.Observable.Subscribe(args =>
+            {
+                if (args.Phase != EventHookPhase.Post) return;
+                inMap = true;
+                Logger.LogInfo("Ranger session ready. Multiplayer enabled=" + GameNetworkAPI.IsMultiplayerGame());
+            }));
+            subscriptions.Add(MapLoaderR3EventHooks.OnLoadSave.Observable.Subscribe(args =>
+            {
+                if (args.Phase != EventHookPhase.Post) return;
+                inMap = true;
+                Logger.LogInfo("Ranger save loaded.");
+            }));
+            subscriptions.Add(UnitR3EventHooks.OnUnitTransition.Observable.Subscribe(OnTransition));
+            subscriptions.Add(UnitR3EventHooks.OnUnitCreate.Observable.Subscribe(args =>
+            {
+                if (args.Phase != EventHookPhase.Post || unitPlacementDepth <= 0 || args.ReturnValue <= 0
+                    || args.ReturnValue > int.MaxValue || args.UnitType != eChimps.CHIMP_TYPE_ARCHER) return;
+                int id = (int)args.ReturnValue;
+                int global = GameUnitManagerAPI.Instance.GetGlobalId(id);
+                if (global > 0) identities.AddUnit(global);
+                Logger.LogInfo($"Ranger editor unit placed id={id} global={global} world={args.WorldTileX},{args.WorldTileY}");
+            }));
+            subscriptions.Add(UnitR3EventHooks.OnUnitDelete.Observable.Subscribe(args =>
+            {
+                int id = (int)args.UnitId;
+                var pending = unitDeletes.Value;
+                if (args.Phase == EventHookPhase.Pre)
+                    pending[id] = GameUnitManagerAPI.Instance.GetGlobalId(id);
+                else if (pending.TryGetValue(id, out int global))
+                {
+                    pending.Remove(id);
+                    // SE permits other mods to cancel deletion, in which case no Post is raised.
+                    if (global > 0 && (!GameUnitManagerAPI.Instance.TryGetUnitById(id, out GameUnit* unit) ||
+                        unit->r_GlobalId != global || unit->r_AliveState == 0)) identities.RemoveUnit(global);
+                }
+            }));
+            subscriptions.Add(BuildingR3EventHooks.OnBuildingDelete.Observable.Subscribe(args =>
+            {
+                var stack = buildingDeletes.Value;
+                if (args.Phase == EventHookPhase.Pre)
+                {
+                    int global = GameBuildingManagerAPI.Instance.TryGetBuildingById(args.BuildingId, out GameBuilding* building)
+                        ? (int)building->r_GlobalId : 0;
+                    stack.Push(new KeyValuePair<int, int>(args.BuildingId, global));
+                }
+                else if (stack.Count > 0)
+                {
+                    var deleted = stack.Pop();
+                    // Keep the tag throughout native deletion, including registry reconstruction.
+                    if (deleted.Key == args.BuildingId && deleted.Value > 0 &&
+                        (!GameBuildingManagerAPI.Instance.TryGetBuildingById(deleted.Key, out GameBuilding* building) ||
+                         building->r_GlobalId != deleted.Value || building->r_BuildingType == eStructs.STRUCT_NULL))
+                        identities.RemoveBuilding(deleted.Value);
+                }
+            }));
+            sprites = new PrivateSpriteRuntime(Logger, IsRanger);
+            if (Directory.Exists(assetDirectory))
+            {
+                sprites.Initialize(assetDirectory);
+                string traceDirectory = headlessSmoke && !string.IsNullOrEmpty(smokeResult)
+                    ? Path.GetDirectoryName(smokeResult) : Path.Combine(Path.GetDirectoryName(assetDirectory), "Diagnostics");
+                string traceName = headlessSmoke && !string.IsNullOrEmpty(smokeResult)
+                    ? Path.GetFileNameWithoutExtension(smokeResult) + "-frames.csv" : "ranger-frames.csv";
+                sprites.EnableFrameTrace(Path.Combine(traceDirectory, traceName), headlessSmoke);
+            }
+            else Logger.LogWarning("RangerAtlas not rendered yet; identity/recruitment tests use the carrier artwork.");
+#if RANGER_GUI_QA
+            Logger.LogInfo("RANGER_GUI_QA: ordinary Barracks/editor GUI only; accepted Ranger balance defaults retained; AI addon and modded-unit configuration bridge inactive.");
+#else
+            RangerModdedUnitSettings.Initialize(Logger);
+#endif
+            hud = new RangerHudAdapter(Logger, IsRecruitmentBarracks, RunRecruitment, RunPlacement, CanInteract,
+                RunUnitPlacement, () => CanEdit() && RangerModdedUnitSettings.Enabled,
+                canRecruitRanger: id => recruitment != null && RangerModdedUnitSettings.Enabled && recruitment.CanRecruit(id),
+                rangerRecruitmentIconPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"));
+            hud.PlacementRequested += (mapper, x, y, player) =>
+            {
+                Logger.LogInfo($"Ranger placement request mapper={mapper} player={player} tile={x},{y}");
+                bool accepted = placement != null && (CanEdit()
+                    ? placement.PlaceEditor(x, y, player) : placement.RequestPlacement(x, y, player));
+                if (!accepted)
+                    Logger.LogWarning("Ranger Barracks placement request rejected; no resources were spent.");
+            };
+            hud.Initialize();
+            selectedPortrait = new RangerSelectedUnitPortrait(Logger, IsRanger, () => CanInteract() || CanEdit(),
+                Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-barracks-fullbody.png"),
+                fallbackPortraitPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"));
+            placement = new NativeRangerPlacement(Logger, CanInteract, (id, global) => identities.AddBuilding(global), CanEdit, IsRangerBarracks,
+                hasLegacyBuildingIdentity: identities.IsBuilding);
+            placement.Initialize(handle, image);
+            try
+            {
+                recruitment = new NativeRangerRecruitment(Logger, IsRecruitmentBarracks, CanInteract,
+                    (unitId, unitGlobalId, buildingId, buildingGlobalId) =>
+                    {
+                        identities.AddUnit(unitGlobalId, buildingGlobalId);
+#if !RANGER_GUI_QA
+                        aiAddon?.ObserveReservation(unitId, unitGlobalId, buildingId, buildingGlobalId);
+#endif
+                    },
+                    identities.GetOrigin, placement, canObserveUnitState: () => CanInteract() || CanEdit());
+                recruitment.Initialize(handle, image);
+            }
+            catch (Exception error) { Logger.LogError("Native Ranger recruitment unavailable: " + error); recruitment?.Dispose(); recruitment = null; }
+            balance = new RangerUnitBalanceRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), Id + ".balance");
+            if (recruitment != null)
+            {
+#if !RANGER_GUI_QA
+                aiAddon = new RangerAiAddon(Logger, recruitment, IsRanger,
+                    () => CanInteract() && CrusaderDE.MainViewModel.Instance != null && !CrusaderDE.MainViewModel.Instance.IsMapEditorMode,
+                    Path.Combine(Paths.ConfigPath, "CrusaderDETweaker", "CrusaderDETweaker_RangerAI.json"));
+                recruitment.AiPlayerAllowed = aiAddon.IsAllowedPlayer;
+                aiAddon.Initialize();
+#endif
+                meleeRecovery = new RangerMeleeRecoveryRuntime(Logger, recruitment, IsRanger,
+                    () => CanInteract() || CanEdit(), collectDiagnostics: UnityEngine.Application.isBatchMode);
+                try
+                {
+                    combatAudio = new RangerCombatAudioRuntime(Logger, recruitment, IsRanger,
+                        canObserve: () => CanInteract() || CanEdit());
+                    combatAudio.Initialize(handle, image);
+                }
+                catch (Exception error) { Logger.LogError("Ranger combat audio unavailable: " + error); combatAudio?.Dispose(); combatAudio = null; }
+            }
+            try
+            {
+                voices = new RangerAudioRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(),
+                    Path.Combine(Path.GetDirectoryName(Info.Location), "RangerAudio"), headlessSmoke);
+                voices.Initialize(handle, image);
+                if (headlessSmoke && headlessRecruitment) voiceAudit = new HeadlessVoiceAudit(Logger, voices, IsRanger, handle, image);
+            }
+            catch (Exception error) { Logger.LogError("Ranger speech unavailable: " + error); voices?.Dispose(); voices = null; }
+            initialized = true;
+            Logger.LogInfo("Ranger runtime initialized; identity persistence and transition hooks installed.");
+        }
+        private bool CanInteract() => initialized && inMap && !GameNetworkAPI.IsMultiplayerGame();
+        private bool CanEdit() => initialized && CrusaderDE.MainViewModel.Instance != null
+            && CrusaderDE.MainViewModel.Instance.IsMapEditorMode
+            && CrusaderDE.MainViewModel.Instance.MEMode == 1 && GameMap.instance != null
+            && !GameNetworkAPI.IsMultiplayerGame();
+        private bool IsRanger(int id)
+        {
+            if (!initialized || id <= 0) return false;
+            var api = GameUnitManagerAPI.Instance;
+            return api.TryGetUnitById(id, out GameUnit* unit)
+                && unit->r_UnitChimp == eChimps.CHIMP_TYPE_ARCHER
+                && identities.IsUnit((int)unit->r_GlobalId);
+        }
+        private bool IsRangerBarracks(int id)
+        {
+            if (!initialized || id <= 0) return false;
+            var api = GameBuildingManagerAPI.Instance;
+            return api.TryGetBuildingById(id, out GameBuilding* building)
+                && building->r_BuildingType == eStructs.STRUCT_BARRACKS_STONE
+                && identities.IsBuilding((int)building->r_GlobalId);
+        }
+        // Recruitment eligibility is now the ordinary building type. Legacy building tags are
+        // retained solely to keep old prototype maps safe; no separate build card is exposed.
+        private bool IsRecruitmentBarracks(int id)
+        {
+            if (!initialized || id <= 0) return false;
+            return GameBuildingManagerAPI.Instance.TryGetBuildingById(id, out GameBuilding* building)
+                && building != null && building->r_GlobalId != 0
+                && building->r_BuildingType == eStructs.STRUCT_BARRACKS_STONE;
+        }
+        private void RunPlacement(Action nativePlacement)
+        {
+            // The exact placement event handles editor and gameplay creation. The original
+            // native MapAction queues an untagged duplicate, so custom clicks suppress it.
+        }
+        private void RunUnitPlacement(Action nativePlacement)
+        {
+            if (!CanEdit() || !RangerModdedUnitSettings.Enabled) return;
+            unitPlacementDepth++;
+            try { nativePlacement(); }
+            finally { unitPlacementDepth--; }
+        }
+        private void RunRecruitment(Action nativeRecruitment)
+        {
+            int buildingId = RangerHudAdapter.SelectedBuildingId();
+            if (!CanInteract() || !RangerModdedUnitSettings.Enabled || !IsRecruitmentBarracks(buildingId)) return;
+            if (recruitment == null || !recruitment.RequestRecruitment(buildingId))
+                Logger.LogWarning("Ranger recruitment request was unavailable; no resources were spent.");
+        }
+        private void OnTransition(UnitTransitionEventArgs args)
+        {
+            if (args.Phase != EventHookPhase.Pre || !CanInteract()) return;
+            if (!GameUnitManagerAPI.Instance.TryGetUnitById(args.UnitId, out GameUnit* unit)) return;
+            int global = (int)unit->r_GlobalId;
+            if (args.NextUnitType != eChimps.CHIMP_TYPE_ARCHER)
+            {
+                identities.RemoveUnit(global);
+                return;
+            }
+            // NativeRangerRecruitment tags the exact successful reservation after this hook.
+            // A generic Archer transition must never turn an unrelated recruit into a Ranger.
+        }
+        private void Tick()
+        {
+            if (headlessSmoke)
+            {
+                // A one-native-update visual phase can be skipped by a 30 FPS observer.
+                // Raise only the disposable visual audit's render sampling, never simulation speed.
+                int renderRate = visualAudit != null && Director.instance != null
+                    ? Math.Max(60, Math.Min(180, 2 * Director.instance.EngineFrameRate)) : 30;
+                if (UnityEngine.Application.targetFrameRate != renderRate)
+                    UnityEngine.Application.targetFrameRate = renderRate;
+            }
+            if (initialized) hud?.Update();
+            if (initialized) selectedPortrait?.Update();
+            if (initialized && (inMap || CanEdit())) sprites?.Refresh();
+            if (headlessSmoke && headlessRecruitment && initialized)
+            {
+                if (visualAudit != null) { visualAudit.Tick(); return; }
+                if (combatAudit != null) { combatAudit.Tick(); return; }
+                if (recruitmentTest == null)
+                    recruitmentTest = new HeadlessRecruitmentTest(Logger, hud, IsRanger, IsRangerBarracks,
+                        id => recruitment != null && recruitment.RequestRecruitment(id),
+                        (success, details) =>
+                        {
+                            if (success && !headlessNativeControl)
+                            {
+                                // The installed native selection-change API filters an existing
+                                // selection and does not establish the native troop HUD mode. Keep
+                                // this optional portrait audit separate until its batch fixture can
+                                // prove a real selection; never label that unrun check as passed.
+                                const string portraitLimit = "; selected-unit portrait remains manual QA: batch selection fixture unverified";
+                                Logger.LogInfo("RANGER_SELECTED_PORTRAIT_MANUAL_QA: optional audit is not part of this run; " +
+                                    "native troop-selection fixture did not establish the requested PlayState selection.");
+                                StartCombatAndVisualAudits(details + portraitLimit);
+                            }
+                            else FinishRecruitmentTest(success, details);
+                        }, Path.Combine(Path.GetDirectoryName(smokeResult), "maps"), recruitment, headlessNativeControl,
+                        readOrdinaryBarracksId: () => placement.GetOrdinaryBarracksId(1),
+                        readRangerOrigin: identities.GetOrigin, balanceRuntime: balance,
+                        auditVoices: () => { if (voiceAudit == null) throw new InvalidOperationException("Voice audit unavailable."); voiceAudit.Run(); });
+                recruitmentTest.Tick();
+                return;
+            }
+            if (headlessSmoke && headlessEditor && initialized)
+            {
+                if (editorTest == null)
+                    editorTest = new HeadlessEditorTest(Logger, hud, IsRanger, IsRangerBarracks,
+                        FinishEditorTest, Path.Combine(Path.GetDirectoryName(smokeResult), "maps"),
+                        () => placement.GetOrdinaryBarracksId(1), auditSprites: () => sprites.AuditSpriteCoverage(),
+                        createFreshCombatAudit: completion => new HeadlessEditorCombatAudit(Logger, hud, recruitment, combatAudio,
+                            IsRanger, TagBatchFixtureRanger, CanInteract, CanEdit, completion));
+                editorTest.Tick();
+                return;
+            }
+            if (headlessSmoke && initialized && UnityEngine.Time.realtimeSinceStartup - startedAt > 15)
+            {
+                headlessSmoke = false;
+                Logger.LogInfo("RANGER_HEADLESS_SMOKE_PASS: plugin survived initialization; hooks registered; batchmode=" + UnityEngine.Application.isBatchMode);
+                WriteHeadlessResult(
+                    "{\"pass\":true,\"batchMode\":true,\"scope\":\"initialization-only\"}");
+                UnityEngine.Application.Quit();
+            }
+        }
+        private void StartCombatAndVisualAudits(string details)
+        {
+            try
+            {
+                combatAudit = new HeadlessCombatAudioAudit(Logger, recruitment, combatAudio, IsRanger,
+                    (audioSuccess, audioDetails) =>
+                    {
+                        string previous = details + "; " + audioDetails;
+                        if (!audioSuccess) { FinishRecruitmentTest(false, previous); return; }
+                        try
+                        {
+                            visualAudit = new HeadlessVisualMotionAudit(Logger, sprites, IsRanger,
+                                (visualSuccess, visualDetails) => FinishRecruitmentTest(visualSuccess, previous + "; " + visualDetails),
+                                requireSmoothAssets: Array.IndexOf(Environment.GetCommandLineArgs(), "-ranger-death-only") < 0,
+                                rangerUnitId: combatAudit.OriginalRangerId, ordinaryUnitId: combatAudit.OriginalOrdinaryArcherId,
+                                rangerGlobalId: combatAudit.OriginalRangerGlobal, ordinaryGlobalId: combatAudit.OriginalOrdinaryArcherGlobal,
+                                recoveryRuntime: meleeRecovery);
+                            visualAudit.Start();
+                        }
+                        catch (Exception error) { FinishRecruitmentTest(false, previous + "; visual motion setup failed: " + error); }
+                    }, tagFixtureRanger: TagBatchFixtureRanger);
+                combatAudit.Start();
+            }
+            catch (Exception error) { FinishRecruitmentTest(false, details + "; combat audio setup failed: " + error); }
+        }
+        private void WriteHeadlessResult(string json)
+        {
+            if (string.IsNullOrEmpty(smokeResult)) return;
+            // Publish only complete JSON; the external runner polls this file concurrently.
+            string temporary = smokeResult + ".tmp";
+            File.WriteAllText(temporary, json);
+            File.Move(temporary, smokeResult);
+        }
+        private void FinishRecruitmentTest(bool success, string details)
+        {
+            headlessSmoke = false;
+            WriteHeadlessResult(System.Text.Json.JsonSerializer.Serialize(new
+            { pass = success, batchMode = UnityEngine.Application.isBatchMode,
+                scope = headlessNativeControl ? "native-recruitment-control" : "gameplay-recruitment-audio-motion", details }));
+            UnityEngine.Application.Quit();
+        }
+        private void FinishEditorTest(bool success, string details)
+        {
+            headlessSmoke = false;
+            WriteHeadlessResult(System.Text.Json.JsonSerializer.Serialize(new
+            { pass = success, batchMode = UnityEngine.Application.isBatchMode, scope = "editor-integration-combat", details }));
+            UnityEngine.Application.Quit();
+        }
+        private void TagBatchFixtureRanger(int id)
+        {
+            if (!UnityEngine.Application.isBatchMode || id <= 0)
+                throw new InvalidOperationException("Ranger fixture tagging requires a valid batch-created unit.");
+            int global = GameUnitManagerAPI.Instance.GetGlobalId(id);
+            if (global <= 0) throw new InvalidOperationException("Fixture unit has no global identity.");
+            identities.AddUnit(global);
+        }
+        private void OnDestroy()
+        {
+            Logger.LogInfo("Ranger bootstrap component removed; persistent runtime remains active until game exit.");
+        }
+        private void DisposeRuntime()
+        {
+            driver.Tick = null;
+            nativeTrace?.Dispose();
+            combatAudit?.Dispose();
+            visualAudit?.Dispose();
+            voices?.Dispose();
+            combatAudio?.Dispose();
+            meleeRecovery?.Dispose();
+            balance?.Dispose();
+#if !RANGER_GUI_QA
+            aiAddon?.Dispose();
+#endif
+            recruitment?.Dispose();
+            placement?.Dispose();
+            selectedPortrait?.Dispose();
+            hud?.Dispose();
+            sprites?.Dispose();
+            foreach (var subscription in subscriptions) subscription.Dispose();
+            buildingDeletes.Dispose();
+            unitDeletes.Dispose();
+            ModSaveDataAPI.Instance.UnregisterModDataHandler(Id);
+        }
+    }
+    public sealed class RuntimeDriver : UnityEngine.MonoBehaviour
+    {
+        internal Action Tick;
+        private void Update() { Tick?.Invoke(); }
+    }
+}

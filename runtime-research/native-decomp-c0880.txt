@@ -1,0 +1,329 @@
+/* FUNCTION FUN_1800c0880 VA=0x1800C0880 RVA=0xC0880 */
+
+void FUN_1800c0880(longlong param_1,int param_2)
+
+{
+  short sVar1;
+  short sVar2;
+  short sVar3;
+  short sVar4;
+  short sVar5;
+  short sVar6;
+  short sVar7;
+  short sVar8;
+  short sVar9;
+  short sVar10;
+  short sVar11;
+  short sVar12;
+  short sVar13;
+  short sVar14;
+  short sVar15;
+  short sVar16;
+  short sVar17;
+  short sVar18;
+  short sVar19;
+  short sVar20;
+  short sVar21;
+  short sVar22;
+  short sVar23;
+  short sVar24;
+  short sVar25;
+  short sVar26;
+  short sVar27;
+  short sVar28;
+  short sVar29;
+  short sVar30;
+  short sVar31;
+  short sVar32;
+  short sVar33;
+  short sVar34;
+  short sVar35;
+  short sVar36;
+  short sVar37;
+  short sVar38;
+  short sVar39;
+  short sVar40;
+  short sVar41;
+  short sVar42;
+  short sVar43;
+  short sVar44;
+  short sVar45;
+  short sVar46;
+  short sVar47;
+  short sVar48;
+  short sVar49;
+  short sVar50;
+  short *psVar51;
+  int iVar52;
+  int iVar53;
+  int iVar54;
+  short *psVar55;
+  int iVar56;
+  int iVar57;
+  int iVar58;
+  longlong lVar59;
+  int *piVar60;
+  int *local_50;
+  
+  iVar54 = 0;
+  lVar59 = (longlong)param_2 * 0x583c;
+  iVar53 = 0;
+  iVar52 = 0;
+  FUN_180007490(&DAT_1860ad648,0x6c0,0,&DAT_18379b328 + lVar59);
+  *(undefined4 *)(&DAT_18379b9e8 + lVar59) = 0;
+  if (0 < *(int *)(&DAT_18379af2c + lVar59)) {
+    iVar56 = 1;
+    if (1 < *(int *)(param_1 + 0x50)) {
+      psVar51 = (short *)(param_1 + 0x45e);
+      do {
+        iVar58 = iVar53;
+        iVar57 = iVar54;
+        if ((((psVar51[-3] != 0) && (psVar51[-3] != 3)) && (*psVar51 == param_2)) &&
+           (((sVar1 = psVar51[-2], (ushort)(sVar1 - 0x38U) < 3 &&
+             ((&DAT_1864cccde)
+              [(longlong)*(short *)(((longlong)&DAT_1864ccc6c - param_1) + (longlong)psVar51) *
+               0x196] == 9)) &&
+            ((iVar57 = iVar56, sVar1 != 0x38 &&
+             ((iVar58 = iVar56, iVar57 = iVar54, sVar1 != 0x39 && (iVar58 = iVar53, sVar1 == 0x3a)))
+             ))))) {
+          iVar52 = iVar56;
+        }
+        iVar54 = iVar57;
+        iVar53 = iVar58;
+        iVar56 = iVar56 + 1;
+        psVar51 = psVar51 + 0x196;
+      } while (iVar56 < *(int *)(param_1 + 0x50));
+      if (((iVar54 != 0) && (iVar53 != 0)) && (iVar52 != 0)) {
+        psVar55 = (short *)(&DAT_18379b3ea + lVar59);
+        *(undefined4 *)(&DAT_18379b9e8 + lVar59) = 0x48;
+        local_50 = &DAT_1802dd460;
+        psVar51 = (short *)(&DAT_18379b32e + lVar59);
+        piVar60 = &DAT_1802dd4b4;
+        do {
+          iVar58 = piVar60[-1];
+          iVar57 = iVar54;
+          if (((iVar58 != 0) && (iVar57 = iVar53, iVar58 != 1)) && (iVar57 = iVar56, iVar58 == 2)) {
+            iVar57 = iVar52;
+          }
+          lVar59 = (longlong)*local_50;
+          sVar1 = *(short *)((longlong)iVar57 * 0x32c + 0x14a + param_1);
+          sVar2 = *(short *)((longlong)iVar57 * 0x32c + 0x14c + param_1);
+          sVar3 = *(short *)(&DAT_1802dd3a0 + lVar59 * 0x60);
+          sVar4 = *(short *)(&DAT_1802dd3a2 + lVar59 * 0x60);
+          sVar5 = *(short *)(&DAT_1802dd3a4 + lVar59 * 0x60);
+          psVar51[-3] = sVar1 + sVar3;
+          psVar51[-2] = sVar2 + sVar4;
+          psVar51[-1] = sVar1 + sVar5;
+          sVar6 = *(short *)(&DAT_1802dd3a6 + lVar59 * 0x60);
+          *psVar51 = sVar6 + sVar2;
+          sVar7 = *(short *)(&DAT_1802dd3a8 + lVar59 * 0x60);
+          psVar51[1] = sVar1 + sVar7;
+          sVar8 = *(short *)(&DAT_1802dd3aa + lVar59 * 0x60);
+          psVar51[2] = sVar2 + sVar8;
+          sVar9 = *(short *)(&DAT_1802dd3ac + lVar59 * 0x60);
+          psVar51[3] = sVar1 + sVar9;
+          sVar10 = *(short *)(&DAT_1802dd3ae + lVar59 * 0x60);
+          psVar51[4] = sVar2 + sVar10;
+          sVar11 = *(short *)(&DAT_1802dd3b0 + lVar59 * 0x60);
+          psVar51[5] = sVar1 + sVar11;
+          sVar12 = *(short *)(&DAT_1802dd3b2 + lVar59 * 0x60);
+          psVar51[6] = sVar2 + sVar12;
+          sVar13 = *(short *)(&DAT_1802dd3b4 + lVar59 * 0x60);
+          psVar51[7] = sVar1 + sVar13;
+          sVar14 = *(short *)(&DAT_1802dd3b6 + lVar59 * 0x60);
+          psVar51[8] = sVar2 + sVar14;
+          sVar15 = *(short *)(&DAT_1802dd3b8 + lVar59 * 0x60);
+          psVar51[9] = sVar1 + sVar15;
+          sVar16 = *(short *)(&DAT_1802dd3ba + lVar59 * 0x60);
+          psVar51[10] = sVar2 + sVar16;
+          sVar17 = *(short *)(&DAT_1802dd3bc + lVar59 * 0x60);
+          psVar51[0xb] = sVar17 + sVar1;
+          sVar18 = *(short *)(&DAT_1802dd3be + lVar59 * 0x60);
+          psVar51[0xc] = sVar18 + sVar2;
+          sVar19 = *(short *)(&DAT_1802dd3c0 + lVar59 * 0x60);
+          psVar51[0xd] = sVar19 + sVar1;
+          sVar20 = *(short *)(&DAT_1802dd3c2 + lVar59 * 0x60);
+          psVar51[0xe] = sVar2 + *(short *)(&DAT_1802dd3c2 + lVar59 * 0x60);
+          sVar21 = *(short *)(&DAT_1802dd3c4 + lVar59 * 0x60);
+          psVar51[0xf] = sVar1 + *(short *)(&DAT_1802dd3c4 + lVar59 * 0x60);
+          sVar22 = *(short *)(&DAT_1802dd3c6 + lVar59 * 0x60);
+          psVar51[0x10] = sVar2 + *(short *)(&DAT_1802dd3c6 + lVar59 * 0x60);
+          sVar23 = *(short *)(&DAT_1802dd3c8 + lVar59 * 0x60);
+          psVar51[0x11] = sVar1 + sVar23;
+          sVar24 = *(short *)(&DAT_1802dd3ca + lVar59 * 0x60);
+          psVar51[0x12] = sVar2 + sVar24;
+          sVar25 = *(short *)(&DAT_1802dd3cc + lVar59 * 0x60);
+          psVar51[0x13] = sVar1 + sVar25;
+          sVar26 = *(short *)(&DAT_1802dd3ce + lVar59 * 0x60);
+          psVar51[0x14] = sVar2 + sVar26;
+          sVar27 = *(short *)(&DAT_1802dd3d0 + lVar59 * 0x60);
+          psVar51[0x15] = sVar1 + sVar27;
+          sVar28 = *(short *)(&DAT_1802dd3d2 + lVar59 * 0x60);
+          psVar51[0x16] = sVar2 + sVar28;
+          sVar29 = *(short *)(&DAT_1802dd3d4 + lVar59 * 0x60);
+          psVar51[0x17] = sVar1 + sVar29;
+          sVar30 = *(short *)(&DAT_1802dd3d6 + lVar59 * 0x60);
+          psVar51[0x18] = sVar2 + sVar30;
+          sVar31 = *(short *)(&DAT_1802dd3d8 + lVar59 * 0x60);
+          psVar51[0x19] = sVar1 + sVar31;
+          sVar32 = *(short *)(&DAT_1802dd3da + lVar59 * 0x60);
+          psVar51[0x1a] = sVar2 + sVar32;
+          sVar33 = *(short *)(&DAT_1802dd3dc + lVar59 * 0x60);
+          psVar51[0x1b] = sVar1 + sVar33;
+          sVar34 = *(short *)(&DAT_1802dd3de + lVar59 * 0x60);
+          psVar51[0x1c] = sVar2 + sVar34;
+          sVar35 = *(short *)(&DAT_1802dd3e0 + lVar59 * 0x60);
+          psVar51[0x1d] = sVar1 + sVar35;
+          sVar36 = *(short *)(&DAT_1802dd3e2 + lVar59 * 0x60);
+          psVar51[0x1e] = sVar2 + sVar36;
+          sVar37 = *(short *)(&DAT_1802dd3e4 + lVar59 * 0x60);
+          psVar51[0x1f] = sVar1 + sVar37;
+          sVar38 = *(short *)(&DAT_1802dd3e6 + lVar59 * 0x60);
+          psVar51[0x20] = sVar2 + sVar38;
+          sVar39 = *(short *)(&DAT_1802dd3e8 + lVar59 * 0x60);
+          psVar51[0x21] = sVar1 + sVar39;
+          sVar40 = *(short *)(&DAT_1802dd3ea + lVar59 * 0x60);
+          psVar51[0x22] = sVar2 + sVar40;
+          sVar41 = *(short *)(&DAT_1802dd3ec + lVar59 * 0x60);
+          psVar51[0x23] = sVar1 + sVar41;
+          sVar42 = *(short *)(&DAT_1802dd3ee + lVar59 * 0x60);
+          psVar51[0x24] = sVar2 + sVar42;
+          sVar43 = *(short *)(&DAT_1802dd3f0 + lVar59 * 0x60);
+          psVar51[0x25] = sVar1 + sVar43;
+          sVar44 = *(short *)(&DAT_1802dd3f2 + lVar59 * 0x60);
+          psVar51[0x26] = sVar2 + sVar44;
+          sVar45 = *(short *)(&DAT_1802dd3f4 + lVar59 * 0x60);
+          psVar51[0x27] = sVar1 + sVar45;
+          sVar46 = *(short *)(&DAT_1802dd3f6 + lVar59 * 0x60);
+          psVar51[0x28] = sVar2 + sVar46;
+          sVar47 = *(short *)(&DAT_1802dd3f8 + lVar59 * 0x60);
+          psVar51[0x29] = sVar1 + sVar47;
+          sVar48 = *(short *)(&DAT_1802dd3fa + lVar59 * 0x60);
+          psVar51[0x2a] = sVar2 + sVar48;
+          sVar49 = *(short *)(&DAT_1802dd3fc + lVar59 * 0x60);
+          psVar51[0x2b] = sVar1 + sVar49;
+          sVar1 = *(short *)(&DAT_1802dd3fe + lVar59 * 0x60);
+          iVar56 = *piVar60;
+          psVar51[0x2c] = sVar2 + sVar1;
+          iVar58 = iVar54;
+          if (((iVar56 != 0) && (iVar58 = iVar53, iVar56 != 1)) && (iVar58 = iVar57, iVar56 == 2)) {
+            iVar58 = iVar52;
+          }
+          sVar2 = *(short *)((longlong)iVar58 * 0x32c + 0x14a + param_1);
+          sVar50 = *(short *)((longlong)iVar58 * 0x32c + 0x14c + param_1);
+          psVar51[0x2d] = sVar2 + sVar3;
+          psVar51[0x2e] = sVar50 + sVar4;
+          psVar51[0x2f] = sVar2 + sVar5;
+          psVar51[0x30] = sVar6 + sVar50;
+          psVar51[0x31] = sVar7 + sVar2;
+          psVar51[0x32] = sVar8 + sVar50;
+          psVar51[0x33] = sVar9 + sVar2;
+          psVar51[0x34] = sVar10 + sVar50;
+          psVar51[0x35] = sVar11 + sVar2;
+          psVar51[0x36] = sVar12 + sVar50;
+          psVar51[0x37] = sVar13 + sVar2;
+          psVar51[0x38] = sVar14 + sVar50;
+          psVar51[0x39] = sVar15 + sVar2;
+          psVar51[0x3a] = sVar16 + sVar50;
+          psVar51[0x3b] = sVar17 + sVar2;
+          psVar51[0x3c] = sVar18 + sVar50;
+          psVar51[0x3d] = sVar19 + sVar2;
+          psVar51[0x3e] = sVar20 + sVar50;
+          psVar51[0x3f] = sVar21 + sVar2;
+          psVar51[0x40] = sVar22 + sVar50;
+          psVar51[0x41] = sVar23 + sVar2;
+          psVar51[0x42] = sVar24 + sVar50;
+          psVar51[0x43] = sVar25 + sVar2;
+          psVar51[0x44] = sVar26 + sVar50;
+          psVar51[0x45] = sVar27 + sVar2;
+          psVar51[0x46] = sVar28 + sVar50;
+          psVar51[0x47] = sVar29 + sVar2;
+          psVar51[0x48] = sVar30 + sVar50;
+          psVar51[0x49] = sVar31 + sVar2;
+          psVar51[0x4a] = sVar32 + sVar50;
+          psVar51[0x4b] = sVar33 + sVar2;
+          psVar51[0x4c] = sVar34 + sVar50;
+          psVar51[0x4d] = sVar35 + sVar2;
+          psVar51[0x4e] = sVar36 + sVar50;
+          psVar51[0x4f] = sVar37 + sVar2;
+          psVar51[0x50] = sVar38 + sVar50;
+          psVar51[0x51] = sVar39 + sVar2;
+          psVar51[0x52] = sVar40 + sVar50;
+          psVar51[0x53] = sVar41 + sVar2;
+          psVar51[0x54] = sVar42 + sVar50;
+          psVar51[0x55] = sVar43 + sVar2;
+          psVar51[0x56] = sVar44 + sVar50;
+          psVar51[0x57] = sVar45 + sVar2;
+          psVar51[0x58] = sVar46 + sVar50;
+          psVar51[0x59] = sVar47 + sVar2;
+          psVar51[0x5a] = sVar48 + sVar50;
+          psVar51[0x5b] = sVar49 + sVar2;
+          psVar51[0x5c] = sVar1 + sVar50;
+          iVar57 = piVar60[1];
+          iVar56 = iVar54;
+          if (((iVar57 != 0) && (iVar56 = iVar53, iVar57 != 1)) && (iVar56 = iVar58, iVar57 == 2)) {
+            iVar56 = iVar52;
+          }
+          sVar2 = *(short *)((longlong)iVar56 * 0x32c + 0x14a + param_1);
+          sVar50 = *(short *)((longlong)iVar56 * 0x32c + 0x14c + param_1);
+          psVar55[-1] = sVar3 + sVar2;
+          psVar55[2] = sVar6 + sVar50;
+          *psVar55 = sVar4 + sVar50;
+          psVar55[3] = sVar7 + sVar2;
+          psVar55[1] = sVar5 + sVar2;
+          psVar55[4] = sVar8 + sVar50;
+          psVar55[5] = sVar9 + sVar2;
+          psVar55[6] = sVar10 + sVar50;
+          psVar55[7] = sVar11 + sVar2;
+          psVar55[8] = sVar12 + sVar50;
+          psVar55[9] = sVar13 + sVar2;
+          psVar55[10] = sVar14 + sVar50;
+          psVar55[0xb] = sVar15 + sVar2;
+          psVar55[0xc] = sVar16 + sVar50;
+          psVar55[0xd] = sVar17 + sVar2;
+          psVar55[0xe] = sVar18 + sVar50;
+          psVar55[0xf] = sVar19 + sVar2;
+          psVar55[0x10] = sVar50 + sVar20;
+          psVar55[0x11] = sVar2 + sVar21;
+          psVar55[0x12] = sVar50 + sVar22;
+          psVar55[0x13] = sVar23 + sVar2;
+          psVar55[0x14] = sVar24 + sVar50;
+          psVar55[0x15] = sVar25 + sVar2;
+          psVar55[0x16] = sVar26 + sVar50;
+          psVar55[0x17] = sVar27 + sVar2;
+          psVar55[0x18] = sVar28 + sVar50;
+          psVar55[0x19] = sVar29 + sVar2;
+          local_50 = local_50 + 1;
+          psVar55[0x1a] = sVar30 + sVar50;
+          piVar60 = piVar60 + 3;
+          psVar51 = psVar51 + 0x90;
+          psVar55[0x1b] = sVar31 + sVar2;
+          psVar55[0x1c] = sVar32 + sVar50;
+          psVar55[0x1d] = sVar33 + sVar2;
+          psVar55[0x1e] = sVar34 + sVar50;
+          psVar55[0x1f] = sVar35 + sVar2;
+          psVar55[0x20] = sVar36 + sVar50;
+          psVar55[0x21] = sVar37 + sVar2;
+          psVar55[0x22] = sVar38 + sVar50;
+          psVar55[0x23] = sVar39 + sVar2;
+          psVar55[0x24] = sVar40 + sVar50;
+          psVar55[0x25] = sVar41 + sVar2;
+          psVar55[0x26] = sVar42 + sVar50;
+          psVar55[0x27] = sVar43 + sVar2;
+          psVar55[0x28] = sVar44 + sVar50;
+          psVar55[0x29] = sVar45 + sVar2;
+          psVar55[0x2a] = sVar46 + sVar50;
+          psVar55[0x2b] = sVar47 + sVar2;
+          psVar55[0x2c] = sVar48 + sVar50;
+          psVar55[0x2d] = sVar49 + sVar2;
+          psVar55[0x2e] = sVar1 + sVar50;
+          psVar55 = psVar55 + 0x90;
+        } while ((longlong)local_50 < 0x1802dd478);
+      }
+    }
+  }
+  return;
+}
+
+
+

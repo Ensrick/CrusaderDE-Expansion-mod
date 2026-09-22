@@ -1,0 +1,51 @@
+# Asset policy
+
+This mod builds Stronghold Crusader DE units from 3D models in other Firefly Stronghold titles
+(Stronghold Crusader 2, Stronghold 2, Stronghold 3). The rule that governs what may be published:
+
+> **Derived forms travel. Originals stay on the author's machine.**
+
+Firefly has not objected to their own assets being reused across the games they own; the line is
+distributing their **original files**. So this repository carries the transformed, mod-specific
+output, and never the extracted source it was made from.
+
+## What is in this repository
+
+| Tracked | Why it is allowed |
+|---|---|
+| `output/ranger-atlas-balanced/` (`atlas.png`, `atlas_m.png`, `atlas.json`) | The rendered **2.5D sprite** form: Blender renders of a donor model posed to the native Archer frame set, then packed. A new work, not a copy of a donor file, and the mod cannot be rebuilt without it. |
+| `ui-research/Assets/ranger-*.png` | Rendered 2.5D Ranger portraits/icons, plus AI-adjusted GUI variants. Derived, not original. |
+| `ui-research/Assets/barracks-expanded-native.png` | The base game's own Barracks frame, cut and **retiled** to 14 arches. A modification of DE's UI art of the kind every UI mod ships, not the shipped original file. |
+| All `.cs`, `.ps1`, `.py`, docs | The author's own work. |
+
+## What never leaves the machine
+
+| Ignored | Reason |
+|---|---|
+| `source-assets/`, `vendor/`, `.deps/` | Donor game extractions, donor 3D models and textures, importer plugins, vendored decompiler output. These **are** the originals. |
+| `output/ranger-audio/` and every `*.wav` / `*.ogg` / `*.mp3` | The 65 Ranger voice and combat clips are **decoded originals** from the donor game. They are never committed, never released as loose files, and never attached to a release. |
+| `*.gr2`, `*.blend`, `*.fbx`, `*.dds`, `*.tga`, `*.max` | Donor source geometry/texture formats, wherever they land. |
+| Everything else under `output/` | Generated review sheets, previews, headless logs, backups: noise, and much of it contains intermediate donor art. |
+
+## The audio ships with the mod
+
+**The Ranger's 65 voice and combat clips are part of the unit and go out with every build.** A Ranger
+without its voice is not the mod. Nothing here removes them; the policy is only about the *route* and
+the *form* they travel in:
+
+- **Route:** author's machine -> build -> installed plugin. Not through git. `scripts/install.ps1`
+  reads the pack from the local `output/ranger-audio/` and installs it, exactly as it does today.
+  Git simply never becomes a copy of the originals.
+- **Form (for public releases):** compiled into the assembly as embedded resources rather than loose
+  `RangerAudio\*.wav` beside the DLL, so a subscriber cannot copy the clips straight back out.
+  Tracked as `ASSET-01` in `ISSUES.md`. What someone does after reverse-engineering the assembly is
+  on them; handing them the original files is not. The current loose layout is fine for local play
+  and private testing; `ASSET-01` is the gate for a public release, not for using the mod.
+
+## Consequence: a fresh clone cannot complete an install
+
+Because the pack is local-only, a clone builds and passes the audits but cannot finish an install
+until `output/ranger-audio/` is present. That is intentional, and it only affects a clone on another
+machine - the author's working copy has it. The pipeline scripts that produce it from the author's own
+game installs are tracked (`extract_ranger_audio.py` and the `*.py` render/pack chain); their output
+is not.

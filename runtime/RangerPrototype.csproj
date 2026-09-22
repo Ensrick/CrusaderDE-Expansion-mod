@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>RangerPrototype</AssemblyName>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Stronghold Crusader Definitive Edition</GameDir>
+    <ManagedDir>$(GameDir)\Stronghold Crusader Definitive Edition_Data\Managed</ManagedDir>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- The current user-authorized QA scope is the Barracks/editor GUI only. -->
+    <RangerBuildScope Condition="'$(RangerBuildScope)' == ''">GuiOnly</RangerBuildScope>
+    <DefineConstants Condition="'$(RangerBuildScope)' == 'GuiOnly'">$(DefineConstants);RANGER_GUI_QA</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Remove="RangerAiAddon.cs" Condition="'$(RangerBuildScope)' == 'GuiOnly'" />
+    <Compile Include="..\ui-research\RangerHudAdapter.cs" Condition="Exists('..\ui-research\RangerHudAdapter.cs')" />
+    <Compile Include="..\ui-research\EuropeanBarracksCatalog.cs" />
+    <Compile Include="..\ui-research\HeadlessEditorTest.cs" />
+    <Compile Include="..\ui-research\HeadlessRecruitmentTest.cs" />
+    <Compile Include="..\ui-research\RangerBalancePolicy.cs" />
+    <Compile Include="..\runtime-research\PrivateSpriteRuntime.cs" Condition="Exists('..\runtime-research\PrivateSpriteRuntime.cs')" />
+    <Compile Include="..\runtime-research\NativeRangerRecruitment.cs" />
+    <Compile Include="..\runtime-research\NativeRangerPlacement.cs" />
+    <Compile Include="..\runtime-research\RangerSelectedUnitPortrait.cs" />
+    <Compile Include="..\runtime-research\HeadlessNativeUnitTrace.cs" />
+    <Compile Include="..\runtime-research\RangerUnitBalanceRuntime.cs" />
+    <Compile Include="..\runtime-research\RangerMeleeDamageRuntime.cs" />
+    <Compile Include="..\runtime-research\HeadlessSwordsmanDamageAudit.cs" />
+    <Compile Include="..\runtime-research\RangerCombatAudioRuntime.cs" />
+    <Compile Include="..\runtime-research\RangerMeleeRecoveryRuntime.cs" />
+    <Compile Include="..\runtime-research\HeadlessVoiceAudit.cs" />
+    <Compile Include="..\runtime-research\HeadlessCombatAudioAudit.cs" />
+    <Compile Include="..\runtime-research\HeadlessVisualMotionAudit.cs" />
+    <Compile Include="..\runtime-research\HeadlessEditorCombatAudit.cs" />
+    <Reference Include="BepInEx"><HintPath>$(GameDir)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoMod.RuntimeDetour"><HintPath>$(GameDir)\BepInEx\core\MonoMod.RuntimeDetour.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoMod.Utils"><HintPath>$(GameDir)\BepInEx\core\MonoMod.Utils.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SHCDESE"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\SHCDESE.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="R3"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\R3.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Zhuqiaomon"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\Zhuqiaomon.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PolyHook2.NET"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\PolyHook2.NET.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Memory"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\System.Memory.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Text.Json"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\System.Text.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(ManagedDir)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(ManagedDir)\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ScreenCaptureModule"><HintPath>$(ManagedDir)\UnityEngine.ScreenCaptureModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Noesis.NoesisGUI"><HintPath>$(ManagedDir)\Noesis.NoesisGUI.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

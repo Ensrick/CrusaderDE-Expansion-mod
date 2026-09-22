@@ -1,0 +1,74 @@
+/* FUNCTION FUN_180184fd0 VA=0x180184FD0 RVA=0x184FD0 */
+
+void FUN_180184fd0(longlong param_1,int param_2)
+
+{
+  short sVar1;
+  int iVar2;
+  uint uVar3;
+  undefined2 uVar4;
+  ushort uVar5;
+  ulonglong uVar6;
+  
+  param_1 = (longlong)param_2 * 0x490 + param_1;
+  iVar2 = *(int *)(param_1 + 0x72c);
+  uVar3 = (&DAT_1848f71b0)[iVar2];
+  sVar1 = (&DAT_184b6aa50)[iVar2];
+  uVar6 = (ulonglong)sVar1;
+  *(undefined2 *)(param_1 + 0x714) = 0;
+  *(undefined2 *)(param_1 + 0x6dc) = 0;
+  if ((uVar3 & 0x10010d00) == 0) {
+    if (sVar1 != 0) {
+      if ((&DAT_1864cccde)[uVar6 * 0x196] == 0x31) {
+        *(short *)(param_1 + 0x714) = 8 - *(short *)(param_1 + 0x712);
+      }
+      goto LAB_18018514e;
+    }
+    if (*(char *)(param_1 + 0xa5b) == '\0') goto LAB_18018514e;
+    uVar5 = (ushort)(byte)(&DAT_184ddd350)[iVar2];
+    *(undefined1 *)(param_1 + 0xa5b) = 0;
+  }
+  else {
+    if ((uVar3 >> 0xb & 1) != 0) {
+      *(undefined2 *)(param_1 + 0x714) = 0xc;
+      goto LAB_18018514e;
+    }
+    if ((uVar3 >> 8 & 1) != 0) {
+      if (sVar1 != 0) {
+        if (*(char *)(param_1 + 0xa5a) == '\0') {
+          *(undefined2 *)(param_1 + 0x714) = 0x28;
+        }
+        else {
+          *(undefined2 *)(param_1 + 0x714) = 0xffa6;
+          if (*(short *)(param_1 + 0x712) < 0x62) {
+            *(undefined2 *)(param_1 + 0x714) = 0;
+          }
+          *(undefined1 *)(param_1 + 0xa5b) = 1;
+        }
+      }
+      goto LAB_18018514e;
+    }
+    if ((uVar3 >> 10 & 1) != 0) {
+      *(undefined2 *)(param_1 + 0x714) = 2;
+      goto LAB_18018514e;
+    }
+    if ((uVar3 >> 0x1c & 1) == 0) goto LAB_18018514e;
+    if ((*(char *)(param_1 + 0xa5a) == '\0') && (*(short *)(param_1 + 0x6e6) != 0x3a)) {
+      uVar4 = FUN_1800c07c0(&DAT_1864ccbb0,uVar6 & 0xffffffff);
+      *(undefined2 *)(param_1 + 0x714) = uVar4;
+    }
+    uVar4 = FUN_1800c0700(&DAT_1864ccbb0,uVar6 & 0xffffffff);
+    *(undefined2 *)(param_1 + 0x6dc) = uVar4;
+    uVar5 = *(ushort *)(&DAT_1864cccf8 + uVar6 * 0x32c);
+  }
+  *(ushort *)(param_1 + 0x712) = uVar5;
+LAB_18018514e:
+  if (*(short *)(&DAT_1867e8e70 + (longlong)DAT_1809302c4 * 0x490) != 0) {
+    *(short *)(param_1 + 0x714) =
+         *(short *)(param_1 + 0x714) + *(short *)(&DAT_1867e8e70 + (longlong)DAT_1809302c4 * 0x490);
+  }
+  return;
+}
+
+
+

@@ -1,0 +1,61 @@
+00195d10: mov      qword ptr [rsp + 8], rbx
+00195d15: mov      qword ptr [rsp + 0x10], rsi
+00195d1a: push     rdi
+00195d1b: sub      rsp, 0x20
+00195d1f: mov      eax, 2
+00195d24: movsxd   rdi, edx
+00195d27: xor      esi, esi
+00195d29: mov      r9, rcx
+00195d2c: imul     rbx, rdi, 0x490
+00195d33: add      rbx, rcx
+00195d36: movzx    ecx, word ptr [rbx + 0x922]
+00195d3d: mov      word ptr [rbx + 0x6e4], ax
+00195d44: movzx    eax, word ptr [rbx + 0x924]
+00195d4b: mov      word ptr [rbx + 0x918], ax
+00195d52: mov      eax, 1
+00195d57: mov      word ptr [rbx + 0x708], ax
+00195d5e: movzx    eax, word ptr [rbx + 0x6e6]
+00195d65: mov      word ptr [rbx + 0x926], ax
+00195d6c: mov      eax, 0xffffffff
+00195d71: mov      word ptr [rbx + 0x9d8], ax
+00195d78: mov      word ptr [rbx + 0x916], si
+00195d7f: mov      word ptr [rbx + 0xa62], si
+00195d86: cmp      dword ptr [rip + 0x83dee04], esi
+00195d8c: jne      0x195dcc
+00195d8e: cmp      cx, 0x16
+00195d92: jge      0x195d9c
+00195d94: mov      dword ptr [rbx + 0x668], esi
+00195d9a: jmp      0x195dbe
+00195d9c: lea      eax, [rcx - 0x1f]
+00195d9f: cmp      ax, 0x26
+00195da3: ja       0x195dad
+00195da5: mov      dword ptr [rbx + 0x668], esi
+00195dab: jmp      0x195dbe
+00195dad: movsx    eax, word ptr [rbx + 0x6ee]
+00195db4: mov      dword ptr [rbx + 0x668], eax
+00195dba: test     eax, eax
+00195dbc: jne      0x195dd9
+00195dbe: movsx    eax, word ptr [rbx + 0x6ee]
+00195dc5: cmp      eax, 1
+00195dc8: jle      0x195dd9
+00195dca: jmp      0x195dd3
+00195dcc: movsx    eax, word ptr [rbx + 0x6ee]
+00195dd3: mov      dword ptr [rbx + 0x668], eax
+00195dd9: cmp      cx, 0x55
+00195ddd: movsx    r8d, cx
+00195de1: mov      eax, 0x9c40
+00195de6: mov      edx, edi
+00195de8: cmovne   ax, si
+00195dec: mov      rcx, r9
+00195def: mov      word ptr [rbx + 0xab6], ax
+00195df6: call     0x19a240
+00195dfb: mov      word ptr [rbx + 0x74c], si
+00195e02: mov      eax, edi
+00195e04: mov      word ptr [rbx + 0x8e6], si
+00195e0b: mov      word ptr [rbx + 0x938], si
+00195e12: mov      word ptr [rbx + 0x9b0], si
+00195e19: mov      rbx, qword ptr [rsp + 0x30]
+00195e1e: mov      rsi, qword ptr [rsp + 0x38]
+00195e23: add      rsp, 0x20
+00195e27: pop      rdi
+00195e28: ret      

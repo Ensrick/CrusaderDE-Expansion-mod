@@ -1,0 +1,14 @@
+/* FUNCTION FUN_180186c20 VA=0x180186C20 RVA=0x186C20 */
+
+void FUN_180186c20(longlong param_1,int param_2)
+
+{
+  if (*(short *)((longlong)param_2 * 0x490 + 0x68c + param_1) != 0) {
+    *(undefined2 *)((longlong)param_2 * 0x490 + 0x68c + param_1) = 0;
+    *(int *)(param_1 + 0x20) = *(int *)(param_1 + 0x20) + -1;
+  }
+  return;
+}
+
+
+

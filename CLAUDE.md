@@ -1,0 +1,105 @@
+# CrusaderDE-Expansion-mod - operating manual
+
+Stronghold Crusader DE (SHCDE) mod that ports 3D unit models from Stronghold Crusader 2 / Stronghold 2 /
+Stronghold 3 into 2.5D sprite units on top of SHCDE-SE + BepInEx. First unit: the SC2 **Ranger**.
+Plugin GUID/folder is still `RangerPrototype` (rename is a migration, tracked as PROC-01).
+
+Read in this order, nothing else is required to start: this file -> `ISSUES.md` (the tracker) ->
+`installed.json` (what is in the game right now) -> `CHANGELOG.md`. Then the issue you are on.
+
+## Where things are
+
+| Path | Role |
+|---|---|
+| `runtime/` | The plugin. `Plugin.cs` entry, `PluginInfo.cs` = single version source, `info.json` (stamped by the installer), `RangerPrototype.csproj` (compiles files from `ui-research/` and `runtime-research/` by explicit include). |
+| `ui-research/*.cs`, `runtime-research/*.cs` | Live plugin sources despite the folder names: HUD adapter, Barracks catalog, recruitment, placement, selected-unit portrait, balance, melee, audio, headless test stages. |
+| `ui-research/Assets/*.png` | GUI art that gets installed (Barracks frame, Ranger icons). Every PNG here is installed. |
+| `output/ranger-atlas-balanced/`, `output/ranger-audio/` | The two APPROVED asset packs (world sprite atlas, 65 voice/combat clips). Tracked in git as the only exceptions under `output/`. Do not regenerate or edit in place; a new bake goes to a new folder and is switched by installer parameter after user approval. |
+| `scripts/install.ps1` | The ONLY install path (build + audit + backup + verify + manifest + rollback). The older `install-*.ps1` / `build-install.ps1` are kept for history, do not run them. |
+| `scripts/test-headless.ps1` | The only way to run the game from a session: batch mode, hidden, refuses an existing game, stops only its own PID. |
+| `installed.json` (root, tracked) | Manifest of the last install: version, per-file SHA256, backup dir, change line. Source of truth for "what does the user have". |
+| `output/backups/<ver>-<stamp>/` | Installer backups (`backup.json` inside). Roll back with `scripts/install.ps1 -Rollback <dir>`. |
+| `output/headless-tests/<stamp>-*.{json,log}` | Headless run evidence. Cite the stamp when claiming a stage passed. |
+| `*.py` at root, `scripts/*.py` | Blender / PIL asset pipeline (render, pack atlas, review sheets). Only relevant for ART-* and UNIT-* work. |
+| `source-assets/`, `vendor/`, `.deps/` | Local game extractions, donor models, importer plugins, tools. Ignored by git; never commit. |
+
+Docs: `ISSUES.md` is the tracker (stable IDs, status column is the truth). `CHANGELOG.md` per version.
+`RANGER_STATS.md` current balance. `EXPANSION_ROADMAP.md` roster + design decisions. `QA_PLAN.md` the
+user's check list for the installed build. `CLAUDE_HANDOFF.md` the installed-build narrative.
+Everything else at root (`WORK_LOG_*`, `WORK_TRACKER`, `MORNING_REVIEW`, `FOLLOWUP_REVIEW`, `*_NOTES`,
+`*_RESEARCH`, `RUNTIME_FINDINGS`, `ASSET_PROGRESS`, `README`) is historical research: read when an issue
+points at it, never treat its "current state" lines as current.
+
+## The loop: one issue per build, one build per user QA
+
+The user works through `ISSUES.md` one ID at a time and does all visible testing. A session's job is:
+
+1. **Pick the ID** the user named. Read its row and the code it points at. Do not batch a second ID
+   into the same build unless the user says so.
+2. **Change the code / asset.** Keep the diff scoped to that ID. Approved atlas, audio and any art the
+   user has signed off stay byte-identical unless the ID is about them.
+3. **Bump** `runtime/PluginInfo.cs` `Version` (patch for fixes, minor for a new unit/feature) and add the
+   `CHANGELOG.md` entry naming the ID. Same commit as the code. No exceptions, even for a one-line fix.
+4. **Install:** `.\scripts\install.ps1 -Change "<ID>: <one line>"`. It fails on warnings, on a stale
+   attribute version, on a non-bump, on AI/settings code leaking into a GuiOnly build, and on any hash
+   mismatch. Do not work around a failure with `-AllowWarnings` / `-AllowSameVersion` without saying so
+   in the reply.
+5. **Headless gate:** `.\scripts\test-headless.ps1 -Recruitment` for GUI/runtime work, `-Editor` for
+   editor work. Cite the result stamp. The trailing **visual-motion audit always fails in batch mode**
+   (`renders=0, bound=False`, no renderer without a display): that is a known false negative, not a
+   regression, and not a reason to launch a visible game. Every earlier stage must PASS.
+6. **Update the tracker:** ISSUES.md row -> `Installed <version>; QA pending` with the stamp;
+   `QA_PLAN.md` gets the one thing the user should look at. Keep `CLAUDE_HANDOFF.md` to a short
+   installed-state paragraph.
+7. **Commit** on `main`: `<version>: <ID> <one line>`. Local repo only unless the user asks for a remote.
+8. **Stop and hand off.** Reply with: version installed, what changed, the one thing to check, the
+   headless stamp. Then wait for the user's verdict.
+9. **Record the verdict** in ISSUES.md (`Verified <version>` or `Reopened: <user's words>`). Nothing is
+   "fixed" until the user says so in game; build success and headless PASS are not proof.
+
+Rollback when the user reports a broken build: `.\scripts\install.ps1 -Rollback output\backups\<dir>`
+(game closed), then note it in ISSUES.md and CHANGELOG.md.
+
+## Hard constraints (user rules, do not negotiate)
+
+- **No desktop control.** No OS UI automation, focus changes, keyboard/mouse input, screenshots of the
+  user's desktop, audible playback, or visible app/game launches. Only `scripts/test-headless.ps1` may
+  start the game, and only when none is running. Never attach to, minimise, or stop the user's game.
+  Do not use the Tweaker repo's `launch_game.ps1` (it opens a normal window).
+- **Blender only hidden:** `--background`, two threads, BelowNormal priority. Machine usability beats
+  throughput.
+- **Never recursive-delete** anything. Rename to `.bak.v<old>` or leave it; the installer never deletes.
+- **Singleplayer only** until NET-01 proves replication. Keep the singleplayer gate in every new path.
+- **SE 1.44 is pinned.** APIShared 0.3.7 needs SE 2.3+; do not upgrade SE or adopt APIShared silently.
+- **All original units and buildings stay available.** Ranger identity is by global unit ID; never
+  infer identity from proximity, native type ID, or "the next Archer spawned".
+- **Don't invent internals.** RVAs, Noesis element names, native enum values and event phases come
+  from the decompiled source (`vendor/runtime-research/SHCDESE-2.8.0`, ILSpy output under
+  `ui-research/`, Ghidra) or are labelled [unverified].
+- **Camera/light and native animation mapping stay labelled provisional** until verified in game.
+- Overnight automation is paused; do not resume it.
+
+## Build scope and the inactive work
+
+`RangerPrototype.csproj` defaults to `RangerBuildScope=GuiOnly`, which defines `RANGER_GUI_QA` and
+excludes `RangerAiAddon.cs`. Two pieces of work are staged and deliberately inert until their ISSUES.md
+row is picked up: the AI-lord recruitment addon (MVP-04, `runtime/RangerAiAddon.cs`) and the Tweaker
+modded-unit settings bridge (MVP-05, `runtime/RangerModdedUnitSettings.cs` + the untracked
+`Config/ModdedUnits/` in `repos/crusader-de-tweaker`). The installer's IL audit enforces that neither
+ships in a GuiOnly build; when one is activated, change `-Scope` deliberately and update the audit.
+
+## Evidence standard
+
+Claims in replies and docs name their artefact: an `installed.json` hash, a headless result stamp, a
+`LogOutput.log` line, a git commit. A screenshot the user describes is their evidence, not ours.
+Numbers in `RANGER_STATS.md` cite the log line or code path they came from.
+
+## Which model for what
+
+- Opus 5 is the working model for the GUI/QA loop, asset re-sizing, Noesis binding fixes, balance
+  tweaks, AI-lord profile wiring and Tweaker config plumbing: the machinery exists, the harness catches
+  regressions.
+- Escalate to Fable for new native reverse engineering: fresh hooks/RVAs, a new unit that is not an
+  Archer-carrier (UNIT-04 mount/dismount, UNIT-06 mounted archer), new buildings (BUILD-01/02), AI
+  lords with new AIC/AIV logic (AI-01), siege engines (SIEGE-01) and replication (NET-01). Say so in
+  the reply when an issue crosses that line instead of guessing at internals.

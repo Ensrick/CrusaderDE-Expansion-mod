@@ -1,0 +1,32 @@
+/* FUNCTION FUN_18019b1b0 VA=0x18019B1B0 RVA=0x19B1B0 */
+
+void FUN_18019b1b0(longlong param_1,int param_2)
+
+{
+  short sVar1;
+  longlong lVar2;
+  short sVar3;
+  int iVar4;
+  longlong lVar5;
+  
+  lVar2 = (longlong)param_2;
+  lVar5 = lVar2 * 0x490;
+  sVar1 = (&DAT_183aae2a4)[(int)(&DAT_1867e8b2c)[lVar2 * 0x124]];
+  iVar4 = (&DAT_1867e8b2c)[lVar2 * 0x124] - (&DAT_18402ff2c)[(longlong)sVar1 * 3];
+  if ((sVar1 == (&DAT_1867e8b1e)[lVar2 * 0x248]) &&
+     (iVar4 == (short)(&DAT_1867e8b1c)[lVar2 * 0x248])) {
+    return;
+  }
+  sVar3 = (short)iVar4;
+  *(short *)(lVar5 + 0x738 + param_1) = sVar3;
+  *(short *)(lVar5 + 0x71c + param_1) = sVar3;
+  *(short *)(lVar5 + 0x70e + param_1) = sVar3 * 8 + 4;
+  *(short *)(lVar5 + 0x73a + param_1) = sVar1;
+  *(short *)(lVar5 + 0x710 + param_1) = sVar1 * 8 + 4;
+  *(short *)(lVar5 + 0x71e + param_1) = sVar1;
+  FUN_18018be50(param_1);
+  return;
+}
+
+
+

@@ -1,0 +1,36 @@
+/* FUNCTION FUN_1800bacc0 VA=0x1800BACC0 RVA=0xBACC0 */
+
+void FUN_1800bacc0(longlong param_1,int param_2,short param_3)
+
+{
+  short sVar1;
+  int iVar2;
+  int iVar3;
+  
+  param_1 = (longlong)param_2 * 0x32c + param_1;
+  sVar1 = *(short *)(param_1 + 0x12e);
+  if (*(short *)(param_1 + 0x15e) == 0xf) {
+    if ((sVar1 == 0x32) || (iVar3 = 4, sVar1 == 0x55)) {
+      iVar3 = 2;
+    }
+    if (sVar1 == 4) {
+      iVar3 = 4;
+    }
+  }
+  else {
+    iVar3 = *(short *)(param_1 + 0x15e) + 4;
+  }
+  iVar2 = iVar3 + -8;
+  if (iVar3 < 8) {
+    iVar2 = iVar3;
+  }
+  *(short *)(param_1 + 0x158) =
+       (short)(iVar2 / 2) * ((short)*(undefined4 *)(param_1 + 0x154) + param_3 * 2);
+  if (sVar1 == 4) {
+    *(undefined2 *)(param_1 + 0x158) = 9;
+  }
+  return;
+}
+
+
+

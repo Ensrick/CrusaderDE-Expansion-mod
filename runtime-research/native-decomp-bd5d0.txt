@@ -1,0 +1,38 @@
+/* FUNCTION FUN_1800bd5d0 VA=0x1800BD5D0 RVA=0xBD5D0 */
+
+undefined8 FUN_1800bd5d0(longlong param_1,int param_2)
+
+{
+  short sVar1;
+  int iVar2;
+  longlong lVar3;
+  
+  if (*(int *)(&DAT_18379afa4 + (longlong)param_2 * 0x583c) < 1) {
+    return 0;
+  }
+  lVar3 = (longlong)*(int *)(&DAT_18379afa4 + (longlong)param_2 * 0x583c) * 0x32c;
+  sVar1 = *(short *)(&DAT_1864ccc9e + lVar3);
+  iVar2 = (int)*(short *)(&DAT_1864cccfa + lVar3);
+  if (sVar1 == 4) {
+    *(int *)(param_1 + 0x31b7d0) = iVar2 + 3;
+    *(int *)(param_1 + 0x31b7d4) = *(short *)(&DAT_1864cccfc + lVar3) + 5;
+    return 1;
+  }
+  if (sVar1 == 2) {
+    iVar2 = iVar2 + 1;
+  }
+  else {
+    if (sVar1 != 6) {
+      *(int *)(param_1 + 0x31b7d0) = iVar2 + 3;
+      *(int *)(param_1 + 0x31b7d4) = *(short *)(&DAT_1864cccfc + lVar3) + 1;
+      return 1;
+    }
+    iVar2 = iVar2 + 5;
+  }
+  *(int *)(param_1 + 0x31b7d0) = iVar2;
+  *(int *)(param_1 + 0x31b7d4) = *(short *)(&DAT_1864cccfc + lVar3) + 3;
+  return 1;
+}
+
+
+

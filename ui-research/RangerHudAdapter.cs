@@ -1,0 +1,861 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using BepInEx.Logging;
+using CrusaderDE;
+using MonoMod.RuntimeDetour;
+using Noesis;
+using SHCDESE.API;
+using SHCDESE.Interop;
+using SHCDESE.Interop.Enums;
+using Path = System.IO.Path;
+
+namespace RangerPrototype
+{
+    /// <summary>
+    /// Adds an expanded European Barracks roster and an editor-only Ranger placement catalog.
+    /// The original seven-unit panel remains reachable through Standard, with its rally controls intact.
+    /// Call Update from the Unity thread. Command callbacks receive the ordinary native action
+    /// as a fallback; the runtime may replace it with its audited per-instance native route.
+    /// </summary>
+    public sealed class RangerHudAdapter : IDisposable
+    {
+        private const int BarracksMapper = (int)global::Enums.eMappers.MAPPER_BARRACKS_STONE;
+        private const int RangerMapper = (int)global::Enums.eMappers.MAPPER_PEOPLE_ARCHERS;
+        private readonly ManualLogSource _log;
+        private readonly Func<int, bool> _isRangerBarracks;
+        private readonly Action<Action> _runRangerRecruitment;
+        private readonly Action<Action> _runRangerPlacement;
+        private readonly Func<bool> _canInteract;
+        private readonly Action<Action> _runRangerUnitPlacement;
+        private readonly Func<bool> _canEdit;
+        private readonly Func<int, bool> _canRecruitRanger;
+        private readonly string _rangerIconPath;
+        private readonly string _rangerRecruitmentIconPath;
+        private readonly object _engineLock;
+        private Hook _startHook, _placeHook;
+        private StartMapper _startOriginal;
+        private PlaceMapper _placeOriginal;
+        private HUD_Main _main;
+        private HUD_Buildings _buildings;
+        private Grid _mainRoot, _buildingRoot, _customPanel;
+        private Button _customToggle, _unitButton;
+        private StackPanel _editorCatalog;
+        private EuropeanBarracksView _roster;
+        private bool _showedRangerPanel, _disposed, _editorExpanded = true, _expandedRecruitment = true;
+        private string _detailEntryKey = EuropeanBarracksCatalog.RangerKey, _nativeHoveredKey, _hoveredEntryKey;
+        private int _armingMapper, _armedMapper;
+        private ImageSource _rangerIcon, _rangerRecruitmentIcon, _rangerBarracksIcon, _rangerBarracksHoverIcon, _nativeExpandedBackground;
+        private readonly Dictionary<UIElement, NativeChildPresentation> _nativeBarracksChildren = new Dictionary<UIElement, NativeChildPresentation>();
+        private readonly Dictionary<string, BarracksEntryPrice> _entryPrices = new Dictionary<string, BarracksEntryPrice>();
+        private sealed class NativeChildPresentation
+        {
+            internal float Opacity;
+            internal bool IsHitTestVisible;
+            internal NativeChildKind Kind;
+            internal ImageSource OriginalFrameSource;
+            internal bool OwnedByRoster => Kind == NativeChildKind.RecruitHitbox ||
+                Kind == NativeChildKind.Portrait || Kind == NativeChildKind.Rally;
+        }
+        private enum NativeChildKind { Untouched, Frame, RecruitHitbox, Portrait, Rally }
+
+        /// <summary>Invoked before the native placement call with mapper, tile X/Y, and player.
+        /// The runtime can correlate a deferred spawn to this exact request instead of tagging
+        /// an arbitrary subsequent barracks. Calls caused by preview are excluded.</summary>
+        public event Action<int, int, int, int> PlacementRequested;
+        public event Action<int, int, int, int> UnitPlacementRequested;
+        /// <summary>Reports a dispatched UI command, not proof of a completed purchase.</summary>
+        public event Action<string, int> RecruitmentEntryDispatched;
+
+        private delegate int StartMapper(int item);
+        private delegate void PlaceMapper(int item, int x, int y, int size, int player,
+            bool inGameNotEditor, bool constructingOnly, int mouseState);
+
+        public RangerHudAdapter(ManualLogSource log, Func<int, bool> isRangerBarracks,
+            Action<Action> runRangerRecruitment, Action<Action> runRangerPlacement,
+            Func<bool> canInteract = null, Action<Action> runRangerUnitPlacement = null,
+            Func<bool> canEdit = null, string rangerIconPath = null, Func<int, bool> canRecruitRanger = null,
+            string rangerRecruitmentIconPath = null)
+        {
+            _log = log ?? throw new ArgumentNullException(nameof(log));
+            _isRangerBarracks = isRangerBarracks ?? throw new ArgumentNullException(nameof(isRangerBarracks));
+            _runRangerRecruitment = runRangerRecruitment ?? throw new ArgumentNullException(nameof(runRangerRecruitment));
+            _runRangerPlacement = runRangerPlacement ?? throw new ArgumentNullException(nameof(runRangerPlacement));
+            _canInteract = canInteract ?? (() => true);
+            _runRangerUnitPlacement = runRangerUnitPlacement;
+            _canEdit = canEdit ?? (() => false);
+            _canRecruitRanger = canRecruitRanger;
+            _rangerIconPath = rangerIconPath ?? Path.Combine(Path.GetDirectoryName(
+                typeof(RangerHudAdapter).Assembly.Location), "Assets", "ranger-icon.png");
+            _rangerRecruitmentIconPath = rangerRecruitmentIconPath;
+            _engineLock = typeof(global::EngineInterface).GetField("threadLock", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null)
+                ?? throw new MissingFieldException("EngineInterface.threadLock");
+        }
+
+        public void Initialize()
+        {
+            if (_disposed) throw new ObjectDisposedException(nameof(RangerHudAdapter));
+            if (_startHook != null) return;
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Static;
+            _startHook = new Hook(typeof(global::EngineInterface).GetMethod("StartMapperItem", flags),
+                (StartMapper)StartMapperDetour);
+            _startOriginal = _startHook.GenerateTrampoline<StartMapper>();
+            _placeHook = new Hook(typeof(global::EngineInterface).GetMethod("PlaceMapperItem", flags),
+                (PlaceMapper)PlaceMapperDetour);
+            _placeOriginal = _placeHook.GenerateTrampoline<PlaceMapper>();
+            _log.LogInfo("Ranger HUD: 14-slot single-row European Barracks roster, native Standard fallback and editor Ranger placement installed.");
+        }
+
+        private int StartMapperDetour(int item)
+        {
+            // Every ordinary build selection (including an ordinary stone barracks) cancels
+            // the custom placement session. MainControls.StopAllPlacement calls this with 0.
+            _armedMapper = 0;
+            int result = _startOriginal(item);
+            if (_armingMapper == item && result >= 0) _armedMapper = item;
+            return result;
+        }
+
+        private void PlaceMapperDetour(int item, int x, int y, int size, int player,
+            bool inGameNotEditor, bool constructingOnly, int mouseState)
+        {
+            Action original = () => _placeOriginal(item, x, y, size, player,
+                inGameNotEditor, constructingOnly, mouseState);
+            // Mouse state 0 is preview; state 1 is the building click in EditorDirector.
+            // Restrict the runtime identity scope to an actual native in-game placement call.
+            if (_armedMapper == BarracksMapper && item == BarracksMapper && !constructingOnly &&
+                mouseState == 1 && (inGameNotEditor ? _canInteract() : _canEdit()))
+            {
+                PlacementRequested?.Invoke(item, x, y, player);
+                _runRangerPlacement(original);
+            }
+            else if (_armedMapper == RangerMapper && item == RangerMapper && !inGameNotEditor &&
+                !constructingOnly && mouseState == 3 && EditorUnitsTabActive && _canEdit() && _runRangerUnitPlacement != null)
+            {
+                // EditorDirector invokes this once per placed unit, including its Shift/Ctrl/Alt
+                // loops, so the scope covers precisely the native spawn for each requested Ranger.
+                UnitPlacementRequested?.Invoke(item, x, y, player);
+                _runRangerUnitPlacement(original);
+            }
+            else
+                original();
+        }
+
+        public void Update()
+        {
+            if (_disposed) return;
+            MainViewModel vm = MainViewModel.Instance;
+            if (vm == null) return;
+            if (_armedMapper != 0)
+            {
+                int action = _armedMapper == RangerMapper ? 7 : 5;
+                bool allowed = vm.IsMapEditorMode ? _canEdit() : _canInteract();
+                if (_armedMapper == RangerMapper) allowed &= EditorUnitsTabActive;
+                if (_armedMapper == RangerMapper && !EditorUnitsTabActive && MainControls.instance != null &&
+                    MainControls.instance.CurrentAction == 7 && MainControls.instance.CurrentSubAction == RangerMapper)
+                {
+                    // Preserve the accepted editor QA behavior: cancel this exact custom session,
+                    // not an ordinary Archer tool, before another tab can commit its native mapper.
+                    _armedMapper = 0;
+                    MainControls.instance.StopAllPlacement();
+                }
+                else if (MainControls.instance == null || MainControls.instance.CurrentAction != action ||
+                    MainControls.instance.CurrentSubAction != _armedMapper || !allowed) _armedMapper = 0;
+            }
+
+            if (vm.HUDmain != null && !ReferenceEquals(vm.HUDmain, _main)) AttachMain(vm.HUDmain);
+            if (vm.HUDBuildingPanel != null && !ReferenceEquals(vm.HUDBuildingPanel, _buildings))
+                AttachBuildings(vm.HUDBuildingPanel);
+
+            if (_customToggle != null)
+            {
+                bool editor = vm.IsMapEditorMode;
+                bool visible = vm.Show_HUD_Main && EditorUnitsTabActive && _canEdit();
+                _customToggle.Visibility = visible ? Visibility.Visible : Visibility.Hidden;
+                _customToggle.Content = (_editorExpanded ? "- " : "+ ") + "Custom";
+                _customPanel.Visibility = visible && _editorExpanded ? Visibility.Visible : Visibility.Hidden;
+                _unitButton.Visibility = editor ? Visibility.Visible : Visibility.Collapsed;
+                _unitButton.IsEnabled = EditorUnitsTabActive && _canEdit() && _runRangerUnitPlacement != null;
+            }
+
+            if (_roster == null) return;
+            int selected = SelectedBuildingId();
+            bool show = CanShowRecruitment(selected);
+            _roster.Show(show, _expandedRecruitment);
+            if (show)
+            {
+                // The expanded controls are children of this native panel, so never hide it.
+                // Preserve the native visibility bindings and enabled-state machinery beneath them.
+                _buildings.RefBarracksPanel.Visibility = Visibility.Visible;
+                SetNativeBarracksPresentation(_expandedRecruitment);
+                RefreshRosterOrder();
+                foreach (BarracksRosterEntry entry in EuropeanBarracksCatalog.Entries)
+                    _roster.SetCardState(entry.Key, IsEntryAvailable(entry, selected), EntryImage(entry));
+                RefreshRecruitmentDetails(selected);
+            }
+            else if (_showedRangerPanel)
+            {
+                ClearNativeHover();
+                SetNativeBarracksPresentation(false);
+                if (vm.Show_HUD_Building && GameData.Instance.app_sub_mode == 1)
+                    _buildings.RefBarracksPanel.Visibility = Visibility.Visible;
+            }
+            _showedRangerPanel = show;
+        }
+
+        private unsafe bool CanShowRecruitment(int selected)
+        {
+            MainViewModel vm = MainViewModel.Instance;
+            if (_disposed || vm == null || vm.IsMapEditorMode || !_canInteract() || !vm.Show_HUD_Building ||
+                GameData.Instance == null || GameData.Instance.app_sub_mode != 1 || selected <= 0 ||
+                !_isRangerBarracks(selected)) return false;
+            return GameBuildingManagerAPI.Instance.TryGetBuildingById(selected, out GameBuilding* building) &&
+                building != null && building->r_GlobalId != 0 && building->r_AliveState == AliveState.IsAlive &&
+                building->r_BuildingType == eStructs.STRUCT_BARRACKS_STONE &&
+                building->r_PlayerIdOwner == GamePlayerManagerAPI.Instance.GetLocalPlayerId();
+        }
+
+        private static string GetRecruitmentCostText()
+        {
+            return FormatRecruitmentCosts(RangerBalancePolicy.GoldCost, RangerBalancePolicy.RecruitmentGoods);
+        }
+
+        private static string FormatRecruitmentCosts(int gold, UnitGoodCosts costs)
+        {
+            var counts = new Dictionary<eGoods32, int>();
+            var order = new List<eGoods32>();
+            foreach (eGoods32 good in new[] { costs.cost1, costs.cost2, costs.cost3, costs.cost4 })
+            {
+                if (good == eGoods32.STORED_NULL) continue;
+                if (counts.TryGetValue(good, out int count)) counts[good] = count + 1;
+                else { counts.Add(good, 1); order.Add(good); }
+            }
+            var requirements = new List<string>
+            {
+                gold + " gold"
+            };
+            foreach (eGoods32 good in order)
+                requirements.Add(counts[good] + " " + GoodLabel(good, counts[good]));
+            requirements.Add("1 peasant");
+            return string.Join(" + ", requirements);
+        }
+
+        private static string GoodLabel(eGoods32 good, int count)
+        {
+            switch (good)
+            {
+                case eGoods32._SE_REQUIRE_HORSE: return count == 1 ? "horse from a stable" : "horses from stables";
+                case eGoods32.STORED_WOOD_LOGS: return count == 1 ? "wood log" : "wood logs";
+                case eGoods32.STORED_WOOD_PLANKS: return count == 1 ? "wood plank" : "wood planks";
+                case eGoods32.STORED_RAW_HOPS: return "hops";
+                case eGoods32.STORED_STONE_BLOCKS: return count == 1 ? "stone block" : "stone blocks";
+                case eGoods32.STORED_COW_HIDES: return count == 1 ? "cow hide" : "cow hides";
+                case eGoods32.STORED_IRON_INGOTS: return count == 1 ? "iron ingot" : "iron ingots";
+                case eGoods32.STORED_PITCH_RAW: return "raw pitch";
+                case eGoods32.STORED_PITCH_REFINED: return "pitch";
+                case eGoods32.STORED_RAW_WHEAT: return "wheat";
+                case eGoods32.STORED_FOOD_BREAD: return "bread";
+                case eGoods32.STORED_FOOD_CHEESE: return "cheese";
+                case eGoods32.STORED_FOOD_MEAT: return "meat";
+                case eGoods32.STORED_FOOD_FRUIT: return "fruit";
+                case eGoods32.STORED_FOOD_ALE: return "ale";
+                case eGoods32.STORED_GOLD: return "gold";
+                case eGoods32.STORED_FLOUR: return "flour";
+                case eGoods32.STORED_BOWS: return count == 1 ? "bow" : "bows";
+                case eGoods32.STORED_CROSSBOWS: return count == 1 ? "crossbow" : "crossbows";
+                case eGoods32.STORED_SPEARS: return count == 1 ? "spear" : "spears";
+                case eGoods32.STORED_PIKES: return count == 1 ? "pike" : "pikes";
+                case eGoods32.STORED_MACES: return count == 1 ? "mace" : "maces";
+                case eGoods32.STORED_SWORDS: return count == 1 ? "sword" : "swords";
+                case eGoods32.STORED_LEATHER_ARMOUR: return count == 1 ? "set of leather armour" : "sets of leather armour";
+                case eGoods32.STORED_METAL_ARMOUR: return count == 1 ? "set of metal armour" : "sets of metal armour";
+                default: return count == 1 ? "unrecognized requirement" : "unrecognized requirements";
+            }
+        }
+
+        private void AttachMain(HUD_Main hud)
+        {
+            RemoveCustomPanel();
+            _main = hud;
+            _mainRoot = hud.FindName("LayoutRoot") as Grid;
+            if (_mainRoot == null) throw new InvalidOperationException("HUD_Main.LayoutRoot was not found.");
+            LoadIcons();
+            _customToggle = MakeButton("+ Custom", 76, 20);
+            _customToggle.FontSize = 11;
+            _customToggle.Margin = new Thickness(278, 112, 0, 0);
+            _customToggle.Click += delegate
+            {
+                if (MainViewModel.Instance.IsMapEditorMode) _editorExpanded = !_editorExpanded;
+            };
+            _customPanel = new Grid
+            {
+                Width = 64, Height = 65, Margin = new Thickness(284, 44, 0, 0),
+                HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+                Background = new SolidColorBrush(Color.FromArgb(248, 35, 42, 30)),
+                Visibility = Visibility.Hidden
+            };
+            // Editor-only content does not consume native building or troop slots.
+            var catalog = _editorCatalog = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4) };
+            _unitButton = MakeCatalogButton("Ranger", _rangerIcon);
+            _unitButton.Click += PlaceRangerClicked;
+            catalog.Children.Add(_unitButton);
+            _customPanel.Children.Add(catalog);
+            Panel.SetZIndex(_customToggle, 100);
+            Panel.SetZIndex(_customPanel, 100);
+            _mainRoot.Children.Add(_customToggle);
+            _mainRoot.Children.Add(_customPanel);
+        }
+
+        private void AttachBuildings(HUD_Buildings hud)
+        {
+            SetNativeBarracksPresentation(false);
+            if (_buildingRoot != null && _roster != null) _buildingRoot.Children.Remove(_roster.Root);
+            _nativeBarracksChildren.Clear();
+            _buildings = hud;
+            _showedRangerPanel = false;
+            _buildingRoot = hud.RefBarracksPanel;
+            if (_buildingRoot == null) throw new InvalidOperationException("HUD_Buildings.RefBarracksPanel was not found.");
+            for (int i = 0; i < _buildingRoot.Children.Count; i++)
+            {
+                UIElement child = _buildingRoot.Children[i];
+                NativeChildKind kind = ClassifyNativeBarracksChild(child, i);
+                _nativeBarracksChildren.Add(child, new NativeChildPresentation
+                {
+                    Opacity = child.Opacity, IsHitTestVisible = child.IsHitTestVisible,
+                    Kind = kind,
+                    OriginalFrameSource = kind == NativeChildKind.Frame ? ((Image)child).Source : null
+                });
+            }
+            LoadIcons();
+            _roster = new EuropeanBarracksView(key => TryActivateRecruitmentEntry(key),
+                HoverRecruitmentEntry, SetExpandedRecruitment, () => TrySetNativeRally(_detailEntryKey));
+            _buildingRoot.Children.Add(_roster.Root);
+            _log.LogInfo("European Barracks catalog attached INSIDE native BarracksPanel: 14 named entries, 8 implemented, 6 Coming later; live-cost order; Standard keeps all native controls.");
+        }
+
+        private void SetNativeBarracksPresentation(bool expanded)
+        {
+            foreach (var pair in _nativeBarracksChildren)
+            {
+                if (pair.Value.Kind == NativeChildKind.Frame)
+                {
+                    // Swap only the existing background image, leaving native equipment above
+                    // it in the same visual tree and restoring the exact source for Standard.
+                    var frame = (Image)pair.Key;
+                    ImageSource source = expanded && _nativeExpandedBackground != null
+                        ? _nativeExpandedBackground : pair.Value.OriginalFrameSource;
+                    if (!Equals(frame.Source, source)) frame.Source = source;
+                    continue;
+                }
+                // Do not assign even a restored value to equipment/count/help children: some
+                // have live Opacity bindings, and a local assignment would replace that binding.
+                if (!pair.Value.OwnedByRoster) continue;
+                pair.Key.Opacity = expanded ? 0 : pair.Value.Opacity;
+                pair.Key.IsHitTestVisible = expanded ? false : pair.Value.IsHitTestVisible;
+            }
+        }
+
+        private NativeChildKind ClassifyNativeBarracksChild(UIElement child, int childIndex)
+        {
+            foreach (BarracksRosterEntry entry in EuropeanBarracksCatalog.Entries)
+            {
+                if (entry.Kind != BarracksEntryKind.Native) continue;
+                // NativeVisual resolves the seven exact HUD_Buildings RefRecruit* fields;
+                // their XAML names are BarracksArcher/.../BarracksKnight, not arbitrary images.
+                if (child is ToggleButton && Equals(child, NativeVisual(entry))) return NativeChildKind.Portrait;
+                if (child is Button button && button.CommandParameter is string command)
+                {
+                    if (StringComparer.Ordinal.Equals(command, entry.NativeCommand)) return NativeChildKind.RecruitHitbox;
+                    if (StringComparer.Ordinal.Equals(command, entry.RallyCommand)) return NativeChildKind.Rally;
+                }
+            }
+            // The stock BarracksPanel's first XAML child is the unnamed UI-HUD 005 frame.
+            // Only its image source may change; native frame layout/opacity remain untouched.
+            return childIndex == 0 && child is Image ? NativeChildKind.Frame : NativeChildKind.Untouched;
+        }
+
+        private void RefreshRosterOrder()
+        {
+            lock (_engineLock)
+            {
+                foreach (BarracksRosterEntry entry in EuropeanBarracksCatalog.Entries)
+                {
+                    if (!entry.Implemented) continue;
+                    int gold;
+                    UnitGoodCosts goods;
+                    if (entry.Kind == BarracksEntryKind.Ranger)
+                    {
+                        gold = RangerBalancePolicy.GoldCost;
+                        goods = RangerBalancePolicy.RecruitmentGoods;
+                    }
+                    else
+                    {
+                        var type = (eChimps)(int)MainViewModel.Instance.getChimpEnum(entry.NativeCommand);
+                        gold = GameUnitManagerAPI.Instance.GetUnitGoldCost(type);
+                        goods = GameUnitManagerAPI.Instance.GetUnitGoodCosts(type);
+                    }
+                    int count = 0;
+                    foreach (eGoods32 good in new[] { goods.cost1, goods.cost2, goods.cost3, goods.cost4 })
+                        if (good != eGoods32.STORED_NULL) count++;
+                    _entryPrices[entry.Key] = new BarracksEntryPrice { Gold = gold, EquipmentCount = count };
+                }
+            }
+            _roster.SetOrder(EuropeanBarracksCatalog.OrderByLiveCosts(_entryPrices));
+        }
+
+        private void LoadIcons()
+        {
+            string nativeBackgroundPath = Path.Combine(Path.GetDirectoryName(_rangerIconPath), "barracks-expanded-native.png");
+            if (_nativeExpandedBackground == null && File.Exists(nativeBackgroundPath))
+                _nativeExpandedBackground = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(nativeBackgroundPath));
+            if (_rangerIcon == null && File.Exists(_rangerIconPath))
+                _rangerIcon = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(_rangerIconPath));
+            if (_rangerRecruitmentIcon == null)
+            {
+                if (!string.IsNullOrEmpty(_rangerRecruitmentIconPath) && File.Exists(_rangerRecruitmentIconPath))
+                    _rangerRecruitmentIcon = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(_rangerRecruitmentIconPath));
+                else _rangerRecruitmentIcon = _rangerIcon;
+            }
+            string barracksIconPath = Path.Combine(Path.GetDirectoryName(_rangerIconPath), "ranger-barracks-fullbody.png");
+            if (_rangerBarracksIcon == null && File.Exists(barracksIconPath))
+                _rangerBarracksIcon = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(barracksIconPath));
+            string barracksHoverPath = Path.Combine(Path.GetDirectoryName(_rangerIconPath), "ranger-barracks-fullbody-hover.png");
+            if (_rangerBarracksHoverIcon == null && File.Exists(barracksHoverPath))
+                _rangerBarracksHoverIcon = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(barracksHoverPath));
+        }
+
+        private static Button MakeButton(string label, float width, float height)
+        {
+            return new Button
+            {
+                Content = label, Width = width, Height = height, FontSize = 14,
+                Padding = new Thickness(3, 1, 3, 1),
+                HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+                Background = new SolidColorBrush(Color.FromArgb(255, 79, 91, 48)),
+                Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 242, 202)),
+                Visibility = Visibility.Hidden
+            };
+        }
+
+        private static Button MakeCatalogButton(string title, ImageSource icon)
+        {
+            var button = MakeButton(title, 56, 57);
+            button.Visibility = Visibility.Visible;
+            button.Margin = new Thickness(0);
+            var row = new StackPanel { Orientation = Orientation.Vertical };
+            // Match the native56x57 building-button footprint, keeping the editor icon distinct.
+            if (icon != null) row.Children.Add(new Image { Source = icon, Width = 48, Height = 38, Stretch = Stretch.Uniform });
+            row.Children.Add(new TextBlock
+            {
+                Text = title, FontSize = 10, Width = 48, TextAlignment = TextAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 242, 202))
+            });
+            button.Content = row;
+            return button;
+        }
+
+        /// <summary>Legacy fixture compatibility only. No Ranger Barracks card is exposed in the UI.</summary>
+        public bool BeginRangerBarracksPlacement()
+        {
+            bool editor = MainViewModel.Instance.IsMapEditorMode;
+            if (!(editor ? _canEdit() : _canInteract()) ||
+                !MainViewModel.Instance.CanPlaceMapper("STRUCT_BARRACKS_STONE")) return false;
+            _armingMapper = BarracksMapper;
+            try { EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_BARRACKS_STONE); }
+            finally { _armingMapper = 0; }
+            return _armedMapper == BarracksMapper;
+        }
+
+        private void PlaceRangerClicked(object sender, RoutedEventArgs args)
+        {
+            BeginRangerUnitPlacement();
+        }
+
+        /// <summary>The same placement command used by the map-editor Ranger tile.</summary>
+        public bool BeginRangerUnitPlacement()
+        {
+            if (!_canEdit() || !EditorUnitsTabActive || _runRangerUnitPlacement == null) return false;
+            _armingMapper = RangerMapper;
+            try { EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_ARCHERS); }
+            finally { _armingMapper = 0; }
+            return _armedMapper == RangerMapper;
+        }
+
+        public bool CustomCatalogAttached => _customPanel != null && _unitButton != null;
+        public bool RangerIconLoaded => _rangerIcon != null;
+        public bool RangerRecruitmentIconLoaded => _rangerRecruitmentIcon != null;
+        /// <summary>Stock European Units tab: NewBuildScreenMETroops sets SubMode26/buildScreen16.
+        /// MEMode1 is shared by all construction tabs and alone is not a Units-tab check.</summary>
+        public bool EditorUnitsTabActive
+        {
+            get
+            {
+                MainViewModel vm = MainViewModel.Instance;
+                return vm != null && vm.IsMapEditorMode && vm.MEMode == 1 && vm.SubMode == 26 && vm.buildScreenID == 16;
+            }
+        }
+
+        private ToggleButton NativeVisual(BarracksRosterEntry entry)
+        {
+            if (_buildings == null || entry == null) return null;
+            switch (entry.NativeIndex)
+            {
+                case 0: return _buildings.RefRecruitArcherButton;
+                case 1: return _buildings.RefRecruitSpearmanButton;
+                case 2: return _buildings.RefRecruitMacemanButton;
+                case 3: return _buildings.RefRecruitXBowmanButton;
+                case 4: return _buildings.RefRecruitPikemanButton;
+                case 5: return _buildings.RefRecruitSwordsmanButton;
+                case 6: return _buildings.RefRecruitKnightButton;
+                default: return null;
+            }
+        }
+
+        private ImageSource EntryImage(BarracksRosterEntry entry)
+        {
+            if (entry == null) return null;
+            bool hovered = _hoveredEntryKey == entry.Key;
+            if (entry.Kind == BarracksEntryKind.Ranger)
+                return (hovered ? _rangerBarracksHoverIcon : null) ?? _rangerBarracksIcon ?? _rangerRecruitmentIcon;
+            ToggleButton native = NativeVisual(entry);
+            return native != null ? (hovered ? PropEx.GetSprite2(native) as ImageSource : null)
+                ?? PropEx.GetSprite1(native) as ImageSource : null;
+        }
+
+        private bool NativeTypeAllowed(BarracksRosterEntry entry)
+        {
+            var available = GameData.Instance?.lastGameState?.troop_types_available;
+            if (entry.Kind != BarracksEntryKind.Native || available == null || entry.AvailabilityIndex < 0 ||
+                entry.AvailabilityIndex >= available.Length || available[entry.AvailabilityIndex] <= 0) return false;
+            MainViewModel vm = MainViewModel.Instance;
+            switch (entry.NativeIndex)
+            {
+                case 0: return vm.Show_BarracksArcher;
+                case 1: return vm.Show_BarracksSpearman;
+                case 2: return vm.Show_BarracksMaceman;
+                case 3: return vm.Show_BarracksXbowman;
+                case 4: return vm.Show_BarracksPikeman;
+                case 5: return vm.Show_BarracksSwordsman;
+                case 6: return vm.Show_BarracksKnight;
+                default: return false;
+            }
+        }
+
+        private bool IsEntryAvailable(BarracksRosterEntry entry, int buildingId)
+        {
+            if (entry == null || !entry.Implemented || !CanShowRecruitment(buildingId)) return false;
+            if (entry.Kind == BarracksEntryKind.Native)
+                return NativeTypeAllowed(entry) && NativeVisual(entry)?.IsEnabled == true;
+            if (!NativeTypeAllowed(EuropeanBarracksCatalog.Find("native:archer"))) return false;
+            return _canRecruitRanger != null ? _canRecruitRanger(buildingId) :
+                _buildings.RefRecruitArcherButton.IsEnabled &&
+                RangerBalancePolicy.CanAfford(GamePlayerManagerAPI.Instance.GetLocalPlayerId());
+        }
+
+        private string EntryStatus(BarracksRosterEntry entry, int buildingId)
+        {
+            if (entry.Kind == BarracksEntryKind.Planned) return "Coming later";
+            if (entry.Kind == BarracksEntryKind.Reserved) return "Future slot";
+            if (!CanShowRecruitment(buildingId)) return "Select an owned Barracks";
+            if (entry.Kind == BarracksEntryKind.Native && !NativeTypeAllowed(entry)) return "Unavailable in this mission";
+            return IsEntryAvailable(entry, buildingId) ? "Ready to recruit" : "Currently unavailable";
+        }
+
+        /// <summary>The actual card-click path. True means dispatched, not that recruitment completed.
+        /// Planned/reserved entries cannot call native code even if invoked directly by a harness.</summary>
+        public bool TryActivateRecruitmentEntry(string key)
+        {
+            BarracksRosterEntry entry = EuropeanBarracksCatalog.Find(key);
+            int selected = SelectedBuildingId();
+            if (_roster == null || !_expandedRecruitment || !IsEntryAvailable(entry, selected)) return false;
+            _detailEntryKey = key;
+            if (entry.Kind == BarracksEntryKind.Native)
+            {
+                MainViewModel vm = MainViewModel.Instance;
+                if (vm.ButtonCreateTroopCommand == null || !vm.ButtonCreateTroopCommand.CanExecute(entry.NativeCommand)) return false;
+                // Preserve the native quantity modifiers, scenario rules and real native action.
+                vm.ButtonCreateTroopCommand.Execute(entry.NativeCommand);
+            }
+            else if (entry.Kind == BarracksEntryKind.Ranger)
+            {
+                // The integrated runtime replaces this fallback action with its exact selected-
+                // building native purchase. Never invoke an additional MakeTroop afterward.
+                _runRangerRecruitment(() => EngineInterface.GameAction(global::Enums.GameActionCommand.MakeTroop,
+                    1, (int)global::Enums.eChimps.CHIMP_TYPE_ARCHER));
+            }
+            else return false;
+            RecruitmentEntryDispatched?.Invoke(entry.Key, selected);
+            return true;
+        }
+
+        internal void HoverRecruitmentEntry(string key, bool entered)
+        {
+            BarracksRosterEntry entry = EuropeanBarracksCatalog.Find(key);
+            if (entry == null || !_expandedRecruitment || !CanShowRecruitment(SelectedBuildingId())) return;
+            if (entered)
+            {
+                ClearNativeHover();
+                _detailEntryKey = key;
+                _hoveredEntryKey = key;
+                if (entry.Kind == BarracksEntryKind.Native)
+                {
+                    MainViewModel.Instance.ButtonTroopCreateEnterCommand?.Execute(entry.HoverName);
+                    _nativeHoveredKey = key;
+                }
+                else if (entry.Kind == BarracksEntryKind.Ranger)
+                {
+                    // These native bound highlight layers are the same ones lit by Archer
+                    // and Swordsman. Ranger consumes both items, so show both at once.
+                    MainViewModel.Instance.Show_BarracksBows2 = true;
+                    MainViewModel.Instance.Show_BarracksSwords2 = true;
+                }
+                RefreshCardPortrait(key);
+            }
+            else if (_hoveredEntryKey == key) ClearNativeHover();
+            RefreshRecruitmentDetails(SelectedBuildingId());
+        }
+
+        private void RefreshCardPortrait(string key)
+        {
+            if (_roster == null || key == null) return;
+            if (_roster.Images.TryGetValue(key, out Image image))
+                image.Source = EntryImage(EuropeanBarracksCatalog.Find(key));
+        }
+
+        private void ClearNativeHover()
+        {
+            string previousKey = _hoveredEntryKey;
+            BarracksRosterEntry previous = EuropeanBarracksCatalog.Find(_nativeHoveredKey);
+            _hoveredEntryKey = null;
+            _nativeHoveredKey = null;
+            if (previous != null) MainViewModel.Instance?.ButtonTroopCreateLeaveCommand?.Execute(previous.HoverName);
+            if (previousKey == EuropeanBarracksCatalog.RangerKey && MainViewModel.Instance != null)
+            {
+                MainViewModel.Instance.Show_BarracksBows2 = false;
+                MainViewModel.Instance.Show_BarracksSwords2 = false;
+            }
+            RefreshCardPortrait(previousKey);
+        }
+
+        private void RefreshRecruitmentDetails(int buildingId)
+        {
+            if (_roster == null) return;
+            BarracksRosterEntry entry = EuropeanBarracksCatalog.Find(_detailEntryKey)
+                ?? EuropeanBarracksCatalog.Find(EuropeanBarracksCatalog.RangerKey);
+            _roster.DetailName.Text = entry.Name;
+            _roster.DetailImage.Source = entry.Kind == BarracksEntryKind.Ranger
+                ? _rangerRecruitmentIcon : EntryImage(entry);
+            string cost = string.Empty;
+            if (entry.Kind == BarracksEntryKind.Ranger) cost = GetRecruitmentCostText();
+            else if (entry.Kind == BarracksEntryKind.Native)
+            {
+                var type = (eChimps)(int)MainViewModel.Instance.getChimpEnum(entry.NativeCommand);
+                lock (_engineLock)
+                    cost = FormatRecruitmentCosts(GameUnitManagerAPI.Instance.GetUnitGoldCost(type),
+                        GameUnitManagerAPI.Instance.GetUnitGoodCosts(type));
+            }
+            _roster.DetailCost.Text = entry.Implemented ? "Per unit:\n" + cost : string.Empty;
+            string status = EntryStatus(entry, buildingId);
+            _roster.Footer.Text = entry.Name + " — " + status +
+                (entry.Kind == BarracksEntryKind.Native ? "  ·  Shift: 5 / Ctrl: maximum" : string.Empty);
+            bool nativeRally = entry.Kind == BarracksEntryKind.Native && NativeTypeAllowed(entry);
+            _roster.Rally.Visibility = nativeRally ? Visibility.Visible : Visibility.Hidden;
+            _roster.Rally.IsEnabled = nativeRally;
+            _roster.DetailNote.Text = nativeRally ? string.Empty : entry.Note;
+        }
+
+        /// <summary>Uses the same existing mapper strings as the seven original rally buttons.</summary>
+        public bool TrySetNativeRally(string key)
+        {
+            BarracksRosterEntry entry = EuropeanBarracksCatalog.Find(key);
+            if (_roster == null || entry == null || entry.Kind != BarracksEntryKind.Native || !_expandedRecruitment ||
+                !CanShowRecruitment(SelectedBuildingId()) || !NativeTypeAllowed(entry)) return false;
+            MainViewModel.Instance.ButtonCreateTroopCommand.Execute(entry.RallyCommand);
+            return true;
+        }
+
+        public void SetExpandedRecruitment(bool expanded)
+        {
+            ClearNativeHover();
+            _expandedRecruitment = expanded;
+            Update();
+        }
+
+        public BarracksUiState CaptureRecruitmentUiState()
+        {
+            var state = new BarracksUiState
+            {
+                Attached = _roster != null, Capacity = EuropeanBarracksCatalog.Capacity,
+                SelectedBuildingId = SelectedBuildingId(), RangerPortraitLoaded = _rangerRecruitmentIcon != null,
+                RangerFullBodyIconLoaded = _rangerBarracksIcon != null,
+                RangerHoverIconLoaded = _rangerBarracksHoverIcon != null,
+                RangerHoverActive = _hoveredEntryKey == EuropeanBarracksCatalog.RangerKey,
+                RangerBowHighlighted = MainViewModel.Instance?.Show_BarracksBows2 == true,
+                RangerSwordHighlighted = MainViewModel.Instance?.Show_BarracksSwords2 == true,
+                RangerHoverPortraitShown = _roster != null && _rangerBarracksHoverIcon != null &&
+                    ReferenceEquals(_roster.Images[EuropeanBarracksCatalog.RangerKey].Source, _rangerBarracksHoverIcon),
+                EditorCatalogEntries = _editorCatalog?.Children.Count ?? 0,
+                EditorOnlyUnit = _editorCatalog != null && _editorCatalog.Children.Count == 1 &&
+                    ReferenceEquals(_editorCatalog.Children[0], _unitButton),
+                EditorCatalogVisible = _customPanel?.Visibility == Visibility.Visible,
+                EditorUnitsTabActive = EditorUnitsTabActive,
+                EditorRangerAvailable = _unitButton != null && _unitButton.IsEnabled,
+            };
+            // Fail closed if any unexpected extra editor card appears; the MVP contains only
+            // the exact Ranger unit button, rather than an unexamined list of building cards.
+            state.RangerBarracksBuildCardVisible = state.EditorCatalogVisible && state.EditorCatalogEntries > 0 && !state.EditorOnlyUnit;
+            state.NativePanelVisible = _buildings?.RefBarracksPanel?.Visibility == Visibility.Visible;
+            state.HostName = _buildingRoot?.Name;
+            state.SortPolicy = "Live gold, equipment count, stable key; future entries relative/provisional; reserved last";
+            state.NativeChildrenRestored = true;
+            state.NativeControlsSuppressed = true;
+            int nativeRecruit = 0, nativePortraits = 0, nativeRally = 0;
+            foreach (var pair in _nativeBarracksChildren)
+            {
+                if (pair.Value.Kind == NativeChildKind.Frame)
+                {
+                    state.NativeFrameRetained = pair.Key.Opacity == pair.Value.Opacity &&
+                        pair.Key.IsHitTestVisible == pair.Value.IsHitTestVisible &&
+                        Equals(VisualTreeHelper.GetParent(pair.Key), _buildingRoot);
+                    state.NativeFrameSourceSwapped = _nativeExpandedBackground != null &&
+                        Equals(((Image)pair.Key).Source, _nativeExpandedBackground);
+                }
+                if (!pair.Value.OwnedByRoster) continue;
+                if (pair.Value.Kind == NativeChildKind.RecruitHitbox) nativeRecruit++;
+                if (pair.Value.Kind == NativeChildKind.Portrait) nativePortraits++;
+                if (pair.Value.Kind == NativeChildKind.Rally) nativeRally++;
+                state.NativeChildrenRestored &= pair.Key.Opacity == pair.Value.Opacity &&
+                    pair.Key.IsHitTestVisible == pair.Value.IsHitTestVisible;
+                state.NativeControlsSuppressed &= pair.Key.Opacity == 0 && !pair.Key.IsHitTestVisible;
+            }
+            bool completeNativeControls = nativeRecruit == 7 && nativePortraits == 7 && nativeRally == 7;
+            state.NativeChildrenRestored &= completeNativeControls;
+            state.NativeControlsSuppressed &= completeNativeControls;
+            state.InsideNativeBarracksPanel = _roster != null && _buildingRoot != null &&
+                ReferenceEquals(_buildingRoot, _buildings.RefBarracksPanel) &&
+                Equals(VisualTreeHelper.GetParent(_roster.Root), _buildingRoot);
+            if (_roster != null && _buildingRoot != null)
+            {
+                state.HostWidth = _buildingRoot.ActualWidth; state.HostHeight = _buildingRoot.ActualHeight;
+                state.RootWidth = _roster.Root.ActualWidth; state.RootHeight = _roster.Root.ActualHeight;
+                state.RootX = _roster.Root.Margin.Left; state.RootY = _roster.Root.Margin.Top;
+                bool hostMeasured = ReadScreenBounds(_buildingRoot, out state.HostScreenX, out state.HostScreenY,
+                    out state.HostScreenWidth, out state.HostScreenHeight);
+                bool rootMeasured = ReadScreenBounds(_roster.Root, out state.RootScreenX, out state.RootScreenY,
+                    out state.RootScreenWidth, out state.RootScreenHeight);
+                state.LayoutMeasured = hostMeasured && rootMeasured;
+                state.BoundsInsideNativePanel = state.LayoutMeasured && ContainsBounds(state.HostScreenX, state.HostScreenY,
+                    state.HostScreenWidth, state.HostScreenHeight, state.RootScreenX, state.RootScreenY,
+                    state.RootScreenWidth, state.RootScreenHeight);
+            }
+            bool shown = _roster != null && _roster.Root.Visibility == Visibility.Visible && state.NativePanelVisible;
+            state.ExpandedVisible = shown && _expandedRecruitment && _roster.Expanded.Visibility == Visibility.Visible;
+            state.StandardVisible = shown && !_expandedRecruitment && _buildings.RefBarracksPanel.Visibility == Visibility.Visible;
+            if (_buildings?.RefBarracksPanel != null)
+                for (int i = 0; i < _buildings.RefBarracksPanel.Children.Count; i++)
+                {
+                    var button = _buildings.RefBarracksPanel.Children[i] as Button;
+                    string command = button?.CommandParameter as string;
+                    if (command?.StartsWith("CHIMP_TYPE_", StringComparison.Ordinal) == true) state.NativeRecruitControls++;
+                    if (command?.StartsWith("MAPPER_PLACE_ASSEMBLY_POINT", StringComparison.Ordinal) == true) state.NativeRallyControls++;
+                }
+            IReadOnlyList<BarracksRosterEntry> ordered = _roster != null ? _roster.OrderedEntries : EuropeanBarracksCatalog.Entries;
+            int position = 0;
+            foreach (BarracksRosterEntry entry in ordered)
+            {
+                if (entry.Kind != BarracksEntryKind.Reserved) state.NamedEntries++;
+                if (entry.Implemented) state.ImplementedEntries++;
+                if (entry.Kind == BarracksEntryKind.Planned) state.PlannedEntries++;
+                if (entry.Kind == BarracksEntryKind.Reserved) state.ReservedEntries++;
+                Button card = _roster != null ? _roster.Cards[entry.Key] : null;
+                var entryState = new BarracksEntryUiState { Key = entry.Key, Name = entry.Name, Kind = entry.Kind,
+                    Implemented = entry.Implemented, Enabled = card?.IsEnabled == true,
+                    Visible = state.ExpandedVisible && card?.Visibility == Visibility.Visible,
+                    NativeCommand = entry.NativeCommand, RallyCommand = entry.RallyCommand,
+                    Position = position++, ProvisionalOrder = entry.Kind == BarracksEntryKind.Planned,
+                    Status = EntryStatus(entry, state.SelectedBuildingId) };
+                if (_entryPrices.TryGetValue(entry.Key, out BarracksEntryPrice price))
+                {
+                    entryState.GoldCost = price.Gold;
+                    entryState.EquipmentRequirementCount = price.EquipmentCount;
+                }
+                if (_roster != null)
+                {
+                    Grid host = _roster.CardHosts[entry.Key];
+                    entryState.X = host.Margin.Left; entryState.Y = host.Margin.Top;
+                    entryState.Width = host.ActualWidth; entryState.Height = host.ActualHeight;
+                    entryState.Measured = ReadScreenBounds(host, out entryState.ScreenX, out entryState.ScreenY,
+                        out entryState.ScreenWidth, out entryState.ScreenHeight);
+                    entryState.InsideNativePanel = IsVisualDescendant(host, _buildingRoot) && entryState.Measured &&
+                        ContainsBounds(state.HostScreenX, state.HostScreenY, state.HostScreenWidth, state.HostScreenHeight,
+                            entryState.ScreenX, entryState.ScreenY, entryState.ScreenWidth, entryState.ScreenHeight);
+                    if (_roster.Images.TryGetValue(entry.Key, out Image portrait))
+                    {
+                        entryState.PortraitWidth = portrait.ActualWidth;
+                        entryState.PortraitHeight = portrait.ActualHeight;
+                        entryState.PortraitMeasured = ReadScreenBounds(portrait, out _, out float portraitY,
+                            out _, out float portraitScreenHeight);
+                        entryState.PortraitScreenBottom = portraitY + portraitScreenHeight;
+                    }
+                }
+                state.Entries.Add(entryState);
+            }
+            return state;
+        }
+
+        private static bool ReadScreenBounds(FrameworkElement element, out float x, out float y, out float width, out float height)
+        {
+            x = y = width = height = 0;
+            if (element.ActualWidth <= 0 || element.ActualHeight <= 0) return false;
+            Point begin = element.PointToScreen(new Point(0, 0));
+            Point end = element.PointToScreen(new Point(element.ActualWidth, element.ActualHeight));
+            x = begin.X; y = begin.Y; width = end.X - begin.X; height = end.Y - begin.Y;
+            return width > 0 && height > 0;
+        }
+
+        private static bool ContainsBounds(float outerX, float outerY, float outerWidth, float outerHeight,
+            float x, float y, float width, float height)
+        {
+            const float tolerance = 0.5f;
+            return x >= outerX - tolerance && y >= outerY - tolerance &&
+                x + width <= outerX + outerWidth + tolerance && y + height <= outerY + outerHeight + tolerance;
+        }
+
+        private static bool IsVisualDescendant(DependencyObject child, DependencyObject ancestor)
+        {
+            for (int depth = 0; child != null && depth < 16; depth++, child = VisualTreeHelper.GetParent(child))
+                if (Equals(child, ancestor)) return true;
+            return false;
+        }
+
+        public static int SelectedBuildingId()
+        {
+            return GameData.Instance?.lastGameState?.in_structure ?? 0;
+        }
+
+        public void ResetPlacement() { _armingMapper = 0; _armedMapper = 0; }
+
+        private void RemoveCustomPanel()
+        {
+            if (_mainRoot == null) return;
+            if (_customToggle != null) _mainRoot.Children.Remove(_customToggle);
+            if (_customPanel != null) _mainRoot.Children.Remove(_customPanel);
+        }
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            ResetPlacement();
+            _placeHook?.Dispose();
+            _startHook?.Dispose();
+            RemoveCustomPanel();
+            ClearNativeHover();
+            SetNativeBarracksPresentation(false);
+            if (_buildingRoot != null && _roster != null) _buildingRoot.Children.Remove(_roster.Root);
+            if (_showedRangerPanel && _buildings != null) _buildings.RefBarracksPanel.Visibility = Visibility.Visible;
+        }
+    }
+}

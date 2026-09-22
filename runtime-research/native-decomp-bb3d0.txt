@@ -1,0 +1,168 @@
+/* FUNCTION FUN_1800bb3d0 VA=0x1800BB3D0 RVA=0xBB3D0 */
+
+undefined8 FUN_1800bb3d0(longlong param_1,int param_2,int param_3,int param_4)
+
+{
+  short *psVar1;
+  short *psVar2;
+  int iVar3;
+  longlong lVar4;
+  byte bVar5;
+  short sVar6;
+  short sVar7;
+  char cVar8;
+  short sVar9;
+  int iVar10;
+  int iVar11;
+  uint uVar12;
+  int iVar13;
+  int iVar14;
+  ulonglong uVar15;
+  ulonglong uVar16;
+  uint uVar17;
+  int iVar18;
+  int iVar19;
+  int local_84;
+  int local_7c;
+  
+  iVar13 = 0;
+  lVar4 = (longlong)param_2 * 0x32c + param_1;
+  sVar6 = *(short *)(lVar4 + 0x132);
+  psVar1 = (short *)(lVar4 + 0x15a);
+  sVar7 = (&DAT_1850ec690)[*(int *)(&DAT_18379afb0 + (longlong)sVar6 * 0x583c)];
+  iVar14 = (int)sVar7;
+  iVar10 = 0x20;
+  if ((&DAT_1864cccde)[(longlong)param_2 * 0x196] != 0x14) {
+    iVar10 = 0x10;
+  }
+  iVar3 = *(int *)(lVar4 + 0x154) + param_4 * 2;
+  psVar2 = (short *)(lVar4 + 0x15c);
+  iVar18 = *(int *)(&DAT_1802e8fd8 + (longlong)iVar3 * 4);
+  *psVar1 = 0;
+  sVar9 = (short)param_4;
+  if (iVar18 < 1) {
+    uVar15 = 0;
+    local_7c = (int)*(short *)(lVar4 + 0x148);
+    *psVar2 = 0;
+  }
+  else {
+    local_7c = (int)*(short *)(lVar4 + 0x148);
+    uVar16 = (longlong)(int)*(short *)(lVar4 + 0x158) % (longlong)iVar18;
+    uVar15 = uVar16 & 0xffffffff;
+    *(short *)(lVar4 + 0x158) = (short)uVar16;
+    *psVar2 = 0;
+    local_84 = 0;
+    do {
+      FUN_1800c0270(param_1,iVar3,1,uVar15,0);
+      iVar19 = (((&DAT_18402ff2c)
+                 [(longlong)((*(short *)(lVar4 + 0x14c) - param_4) + *(int *)(param_1 + 0x31b7d4)) *
+                  3] + (int)*(short *)(lVar4 + 0x14a)) - param_4) + *(int *)(param_1 + 0x31b7d0);
+      bVar5 = (&DAT_184ddd350)[iVar19];
+      uVar17 = (uint)bVar5;
+      if ((&DAT_184b6aa50)[iVar19] != 0) {
+        iVar11 = FUN_1800c07c0(&DAT_1864ccbb0,(int)(short)(&DAT_184b6aa50)[iVar19]);
+        uVar17 = (uint)bVar5 + iVar11;
+      }
+      if (((((((&DAT_1848f71b0)[iVar19] & 0x50501481) == 0) ||
+            ((((uint)(&DAT_1848f71b0)[iVar19] >> 0xc & 1) != 0 &&
+             (cVar8 = FUN_180107160(&DAT_1832de440,iVar19), cVar8 != '\0')))) &&
+           (local_7c <= (int)(iVar10 + uVar17))) && ((int)(uVar17 - iVar10) <= local_7c)) &&
+         (((((sVar7 == 0 || ((short)(&DAT_1850ec690)[iVar19] == iVar14)) ||
+            (iVar19 = c_game_get_next_reachable_pcl_to_destination_for_player
+                                (&DAT_1860ad660,(int)sVar6,iVar14,
+                                 (int)(short)(&DAT_1850ec690)[iVar19],0), iVar19 != 0)) ||
+           (*(int *)(&DAT_1802e4fe0 + (longlong)*(short *)(lVar4 + 0x12e) * 4) != 0)) &&
+          (iVar13 = iVar13 + 1, param_3 <= iVar13)))) {
+        *(short *)(lVar4 + 0x15a) =
+             (*(short *)(param_1 + 0x31b7d0) - sVar9) + *(short *)(lVar4 + 0x14a);
+        *(short *)(lVar4 + 0x15c) =
+             (*(short *)(lVar4 + 0x14c) - sVar9) + *(short *)(param_1 + 0x31b7d4);
+        return 1;
+      }
+      uVar12 = (int)uVar15 + 1;
+      uVar17 = 0;
+      if ((int)uVar12 < iVar18) {
+        uVar17 = uVar12;
+      }
+      uVar15 = (ulonglong)uVar17;
+      local_84 = local_84 + 1;
+    } while (local_84 < iVar18);
+  }
+  iVar10 = *(int *)(&DAT_1802e3078 + (longlong)iVar3 * 4);
+  iVar18 = 0;
+  if (0 < iVar10) {
+    do {
+      FUN_1800bffb0(param_1,iVar3,1,uVar15,0);
+      iVar19 = (((&DAT_18402ff2c)
+                 [(longlong)((*(short *)(lVar4 + 0x14c) - param_4) + *(int *)(param_1 + 0x31b7d4)) *
+                  3] + (int)*(short *)(lVar4 + 0x14a)) - param_4) + *(int *)(param_1 + 0x31b7d0);
+      bVar5 = (&DAT_184ddd350)[iVar19];
+      uVar17 = (uint)bVar5;
+      if ((&DAT_184b6aa50)[iVar19] != 0) {
+        iVar11 = FUN_1800c07c0(&DAT_1864ccbb0,(int)(short)(&DAT_184b6aa50)[iVar19]);
+        uVar17 = (uint)bVar5 + iVar11;
+      }
+      if ((((((&DAT_1848f71b0)[iVar19] & 0x50501481) == 0) ||
+           ((((uint)(&DAT_1848f71b0)[iVar19] >> 0xc & 1) != 0 &&
+            (cVar8 = FUN_180107160(&DAT_1832de440,iVar19), cVar8 != '\0')))) &&
+          ((local_7c <= (int)(uVar17 + 0x10) && ((int)(uVar17 - 0x10) <= local_7c)))) &&
+         ((((sVar7 == 0 || ((short)(&DAT_1850ec690)[iVar19] == iVar14)) ||
+           ((iVar19 = c_game_get_next_reachable_pcl_to_destination_for_player
+                                (&DAT_1860ad660,(int)sVar6,iVar14,
+                                 (int)(short)(&DAT_1850ec690)[iVar19],0), iVar19 != 0 ||
+            (*(int *)(&DAT_1802e4fe0 + (longlong)*(short *)(lVar4 + 0x12e) * 4) != 0)))) &&
+          (iVar13 = iVar13 + 1, param_3 <= iVar13)))) {
+        *psVar1 = (*(short *)(param_1 + 0x31b7d0) - sVar9) + *(short *)(lVar4 + 0x14a);
+        *psVar2 = (*(short *)(lVar4 + 0x14c) - sVar9) + *(short *)(param_1 + 0x31b7d4);
+        return 1;
+      }
+      uVar12 = (int)uVar15 + 1;
+      iVar18 = iVar18 + 1;
+      uVar17 = 0;
+      if ((int)uVar12 < iVar10) {
+        uVar17 = uVar12;
+      }
+      uVar15 = (ulonglong)uVar17;
+    } while (iVar18 < iVar10);
+  }
+  iVar10 = *(int *)(&DAT_1802e8fd8 + (longlong)iVar3 * 4);
+  if (0 < iVar10) {
+    iVar14 = 0;
+    uVar15 = (longlong)(int)*(short *)(lVar4 + 0x158) % (longlong)iVar10;
+    uVar16 = uVar15 & 0xffffffff;
+    *(short *)(lVar4 + 0x158) = (short)uVar15;
+    do {
+      FUN_1800c0270(param_1,iVar3,1,uVar16,0);
+      iVar18 = (((&DAT_18402ff2c)
+                 [(longlong)((*(short *)(lVar4 + 0x14c) - param_4) + *(int *)(param_1 + 0x31b7d4)) *
+                  3] + (int)*(short *)(lVar4 + 0x14a)) - param_4) + *(int *)(param_1 + 0x31b7d0);
+      bVar5 = (&DAT_184ddd350)[iVar18];
+      uVar17 = (uint)bVar5;
+      if ((&DAT_184b6aa50)[iVar18] != 0) {
+        iVar19 = FUN_1800c07c0(&DAT_1864ccbb0,(int)(short)(&DAT_184b6aa50)[iVar18]);
+        uVar17 = (uint)bVar5 + iVar19;
+      }
+      if (((((&DAT_1848f71b0)[iVar18] & 0x50501481) == 0) ||
+          ((((uint)(&DAT_1848f71b0)[iVar18] >> 0xc & 1) != 0 &&
+           (cVar8 = FUN_180107160(&DAT_1832de440,iVar18), cVar8 != '\0')))) &&
+         ((local_7c <= (int)(uVar17 + 0x10) &&
+          ((((int)(uVar17 - 0x10) <= local_7c && ((&DAT_1850ec690)[iVar18] != 0)) &&
+           (iVar13 = iVar13 + 1, param_3 <= iVar13)))))) {
+        *psVar1 = (*(short *)(param_1 + 0x31b7d0) - sVar9) + *(short *)(lVar4 + 0x14a);
+        *psVar2 = (*(short *)(lVar4 + 0x14c) - sVar9) + *(short *)(param_1 + 0x31b7d4);
+        return 2;
+      }
+      uVar12 = (int)uVar16 + 1;
+      iVar14 = iVar14 + 1;
+      uVar17 = 0;
+      if ((int)uVar12 < iVar10) {
+        uVar17 = uVar12;
+      }
+      uVar16 = (ulonglong)uVar17;
+    } while (iVar14 < iVar10);
+  }
+  return 0;
+}
+
+
+

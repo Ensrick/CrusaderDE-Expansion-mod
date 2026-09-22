@@ -1,0 +1,103 @@
+/* FUNCTION FUN_18019a240 VA=0x18019A240 RVA=0x19A240 */
+
+void FUN_18019a240(longlong param_1,int param_2,int param_3)
+
+{
+  undefined2 uVar1;
+  short sVar2;
+  int iVar3;
+  byte bVar4;
+  short sVar5;
+  longlong lVar6;
+  byte bVar7;
+  longlong lVar8;
+  int iVar9;
+  
+  lVar8 = (longlong)param_3;
+  lVar6 = (longlong)param_2 * 0x490 + param_1;
+  *(short *)(lVar6 + 0x6e6) = (short)param_3;
+  *(undefined2 *)(lVar6 + 0x6e8) = *(undefined2 *)(&DAT_18032b3a0 + lVar8 * 4);
+  *(undefined *)(lVar6 + 0x984) = (&DAT_18032b510)[lVar8 * 4];
+  uVar1 = *(undefined2 *)(&DAT_180321f80 + lVar8 * 4);
+  *(undefined2 *)(lVar6 + 0x6d6) = uVar1;
+  *(undefined2 *)(lVar6 + 0x664) = uVar1;
+  *(undefined4 *)(lVar6 + 0x65c) = 1;
+  *(undefined4 *)(lVar6 + 0x682) = 0;
+  sVar5 = *(short *)(&DAT_18032c620 + lVar8 * 8);
+  *(short *)(lVar6 + 0x676) = sVar5;
+  sVar2 = *(short *)(&DAT_18032c624 + lVar8 * 8);
+  *(short *)(lVar6 + 0x678) = sVar2;
+  *(short *)(lVar6 + 0x67a) = -(sVar5 / 2);
+  *(short *)(lVar6 + 0x67c) = 3 - sVar2;
+  uVar1 = *(undefined2 *)(&DAT_1803230c0 + lVar8 * 4);
+  *(undefined2 *)(lVar6 + 0x9a4) = uVar1;
+  *(undefined2 *)(lVar6 + 0x9a2) = uVar1;
+  *(undefined8 *)(lVar6 + 0x9a8) = 0;
+  iVar3 = *(int *)(&DAT_183666058 + (longlong)*(short *)(lVar6 + 0x6ee) * 4);
+  iVar9 = *(int *)(&DAT_180322820 + (longlong)(short)param_3 * 4);
+  if (iVar3 == 0) {
+    iVar9 = iVar9 * 3;
+  }
+  else if (iVar3 == 2) {
+    iVar9 = iVar9 * 5;
+  }
+  else {
+    if (iVar3 != 3) goto LAB_18019a366;
+    iVar9 = iVar9 * 6;
+  }
+  iVar9 = (int)((iVar9 >> 0x1f & 3U) + iVar9) >> 2;
+LAB_18019a366:
+  iVar3 = DAT_1887ee308;
+  if (((param_3 == 0x4a) || (iVar3 = DAT_1887ee31c, param_3 == 0x50)) && (iVar3 != 0)) {
+    iVar3 = DAT_1887ee2f0;
+    if (DAT_188574b90 == 99) {
+      iVar3 = DAT_1887ee2f4;
+    }
+    if (iVar3 != 0) {
+      iVar9 = (int)((iVar9 * 3 >> 0x1f & 3U) + iVar9 * 3) >> 2;
+    }
+  }
+  *(int *)(lVar6 + 0xa24) = iVar9;
+  *(int *)(lVar6 + 0xa20) = iVar9;
+  if (iVar9 == 0) {
+    sVar5 = 100;
+  }
+  else {
+    sVar5 = (short)((iVar9 * 100) / iVar9);
+  }
+  *(short *)(lVar6 + 0x92c) = sVar5;
+  *(short *)(lVar6 + 0x690) =
+       (sVar5 / 10 + (sVar5 >> 0xf)) - (short)((longlong)(int)sVar5 * 0x66666667 >> 0x3f);
+  *(undefined2 *)(lVar6 + 0x9b8) = *(undefined2 *)(&DAT_18032b0c0 + lVar8 * 4);
+  *(undefined2 *)(lVar6 + 0x9c6) = *(undefined2 *)(&DAT_18032b230 + lVar8 * 4);
+  *(undefined2 *)(lVar6 + 0x906) = *(undefined2 *)(&DAT_1803220f0 + lVar8 * 4);
+  *(undefined2 *)(lVar6 + 0x9e0) = 0;
+  *(undefined2 *)(lVar6 + 0x928) = *(undefined2 *)(&DAT_18032b960 + lVar8 * 4);
+  *(undefined4 *)(lVar6 + 0xa94) = *(undefined4 *)(&DAT_18032bad0 + lVar8 * 4);
+  *(undefined2 *)(lVar6 + 0xa9e) = *(undefined2 *)(&DAT_1803226b0 + lVar8 * 4);
+  if ((*(char *)(lVar6 + 0xa44) < '\x01') ||
+     ((param_3 - 0x11U < 0x32 &&
+      ((0x3408000010011U >> ((longlong)(int)(param_3 - 0x11U) & 0x3fU) & 1) != 0)))) {
+    FUN_1801909a0(param_1,param_2);
+  }
+  if (*(short *)(lVar6 + 0x6ee) < 1) {
+    bVar4 = 0xff;
+    bVar7 = 0xff;
+  }
+  else {
+    bVar7 = '\x01' << ((char)*(short *)(lVar6 + 0x6ee) - 1U & 0x1f);
+    bVar4 = ~bVar7;
+  }
+  *(byte *)(lVar6 + 0xa28) = bVar7;
+  *(byte *)(lVar6 + 0xa29) = bVar4;
+  *(undefined2 *)(lVar6 + 0x8fc) = 0;
+  *(undefined2 *)(lVar6 + 0xa88) = 0;
+  if ((param_3 != 0x43) &&
+     (*(undefined2 *)(lVar6 + 0xa2c) = 500, (param_3 - 0x49U & 0xfffffff7) == 0)) {
+    *(undefined4 *)(lVar6 + 0xa90) = 32000;
+  }
+  return;
+}
+
+
+

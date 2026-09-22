@@ -1,0 +1,1036 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Security;
+using Iced.Intel;
+using SHCDESE.API;
+using SHCDESE.API.LowLevel;
+using SHCDESE.BepInEx.Bootstrap;
+using SHCDESE.EventAPI;
+using SHCDESE.EventAPI.Units;
+using SHCDESE.GameGlobals;
+using SHCDESE.Interop;
+using SHCDESE.Interop.Enums;
+using SHCDESE.Logging;
+using Serilog;
+using Zhuqiaomon.Assembly;
+using Zhuqiaomon.Assembly.InstructionWalker;
+using Zhuqiaomon.Extensions;
+using Zhuqiaomon.Hooks;
+using Zhuqiaomon.Hooks.Transaction;
+using Zhuqiaomon.Interfaces;
+using Zhuqiaomon.Memory;
+using Zhuqiaomon.Memory.Scanners;
+using Zhuqiaomon.Windows;
+
+namespace SHCDESE.Detours;
+
+[SuppressUnmanagedCodeSecurity]
+internal class BulkUnitDetours : IDisposable
+{
+	internal delegate void c_game_unit_hunter_query_for_target_delegate(IntPtr pGameUnitManager, int unitId);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate long c_game_dll_troopselection_delegate(int mouseState, byte rightDown, byte rightUp, uint count, ulong pSelectedChimps, byte selectionOn, byte selectionEstablished, uint underCursorCount, ulong pUnderCursorChimps, int mousePosX, int mousePosY, byte overTopHalf, uint onScreenCount, ulong pOnScreenChimps);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate long c_game_unit_calculate_worker_good_yield_delegate(int unitId, int goodAmount, int b50PercentBonus);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate long c_game_unit_issueorder_movehere_delegate(NativePointer<GameUnitManager> pGameUnitManager, int unitId, int tileX, int tileY, int unknown);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate long c_game_unit_delete_hook_delegate(NativePointer<GameUnitManager> pGameUnitManager, uint unitId);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate void c_game_unit_handle_movement_delegate(NativePointer<GameUnitManager> pGameUnitManager, uint unitId);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate long c_game_unit_takedamage_projectile_Delegate(NativePointer<GameUnitManager> pGameUnitManager, int attackedUnitId, int projectileId, int value);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate long c_game_unit_takedamage_melee_Delegate(NativePointer<GameUnitManager> pGameUnitManager, int attackingUnitId, int damagedUnitId, int value);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate long c_game_unit_spawn_ex_delegate(NativePointer<GameUnitManager> pGameUnitManager, int playerOwnerId, int playerColorId, int worldTileX, int worldTileY, int heightElevation, eChimps unitType);
+
+	private HookTransaction? tx;
+
+	internal static Dictionary<string, INativeHook> _hooks = new Dictionary<string, INativeHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_fsm_arabslave_attack_capability_wall3 = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_fsm_arabslave_attack_capability_wall2 = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_fsm_arabslave_attack_capability_wall = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_transition_hook1_c_game_player_buy_mercenary = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_transition_hook2_c_game_player_buy_eu_mercenary = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_transition_hook3_c_game_building_assign_worker = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_transition_hook4_c_game_unit_disband = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_control_capability_unknown = new HookRef<X64InlineHook>();
+
+	internal static List<HookRef<X64FunctionCloneHook>> c_game_unit_aistatetracker_list = new List<HookRef<X64FunctionCloneHook>>();
+
+	internal static c_game_unit_hunter_query_for_target_delegate c_game_unit_hunter_query_for_target;
+
+	internal static HookRef<X64InlineHook> c_game_unit_hunter_query_for_target_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_is_over_killingpit_update_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_player_buy_mercenary_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_damaged_by_projectile_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_killed_by_projectile_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_killed_by_melee_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_take_fire_damage = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_bedouin_healer_heal_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_woodcutter_update_pickup_planks_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_woodcutter_update_dropoff_planks_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_farmer_cattle_update_pickup_cheese_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_farmer_cattle_update_dropoff_cheese_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_farmer_apple_update_pickup_apple_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_farmer_apple_update_dropoff_apple_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_farmer_hemp_update_pickup_hemp_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_farmer_hemp_update_dropoff_hemp_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_baker_update_pickup_flour_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_baker_update_pickup_bread_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_baker_update_dropoff_bread_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_farmer_wheat_update_pickup_wheat_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_farmer_wheat_update_dropoff_wheat_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_miller_update_pickup_wheat_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_miller_update_dropoff_flour_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_miller_update_pickup_flour_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_brewer_update_pickup_hemp_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_brewer_update_dropoff_hemp_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_brewer_update_pickup_ale_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_brewer_update_dropoff_ale_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_brewer_update_produced_ale_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_innkeeper_update_pickup_ale_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_innkeeper_update_dropoff_ale_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_fletcher_update_pickup_wood_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_fletcher_update_dropoff_wood_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_fletcher_update_dropoff_produce_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_poleturner_update_pickup_wood_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_poleturner_update_dropoff_wood_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_poleturner_update_dropoff_produce_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_blacksmith_update_pickup_iron_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_blacksmith_update_dropoff_iron_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_blacksmith_update_produce_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_blacksmith_update_dropoff_produce_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_tanner_update_store_cowhides_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_tanner_update_produce_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_tanner_update_dropoff_cowhides_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_armourer_update_pickup_iron_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_armourer_update_dropoff_iron_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_armourer_update_store_produce_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_armourer_update_produce_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_armourer_update_dropoff_produce_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_armourer_update_pickup_produce_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_hunter_update_pickup_meat_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_hunter_update_dropoff_meat_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_quarry_grunt_update_pickup_stone_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_quarry_grunt_update_dropoff_stone_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_quarry_ox_update_depart_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_quarry_ox_update_dropoff_stone_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_miner2_update_pickup_iron_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_miner2_update_dropoff_iron_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_pitcher_update_pickup_rawpitch_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64InlineHook> c_game_unit_pitcher_update_dropoff_rawpitch_hook = new HookRef<X64InlineHook>();
+
+	internal static HookRef<X64ManagedFunctionDetourAOB<c_game_dll_troopselection_delegate>> c_game_dll_troopselection_hook = new HookRef<X64ManagedFunctionDetourAOB<c_game_dll_troopselection_delegate>>();
+
+	internal static HookRef<X64ManagedFunctionDetourAOB<c_game_unit_calculate_worker_good_yield_delegate>> c_game_unit_calculate_worker_good_yield_hook = new HookRef<X64ManagedFunctionDetourAOB<c_game_unit_calculate_worker_good_yield_delegate>>();
+
+	internal static HookRef<X64ManagedFunctionDetourAOB<c_game_unit_issueorder_movehere_delegate>> c_game_unit_issueorder_movehere_hook = new HookRef<X64ManagedFunctionDetourAOB<c_game_unit_issueorder_movehere_delegate>>();
+
+	internal static HookRef<X64ManagedFunctionDetourAOB<c_game_unit_delete_hook_delegate>> c_game_unit_delete_hook = new HookRef<X64ManagedFunctionDetourAOB<c_game_unit_delete_hook_delegate>>();
+
+	internal static HookRef<X64ManagedFunctionDetourAOB<c_game_unit_handle_movement_delegate>> c_game_unit_handle_movement_hook = new HookRef<X64ManagedFunctionDetourAOB<c_game_unit_handle_movement_delegate>>();
+
+	internal static HookRef<X64ManagedFunctionDetourAOB<c_game_unit_takedamage_projectile_Delegate>> c_game_unit_takedamage_projectile_hook = new HookRef<X64ManagedFunctionDetourAOB<c_game_unit_takedamage_projectile_Delegate>>();
+
+	internal static HookRef<X64ManagedFunctionDetourAOB<c_game_unit_takedamage_melee_Delegate>> c_game_unit_takedamage_melee_hook = new HookRef<X64ManagedFunctionDetourAOB<c_game_unit_takedamage_melee_Delegate>>();
+
+	internal static HookRef<X64ManagedFunctionDetourAOB<c_game_unit_spawn_ex_delegate>> c_game_unit_spawn_ex_hook = new HookRef<X64ManagedFunctionDetourAOB<c_game_unit_spawn_ex_delegate>>();
+
+	public unsafe BulkUnitDetours(ReadOnlySpan<byte> memory)
+	{
+		LogHelper.Information("Applying", ".ctor", "I:\\GitLab-Runner\\builds\\dRbf5w-yt\\0\\rawra-stronghold-crusader\\shcde-script-extender\\src\\SHCDESE.BepInEx\\Detours\\BulkUnitDetours.cs");
+		ulong imageBase = (ulong)(long)CrusaderLibrary.Instance.LibraryModuleHandle;
+		DataScanner dataScanner = DataScanner.Create(memory, imageBase);
+		HookBuilder.Create(memory, imageBase, Plugin.Instance.LoggerFactory);
+		if (tx == null)
+		{
+			tx = new HookTransaction(memory, imageBase, Plugin.Instance.LoggerFactory);
+		}
+		tx.AddDetour(ref c_game_unit_takedamage_melee_hook, "48 89 5C 24 18 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 30 49", c_game_unit_takedamage_melee_hook_impl, 0, "c_game_unit_takedamage_melee_hook");
+		tx.AddDetour(ref c_game_unit_takedamage_projectile_hook, "48 89 5C 24 ?? 48 89 4C 24 ?? 55 56 57 41 54 41 55 41 56 41 57 48 83 EC ?? 45 33 D2", c_game_unit_takedamage_projectile_hook_impl, 0, "c_game_unit_takedamage_projectile_hook");
+		tx.AddDetour(ref c_game_unit_spawn_ex_hook, "40 53 55 56 48 83 EC ?? 44 8B 1D", c_game_unit_spawn_ex_hook_impl, 0, "c_game_unit_spawn_ex_hook");
+		tx.AddDetour(ref c_game_unit_handle_movement_hook, "48 63 C2 4C 69 C0 ?? ?? ?? ?? 41 83 BC 08", c_game_unit_handle_movement_hook_impl, 0, "c_game_unit_handle_movement_hook");
+		tx.AddDetour(ref c_game_unit_delete_hook, "48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 48 89 7C 24 ?? 41 56 48 83 EC ?? 48 63 FA 48 8D 2D", c_game_unit_delete_hook_impl, 0, "c_game_unit_delete_hook");
+		tx.AddDetour(ref c_game_unit_issueorder_movehere_hook, "48 89 5C 24 ?? 55 56 57 41 54 41 55 41 56 41 57 48 83 EC ?? 48 63 F2", c_game_unit_issueorder_movehere_hook_impl, 0, "c_game_unit_issueorder_movehere_hook");
+		tx.AddDetour(ref c_game_unit_calculate_worker_good_yield_hook, "48 63 C1 4C 8D 1D ?? ?? ?? ?? 4C 69 C8", c_game_unit_calculate_worker_good_yield_hook_impl, 0, "c_game_unit_calculate_worker_good_yield_hook");
+		tx.AddDetour(ref c_game_dll_troopselection_hook, (ulong)(long)MinWinAPI.GetProcAddress(CrusaderLibrary.Instance.LibraryModuleHandle, "DLL_TroopSelection"), c_game_dll_troopselection_hook_impl, "c_game_dll_troopselection_hook");
+		tx.AddContextHook(ref c_game_unit_killed_by_projectile_hook, "42 8B 84 0E ? ? ? ? 46 89 94 0E", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int* stackPtr = ctx.Pointer->GetStackPtr<int>(80);
+			int* stackPtr2 = ctx.Pointer->GetStackPtr<int>(48);
+			Log.Verbose($"c_game_unit_killed_by_projectile_hook, attackedUnitId={*stackPtr2}, projectileId={*stackPtr}");
+			UnitKilledByProjectileEventArgs eventArgs = new UnitKilledByProjectileEventArgs(EventHookPhase.Pre, *stackPtr2, *stackPtr);
+			UnitR3EventHooks.OnUnitKilledByProjectile.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_killed_by_projectile_hook");
+		tx.AddContextHook(ref c_game_unit_killed_by_melee_hook, "66 41 89 84 34 ?? ?? ?? ?? 66 45 89 B4 34", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int* stackPtr = ctx.Pointer->GetStackPtr<int>(80);
+			int* stackPtr2 = ctx.Pointer->GetStackPtr<int>(48);
+			Log.Verbose($"c_game_unit_killed_by_melee_hook, attackingUnitId={*stackPtr2}, damagedUnitId={*stackPtr}");
+			UnitKilledByMeleeEventArgs eventArgs = new UnitKilledByMeleeEventArgs(EventHookPhase.Pre, *stackPtr2, *stackPtr);
+			UnitR3EventHooks.OnUnitKilledByMelee.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_killed_by_melee_hook");
+		tx.AddContextHook(ref c_game_unit_damaged_by_projectile_hook, "42 0F B7 8C 0E ? ? ? ? 66 85 C9", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			ushort* stackPtr = ctx.Pointer->GetStackPtr<ushort>(128);
+			int num3 = (int)ctx.Pointer->RBX;
+			int* stackPtr2 = ctx.Pointer->GetStackPtr<int>(80);
+			int* stackPtr3 = ctx.Pointer->GetStackPtr<int>(48);
+			Log.Verbose($"c_game_unit_damaged_by_projectile_hook: attackingUnitId={*stackPtr}, damage={num3}, attackedUnitId={*stackPtr3}, projectileId={*stackPtr2}");
+			UnitTakeDamageByProjectileExEventArgs e = new UnitTakeDamageByProjectileExEventArgs(EventHookPhase.Pre, *stackPtr3, *stackPtr, *stackPtr2, num3);
+			UnitR3EventHooks.OnUnitTakeProjectileDamageEx.Raise(e);
+			ctx.Pointer->RBX = (ulong)e.Damage;
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RBX, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_damaged_by_projectile_hook");
+		tx.AddContextHook(ref c_game_player_buy_mercenary_hook, "4D 69 FE ? ? ? ? 41 39 9C 0F", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			eChimps eChimps = (eChimps)ctx.Pointer->RDX;
+			int num3 = (int)ctx.Pointer->RBX;
+			int unitGoldCost = GameUnitManagerAPI.Instance.GetUnitGoldCost(eChimps);
+			Log.Verbose($"c_game_player_buy_mercenary_hook: {eChimps} -> original goldCost: {num3}, new: {unitGoldCost}");
+			ctx.Pointer->RBX = (ulong)unitGoldCost;
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RBX, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_player_buy_mercenary_hook");
+		tx.AddContextHook(ref c_game_unit_take_fire_damage, "41 8B C8 D1 E9", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			eChimps eChimps = (eChimps)ctx.Pointer->R9;
+			int fireDamageInternal = GameUnitManagerAPI.GetFireDamageInternal(eChimps);
+			Log.Verbose($"c_game_unit_take_fire_damage: {eChimps} -> fire damage: {fireDamageInternal}");
+			ctx.Pointer->R8 = (ulong)fireDamageInternal;
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_take_fire_damage");
+		tx.AddContextHook(ref c_game_unit_bedouin_healer_heal_hook, "83 C0 ? C6 01", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->R9 / sizeof(GameUnit);
+			int num4 = *(int*)GameGlobalsManager.Instance.CurrentContextUnitValueVA;
+			int bedouinHealInternal = GameUnitManagerAPI.GetBedouinHealInternal(GameUnitManagerAPI.Instance.GetType(num3));
+			Log.Verbose($"c_game_unit_bedouin_healer_heal_hook: healedUnitId={num3}, healerUnitId={num4}, heal={bedouinHealInternal}");
+			UnitHealByBedouinHealerEventArgs e = new UnitHealByBedouinHealerEventArgs(EventHookPhase.Pre, num3, num4, bedouinHealInternal);
+			UnitR3EventHooks.OnUnitHealByBedouinHealer.Raise(e);
+			ctx.Pointer->RAX = ctx.Pointer->RAX + (ulong)e.Heal;
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, (IReadOnlyList<Instruction> x) => x.Skip(1), CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_bedouin_healer_heal_hook");
+		tx.AddContextHook(ref c_game_unit_woodcutter_update_pickup_planks_hook, "48 69 D9 ?? ?? ?? ?? 66 46 89 B4 23", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RCX;
+			Log.Debug($"c_game_unit_woodcutter_update_pickup_planks_hook: unitId={num3}");
+			UnitWoodcutterPickUpPlanksEventArgs eventArgs = new UnitWoodcutterPickUpPlanksEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnWoodcutterPickUpPlanks.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_woodcutter_update_pickup_planks_hook");
+		tx.AddContextHook(ref c_game_unit_woodcutter_update_dropoff_planks_hook, "46 0F BF 8C 21 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? FF 84 82 ?? ?? ?? ?? 8B D7", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)(ctx.Pointer->RCX / (ulong)sizeof(GameUnit));
+			Log.Debug($"c_game_unit_woodcutter_update_dropoff_planks_hook: unitId={num3}");
+			UnitWoodcutterDropOffPlanksEventArgs eventArgs = new UnitWoodcutterDropOffPlanksEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnWoodcutterDropOffPlanks.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_woodcutter_update_dropoff_planks_hook");
+		tx.AddContextHook(ref c_game_unit_farmer_cattle_update_pickup_cheese_hook, "48 69 D9 ?? ?? ?? ?? 66 42 89 AC 2B", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RCX;
+			Log.Debug($"c_game_unit_farmer_cattle_update_pickup_cheese_hook: unitId={num3}");
+			UnitCattleFarmerPickUpCheeseEventArgs eventArgs = new UnitCattleFarmerPickUpCheeseEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnCattleFarmerPickUpCheese.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_farmer_cattle_update_pickup_cheese_hook");
+		tx.AddContextHook(ref c_game_unit_farmer_cattle_update_dropoff_cheese_hook, "46 0F BF 8C 29 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? FF 84 82 ?? ?? ?? ?? 41 8B D4", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)(ctx.Pointer->RCX / (ulong)sizeof(GameUnit));
+			Log.Debug($"c_game_unit_farmer_cattle_update_dropoff_cheese_hook: unitId={num3}");
+			UnitCattleFarmerDropOffCheeseEventArgs eventArgs = new UnitCattleFarmerDropOffCheeseEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnCattleFarmerDropOffCheese.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_farmer_cattle_update_dropoff_cheese_hook");
+		tx.AddContextHook(ref c_game_unit_farmer_apple_update_pickup_apple_hook, "B8 ?? ?? ?? ?? 48 69 D9 ?? ?? ?? ?? 44 8B C5", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RCX;
+			Log.Debug($"c_game_unit_farmer_apple_update_pickup_apple_hook: unitId={num3}");
+			UnitAppleFarmerPickUpAppleEventArgs eventArgs = new UnitAppleFarmerPickUpAppleEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnAppleFarmerPickUpApple.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_farmer_apple_update_pickup_apple_hook");
+		tx.AddContextHook(ref c_game_unit_farmer_apple_update_dropoff_apple_hook, "48 8D 15 ?? ?? ?? ?? 48 69 C8 ?? ?? ?? ?? 44 8B C5", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_farmer_apple_update_dropoff_apple_hook: unitId={num3}");
+			UnitAppleFarmerDropOffAppleEventArgs eventArgs = new UnitAppleFarmerDropOffAppleEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnAppleFarmerDropOffApple.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_farmer_apple_update_dropoff_apple_hook");
+		tx.AddContextHook(ref c_game_unit_farmer_hemp_update_pickup_hemp_hook, "48 69 D1 ?? ?? ?? ?? 39 3D", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RCX;
+			Log.Debug($"c_game_unit_farmer_hemp_update_pickup_hemp_hook: unitId={num3}");
+			UnitHempFarmerPickUpHempEventArgs eventArgs = new UnitHempFarmerPickUpHempEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnHempFarmerPickUpHemp.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_farmer_hemp_update_pickup_hemp_hook");
+		tx.AddContextHook(ref c_game_unit_farmer_hemp_update_dropoff_hemp_hook, "48 69 CA ?? ?? ?? ?? 66 42 FF 8C 21", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_farmer_hemp_update_dropoff_hemp_hook: unitId={num3}");
+			UnitHempFarmerDropOffHempEventArgs eventArgs = new UnitHempFarmerDropOffHempEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnHempFarmerDropOffHemp.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_farmer_hemp_update_dropoff_hemp_hook");
+		tx.AddContextHook(ref c_game_unit_baker_update_pickup_flour_hook, "E8 ?? ?? ?? ?? 45 8B C7 66 42 89 84 36", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RCX;
+			Log.Debug($"c_game_unit_baker_update_pickup_flour_hook: unitId={num3}");
+			UnitBakerPickUpFlourEventArgs eventArgs = new UnitBakerPickUpFlourEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBakerPickUpFlour.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_baker_update_pickup_flour_hook");
+		tx.AddContextHook(ref c_game_unit_baker_update_pickup_bread_hook, "45 33 C0 48 69 DF", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RDI;
+			Log.Debug($"c_game_unit_baker_update_pickup_bread_hook: unitId={num3}");
+			UnitBakerPickUpBreadEventArgs eventArgs = new UnitBakerPickUpBreadEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBakerPickUpBread.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RDI, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_baker_update_pickup_bread_hook");
+		tx.AddContextHook(ref c_game_unit_baker_update_dropoff_bread_hook, "48 8D 15 ?? ?? ?? ?? 48 69 C8 ?? ?? ?? ?? 45 8B C7", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_baker_update_dropoff_bread_hook: unitId={num3}");
+			UnitBakerDropOffBreadEventArgs eventArgs = new UnitBakerDropOffBreadEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBakerDropOffBread.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_baker_update_dropoff_bread_hook");
+		tx.AddContextHook(ref c_game_unit_farmer_wheat_update_pickup_wheat_hook, "49 8B CD 49 69 F6", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RDX;
+			Log.Debug($"c_game_unit_farmer_wheat_update_pickup_wheat_hook: unitId={num3}");
+			UnitWheatFarmerPickUpWheatEventArgs eventArgs = new UnitWheatFarmerPickUpWheatEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnWheatFarmerPickUpWheat.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_farmer_wheat_update_pickup_wheat_hook");
+		tx.AddContextHook(ref c_game_unit_farmer_wheat_update_dropoff_wheat_hook, "48 69 CA ?? ?? ?? ?? 66 42 FF 8C 29", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RDX;
+			Log.Debug($"c_game_unit_farmer_wheat_update_dropoff_wheat_hook: unitId={num3}");
+			UnitWheatFarmerDropOffWheatEventArgs eventArgs = new UnitWheatFarmerDropOffWheatEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnWheatFarmerDropOffWheat.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_farmer_wheat_update_dropoff_wheat_hook");
+		tx.AddContextHook(ref c_game_unit_miller_update_pickup_wheat_hook, "E8 ?? ?? ?? ?? 66 42 89 84 3B ?? ?? ?? ?? 8B D7 46 0F BF 84 3B", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RCX;
+			Log.Debug($"c_game_unit_miller_update_pickup_wheat_hook: unitId={num3}");
+			UnitMillerPickUpWheatEventArgs eventArgs = new UnitMillerPickUpWheatEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnMillerPickUpWheat.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_miller_update_pickup_wheat_hook");
+		tx.AddContextHook(ref c_game_unit_miller_update_dropoff_flour_hook, "45 8D 4E ?? 48 69 C8", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_miller_update_dropoff_flour_hook: unitId={num3}");
+			UnitMillerDropOffFlourEventArgs eventArgs = new UnitMillerDropOffFlourEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnMillerDropOffFlour.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_miller_update_dropoff_flour_hook");
+		tx.AddContextHook(ref c_game_unit_miller_update_pickup_flour_hook, "48 69 C8 ?? ?? ?? ?? 42 8B 84 27 ?? ?? ?? ?? 66 42 89 9C 39", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_miller_update_pickup_flour_hook: unitId={num3}");
+			UnitMillerPickUpFlourEventArgs eventArgs = new UnitMillerPickUpFlourEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnMillerPickUpFlour.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_miller_update_pickup_flour_hook");
+		tx.AddContextHook(ref c_game_unit_brewer_update_pickup_hemp_hook, "4C 69 C0 ?? ?? ?? ?? B8 ?? ?? ?? ?? 44 89 64 24", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_brewer_update_pickup_hemp_hook: unitId={num3}");
+			UnitBrewerPickUpHempEventArgs eventArgs = new UnitBrewerPickUpHempEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBrewerPickUpHemp.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_brewer_update_pickup_hemp_hook");
+		tx.AddContextHook(ref c_game_unit_brewer_update_dropoff_hemp_hook, "48 69 C8 ?? ?? ?? ?? 66 42 89 B4 39 ?? ?? ?? ?? 42 89 B4 39", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_brewer_update_dropoff_hemp_hook: unitId={num3}");
+			UnitBrewerDropOffHempEventArgs eventArgs = new UnitBrewerDropOffHempEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBrewerDropOffHemp.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_brewer_update_dropoff_hemp_hook");
+		tx.AddContextHook(ref c_game_unit_brewer_update_pickup_ale_hook, "33 F6 48 69 DF ?? ?? ?? ?? 45 8B C4", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RDI;
+			Log.Debug($"c_game_unit_brewer_update_pickup_ale_hook: unitId={num3}");
+			UnitBrewerPickUpAleEventArgs eventArgs = new UnitBrewerPickUpAleEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBrewerPickUpAle.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RDI, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_brewer_update_pickup_ale_hook");
+		tx.AddContextHook(ref c_game_unit_brewer_update_dropoff_ale_hook, "48 69 CB ?? ?? ?? ?? 66 42 FF 8C 39", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RBX;
+			Log.Debug($"c_game_unit_brewer_update_dropoff_ale_hook: unitId={num3}");
+			UnitBrewerDropOffAleEventArgs eventArgs = new UnitBrewerDropOffAleEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBrewerDropOffAle.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RBX, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_brewer_update_dropoff_ale_hook");
+		tx.AddContextHook(ref c_game_unit_brewer_update_produced_ale_hook, "41 B9 ?? ?? ?? ?? 48 69 C8 ?? ?? ?? ?? 44 89 64 24", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_brewer_update_produced_ale_hook: unitId={num3}");
+			UnitBrewerProducedAleEventArgs eventArgs = new UnitBrewerProducedAleEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBrewerProduceAle.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_brewer_update_produced_ale_hook");
+		tx.AddContextHook(ref c_game_unit_innkeeper_update_pickup_ale_hook, "4C 69 C0 ?? ?? ?? ?? B8 ?? ?? ?? ?? 89 7C 24", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_innkeeper_update_pickup_ale_hook: unitId={num3}");
+			UnitInnkeeperPickUpAleEventArgs eventArgs = new UnitInnkeeperPickUpAleEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnInnkeperPickUpAle.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_innkeeper_update_pickup_ale_hook");
+		tx.AddContextHook(ref c_game_unit_innkeeper_update_dropoff_ale_hook, "66 46 89 A4 3B ?? ?? ?? ?? 66 46 89 A4 3B ?? ?? ?? ?? 66 01 84 31", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)(ctx.Pointer->RDX / (ulong)sizeof(GameUnit));
+			Log.Debug($"c_game_unit_innkeeper_update_dropoff_ale_hook: unitId={num3}");
+			UnitInnkeeperDropOffAleEventArgs eventArgs = new UnitInnkeeperDropOffAleEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnInnkeeperDropOffAle.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_innkeeper_update_dropoff_ale_hook");
+		tx.AddContextHook(ref c_game_unit_fletcher_update_pickup_wood_hook, "44 8B C6 48 69 CA", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RDX;
+			Log.Debug($"c_game_unit_fletcher_update_pickup_wood_hook: unitId={num3}");
+			UnitFletcherPickUpPlanksEventArgs eventArgs = new UnitFletcherPickUpPlanksEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnFletcherPickUpPlanks.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_fletcher_update_pickup_wood_hook");
+		tx.AddContextHook(ref c_game_unit_fletcher_update_dropoff_wood_hook, "49 69 D2 ?? ?? ?? ?? 66 42 89 BC 22", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->R10;
+			Log.Debug($"c_game_unit_fletcher_update_dropoff_wood_hook: unitId={num3}");
+			UnitFletcherDropOffPlanksEventArgs eventArgs = new UnitFletcherDropOffPlanksEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnFletcherDropOffPlanks.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_fletcher_update_dropoff_wood_hook");
+		tx.AddContextHook(ref c_game_unit_fletcher_update_dropoff_produce_hook, "48 8D 15 ?? ?? ?? ?? 48 69 C8 ?? ?? ?? ?? 44 8B C6 4A 0F BF 84 21", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_fletcher_update_dropoff_produce_hook: unitId={num3}");
+			UnitFletcherDropOffProduceEventArg eventArgs = new UnitFletcherDropOffProduceEventArg(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnFletcherDropOffProduce.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_fletcher_update_dropoff_produce_hook");
+		tx.AddContextHook(ref c_game_unit_poleturner_update_pickup_wood_hook, "4C 69 C0 ?? ?? ?? ?? B8 ?? ?? ?? ?? 44 89 6C 24", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_poleturner_update_pickup_wood_hook: unitId={num3}");
+			UnitPoleturnerPickUpPlanksEventArgs eventArgs = new UnitPoleturnerPickUpPlanksEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnPoleturnerPickUpPlanks.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_poleturner_update_pickup_wood_hook");
+		tx.AddContextHook(ref c_game_unit_poleturner_update_dropoff_wood_hook, "48 69 D0 ?? ?? ?? ?? 66 42 89 B4 22", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_poleturner_update_dropoff_wood_hook: unitId={num3}");
+			UnitPoleturnerDropOffPlanksEventArgs eventArgs = new UnitPoleturnerDropOffPlanksEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnPoleturnerDropOffPlanks.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_poleturner_update_dropoff_wood_hook");
+		tx.AddContextHook(ref c_game_unit_poleturner_update_dropoff_produce_hook, "4C 69 C0 ?? ?? ?? ?? 44 89 6C 24", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_poleturner_update_dropoff_produce_hook: unitId={num3}");
+			UnitPoleturnerDropOffProduceEventArgs eventArgs = new UnitPoleturnerDropOffProduceEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnPoleturnerDropOffProduce.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_poleturner_update_dropoff_produce_hook");
+		tx.AddContextHook(ref c_game_unit_blacksmith_update_pickup_iron_hook, "48 69 C8 ?? ?? ?? ?? B8 ?? ?? ?? ?? 89 7C 24 ?? C7 44 24", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_blacksmith_update_pickup_iron_hook: unitId={num3}");
+			UnitBlacksmithPickUpIronEventArgs eventArgs = new UnitBlacksmithPickUpIronEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBlacksmithPickUpIron.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_blacksmith_update_pickup_iron_hook");
+		tx.AddContextHook(ref c_game_unit_blacksmith_update_dropoff_iron_hook, "48 69 CA ?? ?? ?? ?? 66 46 89 AC 21", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RDX;
+			Log.Debug($"c_game_unit_blacksmith_update_dropoff_iron_hook: unitId={num3}");
+			UnitBlacksmithDropOffIronEventArgs eventArgs = new UnitBlacksmithDropOffIronEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBlacksmithDropOffIron.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_blacksmith_update_dropoff_iron_hook");
+		tx.AddContextHook(ref c_game_unit_blacksmith_update_produce_hook, "48 69 C8 ?? ?? ?? ?? B8 ?? ?? ?? ?? 66 46 89 AC 21", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_blacksmith_update_produce_hook: unitId={num3}");
+			UnitBlacksmithProduceEventArgs eventArgs = new UnitBlacksmithProduceEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBlacksmithProduce.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_blacksmith_update_produce_hook");
+		tx.AddContextHook(ref c_game_unit_blacksmith_update_dropoff_produce_hook, "4C 69 C0 ?? ?? ?? ?? 89 7C 24 ?? C7 44 24", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_blacksmith_update_dropoff_produce_hook: unitId={num3}");
+			UnitBlacksmithDropOffProduceEventArgs eventArgs = new UnitBlacksmithDropOffProduceEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnBlacksmithDropOffProduce.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_blacksmith_update_dropoff_produce_hook");
+		tx.AddContextHook(ref c_game_unit_tanner_update_store_cowhides_hook, "48 69 C8 ?? ?? ?? ?? 42 C7 84 21 ?? ?? ?? ?? ?? ?? ?? ?? 66 42 C7 84 21", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_tanner_update_store_cowhides_hook: unitId={num3}");
+			UnitTannerStoreCowHidesEventArgs eventArgs = new UnitTannerStoreCowHidesEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnTannerStoreCowHides.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_tanner_update_store_cowhides_hook");
+		tx.AddContextHook(ref c_game_unit_tanner_update_produce_hook, "48 69 C8 ?? ?? ?? ?? 33 FF 66 42 89 BC 21 ?? ?? ?? ?? 66 42 89 9C 21", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_tanner_update_produce_hook: unitId={num3}");
+			UnitTannerProduceEventArgs eventArgs = new UnitTannerProduceEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnTannerProduce.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_tanner_update_produce_hook");
+		tx.AddContextHook(ref c_game_unit_tanner_update_dropoff_cowhides_hook, "48 69 CB ?? ?? ?? ?? 66 42 FF 8C 21", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RBX;
+			Log.Debug($"c_game_unit_tanner_update_dropoff_cowhides_hook: unitId={num3}");
+			UnitTannerDropOffCowHidesEventArgs eventArgs = new UnitTannerDropOffCowHidesEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnTannerDropOffCowHides.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RBX, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_tanner_update_dropoff_cowhides_hook");
+		tx.AddContextHook(ref c_game_unit_armourer_update_pickup_iron_hook, "48 69 C8 ?? ?? ?? ?? B8 ?? ?? ?? ?? 89 74 24 ?? C7 44 24", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_armourer_update_pickup_iron_hook: unitId={num3}");
+			UnitArmourerPickUpIronEventArgs eventArgs = new UnitArmourerPickUpIronEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnArmourerPickUpIron.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_armourer_update_pickup_iron_hook");
+		tx.AddContextHook(ref c_game_unit_armourer_update_dropoff_iron_hook, "48 69 C8 ?? ?? ?? ?? 66 42 89 AC 29 ?? ?? ?? ?? 66 42 89 AC 29", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_armourer_update_dropoff_iron_hook: unitId={num3}");
+			UnitArmourerDropOffIronEventArgs eventArgs = new UnitArmourerDropOffIronEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnArmourerDropOffIron.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_armourer_update_dropoff_iron_hook");
+		tx.AddContextHook(ref c_game_unit_armourer_update_store_produce_hook, "41 BA ?? ?? ?? ?? 48 69 C8 ?? ?? ?? ?? 66 46 89 94 29", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_armourer_update_store_produce_hook: unitId={num3}");
+			UnitArmourerStoreProduceEventArgs eventArgs = new UnitArmourerStoreProduceEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnArmourerStoreProduce.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_armourer_update_store_produce_hook");
+		tx.AddContextHook(ref c_game_unit_armourer_update_produce_hook, "45 8B C7 48 69 C8 ?? ?? ?? ?? 42 0F BF 94 29 ?? ?? ?? ?? 48 8B CB", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_armourer_update_produce_hook: unitId={num3}");
+			UnitArmourerProduceEventArgs eventArgs = new UnitArmourerProduceEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnArmourerProduce.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_armourer_update_produce_hook");
+		tx.AddContextHook(ref c_game_unit_armourer_update_dropoff_produce_hook, "44 8B C6 48 69 C8 ?? ?? ?? ?? 4A 0F BF 94 29", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_armourer_update_dropoff_produce_hook: unitId={num3}");
+			UnitArmourerDropOffProduceEventArgs eventArgs = new UnitArmourerDropOffProduceEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnArmourerDropOffProduce.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_armourer_update_dropoff_produce_hook");
+		tx.AddContextHook(ref c_game_unit_armourer_update_pickup_produce_hook, "45 33 C0 48 69 C8 ?? ?? ?? ?? 42 0F BF 94 29 ?? ?? ?? ?? 48 8B CB", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_armourer_update_pickup_produce_hook: unitId={num3}");
+			UnitArmourerPickUpProduceEventArgs eventArgs = new UnitArmourerPickUpProduceEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnArmourerPickUpProduce.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_armourer_update_pickup_produce_hook");
+		tx.AddContextHook(ref c_game_unit_hunter_update_pickup_meat_hook, "45 8B 84 3E", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->R9;
+			Log.Debug($"c_game_unit_hunter_update_pickup_meat_hook: unitId={num3}");
+			UnitHunterPickUpMeatEventArgs eventArgs = new UnitHunterPickUpMeatEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnHunterPickUpMeat.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_hunter_update_pickup_meat_hook");
+		tx.AddContextHook(ref c_game_unit_hunter_update_dropoff_meat_hook, "48 69 CB ?? ?? ?? ?? 42 38 AC 29", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RBX;
+			Log.Debug($"c_game_unit_hunter_update_dropoff_meat_hook: unitId={num3}");
+			UnitHunterDropOffMeatEventArgs eventArgs = new UnitHunterDropOffMeatEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnHunterDropOffMeat.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RBX, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_hunter_update_dropoff_meat_hook");
+		tx.AddContextHook(ref c_game_unit_quarry_grunt_update_pickup_stone_hook, "41 BA ?? ?? ?? ?? 48 69 CE", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RSI;
+			Log.Debug($"c_game_unit_quarry_grunt_update_pickup_stone_hook: unitId={num3}");
+			UnitQuarryGruntPickUpStoneEventArgs eventArgs = new UnitQuarryGruntPickUpStoneEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnQuarryGruntPickUpStone.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RSI, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_quarry_grunt_update_pickup_stone_hook");
+		tx.AddContextHook(ref c_game_unit_quarry_grunt_update_dropoff_stone_hook, "44 8D 4E ?? 48 69 C8 ?? ?? ?? ?? 66 42 89 BC 39", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_quarry_grunt_update_dropoff_stone_hook: unitId={num3}");
+			UnitQuarryGruntDropOffStoneEventArgs eventArgs = new UnitQuarryGruntDropOffStoneEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnQuarryGruntDropOffStone.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_quarry_grunt_update_dropoff_stone_hook");
+		tx.AddContextHook(ref c_game_unit_quarry_ox_update_depart_hook, "49 8B CE 48 69 F3", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RDX;
+			Log.Debug($"c_game_unit_quarry_ox_update_depart_hook: unitId={num3}");
+			UnitQuarryOxDepartEventArgs eventArgs = new UnitQuarryOxDepartEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnQuarryOxDepart.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_quarry_ox_update_depart_hook");
+		tx.AddContextHook(ref c_game_unit_quarry_ox_update_dropoff_stone_hook, "48 8D 15 ?? ?? ?? ?? 48 69 C8 ?? ?? ?? ?? 4A 0F BF 84 31", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RAX;
+			Log.Debug($"c_game_unit_quarry_ox_update_dropoff_hook: unitId={num3}");
+			UnitQuarryOxDropOffStoneEventArgs eventArgs = new UnitQuarryOxDropOffStoneEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnQuarryOxDropOffStone.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_quarry_ox_update_dropoff_stone_hook");
+		tx.AddContextHook(ref c_game_unit_miner2_update_pickup_iron_hook, "48 8D 15 ?? ?? ?? ?? 48 69 CB ?? ?? ?? ?? 4A 0F BF 84 39", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RBX;
+			Log.Debug($"c_game_unit_miner2_update_pickup_iron_hook: unitId={num3}");
+			UnitMiner2PickUpIronEventArgs eventArgs = new UnitMiner2PickUpIronEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnMiner2PickUpIron.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RBX, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_miner2_update_pickup_iron_hook");
+		tx.AddContextHook(ref c_game_unit_miner2_update_dropoff_iron_hook, "41 8B D4 49 69 D9", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->R9;
+			Log.Debug($"c_game_unit_miner2_update_dropoff_iron_hook: unitId={num3}");
+			UnitMiner2DropOffIronEventArgs eventArgs = new UnitMiner2DropOffIronEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnMiner2DropOffIron.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_miner2_update_dropoff_iron_hook");
+		tx.AddContextHook(ref c_game_unit_pitcher_update_pickup_rawpitch_hook, "8B D7 48 69 D9", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RCX;
+			Log.Debug($"c_game_unit_pitcher_update_pickup_rawpitch_hook: unitId={num3}");
+			UnitPitcherPickUpRawPitchEventArgs eventArgs = new UnitPitcherPickUpRawPitchEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnPitcherPickUpRawPitch.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_pitcher_update_pickup_rawpitch_hook");
+		tx.AddContextHook(ref c_game_unit_pitcher_update_dropoff_rawpitch_hook, "48 8D 15 ?? ?? ?? ?? 48 69 CB ?? ?? ?? ?? 4A 0F BF 84 21", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RBX;
+			Log.Debug($"c_game_unit_pitcher_update_dropoff_rawpitch_hook: unitId={num3}");
+			UnitPitcherDropOffRawPitchEventArgs eventArgs = new UnitPitcherDropOffRawPitchEventArgs(EventHookPhase.Pre, num3);
+			UnitR3EventHooks.OnPitcherDropOffRawPitch.Raise(eventArgs);
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RBX, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_pitcher_update_dropoff_rawpitch_hook");
+		tx.AddInline(ref c_game_unit_is_over_killingpit_update_hook, "41 BA ? ? ? ? 05", delegate(Assembler asm, ReadOnlySpan<Instruction> overwritten, ulong returnAddress)
+		{
+			asm.AddInstruction(overwritten[0]);
+			asm.X64FastcallSafeEx((ulong)(long)Marshal.GetFunctionPointerForDelegate<Func<ulong, ulong, ulong, ulong>>(delegate(ulong currentHealth, ulong unitId, ulong buildingOffset)
+			{
+				int num3 = (int)buildingOffset / sizeof(GameBuilding);
+				Log.Information($"c_game_unit_is_over_killingpit_update_hook: unitId={unitId}, buildingId={num3}, currentHealth={currentHealth}");
+				int damage = GameBuildingManagerAPI.Instance.KillingPitDamage;
+				UnitEnterKillingPitEventArgs e = new UnitEnterKillingPitEventArgs(EventHookPhase.Pre, (int)unitId, num3, (int)currentHealth, damage);
+				UnitR3EventHooks.OnUnitEnterKillingPit.Raise(e);
+				damage = e.Damage;
+				return currentHealth - (ulong)damage;
+			}), 3, delegate(Assembler a)
+			{
+				a.mov(AssemblerRegisters.rcx, AssemblerRegisters.rax);
+				a.mov(AssemblerRegisters.rdx, AssemblerRegisters.rbx);
+			}, preserveRAX: false);
+			asm.AddInstruction(overwritten[2]);
+		}, 0, 14, "c_game_unit_is_over_killingpit_update_hook");
+		tx.AddContextHook(ref c_game_unit_transition_hook1_c_game_player_buy_mercenary, "48 63 C5 48 8D 15 ? ? ? ? 48 69 F0", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RBP;
+			eChimps eChimps = (eChimps)ctx.Pointer->RDI;
+			int num4 = (int)ctx.Pointer->R14;
+			Log.Verbose($"c_game_unit_transition_hook1_c_game_player_buy_mercenary: unitId={num3}, nextUnitType={eChimps}, playerId={num4}");
+			UnitTransitionEventArgs e = new UnitTransitionEventArgs(EventHookPhase.Pre, num3, num4, eChimps, UnitTransitionSource.MercenaryOutpost);
+			UnitR3EventHooks.OnUnitTransition.Raise(e);
+			ctx.Pointer->RDI = (ulong)e.NextUnitType;
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RDI | X64SmartCPUContextRegs.RBP | X64SmartCPUContextRegs.R14, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_transition_hook1_c_game_player_buy_mercenary");
+		tx.AddContextHook(ref c_game_unit_transition_hook2_c_game_player_buy_eu_mercenary, "48 63 C7 48 69 C8 ? ? ? ? 48 03 D9", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RDI;
+			eChimps eChimps = (eChimps)ctx.Pointer->R9;
+			int num4 = (int)ctx.Pointer->RBP;
+			Log.Verbose($"c_game_unit_transition_hook2_c_game_player_buy_eu_mercenary: unitId={num3}, nextUnitType={eChimps}, playerId={num4}");
+			UnitTransitionEventArgs e = new UnitTransitionEventArgs(EventHookPhase.Pre, num3, num4, eChimps, UnitTransitionSource.EuropeanBarracks);
+			UnitR3EventHooks.OnUnitTransition.Raise(e);
+			ctx.Pointer->R9 = (ulong)e.NextUnitType;
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RDI | X64SmartCPUContextRegs.RBP, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_transition_hook2_c_game_player_buy_eu_mercenary");
+		tx.AddContextHook(ref c_game_unit_transition_hook3_c_game_building_assign_worker, "48 63 C7 45 33 C9", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RDI;
+			eChimps eChimps = (eChimps)ctx.Pointer->RBP;
+			ulong stackPtr = *ctx.Pointer->GetStackPtr<ulong>(88);
+			Log.Verbose($"c_game_unit_transition_hook3_c_game_building_assign_worker: unitId={num3}, nextUnitType={eChimps}, playerId={stackPtr}");
+			UnitTransitionEventArgs e = new UnitTransitionEventArgs(EventHookPhase.Pre, num3, (int)stackPtr, eChimps, UnitTransitionSource.Worker);
+			UnitR3EventHooks.OnUnitTransition.Raise(e);
+			ctx.Pointer->RBP = (ulong)e.NextUnitType;
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RDI | X64SmartCPUContextRegs.RBP, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_transition_hook3_c_game_building_assign_worker");
+		tx.AddContextHook(ref c_game_unit_transition_hook4_c_game_unit_disband, "44 89 AB ? ? ? ? C7 83 ? ? ? ? ? ? ? ? 66 C7 83", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->RDI;
+			eChimps eChimps = (eChimps)ctx.Pointer->R13;
+			int owner = GameUnitManagerAPI.Instance.GetOwner(num3);
+			Log.Verbose($"c_game_unit_transition_hook4_c_game_unit_disband: unitId={num3}, nextUnitType={eChimps}, playerId={owner}");
+			UnitTransitionEventArgs e = new UnitTransitionEventArgs(EventHookPhase.Pre, num3, owner, eChimps, UnitTransitionSource.Disband);
+			UnitR3EventHooks.OnUnitTransition.Raise(e);
+			ctx.Pointer->R13 = (ulong)e.NextUnitType;
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RDI | X64SmartCPUContextRegs.R13, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_transition_hook4_c_game_unit_disband");
+		if (dataScanner.Scan("E8 ? ? ? ? 49 0F BF 8C 3E").TryReadFlowControlTarget(out var target))
+		{
+			c_game_unit_hunter_query_for_target = Marshal.GetDelegateForFunctionPointer<c_game_unit_hunter_query_for_target_delegate>((IntPtr)(long)target);
+			LogHelper.Information("c_game_unit_hunter_query_for_target found at " + target.ToString("X16"), ".ctor", "I:\\GitLab-Runner\\builds\\dRbf5w-yt\\0\\rawra-stronghold-crusader\\shcde-script-extender\\src\\SHCDESE.BepInEx\\Detours\\BulkUnitDetours.cs");
+			if (new InstructionWalker(target, new InstructionWalkerConfig
+			{
+				WalkRules = new InstructionWalkRule[1]
+				{
+					new InstructionWalkRule
+					{
+						InstructionSkip = 0,
+						StartFrom = InstructionWalkerStartMode.Begin,
+						Predicate = (Instruction instr) => instr.Mnemonic == Mnemonic.Movzx,
+						Extractor = InstructionWalkerHelpers.ExtractInstructionAddress
+					}
+				}
+			}, Plugin.Instance.LoggerFactory.CreateLogger("InstructionWalker")).TryWalk<ulong>(out var result))
+			{
+				LogHelper.Information("Anchor point found: " + result.ToString("X16"), ".ctor", "I:\\GitLab-Runner\\builds\\dRbf5w-yt\\0\\rawra-stronghold-crusader\\shcde-script-extender\\src\\SHCDESE.BepInEx\\Detours\\BulkUnitDetours.cs");
+				tx.AddInline(ref c_game_unit_hunter_query_for_target_hook, result, delegate(Assembler asm, ReadOnlySpan<Instruction> overwritten, ulong returnAddress)
+				{
+					asm.X64FastcallSafeEx((ulong)(long)Marshal.GetFunctionPointerForDelegate<Func<ulong, ulong, bool>>(delegate(ulong queryChimpAddressVA_p0x29C, ulong hunterId)
+					{
+						bool result2 = false;
+						GameUnitManagerAPI instance = GameUnitManagerAPI.Instance;
+						ulong num3 = queryChimpAddressVA_p0x29C - 668;
+						int queryUnitId = instance.GetUnitArray().GetIndexByAddress(num3) + 1;
+						if (num3 != 0L)
+						{
+							GameUnit* ptr = (GameUnit*)num3;
+							if (ptr->r_UnitChimp == eChimps.CHIMP_TYPE_DEER || ptr->r_UnitChimp == eChimps.CHIMP_TYPE_GOAT)
+							{
+								result2 = true;
+							}
+						}
+						UnitHunterQueryTargetEventArgs e = new UnitHunterQueryTargetEventArgs(EventHookPhase.Pre, queryUnitId, (int)hunterId);
+						UnitR3EventHooks.OnUnitHunterQueryTarget.Raise(e);
+						if (e.IsValidTarget.HasValue)
+						{
+							result2 = e.IsValidTarget.Value;
+						}
+						return result2;
+					}), 2, delegate(Assembler a)
+					{
+						a.mov(AssemblerRegisters.rcx, AssemblerRegisters.rbx);
+						a.mov(AssemblerRegisters.rdx, AssemblerRegisters.__qword_ptr[AssemblerRegisters.rsp + 240L]);
+					}, preserveRAX: false);
+					asm.cmp(AssemblerRegisters.ax, 1);
+				}, 14, "c_game_unit_hunter_query_for_target_hook");
+			}
+			else
+			{
+				LogHelper.Error("Could not find anchor point", ".ctor", "I:\\GitLab-Runner\\builds\\dRbf5w-yt\\0\\rawra-stronghold-crusader\\shcde-script-extender\\src\\SHCDESE.BepInEx\\Detours\\BulkUnitDetours.cs");
+			}
+		}
+		else
+		{
+			LogHelper.Error("Could not retrieve function ptr to c_game_unit_hunter_query_for_target", ".ctor", "I:\\GitLab-Runner\\builds\\dRbf5w-yt\\0\\rawra-stronghold-crusader\\shcde-script-extender\\src\\SHCDESE.BepInEx\\Detours\\BulkUnitDetours.cs");
+		}
+		Plugin.Instance.LoggerFactory.CreateLogger("AIStateTracker");
+		Array values = Enum.GetValues(typeof(eChimps));
+		for (int num = 0; num < values.Length; num++)
+		{
+			eChimps chimpValue = (eChimps)num;
+			if (!GameUnitManagerAPI.Instance.IsAIStateTracked(chimpValue))
+			{
+				continue;
+			}
+			HookRef<X64FunctionCloneHook> newCloneHook = new HookRef<X64FunctionCloneHook>();
+			ulong num2 = ((ulong*)GameGlobalsManager.Instance.GameUnitFunctionsVTable.Pointer)[(int)chimpValue];
+			LogHelper.Information(string.Format("Installing AIStateTracker hook for [{0}] at [{1}]", chimpValue, num2.ToString("X16")), ".ctor", "I:\\GitLab-Runner\\builds\\dRbf5w-yt\\0\\rawra-stronghold-crusader\\shcde-script-extender\\src\\SHCDESE.BepInEx\\Detours\\BulkUnitDetours.cs");
+			tx.AddCloneHook(ref newCloneHook, ((ulong*)GameGlobalsManager.Instance.GameUnitFunctionsVTable.Pointer)[(int)chimpValue], new global::<>z__ReadOnlySingleElementList<FunctionClonePatch>(new FunctionClonePatch
+			{
+				Predicate = (Instruction instr) => instr.Mnemonic == Mnemonic.Mov && instr.HasOpKind(OpKind.Memory) && instr.MemoryDisplacement32 == 2328,
+				Generator = delegate(Assembler asm, Instruction original, ref bool suppress)
+				{
+					Register opRegister = original.GetOpRegister(1);
+					bool num3 = opRegister == Register.None;
+					Register memoryBase = original.MemoryBase;
+					Register memoryIndex = original.MemoryIndex;
+					AssemblerRegister64 src = new AssemblerRegister64(memoryBase.GetFullRegister());
+					AssemblerRegister64 src2 = ((memoryIndex != Register.None) ? new AssemblerRegister64(memoryIndex.GetFullRegister()) : default(AssemblerRegister64));
+					asm.push(AssemblerRegisters.r10);
+					asm.push(AssemblerRegisters.r11);
+					asm.push(AssemblerRegisters.rcx);
+					asm.mov(AssemblerRegisters.r10, src);
+					if (memoryIndex != Register.None)
+					{
+						asm.mov(AssemblerRegisters.r11, src2);
+					}
+					if (!num3)
+					{
+						asm.movzx(AssemblerRegisters.rcx, new AssemblerRegister16(opRegister));
+					}
+					else
+					{
+						asm.mov(AssemblerRegisters.rcx, original.GetImmediate(1));
+					}
+					Func<ulong, ushort> d = delegate(ulong value)
+					{
+						int currentContextUnitId = GameUnitManagerAPI.Instance.GetCurrentContextUnitId();
+						UnitAIStateEventArgs e = new UnitAIStateEventArgs(EventHookPhase.Pre, currentContextUnitId, chimpValue, (int)value);
+						UnitR3EventHooks.OnUnitAIStateChange.Raise(e);
+						return (ushort)e.State;
+					};
+					newCloneHook?.Value?.PinDelegate(d);
+					ulong targetAddress = (ulong)(long)Marshal.GetFunctionPointerForDelegate(d);
+					asm.X64FastcallSafeEx(targetAddress, 1, null, preserveRAX: false);
+					if (memoryIndex != Register.None)
+					{
+						asm.lea(AssemblerRegisters.rcx, AssemblerRegisters.__[AssemblerRegisters.r10 + AssemblerRegisters.r11 + 2328L]);
+					}
+					else
+					{
+						asm.lea(AssemblerRegisters.rcx, AssemblerRegisters.__[AssemblerRegisters.r10 + 2328L]);
+					}
+					asm.mov(AssemblerRegisters.__word_ptr[AssemblerRegisters.rcx], AssemblerRegisters.ax);
+					asm.pop(AssemblerRegisters.rcx);
+					asm.pop(AssemblerRegisters.r11);
+					asm.pop(AssemblerRegisters.r10);
+					suppress = true;
+				}
+			}), $"unitStateTracker_{chimpValue}");
+		}
+		tx.AddContextHook(ref c_game_unit_control_capability_unknown, "49 63 C1 48 8D 2D ? ? ? ? 48 0F BF 94 45 ? ? ? ? 42 0F BF 84 26", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			GameUnitManagerAPI instance = GameUnitManagerAPI.Instance;
+			int indexByOffset = instance.GetUnitArray().GetIndexByOffset(ctx.Pointer->RSI);
+			eChimps type = instance.GetType(indexByOffset);
+			int canAttackWalls = instance.GetCanAttackWalls(type);
+			if (canAttackWalls != -2)
+			{
+				ctx.Pointer->RDI = (ulong)canAttackWalls;
+			}
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.RSI | X64SmartCPUContextRegs.RDI, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.AfterCallback, "c_game_unit_control_capability_unknown");
+		tx.AddContextHook(ref c_game_unit_fsm_arabslave_attack_capability_wall, "4A 63 84 21 ? ? ? ? 4C 0F BF B4 45", delegate(NativePointer<X64SmartCPUContext> ctx)
+		{
+			int num3 = (int)ctx.Pointer->R14;
+			int num4 = (int)ctx.Pointer->RAX;
+			if (num4 != 0)
+			{
+				GameTileManagerAPI instance = GameTileManagerAPI.Instance;
+				if (num3 == 0 && instance.HasTilePropertyFlag(num4, TilePropertyFlag.IsWall))
+				{
+					ctx.Pointer->R14 = (ulong)num4;
+				}
+			}
+		}, X64SmartCPUContextRegs.Volatile | X64SmartCPUContextRegs.R14, 0, 14, null, CallbackErrorMode.LogAndContinue, null, OverwrittenInstructionPlacement.BeforeCallback, "c_game_unit_fsm_arabslave_attack_capability_wall");
+		tx.AddInline(ref c_game_unit_fsm_arabslave_attack_capability_wall2, "4D 69 FE ? ? ? ? 48 8D 1D", delegate(Assembler asm, ReadOnlySpan<Instruction> overwritten, ulong returnAddress)
+		{
+			Label label = asm.CreateLabel("lblSkip");
+			asm.push(AssemblerRegisters.rax);
+			asm.push(AssemblerRegisters.rcx);
+			asm.mov(AssemblerRegisters.rcx, AssemblerRegisters.r14);
+			asm.X64FastcallSafeEx((ulong)(long)Marshal.GetFunctionPointerForDelegate<Func<ulong, bool>>(delegate(ulong rcx)
+			{
+				int num3 = (int)rcx;
+				LogHelper.Information($"buildingId={num3}", ".ctor", "I:\\GitLab-Runner\\builds\\dRbf5w-yt\\0\\rawra-stronghold-crusader\\shcde-script-extender\\src\\SHCDESE.BepInEx\\Detours\\BulkUnitDetours.cs");
+				return GameBuildingManagerAPI.Instance.IsValid(num3) ? true : false;
+			}), 1, null, preserveRAX: false);
+			asm.test(AssemblerRegisters.rax, AssemblerRegisters.rax);
+			asm.pop(AssemblerRegisters.rcx);
+			asm.pop(AssemblerRegisters.rax);
+			asm.je(label);
+			asm.AddInstructions(overwritten);
+			asm.Label(ref label);
+		}, 0, 22, "c_game_unit_fsm_arabslave_attack_capability_wall2");
+		tx.AddInline(ref c_game_unit_fsm_arabslave_attack_capability_wall3, "41 8B D6 48 8B CB E8 ? ? ? ? 85 C0 48 63 05", delegate(Assembler asm, ReadOnlySpan<Instruction> overwritten, ulong returnAddress)
+		{
+			Label label = asm.CreateLabel("lblSkip");
+			asm.push(AssemblerRegisters.rax);
+			asm.push(AssemblerRegisters.rcx);
+			asm.mov(AssemblerRegisters.rcx, AssemblerRegisters.r14);
+			asm.X64FastcallSafeEx((ulong)(long)Marshal.GetFunctionPointerForDelegate<Func<ulong, bool>>(delegate(ulong rcx)
+			{
+				int num3 = (int)rcx;
+				LogHelper.Information($"buildingId={num3}", ".ctor", "I:\\GitLab-Runner\\builds\\dRbf5w-yt\\0\\rawra-stronghold-crusader\\shcde-script-extender\\src\\SHCDESE.BepInEx\\Detours\\BulkUnitDetours.cs");
+				return GameBuildingManagerAPI.Instance.IsValid(num3) ? true : false;
+			}), 1, null, preserveRAX: false);
+			asm.test(AssemblerRegisters.rax, AssemblerRegisters.rax);
+			asm.pop(AssemblerRegisters.rcx);
+			asm.pop(AssemblerRegisters.rax);
+			asm.je(label);
+			asm.AddInstructions(overwritten.Slice(0, overwritten.Length - 1));
+			asm.Label(ref label);
+			asm.AddInstruction(overwritten[overwritten.Length - 1]);
+		}, 0, 14, "c_game_unit_fsm_arabslave_attack_capability_wall3");
+		tx.Commit();
+	}
+
+	public void Dispose()
+	{
+		tx?.Unload();
+	}
+
+	public static long c_game_dll_troopselection_hook_impl(int mouseState, byte rightDown, byte rightUp, uint selectedChimpsCount, ulong pSelectedChimps, byte selectionOn, byte selectionEstablished, uint underCursorCount, ulong pUnderCursorChimps, int mousePosX, int mousePosY, byte overTopHalf, uint onScreenCount, ulong pOnScreenChimps)
+	{
+		try
+		{
+			GameUnitManagerAPI.FilterUnselectableUnits(pSelectedChimps, selectedChimpsCount);
+			GameUnitManagerAPI.FilterUnselectableUnits(pUnderCursorChimps, underCursorCount);
+			GameUnitManagerAPI.FilterUnselectableUnits(pOnScreenChimps, onScreenCount);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error(ex, "Error while filtering unselectable units", "c_game_dll_troopselection_hook_impl", "I:\\GitLab-Runner\\builds\\dRbf5w-yt\\0\\rawra-stronghold-crusader\\shcde-script-extender\\src\\SHCDESE.BepInEx\\Detours\\BulkUnitDetours.cs");
+		}
+		return c_game_dll_troopselection_hook.Value.Hook.Trampoline(mouseState, rightDown, rightUp, selectedChimpsCount, pSelectedChimps, selectionOn, selectionEstablished, underCursorCount, pUnderCursorChimps, mousePosX, mousePosY, overTopHalf, onScreenCount, pOnScreenChimps);
+	}
+
+	public static long c_game_unit_calculate_worker_good_yield_hook_impl(int unitId, int goodAmount, int b50PercentBonus)
+	{
+		UnitCalculateBonusYieldEventArgs e = new UnitCalculateBonusYieldEventArgs(EventHookPhase.Pre, unitId, goodAmount, b50PercentBonus);
+		UnitR3EventHooks.OnCalculateBonusYield.Raise(e);
+		if (!e.SkipOriginalFunction)
+		{
+			long returnValue = (e.ReturnValue = c_game_unit_calculate_worker_good_yield_hook.Value.Hook.Trampoline(e.UnitId, e.GoodAmount, e.b50PercentBonus));
+			UnitCalculateBonusYieldEventArgs e2 = new UnitCalculateBonusYieldEventArgs(EventHookPhase.Post, unitId, goodAmount, b50PercentBonus)
+			{
+				ReturnValue = returnValue
+			};
+			UnitR3EventHooks.OnCalculateBonusYield.Raise(e2);
+			e.ReturnValue = e2.ReturnValue;
+		}
+		return e.ReturnValue;
+	}
+
+	public static long c_game_unit_issueorder_movehere_hook_impl(NativePointer<GameUnitManager> pGameUnitManager, int unitId, int tileX, int tileY, int unknown)
+	{
+		UnitMoveHereEventArgs e = new UnitMoveHereEventArgs(EventHookPhase.Pre, unitId, tileX, tileY, unknown);
+		UnitR3EventHooks.OnUnitMoveHere.Raise(e);
+		if (!e.SkipOriginalFunction)
+		{
+			long returnValue = (e.ReturnValue = c_game_unit_issueorder_movehere_hook.Value.Hook.Trampoline(pGameUnitManager, e.UnitId, e.TileX, e.TileY, e.Unknown));
+			UnitMoveHereEventArgs e2 = new UnitMoveHereEventArgs(EventHookPhase.Post, unitId, tileX, tileY, unknown)
+			{
+				ReturnValue = returnValue
+			};
+			UnitR3EventHooks.OnUnitMoveHere.Raise(e2);
+			e.ReturnValue = e2.ReturnValue;
+		}
+		return e.ReturnValue;
+	}
+
+	public static long c_game_unit_delete_hook_impl(NativePointer<GameUnitManager> pGameUnitManager, uint unitId)
+	{
+		UnitDeleteEventArgs e = new UnitDeleteEventArgs(EventHookPhase.Pre, unitId);
+		UnitR3EventHooks.OnUnitDelete.Raise(e);
+		if (!e.SkipOriginalFunction)
+		{
+			long returnValue = (e.ReturnValue = c_game_unit_delete_hook.Value.Hook.Trampoline(pGameUnitManager, e.UnitId));
+			UnitDeleteEventArgs e2 = new UnitDeleteEventArgs(EventHookPhase.Post, unitId)
+			{
+				ReturnValue = returnValue
+			};
+			UnitR3EventHooks.OnUnitDelete.Raise(e2);
+			e.ReturnValue = e2.ReturnValue;
+		}
+		return e.ReturnValue;
+	}
+
+	public static void c_game_unit_handle_movement_hook_impl(NativePointer<GameUnitManager> pGameUnitManager, uint unitId)
+	{
+		UnitMovementEventArgs e = new UnitMovementEventArgs(EventHookPhase.Pre, unitId);
+		UnitR3EventHooks.OnUnitMovement.Raise(e);
+		if (!e.SkipOriginalFunction)
+		{
+			c_game_unit_handle_movement_hook.Value.Hook.Trampoline(pGameUnitManager, e.UnitId);
+			UnitMovementEventArgs eventArgs = new UnitMovementEventArgs(EventHookPhase.Post, unitId);
+			UnitR3EventHooks.OnUnitMovement.Raise(eventArgs);
+		}
+	}
+
+	public static long c_game_unit_takedamage_projectile_hook_impl(NativePointer<GameUnitManager> pGameUnitManager, int attackedUnitId, int projectileId, int value)
+	{
+		UnitTakeDamageByProjectileEventArgs e = new UnitTakeDamageByProjectileEventArgs(EventHookPhase.Pre, attackedUnitId, projectileId, value);
+		UnitR3EventHooks.OnUnitTakeProjectileDamage.Raise(e);
+		if (!e.SkipOriginalFunction)
+		{
+			long returnValue = (e.ReturnValue = c_game_unit_takedamage_projectile_hook.Value.Hook.Trampoline(pGameUnitManager, e.AttackedUnitId, e.ProjectileId, e.UnknownBool));
+			UnitTakeDamageByProjectileEventArgs e2 = new UnitTakeDamageByProjectileEventArgs(EventHookPhase.Post, attackedUnitId, projectileId, value)
+			{
+				ReturnValue = returnValue
+			};
+			UnitR3EventHooks.OnUnitTakeProjectileDamage.Raise(e2);
+			e.ReturnValue = e2.ReturnValue;
+		}
+		return e.ReturnValue;
+	}
+
+	public static long c_game_unit_takedamage_melee_hook_impl(NativePointer<GameUnitManager> pGameUnitManager, int attackingUnitId, int damagedUnitId, int value)
+	{
+		UnitTakeDamageByMeleeEventArgs e = new UnitTakeDamageByMeleeEventArgs(EventHookPhase.Pre, attackingUnitId, damagedUnitId, value);
+		UnitR3EventHooks.OnUnitTakeMeleeDamage.Raise(e);
+		if (!e.SkipOriginalFunction)
+		{
+			long returnValue = (e.ReturnValue = c_game_unit_takedamage_melee_hook.Value.Hook.Trampoline(pGameUnitManager, e.AttackingUnitId, e.DamagedUnitId, e.Damage));
+			UnitTakeDamageByMeleeEventArgs e2 = new UnitTakeDamageByMeleeEventArgs(EventHookPhase.Post, attackingUnitId, damagedUnitId, value)
+			{
+				ReturnValue = returnValue
+			};
+			UnitR3EventHooks.OnUnitTakeMeleeDamage.Raise(e2);
+			e.ReturnValue = e2.ReturnValue;
+		}
+		return e.ReturnValue;
+	}
+
+	public static long c_game_unit_spawn_ex_hook_impl(NativePointer<GameUnitManager> pGameUnitManager, int playerOwnerId, int playerColorId, int worldTileX, int worldTileY, int heightElevation, eChimps unitType)
+	{
+		UnitCreateEventArgs e = new UnitCreateEventArgs(EventHookPhase.Pre, playerColorId, playerOwnerId, worldTileX, worldTileY, heightElevation, unitType);
+		UnitR3EventHooks.OnUnitCreate.Raise(e);
+		if (!e.SkipOriginalFunction)
+		{
+			long returnValue = (e.ReturnValue = c_game_unit_spawn_ex_hook.Value.Hook.Trampoline(pGameUnitManager, e.PlayerOwnerId, e.PlayerColorId, e.WorldTileX, e.WorldTileY, e.HeightElevation, e.UnitType));
+			UnitCreateEventArgs e2 = new UnitCreateEventArgs(EventHookPhase.Post, playerColorId, playerOwnerId, worldTileX, worldTileY, heightElevation, unitType)
+			{
+				ReturnValue = returnValue
+			};
+			UnitR3EventHooks.OnUnitCreate.Raise(e2);
+			e.ReturnValue = e2.ReturnValue;
+		}
+		return e.ReturnValue;
+	}
+}
+You are not using the latest version of the tool, please update.
+Latest version is '11.0.0.9375' (yours is '9.1.0.7988')

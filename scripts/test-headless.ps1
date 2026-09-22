@@ -1,0 +1,98 @@
+param(
+    [string]$GamePath = 'C:\Program Files (x86)\Steam\steamapps\common\Stronghold Crusader Definitive Edition',
+    [int]$TimeoutSeconds = 90,
+    [switch]$Editor,
+    [switch]$EditorUi,
+    [switch]$Recruitment,
+    [switch]$DeathOnly,
+    [switch]$NativeControl,
+    [switch]$NoGraphics,
+    [switch]$DryRun
+)
+$ErrorActionPreference = 'Stop'
+if ($NativeControl) { $Recruitment = $true }
+if ($DeathOnly) { $Recruitment = $true }
+if ($Editor -and $Recruitment) { throw 'Choose either -Editor or -Recruitment for an isolated test run.' }
+if ($EditorUi -and ($Editor -or $Recruitment)) { throw 'Choose -EditorUi by itself for the isolated editor UI QA layer.' }
+$processName = 'Stronghold Crusader Definitive Edition'
+if (Get-Process -Name $processName -ErrorAction SilentlyContinue) {
+    throw 'SHCDE is already running. This test will not attach to, close, or change an existing game.'
+}
+$steamPath = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Valve\Steam' -Name SteamPath).SteamPath
+$steamExe = Join-Path $steamPath 'steam.exe'
+if (-not (Get-Process -Name steam -ErrorAction SilentlyContinue)) {
+    throw 'Steam must already be running; this runner will not open its login interface.'
+}
+$bepConfig = Get-Content -LiteralPath (Join-Path $GamePath 'BepInEx\config\BepInEx.cfg') -Raw
+$consoleSection = [regex]::Match($bepConfig, '(?ms)^\[Logging\.Console\]\s*\r?\n(?<body>(?:(?!^\[).)*)').Groups['body'].Value
+if ($consoleSection -notmatch '(?m)^Enabled\s*=\s*false\s*$') {
+    throw 'BepInEx console is not confirmed disabled. Refusing a potentially visible launch.'
+}
+$logs = Join-Path (Split-Path $PSScriptRoot -Parent) 'output\headless-tests'
+New-Item -ItemType Directory -Path $logs -Force | Out-Null
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$unityLog = Join-Path $logs ($stamp + '-unity.log')
+$resultPath = Join-Path $logs ($stamp + '-result.json')
+# Steam receives Unity's headless options directly. There is no normal-window fallback,
+# no keyboard/mouse automation, no focus/minimize calls, and no display-setting edits.
+$launchArgs = @('-silent', '-applaunch', '3024040', '-batchmode', '-nosound',
+    '-silent-crashes', '-ranger-smoke-test', '-ranger-smoke-result', ('"' + $resultPath + '"'), '-logFile', ('"' + $unityLog + '"'))
+# Noesis/SE can require a graphics device even when Unity displays no window.
+if ($NoGraphics) { $launchArgs += '-nographics' }
+if ($Editor) { $launchArgs += '-ranger-editor-test' }
+if ($EditorUi) { $launchArgs += '-ranger-editor-ui-test' }
+if ($Recruitment) { $launchArgs += '-ranger-recruitment-test' }
+if ($DeathOnly) { $launchArgs += '-ranger-death-only' }
+if ($NativeControl) { $launchArgs += '-ranger-native-control' }
+if ($DryRun) {
+    Write-Output ($steamExe + ' ' + ($launchArgs -join ' '))
+    exit 0
+}
+$launchedAt = Get-Date
+$ownedProcess = $null
+try {
+    Start-Process -FilePath $steamExe -ArgumentList $launchArgs -WindowStyle Hidden | Out-Null
+    $deadline = $launchedAt.AddSeconds($TimeoutSeconds)
+    while ((Get-Date) -lt $deadline) {
+        if (-not $ownedProcess) {
+            $candidates = @(Get-CimInstance Win32_Process -Filter "Name='Stronghold Crusader Definitive Edition.exe'" |
+                Where-Object { $_.CommandLine -match '-ranger-smoke-test' -and $_.CommandLine -match '-batchmode' -and
+                    $_.CommandLine -match [regex]::Escape($resultPath) })
+            if ($candidates.Count -eq 1) {
+                $ownedProcess = Get-Process -Id $candidates[0].ProcessId
+                # Leave foreground work ahead of this owned background test in CPU scheduling.
+                $ownedProcess.PriorityClass = [System.Diagnostics.ProcessPriorityClass]::BelowNormal
+            }
+        }
+        if (Test-Path -LiteralPath $resultPath) {
+            $result = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
+            if ($result.pass -and $result.batchMode) {
+                Write-Output ('PASS: ' + $result.scope + '. Result: ' + $resultPath)
+                exit 0
+            }
+            throw ('Headless test failed: ' + $result.details + '. Result: ' + $resultPath)
+        }
+        if ($ownedProcess) {
+            $ownedProcess.Refresh()
+            if ($ownedProcess.HasExited) { throw ('Headless game exited before PASS. Log: ' + $unityLog) }
+            if ($ownedProcess.MainWindowHandle -ne [IntPtr]::Zero) {
+                throw 'Headless test unexpectedly created a main window; stopping this test process.'
+            }
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    throw ('Headless test timed out; no normal-window fallback. Log: ' + $unityLog)
+}
+finally {
+    # Only the specifically identified test PID belongs to this runner.
+    if ($ownedProcess) {
+        $ownedProcess.Refresh()
+        if (-not $ownedProcess.HasExited) { $null = $ownedProcess.WaitForExit(5000) }
+        $ownedProcess.Refresh()
+        if (-not $ownedProcess.HasExited) { Stop-Process -Id $ownedProcess.Id -Force }
+    }
+    $bepLog = Join-Path $GamePath 'BepInEx\LogOutput.log'
+    if (Test-Path -LiteralPath $bepLog) {
+        Copy-Item -LiteralPath $bepLog -Destination (Join-Path $logs ($stamp + '-bepinex.log'))
+    }
+}

@@ -1,0 +1,53 @@
+/* FUNCTION FUN_180195d10 VA=0x180195D10 RVA=0x195D10 */
+
+int FUN_180195d10(longlong param_1,int param_2)
+
+{
+  short sVar1;
+  undefined2 uVar2;
+  int iVar3;
+  longlong lVar4;
+  
+  lVar4 = (longlong)param_2 * 0x490 + param_1;
+  sVar1 = *(short *)(lVar4 + 0x922);
+  *(undefined2 *)(lVar4 + 0x6e4) = 2;
+  *(undefined2 *)(lVar4 + 0x918) = *(undefined2 *)(lVar4 + 0x924);
+  *(undefined2 *)(lVar4 + 0x708) = 1;
+  *(undefined2 *)(lVar4 + 0x926) = *(undefined2 *)(lVar4 + 0x6e6);
+  *(undefined2 *)(lVar4 + 0x9d8) = 0xffff;
+  *(undefined2 *)(lVar4 + 0x916) = 0;
+  *(undefined2 *)(lVar4 + 0xa62) = 0;
+  if (DAT_188574b90 == 0) {
+    if (sVar1 < 0x16) {
+      *(undefined4 *)(lVar4 + 0x668) = 0;
+    }
+    else if ((ushort)(sVar1 - 0x1fU) < 0x27) {
+      *(undefined4 *)(lVar4 + 0x668) = 0;
+    }
+    else {
+      *(int *)(lVar4 + 0x668) = (int)*(short *)(lVar4 + 0x6ee);
+      if (*(short *)(lVar4 + 0x6ee) != 0) goto LAB_180195dd9;
+    }
+    iVar3 = (int)*(short *)(lVar4 + 0x6ee);
+    if (iVar3 < 2) goto LAB_180195dd9;
+  }
+  else {
+    iVar3 = (int)*(short *)(lVar4 + 0x6ee);
+  }
+  *(int *)(lVar4 + 0x668) = iVar3;
+LAB_180195dd9:
+  uVar2 = 40000;
+  if (sVar1 != 0x55) {
+    uVar2 = 0;
+  }
+  *(undefined2 *)(lVar4 + 0xab6) = uVar2;
+  FUN_18019a240(param_1,param_2,(int)sVar1);
+  *(undefined2 *)(lVar4 + 0x74c) = 0;
+  *(undefined2 *)(lVar4 + 0x8e6) = 0;
+  *(undefined2 *)(lVar4 + 0x938) = 0;
+  *(undefined2 *)(lVar4 + 0x9b0) = 0;
+  return param_2;
+}
+
+
+

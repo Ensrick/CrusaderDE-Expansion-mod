@@ -1,0 +1,65 @@
+/* FUNCTION FUN_1800cfe90 VA=0x1800CFE90 RVA=0xCFE90 */
+
+void FUN_1800cfe90(longlong param_1,int param_2)
+
+{
+  short sVar1;
+  undefined4 uVar2;
+  longlong lVar3;
+  int *piVar4;
+  ulonglong uVar5;
+  longlong lVar6;
+  int iVar7;
+  
+  lVar3 = (longlong)param_2;
+  iVar7 = 0;
+  lVar6 = 0;
+  uVar5 = (ulonglong)(short)(&DAT_1864ccce2)[lVar3 * 0x196];
+  piVar4 = (int *)(param_1 + 0x12ec54 + uVar5 * 0x583c);
+  do {
+    if (*piVar4 == param_2) {
+      *(undefined4 *)(uVar5 * 0x583c + (longlong)iVar7 * 0x28 + 0x12ec54 + param_1) = 0;
+      break;
+    }
+    iVar7 = iVar7 + 1;
+    lVar6 = lVar6 + 1;
+    piVar4 = piVar4 + 10;
+  } while (lVar6 < 0x14);
+  sVar1 = (&DAT_1864cccde)[lVar3 * 0x196];
+  if (sVar1 == 10) {
+    uVar2 = FUN_1800bd320(&DAT_1864ccbb0,uVar5 & 0xffffffff,10);
+    *(undefined4 *)(uVar5 * 0x583c + 0x12ec7c + param_1) = uVar2;
+    sVar1 = (&DAT_1864cccde)[lVar3 * 0x196];
+  }
+  if (sVar1 == 0x13) {
+    uVar2 = FUN_1800bd320(&DAT_1864ccbb0,uVar5 & 0xffffffff,0x13);
+    *(undefined4 *)(uVar5 * 0x583c + 0x12eca4 + param_1) = uVar2;
+    sVar1 = (&DAT_1864cccde)[lVar3 * 0x196];
+  }
+  if (sVar1 == 0xb) {
+    uVar2 = FUN_1800bd320(&DAT_1864ccbb0,uVar5 & 0xffffffff,0xb);
+    *(undefined4 *)(uVar5 * 0x583c + 0x12eccc + param_1) = uVar2;
+    sVar1 = (&DAT_1864cccde)[lVar3 * 0x196];
+  }
+  if (sVar1 == 9) {
+    uVar2 = FUN_1800bd320(&DAT_1864ccbb0,uVar5 & 0xffffffff,9);
+    *(undefined4 *)(uVar5 * 0x583c + 0x12ed1c + param_1) = uVar2;
+    FUN_1800c0880(&DAT_1864ccbb0,uVar5 & 0xffffffff);
+    sVar1 = (&DAT_1864cccde)[lVar3 * 0x196];
+  }
+  if (sVar1 == 8) {
+    uVar2 = FUN_1800bd320(&DAT_1864ccbb0,uVar5 & 0xffffffff,8);
+    *(undefined4 *)(uVar5 * 0x583c + 0x12ee0c + param_1) = uVar2;
+    FUN_1800bd8e0(&DAT_1864ccbb0,uVar5 & 0xffffffff);
+    sVar1 = (&DAT_1864cccde)[lVar3 * 0x196];
+  }
+  if (sVar1 == 0x6c) {
+    uVar2 = FUN_1800bd320(&DAT_1864ccbb0,uVar5 & 0xffffffff,0x6c);
+    *(undefined4 *)(uVar5 * 0x583c + 0x12ee5c + param_1) = uVar2;
+    FUN_1800b9b50(&DAT_1864ccbb0,uVar5 & 0xffffffff);
+  }
+  return;
+}
+
+
+

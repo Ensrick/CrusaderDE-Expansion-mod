@@ -1,0 +1,86 @@
+/* FUNCTION FUN_1800cc140 VA=0x1800CC140 RVA=0xCC140 */
+
+void FUN_1800cc140(longlong param_1,int param_2,int param_3)
+
+{
+  longlong lVar1;
+  int iVar2;
+  longlong lVar3;
+  longlong lVar4;
+  
+  lVar3 = (longlong)param_2 * 0x583c;
+  lVar1 = lVar3 + (longlong)param_3 * 0x28;
+  iVar2 = *(int *)(lVar1 + 0x12ec54 + param_1);
+  lVar4 = (longlong)iVar2;
+  if (iVar2 - 1U < 3999) {
+    if (param_3 == 0) {
+      if (4 < (ushort)((&DAT_1864cccde)[lVar4 * 0x196] - 0x28)) {
+        *(undefined4 *)(lVar3 + 0x12ec54 + param_1) = 0;
+        return;
+      }
+    }
+    else if ((param_3 == 1) && ((&DAT_1864cccde)[lVar4 * 0x196] != 10)) {
+      *(undefined4 *)(lVar1 + 0x12ec54 + param_1) = 0;
+      return;
+    }
+    if (param_3 == 2) {
+      if ((&DAT_1864cccde)[lVar4 * 0x196] != 0x13) goto LAB_1800cc227;
+    }
+    else if (param_3 == 3) {
+      if ((&DAT_1864cccde)[lVar4 * 0x196] != 0xb) {
+        *(undefined4 *)(lVar1 + 0x12ec54 + param_1) = 0;
+        return;
+      }
+    }
+    else if (param_3 == 5) {
+      if ((&DAT_1864cccde)[lVar4 * 0x196] != 9) {
+        *(undefined4 *)(param_1 + 0x12ed1c + lVar3) = 0;
+        return;
+      }
+    }
+    else if (param_3 == 0xb) {
+      if ((&DAT_1864cccde)[lVar4 * 0x196] != 8) {
+        *(undefined4 *)(param_1 + 0x12ee0c + lVar3) = 0;
+        return;
+      }
+    }
+    else if (param_3 == 0xd) {
+      if ((&DAT_1864cccde)[lVar4 * 0x196] != 0x6c) {
+        *(undefined4 *)(param_1 + 0x12ee5c + lVar3) = 0;
+        return;
+      }
+    }
+    else if (param_3 == 0xc) {
+      if ((&DAT_1864cccde)[lVar4 * 0x196] != 0x1c) {
+        *(undefined4 *)(param_1 + 0x12ee34 + lVar3) = 0;
+        return;
+      }
+    }
+    else if (param_3 == 7) {
+      if ((&DAT_1864cccde)[lVar4 * 0x196] != 0x1a) {
+        *(undefined4 *)(param_1 + 0x12ed6c + lVar3) = 0;
+        return;
+      }
+    }
+    else if (param_3 == 9) {
+      if ((&DAT_1864cccde)[lVar4 * 0x196] != 0x18) {
+        *(undefined4 *)(param_1 + 0x12edbc + lVar3) = 0;
+        return;
+      }
+    }
+    else if ((param_3 == 10) && ((&DAT_1864cccde)[lVar4 * 0x196] != 0x19)) {
+      *(undefined4 *)(param_1 + 0x12ede4 + lVar3) = 0;
+      return;
+    }
+    if ((((&DAT_1864cccdc)[lVar4 * 0x196] != 0) && ((&DAT_1864ccce4)[lVar4 * 0xcb] != 0)) &&
+       ((short)(&DAT_184b6aa50)[(int)(&DAT_1864ccd00)[lVar4 * 0xcb]] == iVar2)) {
+      return;
+    }
+  }
+LAB_1800cc227:
+  *(undefined4 *)(lVar1 + 0x12ec54 + param_1) = 0;
+  return;
+}
+
+
+

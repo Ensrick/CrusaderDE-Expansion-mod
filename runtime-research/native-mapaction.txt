@@ -1,0 +1,156 @@
+00085bd0: mov      qword ptr [rsp + 8], rbx
+00085bd5: mov      qword ptr [rsp + 0x10], rbp
+00085bda: mov      qword ptr [rsp + 0x18], rsi
+00085bdf: mov      qword ptr [rsp + 0x20], rdi
+00085be4: push     r14
+00085be6: sub      rsp, 0x40
+00085bea: movzx    r11d, byte ptr [rsp + 0x78]
+00085bf0: lea      r14, [rip - 0x85bf7]
+00085bf7: mov      edi, 0xffffffff
+00085bfc: mov      ebp, edx
+00085bfe: mov      dword ptr [rip + 0x24f188], edi
+00085c04: mov      ebx, ecx
+00085c06: mov      r10d, ecx
+00085c09: test     r11b, r11b
+00085c0c: jne      0x85c63
+00085c0e: mov      eax, dword ptr [rip + 0x35e0314]
+00085c14: mov      dword ptr [rip + 0x885e15a], 1
+00085c1e: cmp      eax, 1
+00085c21: je       0x85c28
+00085c23: cmp      eax, 6
+00085c26: jne      0x85c3c
+00085c28: cmp      ecx, 0x6a
+00085c2b: jne      0x85c32
+00085c2d: lea      ebx, [rcx - 0x3d]
+00085c30: jmp      0x85c63
+00085c32: cmp      ecx, 0x6b
+00085c35: jne      0x85c3c
+00085c37: lea      ebx, [rcx - 0x3f]
+00085c3a: jmp      0x85c63
+00085c3c: lea      eax, [rcx - 0xf0]
+00085c42: cmp      eax, 7
+00085c45: ja       0x85c63
+00085c47: cdqe     
+00085c49: mov      ecx, dword ptr [r14 + rax*4 + 0x85d44]
+00085c51: add      rcx, r14
+00085c54: jmp      rcx
+00085c56: lea      eax, [r10 - 0xef]
+00085c5d: mov      dword ptr [rip + 0x885e115], eax
+00085c63: mov      eax, dword ptr [rsp + 0x70]
+00085c67: mov      esi, dword ptr [rip + 0x885e103]
+00085c6d: mov      edx, dword ptr [rsp + 0x88]
+00085c74: mov      dword ptr [rip + 0x885e0f6], eax
+00085c7a: lea      eax, [r9 - 1]
+00085c7e: mov      dword ptr [rip + 0x865e14], edx
+00085c84: mov      byte ptr [rip + 0x865e08], 0
+00085c8b: cmp      eax, 8
+00085c8e: ja       0x85cd9
+00085c90: cdqe     
+00085c92: mov      ecx, dword ptr [r14 + rax*4 + 0x85d64]
+00085c9a: add      rcx, r14
+00085c9d: jmp      rcx
+00085c9f: mov      dword ptr [rip + 0x60277c7], 0
+00085ca9: jmp      0x85cd9
+00085cab: mov      dword ptr [rip + 0x60277bb], 1
+00085cb5: jmp      0x85cd9
+00085cb7: mov      dword ptr [rip + 0x60277af], 2
+00085cc1: jmp      0x85cd9
+00085cc3: mov      dword ptr [rip + 0x60277a3], 3
+00085ccd: jmp      0x85cd9
+00085ccf: mov      dword ptr [rip + 0x6027797], 4
+00085cd9: movzx    eax, byte ptr [rsp + 0x80]
+00085ce1: mov      ecx, ebx
+00085ce3: mov      dword ptr [rsp + 0x30], edx
+00085ce7: mov      edx, ebp
+00085ce9: mov      byte ptr [rsp + 0x28], al
+00085ced: mov      byte ptr [rsp + 0x20], r11b
+00085cf2: call     0x8aaf0
+00085cf7: add      ebx, 0xfffffe84
+00085cfd: mov      dword ptr [rip + 0x885e06d], esi
+00085d03: cmp      ebx, 9
+00085d06: ja       0x85d20
+00085d08: movsxd   rax, ebx
+00085d0b: mov      ecx, dword ptr [r14 + rax*4 + 0x85d88]
+00085d13: add      rcx, r14
+00085d16: jmp      rcx
+00085d18: mov      dword ptr [rip + 0x24f06e], edi
+00085d1e: jmp      0x85d26
+00085d20: mov      edi, dword ptr [rip + 0x24f066]
+00085d26: mov      rbx, qword ptr [rsp + 0x50]
+00085d2b: mov      eax, edi
+00085d2d: mov      rdi, qword ptr [rsp + 0x68]
+00085d32: mov      rbp, qword ptr [rsp + 0x58]
+00085d37: mov      rsi, qword ptr [rsp + 0x60]
+00085d3c: add      rsp, 0x40
+00085d40: pop      r14
+00085d42: ret      
+00085d43: nop      
+00085d44: push     rsi
+00085d45: pop      rsp
+00085d46: or       byte ptr [rax], al
+00085d48: push     rsi
+00085d49: pop      rsp
+00085d4a: or       byte ptr [rax], al
+00085d4c: push     rsi
+00085d4d: pop      rsp
+00085d4e: or       byte ptr [rax], al
+00085d50: push     rsi
+00085d51: pop      rsp
+00085d52: or       byte ptr [rax], al
+00085d54: push     rsi
+00085d55: pop      rsp
+00085d56: or       byte ptr [rax], al
+00085d58: push     rsi
+00085d59: pop      rsp
+00085d5a: or       byte ptr [rax], al
+00085d5c: push     rsi
+00085d5d: pop      rsp
+00085d5e: or       byte ptr [rax], al
+00085d60: push     rsi
+00085d61: pop      rsp
+00085d62: or       byte ptr [rax], al
+00085d64: lahf     
+00085d65: pop      rsp
+00085d66: or       byte ptr [rax], al
+00085d68: lahf     
+00085d69: pop      rsp
+00085d6a: or       byte ptr [rax], al
+00085d6c: stosd    dword ptr [rdi], eax
+00085d6d: pop      rsp
+00085d6e: or       byte ptr [rax], al
+00085d70: mov      bh, 0x5c
+00085d72: or       byte ptr [rax], al
+00085d74: mov      bh, 0x5c
+00085d76: or       byte ptr [rax], al
+00085d78: ret      
+00085d79: pop      rsp
+00085d7a: or       byte ptr [rax], al
+00085d7c: iretd    
+00085d7d: pop      rsp
+00085d7e: or       byte ptr [rax], al
+00085d80: iretd    
+00085d81: pop      rsp
+00085d82: or       byte ptr [rax], al
+00085d84: iretd    
+00085d85: pop      rsp
+00085d86: or       byte ptr [rax], al
+00085d88: sbb      byte ptr [rbp + 8], bl
+00085d8b: add      byte ptr [rax], bl
+00085d8d: pop      rbp
+00085d8e: or       byte ptr [rax], al
+00085d90: sbb      byte ptr [rbp + 8], bl
+00085d93: add      byte ptr [rax], bl
+00085d95: pop      rbp
+00085d96: or       byte ptr [rax], al
+00085d98: sbb      byte ptr [rbp + 8], bl
+00085d9b: add      byte ptr [rax], bl
+00085d9d: pop      rbp
+00085d9e: or       byte ptr [rax], al
+00085da0: sbb      byte ptr [rbp + 8], bl
+00085da3: add      byte ptr [rax], bl
+00085da5: pop      rbp
+00085da6: or       byte ptr [rax], al
+00085da8: sbb      byte ptr [rbp + 8], bl
+00085dab: add      byte ptr [rax], bl
+00085dad: pop      rbp
+00085dae: or       byte ptr [rax], al
