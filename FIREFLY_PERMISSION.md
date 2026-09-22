@@ -1,8 +1,27 @@
 # Firefly Studios permission
 
-Status: **request SENT 2026-09-22 18:46 UTC to pr@fireflyworlds.com, awaiting reply.** Tracked as `LEGAL-01` in ISSUES.md. Until Firefly
-answers in writing, a public release (Workshop, Nexus, GitHub release) is blocked. Private testing on the
-author's machines is unaffected.
+Status: **request SENT 2026-09-22 18:46 UTC to pr@fireflyworlds.com, awaiting reply.** Tracked as
+`LEGAL-01` in ISSUES.md.
+
+**Release basis changed 2026-09-22, by the author's decision.** The public-release gate is lifted. The
+mod releases **free and non-commercial in reliance on Firefly's published Content Creator Policy**,
+which contemplates *"game modifications (mods) which may only be used for educational purposes or
+released for free"*, rather than waiting on a reply that may never come.
+
+Two things this is **not**, recorded deliberately so nothing here overstates the position:
+
+- It is **not permission, and not proof of permission.** It is good-faith reliance on a published
+  policy of Firefly's own. The help-centre FAQ still asks for express written permission for asset
+  use, and the two documents are in tension; the author has judged the risk and chosen to proceed.
+- **Silence is not consent.** If no reply arrives, that is recorded as "no reply", never as approval.
+
+What the position rests on, all of it verifiable: Firefly's own Content Creator Policy allows free
+mods; the request was sent, so this is not done quietly; the mod is free, carries no donation links,
+credits Firefly, uses only Firefly-owned titles, and runs only inside a game the player already owns.
+**Standing commitment: if Firefly objects, in any form, the mod comes down immediately and without
+argument.** That commitment is in the letter and it is the reason good-faith reliance is defensible.
+
+Not legal advice; this file records a decision and its basis, it does not validate it.
 
 ## What Firefly's published policy says (verified 2026-09-22)
 

@@ -5,12 +5,27 @@ This mod builds Stronghold Crusader DE units from 3D models in other Firefly Str
 
 > **Derived forms travel. Originals stay on the author's machine.**
 
-**Correction 2026-09-22:** this rule is a *git hygiene* rule, not a licence. Firefly's published policy
-(help-centre FAQ 545, quoted in `FIREFLY_PERMISSION.md`) requires express written permission for any use
-of their assets, forbids modifying them unless authorised, and forbids monetisation. That covers the
-rendered sprites (modified) and the donor audio (originals) alike. A written request is drafted
-(`LEGAL-01`); **no public release until Firefly answers.** The repository still carries only the
-transformed, mod-specific output, never the extracted source it was made from.
+**Correction 2026-09-22:** this rule is a *git hygiene* rule, not a licence. Firefly's help-centre FAQ
+545 (quoted in `FIREFLY_PERMISSION.md`) requires express written permission for any use of their
+assets, forbids modifying them unless authorised, and forbids monetisation. That covers the rendered
+sprites (modified) and the donor audio (originals) alike.
+
+**Release basis, decided by the author 2026-09-22 (`LEGAL-01`):** the request was sent, and the mod
+releases **free and non-commercial in reliance on Firefly's published Content Creator Policy**, which
+contemplates *"game modifications (mods) which may only be used for educational purposes or released
+for free"*. That is reliance on a published policy - **not permission, not proof of permission** - and
+**silence is never recorded as consent**. If Firefly objects in any form, the mod comes down
+immediately. The repository still carries only the transformed, mod-specific output, never the
+extracted source it was made from.
+
+**Consequence for the public repositories.** Going public is a *separate* decision from releasing the
+mod, and it is not satisfied by this policy. Firefly-derived art is currently **tracked**: the Ranger
+atlas (`atlas.png` 11.6 MB, `atlas_m.png` 4.9 MB), seven `ui-research/Assets/*.png` including DE's own
+retiled Barracks frame, and two `ui-research/DerivedSources/*.png` - about 18 MB in total. Deleting
+them in a new commit would **not** be enough, because a public repository exposes all history. Only
+4 of 30 commits touch those paths, so a `git filter-repo` purge is contained. **Until that purge runs,
+neither remote may be made public.** The end state is a public repository of code and docs with no
+donor-derived art in it or behind it - which is only useful to anyone once the generator exists.
 
 ## What is in this repository
 
