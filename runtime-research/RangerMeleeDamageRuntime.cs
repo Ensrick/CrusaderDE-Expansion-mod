@@ -25,7 +25,7 @@ namespace RangerPrototype
         private readonly DamageDelegate callback;
         private Hook hook;
         private DamageDelegate original;
-        private bool disposed, warnedResolution;
+        private bool disposed, warnedResolution, warnedCarrierRestore;
 
         private delegate long DamageDelegate(NativePointer<GameUnitManager> manager,
             int attackingUnitId, int damagedUnitId, int value);
@@ -33,6 +33,8 @@ namespace RangerPrototype
         public long RemappedDefaultHits { get; private set; }
         public long MeleeStateResolvedHits { get; private set; }
         public long NonpositiveDefaultHits { get; private set; }
+        /// <summary>AUDIO-01: completed attacker carrier swaps, swapped and restored.</summary>
+        public long MeleeCarrierSwaps { get; private set; }
         public int LastReferenceDamage { get; private set; }
         public eChimps LastDefenderType { get; private set; }
 
@@ -73,6 +75,9 @@ namespace RangerPrototype
             {
                 bool exactRanger = false;
                 int resolved = value;
+                // AUDIO-01: set when the attacker's carrier type must be swapped for the duration
+                // of the native call. See the comment above that call.
+                uint swapGlobalId = 0;
                 try
                 {
                     exactRanger = isRanger(attackerId);
@@ -96,6 +101,7 @@ namespace RangerPrototype
                             return 0;
                         }
                         RemappedDefaultHits++;
+                        swapGlobalId = attacker->r_GlobalId;
                         if (attacker->r_AIState == 106 && attacker->r_AttackingUnitId == victimId)
                         {
                             MeleeStateResolvedHits++;
@@ -118,10 +124,73 @@ namespace RangerPrototype
                     }
                     if (exactRanger) return 0;
                 }
-                // Do not catch/retry the original: its native damage and event pipeline
-                // must execute exactly once. It retains owner bonuses, health, death,
-                // cancellation and all existing Pre/Post subscribers.
-                return original(manager, attackerId, victimId, resolved);
+                // AUDIO-01. The victim's death sound is not chosen from the damage: the native
+                // melee routine reads the ATTACKER's own carrier type and switches on it. An
+                // Archer carrier lands in the spear/stab case (FX_DEATH_SPEAR 118, or 153 when
+                // the victim is armoured, playing fx\speardth_*), while a Swordsman lands in the
+                // sword case (FX_DEATH_SWORD 119 / 154, fx\swdth_*). So setting the damage from
+                // the Swordsman row - which this method already does - was never going to change
+                // the sound, and the author is right that enemies die with a stab.
+                //
+                // The carrier type cannot be changed permanently: Ranger identity, sprite
+                // substitution, HUD, recruitment and AI all key off CHIMP_TYPE_ARCHER. It is
+                // instead swapped for exactly the span of this one native call and restored in a
+                // finally. That is safe precisely here and nowhere else: this site already holds
+                // the engine lock, already rejects multiplayer, and calls the original exactly
+                // once. The same switch also picks the non-fatal hit sound, so those become the
+                // sword's too, which is what a sword strike should sound like.
+                //
+                // Restoration re-resolves the unit rather than reusing the raw pointer, and
+                // checks the global id, so a recycled slot can never be written to.
+                bool swapped = false;
+                if (swapGlobalId != 0)
+                {
+                    var api = GameUnitManagerAPI.Instance;
+                    if (api.TryGetUnitById(attackerId, out GameUnit* melee) && melee != null &&
+                        melee->r_GlobalId == swapGlobalId && melee->r_UnitChimp == eChimps.CHIMP_TYPE_ARCHER)
+                    {
+                        melee->r_UnitChimp = RangerBalancePolicy.MeleeDamageSource;
+                        swapped = true;
+                    }
+                }
+                try
+                {
+                    // Do not catch/retry the original: its native damage and event pipeline
+                    // must execute exactly once. It retains owner bonuses, health, death,
+                    // cancellation and all existing Pre/Post subscribers.
+                    return original(manager, attackerId, victimId, resolved);
+                }
+                finally
+                {
+                    if (swapped)
+                    {
+                        try
+                        {
+                            var api = GameUnitManagerAPI.Instance;
+                            if (api.TryGetUnitById(attackerId, out GameUnit* restore) && restore != null &&
+                                restore->r_GlobalId == swapGlobalId &&
+                                restore->r_UnitChimp == RangerBalancePolicy.MeleeDamageSource)
+                            {
+                                restore->r_UnitChimp = eChimps.CHIMP_TYPE_ARCHER;
+                                MeleeCarrierSwaps++;
+                            }
+                            else if (!warnedCarrierRestore)
+                            {
+                                warnedCarrierRestore = true;
+                                log.LogError("Ranger melee carrier swap could not be restored for attacker " +
+                                    attackerId + "/" + swapGlobalId + "; the unit is gone or already changed.");
+                            }
+                        }
+                        catch (Exception error)
+                        {
+                            if (!warnedCarrierRestore)
+                            {
+                                warnedCarrierRestore = true;
+                                log.LogError("Ranger melee carrier restore failed: " + error);
+                            }
+                        }
+                    }
+                }
             }
         }
 
