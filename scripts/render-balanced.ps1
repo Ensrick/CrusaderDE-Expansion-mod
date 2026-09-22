@@ -22,7 +22,17 @@ param(
     # drawing. Off by default so this wrapper still reproduces the approved look exactly.
     [switch]$BowFlex,
     [double]$BowLimbLength = 1.12,
-    [double]$BowLimbCross = 1.08
+    [double]$BowLimbCross = 1.08,
+    # Default 2 keeps the machine usable while the author is working. Raise only when the
+    # machine is idle; BelowNormal priority still yields to foreground work either way.
+    [ValidateRange(1, 4)]
+    [int]$Threads = 2,
+    # ART-02: enlarge the hip scabbard. Off by default.
+    [switch]$Sheath,
+    [double]$SheathLength = 1.06,
+    [double]$SheathCross = 1.12,
+    # ART-06: override the render plan, e.g. output/idle-loop-plan.json for the idle loop fix.
+    [string]$ExtraPlan
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -36,7 +46,7 @@ $frames = $candidateRelative + '/frames'
 $atlas = $candidateRelative + '/atlas'
 $runDirectory = Join-Path $candidateAbsolute 'logs'
 $mapping = 'output/color-detail-review/ranger-smooth-visual-mapping.json'
-$extraPlan = 'output/stab-recovery-review/recovery-visual-plan.json'
+$extraPlan = if ($ExtraPlan) { $ExtraPlan } else { 'output/stab-recovery-review/recovery-visual-plan.json' }
 $geometry = 'output/ranger-final-raw/frames.json'
 $cloth = 'output/team-color-audit/proposals/ranger-neutral-cloth-512-shoulder20-cool.png'
 $inputs = @(
@@ -54,15 +64,20 @@ if ($Resume) {
 } elseif (Test-Path -LiteralPath $candidateAbsolute) {
     throw "Candidate already exists; choose another name or pass -Resume: $candidateAbsolute"
 }
-$renderArgs = @('--background','--threads','2','--python','render_ranger_refinement.py','--',
+$renderArgs = @('--background','--threads',"$Threads",'--python','render_ranger_refinement.py','--',
     '--output',$raw,'--mapping',$mapping,'--extra-plan',$extraPlan,
-    '--reuse-geometry',$geometry,'--render-threads','2',
+    '--reuse-geometry',$geometry,'--render-threads',"$Threads",
     '--samples','64','--no-denoise','--pixel-filter','.75','--lighting','balanced-v6',
     '--colour-texture',$cloth,'--sword-profile','readable-v3')
 if ($BowFlex) {
     $renderArgs += @('--bow-flex',
         '--bow-limb-length', $BowLimbLength.ToString([System.Globalization.CultureInfo]::InvariantCulture),
         '--bow-limb-cross', $BowLimbCross.ToString([System.Globalization.CultureInfo]::InvariantCulture))
+}
+if ($Sheath) {
+    $renderArgs += @('--sheath',
+        '--sheath-length', $SheathLength.ToString([System.Globalization.CultureInfo]::InvariantCulture),
+        '--sheath-cross', $SheathCross.ToString([System.Globalization.CultureInfo]::InvariantCulture))
 }
 if ($Resume) { $renderArgs += '--resume' }
 if ($DryRun) {

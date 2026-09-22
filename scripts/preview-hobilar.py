@@ -35,6 +35,7 @@ def args() -> argparse.Namespace:
     p.add_argument("--mask", type=Path, default=MASK)
     p.add_argument("--frame", type=int, default=12)
     p.add_argument("--size", type=int, default=768)
+    p.add_argument("--samples", type=int, default=64)
     p.add_argument("--exposure", type=float, default=0.0, help="Preview-only exposure, in stops")
     p.add_argument("--no-animation", action="store_true")
     p.add_argument("--no-flip-v", action="store_true", help="Test native GR2 V without importer flip")
@@ -235,7 +236,7 @@ def main() -> None:
 
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 64
+    scene.cycles.samples = opt.samples
     scene.cycles.use_denoising = False
     scene.render.resolution_x = opt.size
     scene.render.resolution_y = opt.size

@@ -189,6 +189,8 @@ def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
                         Vector(center) + STRING_RADIUS * (math.cos(theta) * side + math.sin(theta) * other)
         b.data.update()
         state['poses'] += 1
+        state['lastBendDegrees'] = math.degrees(angle)
+        state['lastAttached'] = attached
         state['maxBendDegrees'] = max(state['maxBendDegrees'], math.degrees(angle))
         state['maxStringError'] = max(state['maxStringError'], abs(error))
         state['attachedPoses'] += 1 if attached else 0

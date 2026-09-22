@@ -41,6 +41,13 @@ p.add_argument('--bow-flex', action='store_true',
                     'reproducible; ranger_bow_flex.py holds the construction.')
 p.add_argument('--bow-limb-length', type=float, default=1.12, help='limb length multiplier with --bow-flex')
 p.add_argument('--bow-limb-cross', type=float, default=1.08, help='limb cross-section multiplier with --bow-flex')
+p.add_argument('--sheath', action='store_true',
+               help='ART-02: enlarge the hip sheath (body component 10, Pelvis-weighted). Off by '
+                    'default so the approved look stays reproducible.')
+p.add_argument('--sheath-length', type=float, default=1.06)
+p.add_argument('--sheath-cross', type=float, default=1.12)
+p.add_argument('--donor-inspection', type=Path,
+               default=ROOT/'output/ranger-bow-preview/donor-inspection.json')
 p.add_argument('--sword-profile', choices=('original','readable-v1','readable-v2','readable-v3','readable-v4'), default='original',
                help='Review-only blade cross-section and metal treatment; grip, length and body scale stay fixed')
 args = p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
@@ -115,6 +122,15 @@ if args.bow_flex:
     bow_flex_report = ranger_bow_flex.install(
         scene, ROOT/'output/ranger-bow.json',
         limb_length=args.bow_limb_length, limb_cross=args.bow_limb_cross)
+# ART-02. Applied to the rest pose before any frame is set, so the rig carries the enlarged
+# scabbard through every clip. Only component 10 moves; the module asserts the rest is untouched.
+sheath_report = None
+if args.sheath:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    import ranger_sheath
+    sheath_report = ranger_sheath.install(
+        str(args.donor_inspection), length_factor=args.sheath_length, cross_factor=args.sheath_cross)
 sword_settings = dict(profile=args.sword_profile)
 if args.sword_profile != 'original':
     assert sword is not None, 'Readable sword requires the donor sword scene'
@@ -305,6 +321,8 @@ settings = dict(version=6,materialBinding='preserved-per-polygon',samples=args.s
     sword=sword_settings,
     # None means the rigid donor bow, which is what every atlas before ART-01 carries.
     bowFlex=bow_flex_report,
+    # None means the original donor scabbard (ART-02).
+    sheath=sheath_report,
     colourTexture=str(args.colour_texture.resolve()) if args.colour_texture else 'original DDS',
     colourTextureHash=hashlib.sha256(args.colour_texture.read_bytes()).hexdigest() if args.colour_texture else None,
     normalTexture=str(args.normal_texture.resolve()) if args.normal_texture else None,
