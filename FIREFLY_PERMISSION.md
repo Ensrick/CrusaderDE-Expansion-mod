@@ -55,10 +55,10 @@ declined or granted with conditions (for example, sprites yes, audio no).
 | X @fireflyworlds | Content Creator Policy names it for policy questions | Nudge |
 | firefly-studios.helpshift.com | fireflyworlds.com/contact | Support ticket as a last resort; it is a support queue, not a licensing one |
 
-## The request (Gmail draft created 2026-09-22, to pr@fireflyworlds.com)
+## The request (Gmail draft to pr@fireflyworlds.com; scope widened by the author 2026-09-22)
 
-Subject: Permission request: free fan mod bringing Stronghold Crusader 2 / Stronghold 2 / Stronghold 3
-units into Stronghold Crusader: Definitive Edition
+Subject: Permission request: free fan mod bringing units, buildings and AI lords from other Stronghold
+games into Stronghold Crusader: Definitive Edition
 
 > Hello Firefly team,
 >
@@ -70,28 +70,34 @@ units into Stronghold Crusader: Definitive Edition
 > THE PROJECT
 >
 > "CrusaderDE Expansion" is a mod for Stronghold Crusader: Definitive Edition that adds new recruitable
-> units taken from your other Stronghold games, redrawn in DE's own 2.5D sprite style so they sit alongside
-> the original roster. The first unit, the Ranger from Stronghold Crusader 2, is already working in-game.
-> The planned roster comes only from Firefly titles:
+> units, buildings (economic and military), AI lords and environmental art from your other Stronghold
+> games, redrawn in DE's own 2.5D sprite style so they sit alongside the original content. Everything comes
+> only from Firefly titles: Stronghold Crusader 2, Stronghold 2, Stronghold 3, Stronghold: Warlords and
+> Stronghold: Definitive Edition. The first unit, the Ranger from Stronghold Crusader 2, is already working
+> in-game. The first wave of units includes, for example, the Conscript, Men-at-Arms, Sergeant-at-Arms and
+> Templar from Crusader 2, the Hobilar and Horse Archer from Stronghold 2, and the Outlaw, Maceman and
+> two-handed Knight from Stronghold 3.
 >
-> - Stronghold Crusader 2: Ranger, Conscript, Men-at-Arms, Sergeant-at-Arms, Templar, Slave Driver,
->   Whirling Dervish, Sassanid Knight (renamed "Cataphract")
-> - Stronghold 2: Hobilar (light cavalry), Horse Archer
-> - Stronghold 3: two-handed-sword Knight (renamed "Champion"), Outlaw (as "Brigand"), Maceman, Ranger
->
-> If the unit work goes well I would like to bring across a few SC2 buildings and SC2 AI lords the same
-> way, still within this one project.
+> I've attached a short work-in-progress clip as an example, but before going further I would like to
+> secure permission.
 >
 > EXACTLY HOW YOUR ASSETS ARE USED
 >
-> 1. 3D unit models, textures and animations from my own Steam copies of SC2, SH2 and SH3 are extracted on
->    my machine and rendered in Blender into 8-direction 2.5D sprite sheets that match DE's own animation
->    frame sets. Only these rendered sprite sheets, plus small portrait and icon images rendered the same
->    way, are distributed. The original models, textures and animation files are never redistributed.
-> 2. The units' voice and combat sound clips from the same games (for example the SC2 Ranger's 65 lines)
->    are included unmodified as WAV files inside the mod package, so each unit speaks as it does in its
->    home game.
-> 3. A few pieces of DE's own UI art (the Barracks frame) are re-tiled to make room for the new units.
+> 1. 3D models, textures and animations (units, buildings, environment props) from my own Steam copies of
+>    Stronghold Crusader 2, Stronghold 2, Stronghold 3 and Stronghold: Warlords are extracted on my machine
+>    and rendered in Blender into 2.5D sprite sheets (8 directions for units) that match DE's own frame
+>    sets. Only these rendered sprite sheets, plus portrait and icon images rendered the same way, are
+>    distributed. The original models, textures and animation files are never redistributed.
+> 2. 2D art from Stronghold: Definitive Edition, which already shares Crusader DE's style, would be adapted
+>    with minimal changes (recolouring, retiling) to fit Crusader DE. These would be the only original
+>    image files redistributed.
+> 3. Voice and combat sound clips for the ported units and AI lords (for example the Crusader 2 Ranger's
+>    65 lines) are included unmodified as WAV files inside the mod package, so each unit and lord speaks as
+>    it does in its home game.
+> 4. AI lords use their donor portraits and voice lines as above; their castle plans and behaviour are
+>    authored new for Crusader DE's AI system, not copied from the donor game data.
+> 5. A few pieces of Crusader DE's own UI art (the Barracks frame) are re-tiled to make room for the new
+>    units.
 >
 > DISTRIBUTION AND CONDITIONS
 >
@@ -108,9 +114,9 @@ units into Stronghold Crusader: Definitive Edition
 > Stronghold artwork.
 >
 > Could you confirm in writing that Firefly permits (a) creating and distributing the derived 2.5D sprite
-> renders and (b) redistributing the unmodified voice and sound clips, for the games and units listed,
-> within this one project? If it helps, I can send a build, a short video of the Ranger in-game, or the
-> exact list of files used.
+> renders, (b) redistributing the unmodified voice and sound clips, and (c) the adapted Stronghold:
+> Definitive Edition art, for the games and content described, within this one project? If it helps, I can
+> send a build, more footage, or the exact list of files used.
 >
 > Thank you for Crusader DE and for supporting the modding community around it.
 >
@@ -130,3 +136,4 @@ units into Stronghold Crusader: Definitive Edition
 | Date | Event |
 |---|---|
 | 2026-09-22 | Policy located and quoted; Gmail draft created to pr@fireflyworlds.com; `LEGAL-01` opened as the public-release gate. Not sent yet. |
+| 2026-09-22 | Author widened the scope: units, buildings (economic and military), AI lords, environmental art; donors now SC2, SH2, SH3, Warlords and Stronghold: DE. Draft reconciled (usage section, ask, subject, GitHub link de-mangled). Still not sent; the WIP clip must be attached in Gmail (25 MB cap, else a Drive link). |
