@@ -4,6 +4,22 @@ Updated 2026-09-21. Installed **0.2.9 GuiOnly**, carrying **three** separately-l
 GUI-01 + GUI-03 (troop-selection shield, 0.2.8) and GUI-02 (Barracks card size, 0.2.9). Read
 `CLAUDE.md` for the loop and `ISSUES.md` for the tracker.
 
+## 0.3.0 - check this first
+
+**Buy a Ranger.** The card should no longer be greyed out. If it still is, the log line to send me is
+whatever follows `Ranger rally destination hook failed at 0x...` or `Ranger Archer state hook failed`,
+plus the `Page:` dump on the same line - that names the root cause, which four clean headless runs
+never reproduced.
+
+Two possible outcomes, both fine:
+- No rally warning at all: the page re-protect worked and custom rally routing is live.
+- `Ranger custom rally routing is unavailable; recruitment and every other Ranger feature stay
+  enabled...`: recruiting works, and a recruited Ranger walks to the native Archer rally point
+  instead of its own Barracks' training grounds. Tell me and I will chase the hook itself.
+
+**The Barracks card icon** should sit 3.6 logical px higher than the natives' foot line, centred in
+its arch rather than hugging the bottom. Say if it is now too high.
+
 ## Launch verification (asked for 2026-09-21)
 
 The game was launched twice, headless, against 0.2.9 - no visible window, no desktop interaction:

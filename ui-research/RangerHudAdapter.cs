@@ -798,6 +798,8 @@ namespace RangerPrototype
                         entryState.PortraitMeasured = ReadScreenBounds(portrait, out _, out float portraitY,
                             out _, out float portraitScreenHeight);
                         entryState.PortraitScreenBottom = portraitY + portraitScreenHeight;
+                        // Needed to convert logical layout values into this resolution's screen px.
+                        entryState.PortraitScreenHeight = portraitScreenHeight;
                     }
                 }
                 state.Entries.Add(entryState);

@@ -1145,16 +1145,30 @@ namespace RangerPrototype
                     nativePortraitBottom = entry.PortraitScreenBottom;
                 }
                 else if (entry.Kind == BarracksEntryKind.Ranger)
+                {
                     // GUI-02: sized by body height against the native Archer (39.4 at the shared
                     // scale), not the old hand-set 31x58 which put the Ranger's body at 47.7 -
                     // taller than every native card. See EuropeanBarracksCatalog.PortraitDimensions.
+                    // GUI-06 lifts the Ranger off the shared baseline on purpose, because it is
+                    // shorter than every native card and otherwise hugs the bottom of its arch.
+                    // The lift is authored in LOGICAL px but the foot lines are SCREEN px, so
+                    // convert with this portrait's own screen/logical ratio - the HUD scales with
+                    // resolution (about 2.2x at 4K), and hardcoding either unit is wrong.
+                    float hudScale = entry.PortraitHeight > 0.01f
+                        ? entry.PortraitScreenHeight / entry.PortraitHeight : 1f;
+                    float expectedLift = EuropeanBarracksCatalog.RangerFootLift * hudScale;
+                    float actualLift = nativePortraitBottom - entry.PortraitScreenBottom;
                     Require(Math.Abs(entry.PortraitWidth - 25.8f) < .75f &&
                         Math.Abs(entry.PortraitHeight - 47.9f) < .75f &&
-                        Math.Abs(entry.PortraitScreenBottom - nativePortraitBottom) < 1f,
-                        "Ranger portrait lost its size or shared foot line: measured=" +
+                        Math.Abs(actualLift - expectedLift) < Math.Max(1f, hudScale),
+                        "Ranger portrait lost its size or its intended lift off the native foot line: measured=" +
                         entry.PortraitWidth + "x" + entry.PortraitHeight +
                         ", foot=" + entry.PortraitScreenBottom +
-                        ", nativeFoot=" + nativePortraitBottom + ".");
+                        ", nativeFoot=" + nativePortraitBottom +
+                        ", lift=" + actualLift + " expected=" + expectedLift +
+                        " (logical " + EuropeanBarracksCatalog.RangerFootLift +
+                        " x hudScale " + hudScale + ").");
+                }
                 int actualGold;
                 UnitGoodCosts actualGoods;
                 lock (engineLock)

@@ -7,7 +7,39 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
 
 ## Unreleased
 
-- Next planned: EDITOR-01 and ASSET-01 each need their own build; see ISSUES.md for why.
+- Next planned: GUI-03b (no card text, hover popup with name + cost for the Ranger and the six
+  planned units, including Templar = 4 Heavy Armour + Mace and Champion = 4 Heavy Armour + Sword)
+  and GUI-07 (per-unit rally control, centred above each card icon). Then EDITOR-01, ASSET-01.
+
+## 0.3.0 - 2026-09-21 - Rangers are buyable again (GUI-05); card icon lifted (GUI-06)
+
+- **Fixes "I can't buy Rangers, they stay greyed out even with the required resources" (GUI-05).**
+  Nothing to do with resources: in a real windowed session the native Archer-state detour failed
+  to install -
+  `Failed to apply auto-hook for x64 detour at ...AEFBF540` (`archerRva 0x13F540`) - and that threw
+  out of `NativeRangerRecruitment.Initialize` **before** `initialized = true`. `CanRecruit` returns
+  false the moment `initialized` is false, so the card was greyed out permanently whatever the
+  player owned. The purchase path itself was fine; it had already resolved at RVA `0x190CA0`.
+- **Root of the design fault:** that detour pair is an *enhancement* - it routes a recruited Ranger
+  to its own Barracks' training grounds - yet a failure in it disabled recruitment, identity,
+  balance and everything else. It is now wrapped: on failure the plugin logs precisely what was
+  lost, falls back to native Archer rally, disposes any half-installed trampoline, and leaves every
+  other Ranger feature enabled. `RallyRoutingActive` / `RallyRoutingDiagnostic` expose the state.
+- **Attempted root cause too**, rather than only degrading: detours now go through `InstallDetour`,
+  which raises the target page to `PAGE_EXECUTE_READWRITE` itself before patching. SHCDE-SE's
+  `X64InlineHook` restores the *first* page's protection across its whole range, so a hook whose
+  patch straddles a page boundary can leave a neighbouring page `PAGE_EXECUTE_READ` - the
+  documented gatehouse-crash mechanism, and the most plausible reason this hook installs in batch
+  mode but not windowed. If it still fails, the log now carries the target VA, the RVA, the
+  offset-in-page and a `VirtualQuery` dump of the page, so the next occurrence arrives as evidence.
+- **The Barracks card icon no longer sits too low (GUI-06).** A side effect of 0.2.9: the Ranger is
+  now shorter than every native card (47.9 against 48.1-61.1), and on the natives' exact shared
+  foot baseline a shorter figure hugs the bottom of its arch. The Ranger alone is lifted
+  `RangerFootLift = 3.6` logical px, putting its optical centre on the natives' mean (54.4 in the
+  82px viewport, against 58.1 bottom-aligned); the seven natives keep the exact shared baseline.
+  The headless check now asserts that intended lift instead of baseline equality.
+- Note: `BepInEx/plugins/RangerEditorUiQA` is an empty leftover directory. It loads nothing, but SE
+  logs a `Mod has no info.json` error for it every launch. Harmless; worth removing by hand.
 
 ## 0.2.9 - 2026-09-21 - Barracks card Ranger sized against the native figures (GUI-02)
 

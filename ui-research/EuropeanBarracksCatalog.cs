@@ -40,6 +40,14 @@ namespace RangerPrototype
         public const string RangerKey = "shc2:ranger";
         public const int Columns = 14, Rows = 1, Capacity = Columns * Rows;
         public const float CardWidth = 36, CardHeight = 108, Gap = 3;
+        /// <summary>
+        /// Logical px the Ranger card portrait is raised off the natives' shared foot baseline
+        /// (GUI-06). Natives are bottom-aligned at 0. The Ranger is shorter than every native
+        /// card (47.9 against 48.1-61.1), so on the exact baseline it hugs the bottom of its arch
+        /// with a gap above and reads as sitting too low. 3.6 puts its optical centre on the
+        /// natives' mean (54.4 in the 82px viewport, against 58.1 bottom-aligned). Tune here.
+        /// </summary>
+        public const float RangerFootLift = 3.6f;
         private static readonly IReadOnlyList<BarracksRosterEntry> entries = Array.AsReadOnly(new[]
         {
             Native("archer", "Archer", "Archer", "ARCHER", "Archer", 0, 0, 1),
@@ -121,7 +129,11 @@ namespace RangerPrototype
         public bool ProvisionalOrder, InsideNativePanel, Measured;
         public float X, Y, Width, Height, ScreenX, ScreenY, ScreenWidth, ScreenHeight;
         public bool PortraitMeasured;
-        public float PortraitWidth, PortraitHeight, PortraitScreenBottom;
+        // PortraitWidth/Height are LOGICAL (Noesis ActualWidth/Height); PortraitScreenBottom and
+        // PortraitScreenHeight are in SCREEN px. The HUD is scaled per resolution, so any check
+        // that mixes the two must convert with PortraitScreenHeight / PortraitHeight rather than
+        // assume 1:1 - at 4K that factor is about 2.2.
+        public float PortraitWidth, PortraitHeight, PortraitScreenBottom, PortraitScreenHeight;
     }
 
     /// <summary>Read-only runtime evidence for the ordinary-Barracks headless acceptance fixture.</summary>
@@ -182,7 +194,11 @@ namespace RangerPrototype
                         VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center };
                     var picture = new Image { Width = portraitWidth, Height = portraitHeight,
                         Stretch = Stretch.Uniform,
-                        VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center };
+                        VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center,
+                        // GUI-06: only the Ranger is lifted; natives keep the exact shared
+                        // baseline. See EuropeanBarracksCatalog.RangerFootLift for why.
+                        Margin = new Thickness(0, 0, 0, entry.Kind == BarracksEntryKind.Ranger
+                            ? EuropeanBarracksCatalog.RangerFootLift : 0) };
                     viewport.Children.Add(picture); content.Children.Add(viewport); Images.Add(entry.Key, picture);
                     var caption = Label(CompactCaption(entry), 0, 88, 34, 15, 8, false, true);
                     caption.Foreground = Brush(255, 53, 42, 28);

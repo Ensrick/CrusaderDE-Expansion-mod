@@ -1,9 +1,12 @@
 # CrusaderDE-Expansion-mod - operating manual
 
-> **Now:** 0.2.9 installed, carrying GUI-01 + GUI-03 (shield) and GUI-02 (card size), all awaiting
-> the user's in-game look (`QA_PLAN.md`). Launch verified headless: editor run `20260921-210517`
-> PASS exit 0. Next: EDITOR-01 and ASSET-01, each needing its own build for the reasons in
-> `ISSUES.md`. Remotes: GitHub `Ensrick/CrusaderDE-Expansion-mod` (`github`) and GitLab
+> **Now:** 0.3.0 installed. **GUI-05 (Rangers un-buyable) is the fix that matters** - an auxiliary
+> rally detour failing aborted `Initialize`, so `CanRecruit` was false forever; it now degrades.
+> Also GUI-06 (card icon lifted), plus GUI-01/GUI-03/GUI-02 still awaiting the user's look
+> (`QA_PLAN.md`). Next: GUI-03b (no card text, hover name+cost incl. the planned units) and GUI-07
+> (per-unit rally control above each icon), then EDITOR-01 and ASSET-01. See `ISSUES.md`.
+> **Lesson worth keeping:** an auxiliary hook must never gate a core feature, and headless runs
+> cannot see this class of bug - four clean runs missed what the user's first windowed session hit. Remotes: GitHub `Ensrick/CrusaderDE-Expansion-mod` (`github`) and GitLab
 > `ensrick7/CrusaderDE-Expansion-mod` (`origin`), both **private**; push both on every commit.
 > Asset policy in `ASSETS.md` - donor originals, including the voice pack, never enter git.
 

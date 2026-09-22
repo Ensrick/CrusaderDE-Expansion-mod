@@ -128,43 +128,122 @@ namespace RangerPrototype
                     throw new InvalidOperationException("Native Ranger recruitment entry point was changed by another hook.");
             purchase = Marshal.GetDelegateForFunctionPointer<PurchaseDelegate>(IntPtr.Add(libraryHandle, PurchaseRva));
             libraryModule = libraryHandle;
+            // The rally pair below is an ENHANCEMENT: it routes a recruited Ranger to its own
+            // Barracks' training grounds. Buying a Ranger does not need it - that runs through
+            // the purchase delegate resolved above. So a rally-hook failure must never abort
+            // Initialize: doing so left `initialized` false, which makes CanRecruit return false
+            // and greys the Barracks card out permanently, whatever the player owns. Observed in
+            // a real windowed session while all four headless runs installed the same hook fine:
+            //   Failed to apply auto-hook for x64 detour at ...AEFBF540  (archerRva 0x13F540)
+            // Degrade to native rally instead, and say so in the log.
             if (originForUnitGlobal != null && placement != null)
             {
-                const int rallyRva = 0xBED20;
-                const string expected = "57fd78279cde18e178853c9053563e734423cee63c134f205bb05b0e0ce25d2f";
-                byte[] audited = originalMappedImage.Slice(rallyRva, 256).ToArray();
-                using (SHA256 sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(audited)).Replace("-", "").ToLowerInvariant();
-                if (hash != expected) throw new InvalidOperationException("Ranger native rally function fingerprint differs: " + hash);
-                byte[] entry = new byte[16];
-                Marshal.Copy(IntPtr.Add(libraryHandle, rallyRva), entry, 0, entry.Length);
-                for (int i = 0; i < entry.Length; i++)
-                    if (entry[i] != audited[i]) throw new InvalidOperationException("Ranger native rally entry point is already hooked.");
-                // PolyHook2.NET does not retain the callback delegate; this field must stay rooted.
-                rallyCallback = SelectRallyDestination;
-                rallyHook = new X64ManagedFunctionDetour<RallyDelegate>(
-                    unchecked((ulong)libraryHandle.ToInt64()) + rallyRva, rallyCallback, true);
-                if (!rallyHook.IsHooked() || rallyHook.Trampoline == null)
-                    throw new InvalidOperationException("Ranger native rally hook did not activate.");
-                const int archerRva = 0x13F540;
-                audited = originalMappedImage.Slice(archerRva, 256).ToArray();
-                using (SHA256 sha = SHA256.Create())
-                    hash = BitConverter.ToString(sha.ComputeHash(audited)).Replace("-", "").ToLowerInvariant();
-                if (hash != "d7168944e4e524bbe78669ca0437ca2519612afda1e17ef702adbf18ccd9e497")
-                    throw new InvalidOperationException("Ranger native Archer state function fingerprint differs: " + hash);
-                Marshal.Copy(IntPtr.Add(libraryHandle, archerRva), entry, 0, entry.Length);
-                for (int i = 0; i < entry.Length; i++)
-                    if (entry[i] != audited[i]) throw new InvalidOperationException("Ranger native Archer state entry point is already hooked.");
-                archerStateCallback = UpdateArcherState;
-                archerStateHook = new X64ManagedFunctionDetour<ArcherStateDelegate>(
-                    unchecked((ulong)libraryHandle.ToInt64()) + archerRva, archerStateCallback, true);
-                if (!archerStateHook.IsHooked() || archerStateHook.Trampoline == null)
-                    throw new InvalidOperationException("Ranger native Archer state hook did not activate.");
+                try
+                {
+                    const int rallyRva = 0xBED20;
+                    const string expected = "57fd78279cde18e178853c9053563e734423cee63c134f205bb05b0e0ce25d2f";
+                    byte[] audited = originalMappedImage.Slice(rallyRva, 256).ToArray();
+                    using (SHA256 sha = SHA256.Create())
+                        hash = BitConverter.ToString(sha.ComputeHash(audited)).Replace("-", "").ToLowerInvariant();
+                    if (hash != expected) throw new InvalidOperationException("Ranger native rally function fingerprint differs: " + hash);
+                    byte[] entry = new byte[16];
+                    Marshal.Copy(IntPtr.Add(libraryHandle, rallyRva), entry, 0, entry.Length);
+                    for (int i = 0; i < entry.Length; i++)
+                        if (entry[i] != audited[i]) throw new InvalidOperationException("Ranger native rally entry point is already hooked.");
+                    // PolyHook2.NET does not retain the callback delegate; this field must stay rooted.
+                    rallyCallback = SelectRallyDestination;
+                    rallyHook = InstallDetour<RallyDelegate>(libraryHandle, rallyRva, rallyCallback, "rally destination");
+                    const int archerRva = 0x13F540;
+                    audited = originalMappedImage.Slice(archerRva, 256).ToArray();
+                    using (SHA256 sha = SHA256.Create())
+                        hash = BitConverter.ToString(sha.ComputeHash(audited)).Replace("-", "").ToLowerInvariant();
+                    if (hash != "d7168944e4e524bbe78669ca0437ca2519612afda1e17ef702adbf18ccd9e497")
+                        throw new InvalidOperationException("Ranger native Archer state function fingerprint differs: " + hash);
+                    Marshal.Copy(IntPtr.Add(libraryHandle, archerRva), entry, 0, entry.Length);
+                    for (int i = 0; i < entry.Length; i++)
+                        if (entry[i] != audited[i]) throw new InvalidOperationException("Ranger native Archer state entry point is already hooked.");
+                    archerStateCallback = UpdateArcherState;
+                    archerStateHook = InstallDetour<ArcherStateDelegate>(libraryHandle, archerRva, archerStateCallback, "Archer state");
+                    RallyRoutingActive = true;
+                }
+                catch (Exception error)
+                {
+                    RallyRoutingActive = false;
+                    RallyRoutingDiagnostic = error.Message;
+                    // Drop a half-installed pair so no trampoline is left dangling.
+                    try { archerStateHook?.Dispose(); } catch { }
+                    try { rallyHook?.Dispose(); } catch { }
+                    archerStateHook = null; rallyHook = null;
+                    archerStateCallback = null; rallyCallback = null;
+                    log.LogWarning("Ranger custom rally routing is unavailable; recruitment and every other " +
+                        "Ranger feature stay enabled and rally falls back to the native Archer behaviour. Cause: " + error.Message);
+                }
             }
             transitionSubscription = UnitR3EventHooks.OnUnitTransition.Observable.Subscribe(OnTransition);
             GameTimeManagerAPI.Instance.OnTick += OnTick;
             initialized = true;
             log.LogInfo("Native Ranger recruitment resolved against audited function RVA 0x190CA0; exact reservation capture enabled.");
+        }
+
+        /// <summary>True when the custom rally pair installed; false means native rally.</summary>
+        public bool RallyRoutingActive { get; private set; }
+        public string RallyRoutingDiagnostic { get; private set; }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool VirtualProtect(IntPtr address, UIntPtr size, uint newProtect, out uint oldProtect);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern int VirtualQuery(IntPtr address, out MemoryBasicInformation buffer, UIntPtr length);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MemoryBasicInformation
+        {
+            public IntPtr BaseAddress, AllocationBase;
+            public uint AllocationProtect;
+            public IntPtr RegionSize;
+            public uint State, Protect, Type;
+        }
+
+        private const uint PageExecuteReadWrite = 0x40;
+
+        /// <summary>
+        /// Install a PolyHook detour, first making the target page writable ourselves.
+        /// SHCDE-SE's X64InlineHook restores the FIRST page's protection across its whole range,
+        /// so a hook whose 14-byte patch straddles a page boundary can leave a neighbouring page
+        /// PAGE_EXECUTE_READ - and a later detour there then cannot be written. That is the
+        /// documented cause of the gatehouse crash class, and the most likely reason this same
+        /// hook installs in batch mode but not in a windowed session. Re-protecting the page
+        /// before patching costs nothing when it was already writable.
+        /// On failure, record the page state so the next occurrence arrives as evidence.
+        /// </summary>
+        private X64ManagedFunctionDetour<T> InstallDetour<T>(IntPtr libraryHandle, int rva, T callback, string what)
+            where T : Delegate
+        {
+            IntPtr target = IntPtr.Add(libraryHandle, rva);
+            uint previous = 0;
+            bool reprotected = VirtualProtect(target, (UIntPtr)32, PageExecuteReadWrite, out previous);
+            if (!reprotected)
+                log.LogWarning($"Ranger {what} hook: could not raise page protection at 0x{target.ToInt64():X} " +
+                    $"(win32 {Marshal.GetLastWin32Error()}); attempting the detour anyway.");
+            try
+            {
+                var detour = new X64ManagedFunctionDetour<T>(
+                    unchecked((ulong)libraryHandle.ToInt64()) + (ulong)rva, callback, true);
+                if (!detour.IsHooked() || detour.Trampoline == null)
+                    throw new InvalidOperationException($"Ranger native {what} hook did not activate.");
+                return detour;
+            }
+            catch (Exception)
+            {
+                string page = "unavailable";
+                if (VirtualQuery(target, out MemoryBasicInformation info,
+                        (UIntPtr)Marshal.SizeOf(typeof(MemoryBasicInformation))) != 0)
+                    page = $"base=0x{info.BaseAddress.ToInt64():X} size=0x{info.RegionSize.ToInt64():X} " +
+                           $"protect=0x{info.Protect:X} allocProtect=0x{info.AllocationProtect:X} state=0x{info.State:X}";
+                log.LogWarning($"Ranger {what} hook failed at 0x{target.ToInt64():X} (rva 0x{rva:X}, " +
+                    $"offset-in-page 0x{rva & 0xFFF:X}). Page: {page}. Our re-protect " +
+                    (reprotected ? $"succeeded (old protect 0x{previous:X})" : "failed") + ".");
+                throw;
+            }
         }
 
         private void UpdateArcherState()
