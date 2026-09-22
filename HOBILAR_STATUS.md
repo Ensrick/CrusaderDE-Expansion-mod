@@ -37,6 +37,34 @@ Contrast look, which its own documentation states is **not** the approved `balan
 steel helmet blows out under it. Rendering through the production rig should resolve it; if it does
 not, the helmet material needs its own look.
 
+## Hand attachment: measured, 2026-09-22
+
+Stage 2 below was the stated blocker - "the lance and shield import, but their donor origins are
+detached from the rider's hands". `scripts/probe-hobilar-attachment.py` measures why, and the
+answer is better than feared: **nothing is broken, the props are simply authored in their own
+local space and expect to be parented to bones.**
+
+* The rider's armature is `Bip01`, 30 bones, 213.2 units tall, and it carries a dedicated prop
+  socket: **`Bip01 Prop1`**, head `(-33.99, -34.14, 222.41)`, tail `(-33.87, -30.15, 222.34)`.
+  It sits on the **right** side, beside `Bip01 R Hand` at `(-38.62, -27.50, 230.29)`, and points
+  along **+Y** (forward). That is the lance socket, named as such by the donor rig.
+* The **lance** is one mesh, `LC_lance02`, 28 vertices, spanning **z -153.4 to +286.8** with x and
+  y centred on `(0.21, 0.79)`. So it lies along its **own local Z**, centred on its own origin -
+  which sits 153 units from the butt and 287 from the tip, the natural couched grip. It is not
+  posed into rider space at all, which is why world-space proximity finds nothing nearer than a toe.
+* The **shield** is one mesh, `Object01`, 50 vertices, an 87x87 disc extruded 28.8, with its origin
+  **13 units in from one edge** rather than at the centre - an arm-strap position, not a boss.
+  Nearest bone in world space is ~100 units away, the same local-space story.
+
+So the mount is a parent plus a rest transform, not a solve: seat the lance's origin on
+`Bip01 Prop1` with its local +Z along that bone's axis, and strap the shield to the left arm
+(`Bip01 L Forearm` head `(36.86, -6.76, 245.72)` / `Bip01 L Hand` head `(35.39, -30.49, 229.02)`).
+Raw numbers in `output/sh2-hobilar/attachment-probe.json`.
+
+**Still unproven and not to be assumed:** the exact roll of the lance about its own axis, which
+end reads as the tip once mounted, whether the shield faces outward, and whether either clips the
+horse through the full clip set. Those need a render, not a measurement.
+
 ## What remains before this is a unit
 
 Roughly in order, each a real stage rather than a tweak:
