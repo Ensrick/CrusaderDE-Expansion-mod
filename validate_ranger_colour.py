@@ -97,13 +97,36 @@ def main():
     idle_retimed={};canvas_grown={}
     if args.allow_bow_and_sheath:
         bow=cfg.get('bowFlex') or {}
-        require(bow.get('limbLengthFactor')==1.12 and bow.get('limbCrossSectionFactor')==1.08 and
+        require(bow.get('limbLengthFactor')==1.30 and bow.get('limbCrossSectionFactor')==1.22 and
                 bow.get('addedStringTriangles')==24 and bow.get('addedStringIsNonTeam') is True,
-                'Expected the audited ART-01 bow: 12% longer limbs, 24 non-team string triangles')
+                'Expected the audited ART-01 bow: 30% longer limbs, 24 non-team string triangles')
+        # ART-01a. The bow is BRACED: strung shorter than its own unstrung tip span, so the limbs
+        # carry bend on every frame and a draw bends further still. A cap must be headroom, never
+        # a shaping parameter - it was 40 before, which silently rejected the deepest draws and
+        # rendered them flat, so require real clearance above the brace.
+        require(bow.get('braceFactor')==0.93 and abs(bow.get('braceAngleDegrees',0)-18.07)<0.05,
+                ('Expected the audited ART-01a brace: string at 93% of the unstrung span',
+                 bow.get('braceFactor'),bow.get('braceAngleDegrees')))
+        require(bow.get('maxBendDegrees',0)>=bow.get('braceAngleDegrees',0)+40,
+                ('Limb travel cap leaves too little room above the brace',bow.get('maxBendDegrees')))
+        runtime=bow.get('runtime') or {}
+        require(abs(runtime.get('minBendDegrees',0)-bow.get('braceAngleDegrees',0))<0.05,
+                ('A pose was baked flatter than the brace',runtime.get('minBendDegrees')))
+        require(runtime.get('maxStringError',1)<1e-6,
+                ('The cord did not hold its length',runtime.get('maxStringError')))
         sheath=cfg.get('sheath') or {}
-        require(sheath.get('lengthFactor')==1.06 and sheath.get('crossSectionFactor')==1.12 and
+        # ART-07 raised these: a scabbard has to be longer than the 117.5 blade it now holds.
+        require(sheath.get('lengthFactor')==1.20 and sheath.get('crossSectionFactor')==1.22 and
                 sheath.get('bodyVerticesMoved')==11 and sheath.get('otherBodyVerticesUnchanged') is True,
-                'Expected the audited ART-02 sheath: 11 Pelvis-weighted vertices, x1.06 long, x1.12 thick')
+                'Expected the audited ART-02/07 sheath: 11 Pelvis-weighted vertices, x1.20 long, x1.22 thick')
+        arrow=cfg.get('arrow') or {}
+        require(arrow.get('shaftCrossFactor')==2.00 and arrow.get('fletchCrossFactor')==1.55 and
+                arrow.get('lengthUnchanged') is True and arrow.get('nockRemainsValid') is True,
+                'Expected the audited ART-01d arrow: x2.00 shaft, x1.55 fletching, length untouched')
+        sheathed=cfg.get('swordSheath') or {}
+        require(sheathed.get('bladeLength',0)<=sheathed.get('scabbardLength',0),
+                ('ART-07: the blade does not fit the scabbard',
+                 sheathed.get('bladeLength'),sheathed.get('scabbardLength')))
     require(cfg['textureAlphaMode']=='CHANNEL_PACKED','Independent donor alpha must remain packed')
     require(cfg['samples']==64 and cfg['denoise'] is False and cfg['pixelFilter']==.75,'Selected detail settings differ')
     require(cfg.get('normalTexture') is None and cfg.get('normalStrength',0)==0,'Final candidate must be diffuse-only')
@@ -185,9 +208,17 @@ def main():
                 # The bow gains exactly 24 triangles: two six-sided cord segments. The sheath
                 # only MOVES 11 existing body vertices, so it adds none. Any other topology
                 # change means something beyond the two audited edits altered the silhouette.
+                # The bow gains exactly 24 triangles. ART-07 additionally makes the sword visible
+                # in every NON-melee pose, where it was hidden before, and the sword contributes
+                # its whole 168 triangles. Melee poses already had it. So the only two honest
+                # deltas are 24 (melee: bow string only) and 192 (non-melee: string plus sword).
                 delta=len(after_triangles)-len(before_triangles)
-                require(delta in (0,24),(key,'Unexpected shadow topology change',delta))
+                sword_added=bool(n.get('swordVisible')) and not bool(o.get('swordVisible'))
+                allowed=(0,24,192) if sword_added else (0,24)
+                require(delta in allowed,(key,'Unexpected shadow topology change',delta,
+                                          'swordNewlyVisible',sword_added))
                 row['bowSheathShadowRecomputed']=True;row['shadowTriangleDelta']=delta
+                row['swordNewlyVisible']=sword_added
             elif not shadow_exact and args.allow_blade_refinement and n.get('swordVisible'):
                 before_triangles=json.loads(before_shadow);after_triangles=json.loads(after_shadow)
                 require(len(before_triangles)==len(after_triangles) and len(before_triangles)>168,(key,'Shadow topology changed'))
@@ -213,13 +244,22 @@ def main():
         shown=sorted((int(k.rsplit('_f',1)[1]),v[1]) for k,v in idle_retimed.items())
         seconds={i:s for i,s in shown}
         require(len(seconds)==16,('idle_native','Expected 16 idle slots',len(seconds)))
-        steps={round(seconds[i+1]-seconds[i],6) for i in range(1,15)}
-        require(len(steps)==1,('idle_native','Idle slots are not evenly spaced',sorted(steps)))
-        step=steps.pop()
+        # ART-06, second attempt. Even CLOCK spacing was the defect, not the fix: idle_01 crosses
+        # the arms in ~0.6s, holds ~4.7s, then uncrosses, so even time spent 11 of 15 slots inside
+        # the motionless hold. The slots are now spaced by arc length in pose space, which is
+        # checked where it is computed (scripts/measure-idle-motion.py, against the real clip), so
+        # what remains to assert here is the shape of the result: 15 ascending samples inside the
+        # clip, and the never-displayed slot 0 duplicating the first.
+        displayed=[seconds[i] for i in range(1,16)]
+        require(displayed==sorted(displayed),('idle_native','Idle samples must ascend',displayed))
         require(abs(seconds[1])<1e-6,('idle_native','First displayed slot must start the clip',seconds[1]))
         require(abs(seconds[0]-seconds[1])<1e-6,('idle_native','Unused slot 0 must duplicate slot 1'))
-        require(abs(seconds[15]+step-6.0)<1e-4,('idle_native','Loop does not close evenly',seconds[15],step))
-        print(f'IDLE_RETIMED 15 displayed slots, even {step}s step, loop closes at 6.0s')
+        require(displayed[-1]<6.0,('idle_native','Last slot must sit inside the clip',displayed[-1]))
+        gaps=[round(displayed[i+1]-displayed[i],6) for i in range(14)]
+        require(len(set(gaps))>1,('idle_native','Slots are evenly spaced in TIME, which is the '
+                                  'defect ART-06 fixed; expect motion-paced spacing',gaps))
+        print(f'IDLE_RETIMED 15 motion-paced slots, {displayed[0]}s..{displayed[-1]}s, '
+              f'time gaps {min(gaps)}s..{max(gaps)}s (uneven by design)')
     compared=[r for r in measured if 'priorCoverage' in r]
     flags=[r['key'] for r in compared if r['priorCoverage']['silhouetteReviewFlag']]
     report=dict(passStatus=True,semanticPoses=len(new),privateAtlasMappings=len(mapping),priorPosesCompared=len(compared),

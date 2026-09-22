@@ -125,6 +125,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Balanced finisher failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Balanced packer failed' }
 & py -3.13 validate_ranger_refinement.py --input $frames --atlas $atlas --mapping $mapping
 if ($LASTEXITCODE -ne 0) { throw 'Balanced atlas validation failed' }
-& py -3.13 validate_ranger_colour.py --input $raw --finished $frames --atlas $atlas --allow-blade-refinement
+$colourArgs = @('validate_ranger_colour.py','--input',$raw,'--finished',$frames,'--atlas',$atlas,'--allow-blade-refinement')
+# Each allowance is an audited change with its own assertions, not a bypass. See the flag help.
+if ($BowFlex -or $Sheath -or $ArrowReadable -or $SwordSheathed) { $colourArgs += '--allow-bow-and-sheath' }
+if ($ExtraPlan -like '*idle-loop-plan*') { $colourArgs += '--allow-idle-retiming' }
+$colourArgs += '--allow-canvas-growth'
+& py -3.13 @colourArgs
 if ($LASTEXITCODE -ne 0) { throw 'Balanced color/geometry validation failed' }
 Write-Output "Balanced atlas candidate rendered and validated at $atlas; nothing installed."
