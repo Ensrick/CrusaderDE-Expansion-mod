@@ -15,6 +15,8 @@ output, and never the extracted source it was made from.
 |---|---|
 | `output/ranger-atlas-balanced/` (`atlas.png`, `atlas_m.png`, `atlas.json`) | The rendered **2.5D sprite** form: Blender renders of a donor model posed to the native Archer frame set, then packed. A new work, not a copy of a donor file, and the mod cannot be rebuilt without it. |
 | `ui-research/Assets/ranger-*.png` | Rendered 2.5D Ranger portraits/icons, plus AI-adjusted GUI variants. Derived, not original. |
+| `ui-research/DerivedSources/ranger-*.png` | Derived 2.5D GUI checkpoints needed to deterministically rebuild the approved Barracks icon; these are not donor 3D models or original textures and are not installed as loose extras. |
+| `ui-research/DerivedSources/barracks-hud-snapshot.json` | Recorded 14-slot Noesis layout values used only to reproduce the offline Barracks preview; no donor art or game binary data. |
 | `ui-research/Assets/barracks-expanded-native.png` | The base game's own Barracks frame, cut and **retiled** to 14 arches. A modification of DE's UI art of the kind every UI mod ships, not the shipped original file. |
 | All `.cs`, `.ps1`, `.py`, docs | The author's own work. |
 

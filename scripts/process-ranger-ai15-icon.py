@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output/ranger-user-icon"
-SOURCE = OUT / "ranger-user-ai15-raw.png"
+SOURCE = ROOT / "ui-research/DerivedSources/ranger-ai15-raw.png"
 helpers = runpy.run_path(str(ROOT / "scripts/process-ranger-user-icon.py"))
 native_icon = helpers["native_icon"]
 checker = helpers["checker"]
@@ -47,19 +47,19 @@ def review(master: Image.Image, normal: Image.Image, hover: Image.Image) -> None
 
     archer = Image.open(ROOT / "output/ui-capacity-review/assets/archer.png").convert("RGBA")
     swordsman = Image.open(ROOT / "output/ui-capacity-review/assets/swordsman.png").convert("RGBA")
-    old = Image.open(OUT / "ranger-level-old-barracks.png").convert("RGBA")
+    old = Image.open(ROOT / "ui-research/DerivedSources/ranger-level-old-barracks.png").convert("RGBA")
     font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 18)
     small = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 10)
     boxes = [
         ("Archer", archer, (27, 61)),
         ("Swordsman", swordsman, (27, 51)),
         ("Old Ranger", old, (30, 53)),
-        ("New Ranger", normal, (31, 58)),
-        ("Hover", hover, (31, 58)),
+        ("New Ranger", normal, (26, 48)),
+        ("Hover", hover, (26, 48)),
     ]
     sheet = Image.new("RGB", (1120, 470), (173, 164, 143))
     draw = ImageDraw.Draw(sheet)
-    draw.text((16, 12), "Barracks portraits at native scale, smoothly enlarged 5×", font=font,
+    draw.text((16, 12), "Barracks portraits at current rounded logical size, smoothly enlarged 5×", font=font,
               fill=(31, 27, 20))
     strip = Image.new("RGB", (580, 163), (173, 164, 143))
     sd = ImageDraw.Draw(strip)
@@ -71,12 +71,16 @@ def review(master: Image.Image, normal: Image.Image, hover: Image.Image) -> None
         fitted = art.copy()
         fitted.thumbnail(box, Image.Resampling.LANCZOS)
         enlarged = fitted.resize((fitted.width * 5, fitted.height * 5), Image.Resampling.LANCZOS)
-        sheet.paste(enlarged, (x + (210 - enlarged.width) // 2, 383 - enlarged.height), enlarged)
-        draw.text((x + 9, 438), f"{box[0]}×{box[1]} logical", font=small, fill=(31, 27, 20))
+        foot_lift = 3.6 if i >= 3 else 0
+        sheet.paste(enlarged, (x + (210 - enlarged.width) // 2,
+                               round(383 - enlarged.height - foot_lift * 5)), enlarged)
+        draw.text((x + 9, 438), f"{box[0]}×{box[1]} logical" + ("; foot +3.6" if foot_lift else ""),
+                  font=small, fill=(31, 27, 20))
 
         sx = 8 + i * 114
         sd.rectangle((sx, 33, sx + 109, 145), fill=(95, 101, 78), outline=(52, 52, 37))
-        strip.paste(fitted, (sx + (109 - fitted.width) // 2, 122 - fitted.height), fitted)
+        strip.paste(fitted, (sx + (109 - fitted.width) // 2,
+                             round(122 - fitted.height - foot_lift)), fitted)
         sd.text((sx + 3, 129), label, font=small, fill=(243, 232, 203))
     sheet.save(OUT / "ranger-ai15-native-comparison.png")
     strip.save(OUT / "ranger-ai15-actual-1x.png")
@@ -107,7 +111,9 @@ def main() -> None:
         "generation": "built-in image_gen edit of the user's 896x1200 Ranger portrait with the true 15-degree render as camera reference",
         "alphaCleanup": "zero source alpha <16 and linearly remap 16..255; original RGB retained for visible pixels",
         "icon": icon_proof,
-        "recommendedLogicalBox": [31, 58],
+        "runtimeLogicalBoxApprox": [25.8, 47.9],
+        "runtimeFootLiftLogical": 3.6,
+        "comparisonRounding": "26x48 icon raster; native portraits rounded from common 34/133 scale",
         "outputs": {p.name: {"path": str(p), "sha256": sha256(p),
                              "size": list(Image.open(p).size)} for p in paths},
         "installationManifest": str(ROOT / "output/ranger-ai15-icon-installed.json"),

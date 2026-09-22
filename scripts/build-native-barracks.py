@@ -20,9 +20,18 @@ def sha(path):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--snapshot', type=Path, required=True)
+    p.add_argument('--assets-dir', type=Path, default=ASSETS,
+                   help='Directory containing the extracted native frame and seven portrait crops')
+    p.add_argument('--out-dir', type=Path, default=OUT,
+                   help='Directory for offline reviews and provenance')
+    p.add_argument('--target', type=Path,
+                   default=ROOT / 'ui-research/Assets/barracks-expanded-native.png',
+                   help='Retiled PNG path; set to an output/candidates path for a safe review build')
     args = p.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
-    source_path = ASSETS / 'barracks-background.png'
+    assets_dir = args.assets_dir.resolve()
+    out_dir = args.out_dir.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    source_path = assets_dir / 'barracks-background.png'
     source = Image.open(source_path).convert('RGBA')
     assert source.size == (1600, 390)
     result = source.copy()
@@ -60,7 +69,7 @@ def main():
     result.paste(source.crop(shadow_source), shadow_target[:2])
     # Retain the original panel silhouette/alpha, including the outer stone edge.
     result.putalpha(source.getchannel('A'))
-    output = ROOT / 'ui-research/Assets/barracks-expanded-native.png'
+    output = args.target.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     result.save(output)
     # RGBA bytes outside the two authorized edit rectangles remain identical.
@@ -111,13 +120,14 @@ def main():
     # The seven native source images were shown at one common source-pixel scale
     # in the stock GUI. Retain that relative size in the half-width arches.
     native_scale = 68 / 133  # 2x preview pixels per extracted source pixel
-    ranger_box = (60, 106)  # 30x53 logical, matched to a native human figure
+    ranger_box = (52, 96)  # Current 26x48 logical runtime box at 2x preview scale.
+    ranger_foot_lift = 7  # Current 3.6 logical pixels, rounded at 2x.
     for entry in entries:
         col = entry['Position']
         x, y = 16 + 22 + col * 78, 42 + 58
         key = entry['Key']
         if entry['Implemented']:
-            path = portrait if key == 'shc2:ranger' else ASSETS / (key.split(':')[1] + '.png')
+            path = portrait if key == 'shc2:ranger' else assets_dir / (key.split(':')[1] + '.png')
             icon = Image.open(path).convert('RGBA')
             # All native units share ONE scale. A narrow Pikeman must not grow
             # merely because it has more horizontal room than the Knight.
@@ -128,11 +138,14 @@ def main():
             if not entry['Enabled']:
                 icon.putalpha(icon.getchannel('A').point(lambda a: round(a * .58)))
             px, py = x + (72 - size[0]) // 2, y + 2 + 164 - size[1]
+            if key == 'shc2:ranger':
+                py -= ranger_foot_lift
             preview.paste(icon, (px, py), icon)
             icon_records.append({'key': key, 'source': str(path), 'sourceSHA256': sha(path),
                                  'fitPixels': list(size), 'sourceUncropped': True,
                                  'commonNativeScale': native_scale if key != 'shc2:ranger' else None,
-                                 'bottomAligned': True})
+                                 'bottomAligned': True,
+                                 'footLiftLogical': 3.6 if key == 'shc2:ranger' else 0})
         # Match the source CompactCaption and centered 34x106 content grid.
         label = labels.get(key, '+')
         f = font(13 if key == 'planned:champion' else 15)
@@ -161,10 +174,10 @@ def main():
         text = f"{entry['Name']}: {entry['GoldCost']} gold / {entry['EquipmentRequirementCount']} equipment"
         draw.text((16 + (i % 4) * 404, 483 + (i // 4) * 30), text, font=font(17), fill='#b5bfb8')
     draw.text((16, 557), 'Order/prices/availability: recorded HUD snapshot. Card positions measured in 0.2.5 Noesis. Equipment controls omitted.', font=font(17), fill='#b5bfb8')
-    preview_path = OUT / 'native-expanded-preview.png'
+    preview_path = out_dir / 'native-expanded-preview.png'
     preview.save(preview_path)
-    preview.crop((16, 42, 1616, 432)).resize((800, 195), Image.Resampling.LANCZOS).save(OUT / 'native-expanded-preview-logical.png')
-    result.resize((800, 195), Image.Resampling.LANCZOS).save(OUT / 'native-expanded-logical-size.png')
+    preview.crop((16, 42, 1616, 432)).resize((800, 195), Image.Resampling.LANCZOS).save(out_dir / 'native-expanded-preview-logical.png')
+    result.resize((800, 195), Image.Resampling.LANCZOS).save(out_dir / 'native-expanded-logical-size.png')
     proof = {'source': str(source_path), 'sourceSHA256': sha(source_path), 'output': str(output),
              'outputSHA256': sha(output), 'dimensions': list(result.size), 'modifiedRectangle': list(changed_box),
              'actualRGBDifferenceBounds': bbox, 'checks': checks,
@@ -178,14 +191,15 @@ def main():
                                                        snapshot.get('BoundsInsideNativePanel')),
              'previewIsNotScreenshot': True,
              'rows': 1, 'columns': 14, 'reservedSlots': 0, 'cardLogical': [36, 108], 'portraitViewportLogical': [34, 82],
-             'commonNativeScaleLogicalPerSourcePixel': 34 / 133, 'rangerDisplayBoxLogical': [30, 53],
+             'commonNativeScaleLogicalPerSourcePixel': 34 / 133, 'rangerDisplayBoxLogicalRounded': [26, 48],
+             'rangerFootLiftLogical': 3.6,
              'portraitSourceCropping': False, 'portraitBottomAligned': True,
              'icons': icon_records, 'preview': str(preview_path), 'captions': caption_records,
              'captionSource': 'CompactCaption from current C#: live y88/font7.5; planned y48/font7.5, Later/Spare y87/font7; full names in hover/detail.',
              'rightDetailNotReconstructed': True,
-             'note': 'Ranger card uses the separate front-facing level-camera full-body outlined donor portrait. Native icons retain their original relative dimensions at one scale; all portraits retain their complete source images. Compact selected-unit detail is not drawn or modified.'}
-    (OUT / 'provenance.json').write_text(json.dumps(proof, indent=2), encoding='utf8')
-    (OUT / 'README.md').write_text('''# Native Barracks artwork expansion
+             'note': 'Ranger card uses the approved full-body outlined AI edit of a donor render, at the current rounded display size and foot lift. Native icons retain their original relative dimensions at one scale; all portraits retain their complete source images. Compact selected-unit detail is not drawn or modified.'}
+    (out_dir / 'provenance.json').write_text(json.dumps(proof, indent=2), encoding='utf8')
+    (out_dir / 'README.md').write_text('''# Native Barracks artwork expansion
 
 This is a deterministic edit of the locally extracted native Barracks background,
 not AI-generated art. `scripts/build-native-barracks.py` creates exactly ONE ROW
@@ -206,10 +220,10 @@ The offline preview uses the recorded HUD snapshot for order, price, equipment
 count and availability. Revised geometry was measured in the 0.2.5 Noesis test: cards at
 (11+39*column, 29), 36 × 108 logical units. Complete native portraits fit
 one source-pixel scale (34/133 logical pixels per extracted source pixel) in a
-34 × 82 viewport. Feet share a baseline, and no portrait is cropped. Ranger uses
-its own 30 × 53 display box and the separate directly front-facing, level-camera full-body
-donor render with a subtle native-scale outline, built by
-`scripts/build-ranger-barracks-icon.py`. Both boots, both weapons and both hands
+34 × 82 viewport. Native feet share a baseline, and no portrait is cropped. Ranger uses
+its current rounded 26 × 48 logical display box with a 3.6-pixel foot lift. Its approved
+full-body outlined AI edit is derived from a donor render and postprocessed by
+`scripts/process-ranger-ai15-icon.py`. Both boots, both weapons and both hands
 are retained. The compact selected-unit detail remains separate. Planned slots
 show the actual CompactCaption plus Later; their full names
 belong in hover/detail. Live caption y88/font7.5, planned y48/font7.5, status

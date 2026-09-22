@@ -1,36 +1,88 @@
+<#
+.SYNOPSIS
+  Render, finish, pack and validate a balanced Ranger atlas candidate.
+.DESCRIPTION
+  Writes only under output/candidates/<CandidateName>. Never overwrites the
+  approved output/ranger-atlas-balanced atlas and never installs anything.
+  Blender runs hidden, in background mode, with two threads and BelowNormal
+  priority. The ignored local donor-derived inputs listed below are required.
+.EXAMPLE
+  .\scripts\render-balanced.ps1 -CandidateName ranger-lighting-01 -DryRun
+  .\scripts\render-balanced.ps1 -CandidateName ranger-lighting-01
+  .\scripts\render-balanced.ps1 -CandidateName ranger-lighting-01 -Resume
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidatePattern('^[a-z0-9][a-z0-9-]{1,40}$')]
+    [string]$CandidateName,
+    [switch]$Resume,
+    [switch]$DryRun
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $root
 $pythonLauncher = 'py'
-$runDirectory = Join-Path $root 'output\followup-render-run'
-New-Item -ItemType Directory -Path $runDirectory -Force | Out-Null
-$running = @(Get-CimInstance Win32_Process -Filter "Name='blender.exe'" | Where-Object {
-    $_.CommandLine -match '--background' -and $_.CommandLine -match 'output/ranger-balanced-raw'
-})
-if ($running.Count) { throw 'A balanced Ranger render is already running; do not duplicate it.' }
+$blenderPath = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
+$candidateRelative = 'output/candidates/' + $CandidateName
+$candidateAbsolute = Join-Path $root $candidateRelative
+$raw = $candidateRelative + '/raw'
+$frames = $candidateRelative + '/frames'
+$atlas = $candidateRelative + '/atlas'
+$runDirectory = Join-Path $candidateAbsolute 'logs'
+$mapping = 'output/color-detail-review/ranger-smooth-visual-mapping.json'
+$extraPlan = 'output/stab-recovery-review/recovery-visual-plan.json'
+$geometry = 'output/ranger-final-raw/frames.json'
+$cloth = 'output/team-color-audit/proposals/ranger-neutral-cloth-512-shoulder20-cool.png'
+$inputs = @(
+    $blenderPath, 'output/ranger-sword-actions.blend',
+    'output/ranger-death-expanded-frames/frames.json', $mapping, $extraPlan,
+    $geometry, $cloth, 'output/sword-readability-audit/crusader_swordsman-ultrahigh.colour.dds'
+)
+foreach ($inputPath in $inputs) {
+    if (!(Test-Path -LiteralPath $inputPath)) { throw "Missing local render input: $inputPath" }
+}
+& py -3.13 --version
+if ($LASTEXITCODE -ne 0) { throw 'Python 3.13 is unavailable via py -3.13.' }
+if ($Resume) {
+    if (!(Test-Path -LiteralPath $candidateAbsolute)) { throw "Cannot resume missing candidate: $candidateAbsolute" }
+} elseif (Test-Path -LiteralPath $candidateAbsolute) {
+    throw "Candidate already exists; choose another name or pass -Resume: $candidateAbsolute"
+}
 $renderArgs = @('--background','--threads','2','--python','render_ranger_refinement.py','--',
-    '--output','output/ranger-balanced-raw',
-    '--mapping','output/color-detail-review/ranger-smooth-visual-mapping.json',
-    '--extra-plan','output/stab-recovery-review/recovery-visual-plan.json',
-    '--reuse-geometry','output/ranger-final-raw/frames.json','--render-threads','2',
+    '--output',$raw,'--mapping',$mapping,'--extra-plan',$extraPlan,
+    '--reuse-geometry',$geometry,'--render-threads','2',
     '--samples','64','--no-denoise','--pixel-filter','.75','--lighting','balanced-v6',
-    '--colour-texture','output/team-color-audit/proposals/ranger-neutral-cloth-512-shoulder20-cool.png',
-    '--sword-profile','readable-v3','--resume')
-$renderProcess = Start-Process -FilePath 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' `
-    -ArgumentList $renderArgs -WorkingDirectory $root -WindowStyle Hidden `
-    -RedirectStandardOutput (Join-Path $runDirectory 'balanced-final-render.log') `
-    -RedirectStandardError (Join-Path $runDirectory 'balanced-final-render.err') -PassThru
+    '--colour-texture',$cloth,'--sword-profile','readable-v3')
+if ($Resume) { $renderArgs += '--resume' }
+if ($DryRun) {
+    Write-Output ("Blender: $blenderPath " + ($renderArgs -join ' '))
+    Write-Output ("Finish: py -3.13 finish_ranger_refinement.py --input $raw --output $frames")
+    Write-Output ("Pack: py -3.13 pack_ranger_atlas.py --input $frames --output $atlas --mapping $mapping --pixels-per-unit 82")
+    Write-Output 'Validation: refinement + colour; no files written or installed.'
+    exit 0
+}
+$running = @(Get-CimInstance Win32_Process -Filter "Name='blender.exe'" | Where-Object {
+    $_.CommandLine -match '--background' -and
+    $_.CommandLine -match [regex]::Escape($raw)
+})
+if ($running.Count) { throw "This Ranger candidate render is already running: $raw" }
+New-Item -ItemType Directory -Path $runDirectory -Force | Out-Null
+$renderProcess = Start-Process -FilePath $blenderPath -ArgumentList $renderArgs `
+    -WorkingDirectory $root -WindowStyle Hidden `
+    -RedirectStandardOutput (Join-Path $runDirectory 'render.log') `
+    -RedirectStandardError (Join-Path $runDirectory 'render.err') -PassThru
 $renderProcess.PriorityClass = 'BelowNormal'
-$renderProcess.Id | Set-Content -LiteralPath (Join-Path $runDirectory 'balanced-render.pid')
-Write-Output "Hidden two-thread BelowNormal final render PID $($renderProcess.Id)"
+$renderProcess.Id | Set-Content -LiteralPath (Join-Path $runDirectory 'render.pid')
+Write-Output "Hidden two-thread BelowNormal candidate render PID $($renderProcess.Id)"
 $renderProcess.WaitForExit()
-if ($renderProcess.ExitCode -ne 0) { throw 'Balanced render stopped or failed' }
-& $pythonLauncher -3.13 finish_ranger_refinement.py --input output/ranger-balanced-raw --output output/ranger-balanced-frames
+if ($renderProcess.ExitCode -ne 0) { throw "Candidate render failed; inspect $runDirectory" }
+& py -3.13 finish_ranger_refinement.py --input $raw --output $frames
 if ($LASTEXITCODE -ne 0) { throw 'Balanced finisher failed' }
-& $pythonLauncher -3.13 pack_ranger_atlas.py --input output/ranger-balanced-frames --output output/ranger-atlas-balanced --mapping output/color-detail-review/ranger-smooth-visual-mapping.json --pixels-per-unit 82
+& py -3.13 pack_ranger_atlas.py --input $frames --output $atlas --mapping $mapping --pixels-per-unit 82
 if ($LASTEXITCODE -ne 0) { throw 'Balanced packer failed' }
-& $pythonLauncher -3.13 validate_ranger_refinement.py --input output/ranger-balanced-frames --atlas output/ranger-atlas-balanced --mapping output/color-detail-review/ranger-smooth-visual-mapping.json
+& py -3.13 validate_ranger_refinement.py --input $frames --atlas $atlas --mapping $mapping
 if ($LASTEXITCODE -ne 0) { throw 'Balanced atlas validation failed' }
-& $pythonLauncher -3.13 validate_ranger_colour.py --input output/ranger-balanced-raw --finished output/ranger-balanced-frames --atlas output/ranger-atlas-balanced --allow-blade-refinement
+& py -3.13 validate_ranger_colour.py --input $raw --finished $frames --atlas $atlas --allow-blade-refinement
 if ($LASTEXITCODE -ne 0) { throw 'Balanced color/geometry validation failed' }
-Write-Output 'Balanced atlas rendered, packed and validated; nothing installed.'
+Write-Output "Balanced atlas candidate rendered and validated at $atlas; nothing installed."

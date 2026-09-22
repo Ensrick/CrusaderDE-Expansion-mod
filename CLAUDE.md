@@ -1,6 +1,6 @@
 # CrusaderDE-Expansion-mod - operating manual
 
-> **Now:** 0.3.0 installed. **GUI-05 (Rangers un-buyable) is the fix that matters** - an auxiliary
+> **Now:** Check `installed.json` for the current installed version (0.3.1 at this documentation pass). **GUI-05 (Rangers un-buyable) is the fix that matters** - an auxiliary
 > rally detour failing aborted `Initialize`, so `CanRecruit` was false forever; it now degrades.
 > Also GUI-06 (card icon lifted), plus GUI-01/GUI-03/GUI-02 still awaiting the user's look
 > (`QA_PLAN.md`). Next: GUI-03b (no card text, hover name+cost incl. the planned units) and GUI-07
@@ -35,7 +35,8 @@ Read in this order, nothing else is required to start: this file -> `ISSUES.md` 
 
 Docs: `ISSUES.md` is the tracker (stable IDs, status column is the truth). `CHANGELOG.md` per version.
 `RANGER_STATS.md` current balance. `EXPANSION_ROADMAP.md` roster + design decisions. `QA_PLAN.md` the
-user's check list for the installed build. `CLAUDE_HANDOFF.md` the installed-build narrative.
+user's check list for the installed build. `GRAPHICS_PIPELINE.md` is the entry point for reproducible
+world-sprite and GUI-art recipes. `CLAUDE_HANDOFF.md` is historical narrative; verify against `installed.json`.
 Everything else at root (`WORK_LOG_*`, `WORK_TRACKER`, `MORNING_REVIEW`, `FOLLOWUP_REVIEW`, `*_NOTES`,
 `*_RESEARCH`, `RUNTIME_FINDINGS`, `ASSET_PROGRESS`, `README`) is historical research: read when an issue
 points at it, never treat its "current state" lines as current.
