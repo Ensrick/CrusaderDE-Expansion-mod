@@ -94,7 +94,7 @@ def main():
                 blade.get('thicknessFactor')==1.20 and blade.get('lengthFactor')==1 and
                 blade.get('gripAndGuardExact') is True and blade.get('bladeFaces')==list(range(156,168)),
                 'Expected audited blade-only refinement')
-    idle_retimed={};canvas_grown={}
+    idle_retimed={};canvas_grown={};sword_sheathed={}
     if args.allow_bow_and_sheath:
         bow=cfg.get('bowFlex') or {}
         require(bow.get('limbLengthFactor')==1.30 and bow.get('limbCrossSectionFactor')==1.22 and
@@ -112,7 +112,12 @@ def main():
         runtime=bow.get('runtime') or {}
         require(abs(runtime.get('minBendDegrees',0)-bow.get('braceAngleDegrees',0))<0.05,
                 ('A pose was baked flatter than the brace',runtime.get('minBendDegrees')))
-        require(runtime.get('maxStringError',1)<1e-6,
+        # The solver bisects 28 times over roughly 1.3 radians, so the residual floor is about
+        # 1e-5 donor units on a 212-unit cord - a relative error of 7e-8. This threshold was
+        # briefly 1e-6, taken from a coverage printout formatted to four decimals that showed the
+        # real 1.5e-5 as "0.0000". 1e-3 is still 750x tighter than the STRING_TOLERANCE that
+        # decides whether an arrow is nocked at all, so it catches a cord that genuinely slipped.
+        require(runtime.get('maxStringError',1)<1e-3,
                 ('The cord did not hold its length',runtime.get('maxStringError')))
         sheath=cfg.get('sheath') or {}
         # ART-07 raised these: a scabbard has to be longer than the 117.5 blade it now holds.
@@ -199,6 +204,12 @@ def main():
                     idle_retimed[key]=(o.get('seconds'),n.get('seconds'));continue
                 if grew and field in ('renderSize','orthographicScale','ground_pivot'):
                     continue
+                # ART-07 puts the sword in the scabbard instead of hiding it, so it becomes
+                # visible in every NON-melee pose. Only that direction is allowed: losing the
+                # sword where it was already visible would mean melee lost it from the hand.
+                if (field=='swordVisible' and (cfg.get('swordSheath') or {})
+                        and n.get('swordVisible') and not o.get('swordVisible')):
+                    sword_sheathed[key]=True;continue
                 require(o.get(field)==n.get(field),(key,'Prior pose/canvas/pivot changed',field))
             before_shadow=(args.old/o['shadowGeometry']).read_bytes()
             after_shadow=(args.input/n['shadowGeometry']).read_bytes()
@@ -266,6 +277,7 @@ def main():
         additionalPoses=len(new)-len(old),priorPoseCameraCanvasAndPivotsExact=True,
         priorShadowGeometryAndOpacityExact=all(r.get('priorShadowGeometryExact',True) for r in measured),
         bladeRefinementAllowed=args.allow_blade_refinement,
+        posesWhereSwordBecameSheathed=len(sword_sheathed),
         posesWithAuditedBladeShadowRecomputed=sum(r.get('auditedBladeShadowRecomputed',False) for r in measured),
         nonBladeShadowGeometryAndOpacityExact=True,
         oldBodyAlphaEqualityRequired=False,priorFramesWithChangedBodyAlpha=sum(not r['priorCoverage']['alphaByteExact'] for r in compared),
