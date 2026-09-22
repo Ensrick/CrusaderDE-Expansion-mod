@@ -5,6 +5,35 @@ GUI-01 + GUI-03 (troop-selection shield, 0.2.8), GUI-02 (Barracks card size, 0.2
 (Rangers buyable again) and GUI-06 (card icon lifted). Read `CLAUDE.md` for the loop and
 `ISSUES.md` for the tracker.
 
+## Next build (bow, arrow, idle) - check this first
+
+Four things, all in the world sprite, none in the GUI. Everything below is measured; what is not
+known is how it reads to you on screen, which is the only thing that decides it.
+
+**1. Watch a Ranger stand still.** The idle should now cross the arms and *come back out through
+the same motion* rather than snapping. The clip was never the problem - it loops exactly. The
+problem was that it crosses in 0.6s, holds for 4.7s, then uncrosses, and sampling that evenly in
+time put eleven of the fifteen displayed frames inside the motionless hold. Frames are now spaced
+by how much the pose actually moves: six crossing, three holding, six uncrossing.
+
+**2. Watch him shoot.** Every frame should now show a bent bow, including the follow-through after
+the loose, because the bow is **braced** - strung shorter than its own limbs, so it is curved even
+at rest. At full draw it bends about four times as far as it does at rest.
+
+**3. The flat frames should be gone.** This was the actual bug behind "does not bend enough": the
+limb travel was capped at 40 degrees and any pose needing more was *rejected and drawn dead
+straight* - so the hardest-drawn frames were the flat ones. Seven of the eight draw poses now bend,
+where five did.
+
+**4. The bow and the arrow should read lighter, and the arrow thicker.** The arrow shaft was about
+one pixel wide at render density; it is now twice as thick, with the fletching up by half, and both
+bow and arrow carry the same wood lift. **If they are still too dark, say so and stop there** -
+past this point it is a texture job, which is yours and ChatGPT's, not mine.
+
+Not in this build, and deliberately: blood splats, the arrow-death animation, the editor cursor
+preview, the melee death sound, the selection-bar naming and the rally flag. They are all tracked
+in `ISSUES.md` with what each one is blocked on.
+
 ## 0.4.0 - check this first
 
 **Open the Barracks.** No card should carry any text now - just artwork, like the stock cards. The
