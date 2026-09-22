@@ -3,25 +3,51 @@
 Status: **request SENT 2026-09-22 18:46 UTC to pr@fireflyworlds.com, awaiting reply.** Tracked as
 `LEGAL-01` in ISSUES.md.
 
-**Release basis changed 2026-09-22, by the author's decision.** The public-release gate is lifted. The
-mod releases **free and non-commercial in reliance on Firefly's published Content Creator Policy**,
-which contemplates *"game modifications (mods) which may only be used for educational purposes or
-released for free"*, rather than waiting on a reply that may never come.
+### Correction 2026-09-22: the Content Creator Policy is not permission
 
-Two things this is **not**, recorded deliberately so nothing here overstates the position:
+An earlier version of this file, and a release basis written on top of it, treated the Content
+Creator Policy as grounds to publish. **That was wrong, and the author caught it.** Both pages have
+now been read at source rather than quoted second hand.
 
-- It is **not permission, and not proof of permission.** It is good-faith reliance on a published
-  policy of Firefly's own. The help-centre FAQ still asks for express written permission for asset
-  use, and the two documents are in tension; the author has judged the risk and chosen to proceed.
-- **Silence is not consent.** If no reply arrives, that is recorded as "no reply", never as approval.
+The mod phrase is real, but its context inverts its meaning. It sits under the policy's
+**Non-Commercial** heading, in this sentence:
 
-What the position rests on, all of it verifiable: Firefly's own Content Creator Policy allows free
-mods; the request was sent, so this is not done quietly; the mod is free, carries no donation links,
-credits Firefly, uses only Firefly-owned titles, and runs only inside a game the player already owns.
-**Standing commitment: if Firefly objects, in any form, the mod comes down immediately and without
-argument.** That commitment is in the letter and it is the reason good-faith reliance is defensible.
+> "This includes other forms of content made using our games, such as *'game modifications (mods)
+> which may only be used for educational purposes or released for free.'*"
 
-Not legal advice; this file records a decision and its basis, it does not validate it.
+That is a **restriction on charging money for mods**. It is not a grant of asset use, and the page it
+lives on (<https://fireflyworlds.com/youtube-policy/>) is about video monetisation - its headings are
+"Can I post and monetize videos of games from Firefly Studios?", "Monetization", "Non-Commercial" and
+"Credit". Asset use is governed by **FAQ 545**, quoted below, which requires express written
+permission. There is no tension between the two documents to exploit: one restricts mod monetisation,
+the other governs asset use, and neither permits what this mod does.
+
+### The actual release basis, decided by the author 2026-09-22
+
+**The mod releases without permission.** That is the honest description and it is recorded plainly
+here rather than dressed up. It is a considered risk decision, not a licence, and these are the
+things it genuinely rests on:
+
+1. **Fifteen years of non-enforcement** against fan projects using Firefly assets, Stronghold Europe
+   among them. That is evidence about the likelihood of being bothered, and nothing more.
+2. **Firefly's stated concern is content, not revenue.** FAQ 545 says the problem is that a project
+   "could have content that goes against our values which then gets negatively associated with our
+   games." A free, credited, respectful mod that adds Firefly's own units to Firefly's own game is
+   the opposite of the thing they say worries them.
+3. **The request was sent** (2026-09-22 18:46 UTC), so nothing is being done quietly.
+4. **The mod is free**, carries no donation links, credits Firefly, uses only Firefly-owned titles,
+   and runs only inside a game the player already owns - so it satisfies every condition in FAQ 545
+   *except* the one that matters most, condition 1.
+5. **Standing commitment: if Firefly objects, in any form, the mod comes down immediately and without
+   argument.** That is in the letter, and it is the single most important line in this file.
+
+**Silence is not consent.** If no reply arrives, that is recorded as "no reply", never as approval.
+
+**What would actually resolve this** is the generator (see `ASSETS.md`): if the mod builds its assets
+from the player's own installed copy, nothing of Firefly's is redistributed and FAQ 545 has far less
+to bite on. That is the only route that survives a no, or silence, or a Nexus moderator.
+
+Not legal advice. This file records a decision and its basis; it does not validate it.
 
 ## What Firefly's published policy says (verified 2026-09-22)
 

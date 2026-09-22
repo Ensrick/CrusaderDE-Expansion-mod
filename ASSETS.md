@@ -10,13 +10,18 @@ This mod builds Stronghold Crusader DE units from 3D models in other Firefly Str
 assets, forbids modifying them unless authorised, and forbids monetisation. That covers the rendered
 sprites (modified) and the donor audio (originals) alike.
 
-**Release basis, decided by the author 2026-09-22 (`LEGAL-01`):** the request was sent, and the mod
-releases **free and non-commercial in reliance on Firefly's published Content Creator Policy**, which
-contemplates *"game modifications (mods) which may only be used for educational purposes or released
-for free"*. That is reliance on a published policy - **not permission, not proof of permission** - and
-**silence is never recorded as consent**. If Firefly objects in any form, the mod comes down
-immediately. The repository still carries only the transformed, mod-specific output, never the
-extracted source it was made from.
+**Release basis, decided by the author 2026-09-22 (`LEGAL-01`).** An earlier version of this section
+claimed the mod released "in reliance on Firefly's Content Creator Policy". **That was wrong.** Read at
+source, that policy is about video monetisation, and its mod phrase sits under **Non-Commercial**,
+restricting mods to being free - it grants nothing. Asset use is governed by FAQ 545, which requires
+express written permission.
+
+So, stated plainly: **the mod releases without permission**, as a considered risk decision. It rests on
+~15 years of non-enforcement against fan projects, on Firefly's stated concern in FAQ 545 being content
+that "goes against our values" rather than revenue, on the request having been sent, and on a **standing
+commitment to take the mod down immediately if Firefly objects**. Silence is never recorded as consent.
+The repository still carries only the transformed, mod-specific output, never the extracted source it
+was made from.
 
 **Consequence for the public repositories.** Going public is a *separate* decision from releasing the
 mod, and it is not satisfied by this policy. Firefly-derived art is currently **tracked**: the Ranger
