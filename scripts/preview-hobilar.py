@@ -41,6 +41,7 @@ def args() -> argparse.Namespace:
     p.add_argument("--no-flip-v", action="store_true", help="Test native GR2 V without importer flip")
     p.add_argument("--rider-only", action="store_true")
     p.add_argument("--include-equipment", action="store_true", help="Equipment is not mounted to hand bones yet")
+    p.add_argument("--back-crossless-preview", action="store_true", help="Use a separate back-torso material that neutralizes red paint")
     return p.parse_args(argv)
 
 
@@ -74,7 +75,56 @@ def make_team_texture(texture: Path, mask: Path, team: str) -> Path:
     return texture
 
 
-def override_rider_texture(objects: list[bpy.types.Object], path: Path, mask_path: Path, team: str) -> list[str]:
+def back_crossless_material(image: bpy.types.Image) -> bpy.types.Material:
+    """Neutralize saturated red on the back torso, retaining its fold shading.
+
+    This is a preview shader, not an edit to the artist's atlas. A separate
+    clean back texture would be preferable for production sprite rendering.
+    """
+    material = bpy.data.materials.new("HobilarBackTorsoNoCrossPreview")
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
+    color = nodes.new("ShaderNodeTexImage")
+    color.image = image
+    split = nodes.new("ShaderNodeSeparateColor")
+    split.mode = "RGB"
+    links.new(color.outputs["Color"], split.inputs["Color"])
+    other = nodes.new("ShaderNodeMath")
+    other.operation = "MAXIMUM"
+    links.new(split.outputs["Green"], other.inputs[0])
+    links.new(split.outputs["Blue"], other.inputs[1])
+    excess = nodes.new("ShaderNodeMath")
+    excess.operation = "SUBTRACT"
+    links.new(split.outputs["Red"], excess.inputs[0])
+    links.new(other.outputs[0], excess.inputs[1])
+    select = nodes.new("ShaderNodeMapRange")
+    select.clamp = True
+    select.inputs["From Min"].default_value = 0.055
+    select.inputs["From Max"].default_value = 0.13
+    links.new(excess.outputs[0], select.inputs["Value"])
+    value = nodes.new("ShaderNodeMapRange")
+    value.clamp = True
+    value.inputs["From Min"].default_value = 0.04
+    value.inputs["From Max"].default_value = 0.58
+    value.inputs["To Min"].default_value = 0.36
+    value.inputs["To Max"].default_value = 0.88
+    links.new(split.outputs["Red"], value.inputs["Value"])
+    neutral = nodes.new("ShaderNodeCombineColor")
+    neutral.mode = "RGB"
+    for channel in ("Red", "Green", "Blue"):
+        links.new(value.outputs["Result"], neutral.inputs[channel])
+    mix = nodes.new("ShaderNodeMixRGB")
+    mix.blend_type = "MIX"
+    links.new(select.outputs["Result"], mix.inputs[0])
+    links.new(color.outputs["Color"], mix.inputs[1])
+    links.new(neutral.outputs["Color"], mix.inputs[2])
+    links.new(mix.outputs["Color"], bsdf.inputs["Base Color"])
+    return material
+
+
+def override_rider_texture(objects: list[bpy.types.Object], path: Path, mask_path: Path, team: str, back_crossless: bool = False) -> list[str]:
     image = bpy.data.images.load(str(path), check_existing=True)
     # The SH2 diffuse alpha is packed specular data, not opacity. Blender must
     # not premultiply RGB by it (white coat has alpha=0). Team tint is separate.
@@ -82,6 +132,7 @@ def override_rider_texture(objects: list[bpy.types.Object], path: Path, mask_pat
     mask_image = bpy.data.images.load(str(mask_path), check_existing=True) if team != "neutral" else None
     if mask_image is not None:
         mask_image.alpha_mode = "CHANNEL_PACKED"
+    back_material = back_crossless_material(image) if back_crossless else None
     changed = []
     for obj in objects:
         if obj.type != "MESH":
@@ -115,6 +166,22 @@ def override_rider_texture(objects: list[bpy.types.Object], path: Path, mask_pat
                 obj.data.materials[index] = material
         else:
             obj.data.materials.append(material)
+        if back_material is not None:
+            uv = obj.data.uv_layers.active
+            if uv is None:
+                raise RuntimeError(f"No rider UV layer on {obj.name}")
+            back_index = len(obj.data.materials)
+            obj.data.materials.append(back_material)
+            count = 0
+            for polygon in obj.data.polygons:
+                u = sum(uv.data[i].uv.x for i in polygon.loop_indices) / len(polygon.loop_indices)
+                v = sum(uv.data[i].uv.y for i in polygon.loop_indices) / len(polygon.loop_indices)
+                # The chest island is at x=126..255, y=0..151 in the 256 px
+                # atlas. Importer-flipped Blender UV has V=1 at image top.
+                if polygon.normal.y > 0.05 and u > 0.49 and v > 0.41:
+                    polygon.material_index = back_index
+                    count += 1
+            print("HOBILAR_BACK_CROSSLESS_FACES=" + json.dumps({"mesh": obj.name, "count": count}))
         changed.append(obj.name)
     return changed
 
@@ -142,6 +209,8 @@ def point(obj: bpy.types.Object, target: Vector) -> None:
 
 def main() -> None:
     opt = args()
+    if opt.back_crossless_preview and opt.team != "neutral":
+        raise ValueError("--back-crossless-preview currently requires --team neutral")
     if not opt.name or not all(c.isalnum() or c in "-_" for c in opt.name):
         raise ValueError("--name must contain only letters, numbers, hyphens and underscores")
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
@@ -167,7 +236,7 @@ def main() -> None:
         if obj.type == "MESH":
             print("HOBILAR_RIDER_MATERIALS_BEFORE=" + json.dumps({"name": obj.name, "slots": [material.name if material else None for material in obj.data.materials], "counts": {str(index): sum(p.material_index == index for p in obj.data.polygons) for index in range(len(obj.data.materials))}}))
     texture_path = make_team_texture(opt.texture.resolve(), opt.mask.resolve(), opt.team)
-    changed = override_rider_texture(rider, texture_path, opt.mask.resolve(), opt.team)
+    changed = override_rider_texture(rider, texture_path, opt.mask.resolve(), opt.team, opt.back_crossless_preview)
     assign_basic_texture(horse, animals / "horse_light_cavalry.dds", "HobilarHorseNativeTexture")
     assign_basic_texture(lance + shield, models / "light_cavalry.dds", "HobilarEquipmentNativeTexture")
     for group in ((horse,) if opt.rider_only else ()) + ((lance, shield) if not opt.include_equipment else ()):

@@ -27,6 +27,7 @@ if args.style=='colour-v2':
 if args.keys:
     manifest['frames']=[f for f in manifest['frames'] if f['key'] in args.keys]
     assert {f['key'] for f in manifest['frames']}==set(args.keys)
+clipped=[]
 finished=[]
 for f in manifest['frames']:
     source=Image.open(args.input/f['image']).convert('RGBA')
@@ -62,7 +63,13 @@ for f in manifest['frames']:
     pixels[np.asarray(out_alpha)==0,:]=0
     mask=Image.fromarray(pixels)
     bounds=out_alpha.getbbox()
-    assert bounds and bounds[0]>0 and bounds[1]>0 and bounds[2]<w and bounds[3]<h,(f['key'],bounds)
+    # Content, INCLUDING the projected ground shadow, must not reach the canvas border or a
+    # clipped silhouette gets baked into the atlas. Collect every offender instead of dying on
+    # the first: enlarging the bow pushed a whole set of poses over the edge at once, and fixing
+    # them one render at a time would be needlessly slow.
+    if not (bounds and bounds[0]>0 and bounds[1]>0 and bounds[2]<w and bounds[3]<h):
+        clipped.append(dict(key=f['key'],clip=f.get('clip'),canvas=[w,h],bounds=list(bounds or []),
+                            bodyBounds=list(alpha.getbbox() or []),shadowBounds=list(shadow.getbbox() or [])))
     assert combined.getchannel('A').tobytes()==mask.getchannel('A').tobytes()
     item=dict(f,image=f['key']+'.png',mask=f['key']+'_m.png')
     combined.save(args.output/item['image']);mask.save(args.output/item['mask'])
@@ -76,7 +83,14 @@ manifest['limitations']=[
     'Mask R comes from inverted donor texture alpha; G follows measured native screen-height gradient.',
     'Standing idle substitutes for unavailable donor crouch; angled shots may use explicitly documented pose approximations.']
 (args.output/'frames.json').write_text(json.dumps(manifest,indent=2))
-(args.output/'validation.json').write_text(json.dumps(dict(frames=len(report),noClipping=True,matchingAlpha=True,checks=report),indent=2))
+(args.output/'validation.json').write_text(json.dumps(dict(frames=len(report),noClipping=not clipped,matchingAlpha=True,clipped=clipped,checks=report),indent=2))
+if clipped:
+    (args.output/'clipping.json').write_text(json.dumps([c['key'] for c in clipped],indent=1))
+    print(f'RANGER_REFINED_CLIPPED {len(clipped)} frames reach the canvas border:')
+    for c in sorted(clipped,key=lambda c:c['key'])[:40]:
+        print(f"  {c['key']:34} canvas={c['canvas'][0]} bounds={c['bounds']} shadow={c['shadowBounds']}")
+    print('Re-render these with a larger --canvas-size; never shrink the model.')
+    raise SystemExit(2)
 if args.update_icon:
     frame=next(f for f in manifest['frames'] if f['key']=='rest_feedback_d00_f00')
     artwork=Image.open(args.output/frame['image']).convert('RGBA')

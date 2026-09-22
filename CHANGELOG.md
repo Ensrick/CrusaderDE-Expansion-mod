@@ -11,6 +11,43 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   planned units, including Templar = 4 Heavy Armour + Mace and Champion = 4 Heavy Armour + Sword)
   and GUI-07 (per-unit rally control, centred above each card icon). Then EDITOR-01, ASSET-01.
 
+## 0.5.0 - 2026-09-22 - New world atlas: bending bow, longer and lighter, bigger sheath, fixed idle
+
+First atlas change since the approved bake. Four things the user asked for, in one render rather
+than four. Candidate `output/candidates/ranger-complete-01`; both validators pass.
+
+- **The bow bends while drawing (ART-01).** It never did in game: the deformation existed only in
+  a preview script and was never connected to the production renderer, so every atlas so far
+  carried a rigid, string-less donor bow. Now `ranger_bow_flex.py` runs inside the bake. Verified
+  coverage: volley poses 0/4 -> **4/4**, draw peaks **34.9 deg** then relaxes through the loose,
+  carried-bow clips bend 0/16 as they must, cord length error **0.0000**.
+- **The bow is longer and lighter (ART-01).** Limbs **x1.12**, cross-section left at x1.08 so it
+  lengthens without fattening, plus the lighter wood that had also never reached the game.
+- **The hip sheath is bigger (ART-02).** Body component 10, the Pelvis-weighted scabbard - not the
+  back quiver an earlier preview enlarged - **x1.06 long, x1.12 thick**, 11 vertices moved and
+  every other body vertex asserted unchanged.
+- **The idle no longer stutters (ART-06).** Fixed from the live frame trace in the user's own
+  sessions, which shows the native front idle is **15 frames, not 16**: sprite frames 1..15 on
+  indices 689..703, with 688 never displayed. The old plan sampled 16 poses at `duration/16`, so
+  only 0.375-5.625s of a 6.0s clip was ever shown and the loop wrap jumped a gap - the stutter -
+  skipping the arms uncrossing. Now 15 even slots at 0.4s across the whole clip; the validator
+  asserts the loop closes at 6.0s.
+
+Two problems the pipeline caught on the way, both recorded because they cost real time:
+
+- **A longer bow throws a longer shadow.** `death_native_d06_f18` began reaching the canvas border,
+  which the finisher rightly refuses since a clipped silhouette would be baked in permanently.
+  Re-rendered at 512px with the orthographic scale moved in step (732 -> 976) so pixels-per-world
+  is unchanged. The finisher now reports **every** clipping frame in one pass instead of dying on
+  the first.
+- **The colour validator had to be taught, not bypassed.** Deliberate geometry changes make the
+  projected shadow differ, and it only knew about the sword blade. It now takes
+  `--allow-bow-and-sheath`, `--allow-idle-retiming` and `--allow-canvas-growth`, each with a real
+  assertion: the recorded bow/sheath factors must match, shadow topology may change only by the 24
+  added string triangles, idle slots must form an even loop, and a grown canvas must preserve
+  pixels-per-world. A pose whose canvas grew records that its pixel comparison was skipped rather
+  than pretending it was compared.
+
 ## 0.4.3 - 2026-09-22 - The hire line is the right one at last (GUI-08)
 
 - The Ranger now says **"This war is never over."** when hired - `Ranger_S6.wav`, identified by

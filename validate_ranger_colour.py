@@ -59,6 +59,19 @@ def main():
     p.add_argument('--mapping',type=Path,default=ROOT/'output/color-detail-review/ranger-smooth-visual-mapping.json')
     p.add_argument('--donor-texture',type=Path,default=ROOT/'output/normal-map-audit/ranger.colour.dds')
     p.add_argument('--atlas',type=Path,help='Optional packed atlas metadata check; exact pixel crops use validate_ranger_refinement.py.')
+    p.add_argument('--allow-bow-and-sheath',action='store_true',
+                   help='Permit the ART-01 bow (longer limbs, added string, per-frame flex) and the '
+                        'ART-02 enlarged hip sheath to change the projected ground shadow. Still '
+                        'checks the recorded factors and that the shadow topology changes only by '
+                        'the 24 added string triangles.')
+    p.add_argument('--allow-idle-retiming',action='store_true',
+                   help='Permit ART-06: the front idle re-sampled onto the 15 slots the game '
+                        'actually displays. Only idle_native seconds may move, and they must form '
+                        'an even loop across the whole donor clip.')
+    p.add_argument('--allow-canvas-growth',action='store_true',
+                   help='Permit a pose to be re-rendered on a LARGER canvas, as the pipeline '
+                        'requires when a silhouette would otherwise reach the border. The '
+                        'orthographic scale must grow in step so pixels-per-world is unchanged.')
     p.add_argument('--allow-blade-refinement',action='store_true',
                    help='Permit only the twelve audited sword-blade triangles to change their projected ground shadow.')
     args=p.parse_args()
@@ -81,6 +94,16 @@ def main():
                 blade.get('thicknessFactor')==1.20 and blade.get('lengthFactor')==1 and
                 blade.get('gripAndGuardExact') is True and blade.get('bladeFaces')==list(range(156,168)),
                 'Expected audited blade-only refinement')
+    idle_retimed={};canvas_grown={}
+    if args.allow_bow_and_sheath:
+        bow=cfg.get('bowFlex') or {}
+        require(bow.get('limbLengthFactor')==1.12 and bow.get('limbCrossSectionFactor')==1.08 and
+                bow.get('addedStringTriangles')==24 and bow.get('addedStringIsNonTeam') is True,
+                'Expected the audited ART-01 bow: 12% longer limbs, 24 non-team string triangles')
+        sheath=cfg.get('sheath') or {}
+        require(sheath.get('lengthFactor')==1.06 and sheath.get('crossSectionFactor')==1.12 and
+                sheath.get('bodyVerticesMoved')==11 and sheath.get('otherBodyVerticesUnchanged') is True,
+                'Expected the audited ART-02 sheath: 11 Pelvis-weighted vertices, x1.06 long, x1.12 thick')
     require(cfg['textureAlphaMode']=='CHANNEL_PACKED','Independent donor alpha must remain packed')
     require(cfg['samples']==64 and cfg['denoise'] is False and cfg['pixelFilter']==.75,'Selected detail settings differ')
     require(cfg.get('normalTexture') is None and cfg.get('normalStrength',0)==0,'Final candidate must be diffuse-only')
@@ -136,11 +159,36 @@ def main():
             bodyLumaAfter=float(np.mean(color[:,:,:3][opaque]@np.array([.2126,.7152,.0722]))))
         if key in old:
             o=old[key]
-            for field in POSE_FIELDS: require(o.get(field)==n.get(field),(key,'Prior pose/canvas/pivot changed',field))
+            # A pose re-rendered on a larger canvas legitimately moves renderSize, the
+            # orthographic scale and the normalized ground pivot together. What must NOT change
+            # is pixels-per-world, so check that invariant instead of the raw values.
+            grew=(args.allow_canvas_growth and o.get('renderSize') and n.get('renderSize')
+                  and n['renderSize']>o['renderSize'])
+            if grew:
+                before_ratio=o['orthographicScale']/o['renderSize']
+                after_ratio=n['orthographicScale']/n['renderSize']
+                require(abs(before_ratio-after_ratio)<1e-9,
+                        (key,'Canvas grew but pixels-per-world changed',before_ratio,after_ratio))
+                canvas_grown[key]=(o['renderSize'],n['renderSize'])
+            for field in POSE_FIELDS:
+                # ART-06 deliberately re-times the front idle; nothing else may move.
+                if (field=='seconds' and args.allow_idle_retiming and n.get('clip')=='idle_native'):
+                    idle_retimed[key]=(o.get('seconds'),n.get('seconds'));continue
+                if grew and field in ('renderSize','orthographicScale','ground_pivot'):
+                    continue
+                require(o.get(field)==n.get(field),(key,'Prior pose/canvas/pivot changed',field))
             before_shadow=(args.old/o['shadowGeometry']).read_bytes()
             after_shadow=(args.input/n['shadowGeometry']).read_bytes()
             shadow_exact=before_shadow==after_shadow
-            if not shadow_exact and args.allow_blade_refinement and n.get('swordVisible'):
+            if not shadow_exact and args.allow_bow_and_sheath:
+                before_triangles=json.loads(before_shadow);after_triangles=json.loads(after_shadow)
+                # The bow gains exactly 24 triangles: two six-sided cord segments. The sheath
+                # only MOVES 11 existing body vertices, so it adds none. Any other topology
+                # change means something beyond the two audited edits altered the silhouette.
+                delta=len(after_triangles)-len(before_triangles)
+                require(delta in (0,24),(key,'Unexpected shadow topology change',delta))
+                row['bowSheathShadowRecomputed']=True;row['shadowTriangleDelta']=delta
+            elif not shadow_exact and args.allow_blade_refinement and n.get('swordVisible'):
                 before_triangles=json.loads(before_shadow);after_triangles=json.loads(after_shadow)
                 require(len(before_triangles)==len(after_triangles) and len(before_triangles)>168,(key,'Shadow topology changed'))
                 # The sword is appended after body/bow/arrow. Its audited blade
@@ -151,9 +199,27 @@ def main():
             else:
                 require(shadow_exact,(key,'Prior shadow triangles changed'))
             row['priorShadowGeometryExact']=shadow_exact
-            previous=np.asarray(rgba(args.old/o['image']));require(previous.shape==raw.shape,(key,'Prior canvas differs'))
-            row['priorCoverage']=coverage_comparison(previous,raw)
+            if grew:
+                # A pixel-for-pixel coverage comparison is meaningless across two canvas sizes.
+                # Say so rather than pretend the pose was compared.
+                row['priorCoverageSkipped']=f"canvas grew {o['renderSize']} -> {n['renderSize']}"
+            else:
+                previous=np.asarray(rgba(args.old/o['image']));require(previous.shape==raw.shape,(key,'Prior canvas differs'))
+                row['priorCoverage']=coverage_comparison(previous,raw)
         measured.append(row)
+    if args.allow_idle_retiming and idle_retimed:
+        # The 15 displayed slots (samples 1..15) must be an even sweep of the whole clip, and
+        # sample 0 - the slot the game never shows - must duplicate the first displayed pose.
+        shown=sorted((int(k.rsplit('_f',1)[1]),v[1]) for k,v in idle_retimed.items())
+        seconds={i:s for i,s in shown}
+        require(len(seconds)==16,('idle_native','Expected 16 idle slots',len(seconds)))
+        steps={round(seconds[i+1]-seconds[i],6) for i in range(1,15)}
+        require(len(steps)==1,('idle_native','Idle slots are not evenly spaced',sorted(steps)))
+        step=steps.pop()
+        require(abs(seconds[1])<1e-6,('idle_native','First displayed slot must start the clip',seconds[1]))
+        require(abs(seconds[0]-seconds[1])<1e-6,('idle_native','Unused slot 0 must duplicate slot 1'))
+        require(abs(seconds[15]+step-6.0)<1e-4,('idle_native','Loop does not close evenly',seconds[15],step))
+        print(f'IDLE_RETIMED 15 displayed slots, even {step}s step, loop closes at 6.0s')
     compared=[r for r in measured if 'priorCoverage' in r]
     flags=[r['key'] for r in compared if r['priorCoverage']['silhouetteReviewFlag']]
     report=dict(passStatus=True,semanticPoses=len(new),privateAtlasMappings=len(mapping),priorPosesCompared=len(compared),

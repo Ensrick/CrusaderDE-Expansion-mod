@@ -54,4 +54,12 @@ The camera is orthographic, **30° above the ground** and aimed from negative Y.
 
 The white cloth and red/blue cross visibly follow the rider mesh in the headless still. Team tint here is a **shader simulation** using palette red `(0.800, 0.109, 0.219)` or blue `(0.058, 0.572, 0.831)`; the future DE sprite pass must put the selection into mask R and verify it in-game. The horse texture remains native. Lance and shield meshes import, but their donor origins are detached from the rider's hands; `scripts/preview-hobilar.py` hides them by default. Hand-bone mounting, timed rider/horse motion, all eight directions, shadow reconstruction, final sprite packing and game behaviour remain separate work. Do not install this still as a unit.
 
+## Front-only cross on the user-edited atlas
+
+The latest user-edited Hobilar atlas (`Gemini_Generated_Image_x08t5nx08t5nx08t.png`, 1024×1024) was downsampled to the native 256×256 UV layout with `scripts/prepare-hobilar-user-atlas.py`; original SH2 specular alpha was restored. Imported GR2 front and back torso faces reuse the same UV island, so erasing the cross in this single image removes it from both sides.
+
+For a **preview only**, `scripts/preview-hobilar.py --team neutral --back-crossless-preview` assigns a separate material to 44 back-facing torso triangles (normal Y > 0.05, torso UV island). That material neutralizes saturated red while retaining most cloth fold shading. The front uses the unchanged artist texture. A 768 px, 24-sample front comparison changed only 9 pixels by at most one channel value; the back render has no visible red cross. The relevant files are `output/sh2-hobilar/candidates/hobilar-gemini-front-nocross-test1-neutral.png` and `hobilar-gemini-back-nocross-test1-neutral.png`.
+
+The artist's red paint is a placement guide, **not** the final team-colored diffuse. For production, derive a neutral front diffuse plus a cross selection mask, assign that mask only to front torso faces, and render a zero mask on back torso faces. Apply the split to every animation and direction before the DE sprite atlas is built. The procedural no-cross preview alone does not implement or validate the in-game mask.
+
 The reviewed sheet SHA-256 is `DF863367B8D0BF58B7F86C8F7420FDA934303849C611D2CDEAFBA85BFC20423F`. Its transparent red mounted/front sources are `18512B39FB5F31E7F551D8AF8D4E305D634A5F0BA90E77665776E09781AD38C1` and `8527EE324A6CB472C5994516044FE758237E0E6659BBEAE614DD157511B00E3A`. The blue mounted proof is `CD3BFC9124E5A26DBA4C0A6DB1B754588FE3E826289C417AEA5FF9EA3A56EF6C`.

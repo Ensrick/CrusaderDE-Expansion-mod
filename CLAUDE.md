@@ -37,7 +37,7 @@ Docs: `ISSUES.md` is the tracker (stable IDs, status column is the truth). `CHAN
 `RANGER_STATS.md` current balance. `EXPANSION_ROADMAP.md` roster + design decisions. `QA_PLAN.md` the
 user's check list for the installed build. `GRAPHICS_PIPELINE.md` is the entry point for reproducible
 world-sprite and GUI-art recipes. `HOBILAR_PREVIEW.md` covers the SH2 Hobilar GR2 import and white-tabard
-candidate without changing the installed game. `CLAUDE_HANDOFF.md` is historical narrative; verify against `installed.json`.
+candidate without changing the installed game. `HOBILAR_CLAUDE_HANDOFF.md` is the active next-step checklist for the first complete Hobilar sprite candidate, including animated pennant and team masks. `CLAUDE_HANDOFF.md` is historical narrative; verify against `installed.json`.
 Everything else at root (`WORK_LOG_*`, `WORK_TRACKER`, `MORNING_REVIEW`, `FOLLOWUP_REVIEW`, `*_NOTES`,
 `*_RESEARCH`, `RUNTIME_FINDINGS`, `ASSET_PROGRESS`, `README`) is historical research: read when an issue
 points at it, never treat its "current state" lines as current.
