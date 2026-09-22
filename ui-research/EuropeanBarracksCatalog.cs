@@ -175,10 +175,21 @@ namespace RangerPrototype
         internal readonly Dictionary<string, Button> Cards = new Dictionary<string, Button>();
         internal readonly Dictionary<string, Image> Images = new Dictionary<string, Image>();
         internal readonly Dictionary<string, Grid> CardHosts = new Dictionary<string, Grid>();
+        /// <summary>
+        /// GUI-07: one rally control per card, restoring what the 14-slot layout took away when it
+        /// suppressed the seven native rally buttons. Keyed by entry; only entries that actually
+        /// have an assembly point get one. The adapter fills their artwork from a real native rally
+        /// button at runtime, so no new art is invented.
+        /// </summary>
+        internal readonly Dictionary<string, Button> RallyButtons = new Dictionary<string, Button>();
         internal readonly List<BarracksRosterEntry> OrderedEntries = new List<BarracksRosterEntry>();
 
+        /// <summary>Size and top inset of a per-card rally control, in logical px.</summary>
+        /// <summary>19px matches the native Barracks rally buttons exactly (HUD_Buildings.xaml).</summary>
+        internal const float RallySize = 19f, RallyTop = 1f;
+
         internal EuropeanBarracksView(Action<string> activate, Action<string, bool> hover,
-            Action<bool> setExpanded, Action rally)
+            Action<bool> setExpanded, Action rally, Action<string> rallyForEntry = null)
         {
             Root = new Grid { Width = 800, Height = 195, VerticalAlignment = VerticalAlignment.Top,
                 HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Hidden, Tag = "IgnoreSelf" };
@@ -192,6 +203,15 @@ namespace RangerPrototype
                 card.Padding = new Thickness(0);
                 card.BorderThickness = new Thickness(0);
                 card.Background = Brush(0, 0, 0, 0);
+                // GUI-09/GUI-10: a default Noesis Button paints themed chrome when pressed and a
+                // focus rectangle once clicked - that is the thick bordered rectangle over the card
+                // and the outline left on a selected unit. The stock Barracks has neither. The
+                // adapter gives these cards the native BTN_Image style, whose template draws only
+                // sprites (none set here) over a transparent hit box; refusing focus removes the
+                // rest. The portrait is no longer this Button's Content, because BTN_Image has no
+                // ContentPresenter - it is a sibling underneath instead.
+                card.Focusable = false;
+                card.FocusVisualStyle = null;
                 var hoverHost = new Grid { Width = 36, Height = 108, Margin = card.Margin,
                     HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
                     Background = Brush(0, 0, 0, 0) };
@@ -219,7 +239,9 @@ namespace RangerPrototype
                 // per-card captions were a mod-ism. Every entry - the Ranger and the six planned
                 // units included - now reports its name and cost through the same hover detail,
                 // so a planned unit is a bare arch until its art exists rather than a label.
-                card.Content = content;
+                // Visual only: the card Button above is the hit target, this is what is seen.
+                content.IsHitTestVisible = false;
+                hoverHost.Children.Add(content);
                 card.IsEnabled = false; // Refreshed from the live native/custom policy before display.
                 card.Click += delegate { activate(entry.Key); };
                 // The enabled wrapper allows cost inspection even when the inner purchase
@@ -227,6 +249,27 @@ namespace RangerPrototype
                 hoverHost.MouseEnter += delegate { hover(entry.Key, true); };
                 hoverHost.MouseLeave += delegate { hover(entry.Key, false); };
                 hoverHost.Children.Add(card);
+                // GUI-07: the rally control sits in the empty band above the portrait. Portraits are
+                // bottom-aligned in the 82px viewport and the tallest native is 61.1 logical px, so
+                // the top ~20px is clear on every card and this cannot cover any unit. Added to the
+                // host AFTER the card so it is above it in z-order and takes the click itself.
+                if (rallyForEntry != null && EntryHasRally(entry))
+                {
+                    string key = entry.Key;
+                    var rallyButton = new Button
+                    {
+                        Width = RallySize, Height = RallySize,
+                        Margin = new Thickness(0, RallyTop, 0, 0),
+                        Padding = new Thickness(0), BorderThickness = new Thickness(0),
+                        Background = Brush(0, 0, 0, 0),
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Top,
+                        Visibility = Visibility.Hidden, // shown once the native artwork is harvested
+                    };
+                    rallyButton.Click += delegate { rallyForEntry(key); };
+                    hoverHost.Children.Add(rallyButton);
+                    RallyButtons.Add(key, rallyButton);
+                }
                 Cards.Add(entry.Key, card); CardHosts.Add(entry.Key, hoverHost); Expanded.Children.Add(hoverHost);
                 OrderedEntries.Add(entry);
             }
@@ -332,6 +375,15 @@ namespace RangerPrototype
 
         private static SolidColorBrush Brush(byte a, byte r, byte g, byte b)
             => new SolidColorBrush(Color.FromArgb(a, r, g, b));
+        /// <summary>
+        /// Which entries get a per-card rally control. The seven natives own a real
+        /// MAPPER_PLACE_ASSEMBLY_POINT command. The Ranger is an Archer carrier, so the Archer's
+        /// assembly point is the one that governs it and its card offers the same control.
+        /// Planned units have no unit to rally, so they get none.
+        /// </summary>
+        internal static bool EntryHasRally(BarracksRosterEntry entry)
+            => entry.Kind == BarracksEntryKind.Native || entry.Kind == BarracksEntryKind.Ranger;
+
         private static Button Button(string text, float x, float y, float width, float height)
             => new Button { Content = text, Width = width, Height = height, FontSize = 11,
                 Margin = new Thickness(x, y, 0, 0), Padding = new Thickness(2, 0, 2, 0),

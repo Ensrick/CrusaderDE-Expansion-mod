@@ -38,11 +38,20 @@ the *form* they travel in:
 - **Route:** author's machine -> build -> installed plugin. Not through git. `scripts/install.ps1`
   reads the pack from the local `output/ranger-audio/` and installs it, exactly as it does today.
   Git simply never becomes a copy of the originals.
-- **Form (for public releases):** compiled into the assembly as embedded resources rather than loose
-  `RangerAudio\*.wav` beside the DLL, so a subscriber cannot copy the clips straight back out.
-  Tracked as `ASSET-01` in `ISSUES.md`. What someone does after reverse-engineering the assembly is
-  on them; handing them the original files is not. The current loose layout is fine for local play
-  and private testing; `ASSET-01` is the gate for a public release, not for using the mod.
+- **Form: loose `RangerAudio\*.wav` beside the DLL. Decided 2026-09-21 by the author**, who judged
+  the exposure acceptable: "we'll have to risk loose audio files. It's not like loose wav voice
+  files are going to cause a stir." `ASSET-01` is closed as an accepted risk, **not** a release
+  gate.
+
+  The alternative was embedding the clips as assembly resources. It was investigated and would not
+  have delivered what it promises: the engine's `MyAudioManager.PlaySpeech` takes a **file path**,
+  so embedded clips would still have to be unpacked to a cache directory at runtime. That moves the
+  loose files rather than removing them, in exchange for real risk of silencing the unit. Revisit
+  only if Firefly or a distribution platform actually objects.
+
+  This does not loosen the rule above it: the **route** is unchanged. The clips still travel from
+  the author's machine into the build, never through git, and are never attached to a release as a
+  standalone download.
 
 ## Consequence: a fresh clone cannot complete an install
 

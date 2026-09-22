@@ -151,15 +151,19 @@ namespace RangerPrototype
         }
 
         /// <summary>
-        /// Donor event chosen for "just hired". The SC2 Ranger bank defines 27 events
-        /// (milspeech.txt IDs 484-510) and **none of them is a recruit/ready/created event**;
-        /// CHEER (491) is the only one that reads as a new soldier speaking up, the rest being
-        /// orders, stances, movement, attack, disband or demote. So this is an inference, not a
-        /// documented recruit line - change this one constant to retune it (GUARD and AGGRESSIVE
-        /// are the next closest). It is also one of the ~27 clips DE can never trigger on its
-        /// own, because the native Archer has only 24 voice files and no equivalent event.
+        /// Donor event used for "just hired". The SC2 Ranger bank defines 27 events
+        /// (milspeech.txt IDs 484-510) and **none of them is a recruit/ready/created event**, so
+        /// this is a judgement call, not a documented recruit line.
+        ///
+        /// 0.3.2 used CHEER (491). The user heard it and rejected it: it is a cheer, not the
+        /// "ready for action" acknowledgement a newly hired soldier should give. S (510) is the
+        /// selection/acknowledgement family - the "yes, ready" line - and is the closest thing the
+        /// bank has, with 10 variants so repeated hiring does not repeat one line.
+        ///
+        /// Remaining candidates if this is wrong too: GUARD (496), AGGRESSIVE (484),
+        /// DEFENSIVE (493), PATROL (509). Change this one constant.
         /// </summary>
-        private const string RecruitEventKey = "CHEER";
+        private const string RecruitEventKey = "S";
         /// <summary>Speech channel for the hire bark. MyAudioManager has exactly two (1 and 2).</summary>
         private const int RecruitChannel = 2;
         private const double RecruitDebounceSeconds = 1.25;

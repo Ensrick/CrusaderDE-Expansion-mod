@@ -47,6 +47,9 @@ namespace RangerPrototype
         private string _detailEntryKey = EuropeanBarracksCatalog.RangerKey, _nativeHoveredKey, _hoveredEntryKey;
         private int _armingMapper, _armedMapper;
         private ImageSource _rangerIcon, _rangerRecruitmentIcon, _rangerBarracksIcon, _rangerBarracksHoverIcon, _nativeExpandedBackground;
+        /// <summary>GUI-07: native rally artwork harvested once from a suppressed native control.</summary>
+        private ImageSource _cardRallyNormal, _cardRallyHover;
+        private Style _cardRallyStyle;
         private readonly Dictionary<UIElement, NativeChildPresentation> _nativeBarracksChildren = new Dictionary<UIElement, NativeChildPresentation>();
         private readonly Dictionary<string, BarracksEntryPrice> _entryPrices = new Dictionary<string, BarracksEntryPrice>();
         private sealed class NativeChildPresentation
@@ -193,6 +196,7 @@ namespace RangerPrototype
                 foreach (BarracksRosterEntry entry in EuropeanBarracksCatalog.Entries)
                     _roster.SetCardState(entry.Key, IsEntryAvailable(entry, selected), EntryImage(entry));
                 RefreshRecruitmentDetails(selected);
+                RefreshCardRallyControls(selected);
             }
             else if (_showedRangerPanel)
             {
@@ -329,7 +333,8 @@ namespace RangerPrototype
             }
             LoadIcons();
             _roster = new EuropeanBarracksView(key => TryActivateRecruitmentEntry(key),
-                HoverRecruitmentEntry, SetExpandedRecruitment, () => TrySetNativeRally(_detailEntryKey));
+                HoverRecruitmentEntry, SetExpandedRecruitment, () => TrySetNativeRally(_detailEntryKey),
+                key => TrySetNativeRally(key));
             _buildingRoot.Children.Add(_roster.Root);
             _log.LogInfo("European Barracks catalog attached INSIDE native BarracksPanel: 14 named entries, 8 implemented, 6 Coming later; live-cost order; Standard keeps all native controls.");
         }
@@ -676,10 +681,72 @@ namespace RangerPrototype
         public bool TrySetNativeRally(string key)
         {
             BarracksRosterEntry entry = EuropeanBarracksCatalog.Find(key);
-            if (_roster == null || entry == null || entry.Kind != BarracksEntryKind.Native || !_expandedRecruitment ||
-                !CanShowRecruitment(SelectedBuildingId()) || !NativeTypeAllowed(entry)) return false;
-            MainViewModel.Instance.ButtonCreateTroopCommand.Execute(entry.RallyCommand);
+            if (_roster == null || entry == null || !_expandedRecruitment ||
+                !CanShowRecruitment(SelectedBuildingId())) return false;
+            // GUI-07: a Ranger is an Archer carrier, so the Archer's assembly point is the one that
+            // actually governs it - its card arms that same native command rather than a new one.
+            BarracksRosterEntry commandSource = entry.Kind == BarracksEntryKind.Ranger
+                ? EuropeanBarracksCatalog.Find("native:archer") : entry;
+            if (commandSource == null || commandSource.Kind != BarracksEntryKind.Native ||
+                !NativeTypeAllowed(commandSource)) return false;
+            MainViewModel.Instance.ButtonCreateTroopCommand.Execute(commandSource.RallyCommand);
             return true;
+        }
+
+        /// <summary>
+        /// GUI-07: give every per-card rally control the real native rally artwork, harvested from
+        /// one of the seven suppressed native rally buttons, and show it only where it can be used.
+        /// Suppression only zeroes their opacity and hit-testing, so their sprites stay readable.
+        /// </summary>
+        private void RefreshCardRallyControls(int buildingId)
+        {
+            if (_roster == null || _roster.RallyButtons.Count == 0) return;
+            if (_cardRallyNormal == null)
+            {
+                foreach (var pair in _nativeBarracksChildren)
+                {
+                    if (pair.Value.Kind != NativeChildKind.Rally || !(pair.Key is Button source)) continue;
+                    _cardRallyNormal = PropEx.GetSprite1(source) as ImageSource;
+                    _cardRallyHover = PropEx.GetSprite2(source) as ImageSource ?? _cardRallyNormal;
+                    // PropEx sprites are only drawn by the BTN_Image control template, which is
+                    // what the native rally button uses. Copy its Style rather than reconstructing
+                    // the template, or these buttons render as empty default chrome.
+                    _cardRallyStyle = source.Style;
+                    if (_cardRallyNormal != null) break;
+                }
+                if (_cardRallyNormal != null)
+                    foreach (var pair in _roster.RallyButtons)
+                    {
+                        if (_cardRallyStyle != null) pair.Value.Style = _cardRallyStyle;
+                        PropEx.SetSprite1(pair.Value, _cardRallyNormal);
+                        PropEx.SetSprite2(pair.Value, _cardRallyHover);
+                        PropEx.SetSprite3(pair.Value, _cardRallyHover);
+                        // Native sets Sprite4 (disabled) to the normal art; matching it keeps a
+                        // disabled rally control looking native rather than blank.
+                        PropEx.SetSprite4(pair.Value, _cardRallyNormal);
+                        pair.Value.Focusable = false;
+                        pair.Value.FocusVisualStyle = null;
+                    }
+                // GUI-09/GUI-10: the same native style strips the default Button chrome and
+                // pressed rectangle from the cards themselves. Their template draws only sprites,
+                // which these cards never set, over a transparent hit box - so the card stays
+                // invisible and clickable, and the portrait beneath it shows through.
+                if (_cardRallyStyle != null)
+                    foreach (var pair in _roster.Cards)
+                        if (!ReferenceEquals(pair.Value.Style, _cardRallyStyle))
+                            pair.Value.Style = _cardRallyStyle;
+            }
+            bool panelUsable = _expandedRecruitment && CanShowRecruitment(buildingId);
+            foreach (var pair in _roster.RallyButtons)
+            {
+                BarracksRosterEntry entry = EuropeanBarracksCatalog.Find(pair.Key);
+                BarracksRosterEntry source = entry != null && entry.Kind == BarracksEntryKind.Ranger
+                    ? EuropeanBarracksCatalog.Find("native:archer") : entry;
+                bool usable = panelUsable && _cardRallyNormal != null &&
+                    source != null && source.Kind == BarracksEntryKind.Native && NativeTypeAllowed(source);
+                pair.Value.Visibility = usable ? Visibility.Visible : Visibility.Hidden;
+                pair.Value.IsEnabled = usable;
+            }
         }
 
         public void SetExpandedRecruitment(bool expanded)

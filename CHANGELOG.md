@@ -11,6 +11,46 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   planned units, including Templar = 4 Heavy Armour + Mace and Champion = 4 Heavy Armour + Sword)
   and GUI-07 (per-unit rally control, centred above each card icon). Then EDITOR-01, ASSET-01.
 
+## 0.4.2 - 2026-09-21 - No button chrome on the cards (GUI-09, GUI-10); hire line retuned
+
+- **Removes the thick bordered rectangle that covered a card while hiring, and the outline left on
+  a selected unit.** Both came from the same cause: the cards are plain Noesis `Button`s, so the
+  default theme painted its own pressed chrome and a focus rectangle. The stock Barracks has
+  neither.
+- Fixed by giving the cards the **native `BTN_Image` style**, whose template draws only PropEx
+  sprites - which these cards never set - over a transparent hit box, plus `Focusable = false` and
+  no focus visual. The portrait moved out of the Button's `Content` to a sibling underneath it,
+  because `BTN_Image` has no `ContentPresenter`; the card stays invisible and clickable, the
+  portrait shows through, and no chrome can be drawn in any state.
+- **The hire line is no longer a cheer.** 0.3.2 guessed `CHEER` (491); the user heard it and
+  rejected it as a cheer rather than a "ready for action" acknowledgement. Now uses `S` (510), the
+  selection/acknowledgement family - the closest the donor bank has to a "yes, ready" line, with 10
+  variants so repeated hiring does not repeat itself. Still a judgement call: the bank genuinely has
+  no recruit event. `GUARD`, `AGGRESSIVE`, `DEFENSIVE` and `PATROL` remain if this is wrong too.
+- The per-card rally control from 0.4.1 is now **19x19 with a 1px inset**, matching the native
+  Barracks rally buttons exactly (`HUD_Buildings.xaml`: 19x19, `BTN_Image`, sprites `UI-Buttons
+  L018`/`L019`), and sets `Sprite4` to the normal art as native does so a disabled control still
+  looks native.
+
+## 0.4.1 - 2026-09-21 - Per-unit rally control is back, above each card (GUI-07)
+
+- **Restores the per-unit rally point the 14-slot layout removed.** The expanded panel suppresses
+  the seven native rally buttons, which left no way to set an assembly point per unit. Each card
+  now carries its own control, **centred above the portrait**.
+- It fits without covering anything: portraits are bottom-aligned in the 82px viewport and the
+  tallest native is 61.1 logical px, so the top ~20px is clear on every card. The control is 16px
+  with a 2px inset, added to the card host *after* the card so it sits above it and takes the click.
+- **The artwork is the real native rally sprite**, harvested at runtime from one of the suppressed
+  native rally buttons, along with its `BTN_Image` style - PropEx sprites only render through that
+  control template, so copying the style rather than rebuilding the template is what makes them
+  draw at all. Nothing new was authored and nothing is hardcoded.
+- **The Ranger's control arms the Archer assembly point**, because a Ranger is an Archer carrier
+  and that is the native command that actually governs it. Planned units get no control, having no
+  unit to rally. Controls appear only while the expanded panel is usable and the unit's type is
+  permitted by the mission, matching the native availability rule.
+- The detail-area "Set rally point" button is unchanged; this adds per-card access rather than
+  replacing it.
+
 ## 0.4.0 - 2026-09-21 - Barracks cards carry no text; every unit reports on hover (GUI-03b)
 
 - **Every card caption is gone.** The stock Barracks cards are artwork only and put a unit's name
