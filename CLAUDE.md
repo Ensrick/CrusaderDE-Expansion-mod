@@ -63,7 +63,8 @@ The user works through `ISSUES.md` one ID at a time and does all visible testing
 6. **Update the tracker:** ISSUES.md row -> `Installed <version>; QA pending` with the stamp;
    `QA_PLAN.md` gets the one thing the user should look at. Keep `CLAUDE_HANDOFF.md` to a short
    installed-state paragraph.
-7. **Commit** on `main`: `<version>: <ID> <one line>`. Local repo only unless the user asks for a remote.
+7. **Commit** on `dev`: `<version>: <ID> <one line>`, and push both remotes. Never commit to `main`
+   directly - see the branch policy below.
 8. **Stop and hand off.** Reply with: version installed, what changed, the one thing to check, the
    headless stamp. Then wait for the user's verdict.
 9. **Record the verdict** in ISSUES.md (`Verified <version>` or `Reopened: <user's words>`). Nothing is
@@ -71,6 +72,31 @@ The user works through `ISSUES.md` one ID at a time and does all visible testing
 
 Rollback when the user reports a broken build: `.\scripts\install.ps1 -Rollback output\backups\<dir>`
 (game closed), then note it in ISSUES.md and CHANGELOG.md.
+
+## Branches: `dev` works, `main` ships (REL-01)
+
+The author's rule: "we are going to Release the Ranger fully and completely finished first, so
+we'll need a dev branch and a public branch."
+
+| Branch | What it is | What may land |
+|---|---|---|
+| **`dev`** | The working branch. Every issue, every bake, every version bump, every unfinished unit (Hobilar and the rest of the roster) lives here. This is where a session works unless told otherwise. | Anything. |
+| **`main`** | The public branch, and the default branch both remotes show. It represents **a release a stranger could install and enjoy**, so it only ever moves by merging `dev` at a version the author has confirmed in game. | Only a finished, author-verified release. |
+
+Rules that follow, and the reason each exists:
+
+* **Never commit to `main` directly.** It moves by merge, at release time, on the author's word.
+* **One unit per release** (author's decision): the first release on `main` is the Ranger alone,
+  fully finished. Hobilar work continues on `dev` throughout and does not hold up that release.
+* **A release merge is tagged** `v<version>` and matches `runtime/PluginInfo.cs` exactly.
+* **"Finished" means the author said so in game.** A green headless gate is not a release signal;
+  the same rule that governs "fixed" governs "shippable".
+* Until the first release merge, `main` still points at pre-split history. That is expected - it
+  is not a release yet, and the repositories are private.
+
+The build split mirrors the branch split: a dev build may carry diagnostics and staged-but-inert
+work, a public build must not. `RangerBuildScope` is the existing lever and the installer's IL
+audit already enforces it (see below).
 
 ## Hard constraints (user rules, do not negotiate)
 

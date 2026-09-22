@@ -41,6 +41,11 @@ p.add_argument('--bow-flex', action='store_true',
                     'reproducible; ranger_bow_flex.py holds the construction.')
 p.add_argument('--bow-limb-length', type=float, default=1.12, help='limb length multiplier with --bow-flex')
 p.add_argument('--bow-limb-cross', type=float, default=1.08, help='limb cross-section multiplier with --bow-flex')
+p.add_argument('--arrow-readable', action='store_true',
+               help='ART-01d: thicken and lighten the drawn arrow (ranger_arrow.py). Off by '
+                    'default so an atlas without it can still be reproduced byte for byte.')
+p.add_argument('--arrow-shaft-cross', type=float, default=2.00)
+p.add_argument('--arrow-fletch-cross', type=float, default=1.55)
 p.add_argument('--sheath', action='store_true',
                help='ART-02: enlarge the hip sheath (body component 10, Pelvis-weighted). Off by '
                     'default so the approved look stays reproducible.')
@@ -114,6 +119,15 @@ sword = bpy.data.objects.get('RangerSword')
 # frame_set this renderer performs. Without it the baked bow is the rigid, string-less
 # donor mesh, which is what every atlas so far has carried.
 bow_flex_report = None
+# ART-01d. Applied before the bow, because the bow's string solver reads the arrow's TRANSFORM
+# and its recorded nock, neither of which this touches - only the arrow's cross section.
+arrow_report = None
+if args.arrow_readable:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    import ranger_arrow
+    arrow_report = ranger_arrow.install(shaft_factor=args.arrow_shaft_cross,
+                                        fletch_factor=args.arrow_fletch_cross)
 if args.bow_flex:
     # Blender runs this file by path, so the repo root is not on sys.path by default.
     if str(ROOT) not in sys.path:
@@ -323,6 +337,8 @@ settings = dict(version=6,materialBinding='preserved-per-polygon',samples=args.s
     bowFlex=bow_flex_report,
     # None means the original donor scabbard (ART-02).
     sheath=sheath_report,
+    # None means the thin, dark donor arrow (ART-01d).
+    arrow=arrow_report,
     colourTexture=str(args.colour_texture.resolve()) if args.colour_texture else 'original DDS',
     colourTextureHash=hashlib.sha256(args.colour_texture.read_bytes()).hexdigest() if args.colour_texture else None,
     normalTexture=str(args.normal_texture.resolve()) if args.normal_texture else None,
@@ -403,6 +419,7 @@ for ordinal,record in enumerate(frames):
     # them would pair fresh colour with the old rigid bow's mask and shadow - a silent mismatch,
     # the same hazard the sword profile is already excluded for. So bow-flex bakes render both.
     if args.reuse_geometry and stem in reusable_pose_keys and not args.bow_flex \
+            and not args.arrow_readable \
             and not (melee and args.sword_profile != 'original'):
         saved=reuse[stem]
         assert all(abs(a-b)<1e-7 for a,b in zip(pivot,saved['ground_pivot'])),stem

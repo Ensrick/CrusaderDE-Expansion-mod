@@ -24,9 +24,12 @@ MUST_BEND_ALL = {'aim_native', 'volley_aim_feedback'}
 # "bend only increases" is correct - the true shape is a PEAK. Require a real peak and that
 # unarrowed poses stay at rest.
 MUST_PEAK = {'draw_native'}
-MIN_PEAK_DEGREES = 20.0
+# How far the draw must pull the limbs BEYOND the braced rest curve. Since ART-01a the bow is
+# strung, so "bend" is never zero and an absolute threshold would pass on the brace alone.
+MIN_DRAW_OVER_BRACE_DEGREES = 15.0
 BOW_CLIPS = MUST_BEND_ALL | MUST_PEAK | {'release_native', 'volley_release_feedback'}
-# Clips where the bow is carried, never drawn; any bend here would be a false positive.
+# Clips where the bow is carried, never drawn. These still show the braced curve - what must not
+# happen is the solver deciding an arrow is nocked, which is what `drawn` counts.
 MUST_NOT_BEND = {'idle_native', 'rest_feedback', 'walk_smooth', 'run_native',
                  'melee_smooth_primary', 'melee_smooth_alternate',
                  'melee_front_feedback', 'melee_alternate_feedback'}
@@ -34,6 +37,7 @@ MUST_NOT_BEND = {'idle_native', 'rest_feedback', 'walk_smooth', 'run_native',
 bpy.ops.wm.open_mainfile(filepath=str(SCENE))
 scene = bpy.context.scene
 report = ranger_bow_flex.install(scene, str(BOW_JSON))
+brace = report['braceAngleDegrees']
 
 rig = bpy.data.objects['RangerRig']
 arrow = bpy.data.objects.get('RangerArrow')
@@ -76,7 +80,7 @@ for clip in sorted(results):
         flag = '  <-- HELD DRAW, ALL SHOULD BEND'
         problems.append(clip)
     if clip in MUST_NOT_BEND and drawn:
-        flag = '  <-- CARRIED BOW SHOULD NOT BEND'
+        flag = '  <-- CARRIED BOW SHOULD NOT READ AS NOCKED'
         problems.append(clip)
     print(f'  {clip:26} {drawn}/{total} bend{flag}')
 
@@ -88,11 +92,23 @@ for clip in sorted(traces):
     if clip in MUST_PEAK:
         degs = [d for _, d in seq]
         peak = max(degs) if degs else 0.0
-        if peak < MIN_PEAK_DEGREES:
-            problems.append(f'{clip}: peak bend only {peak:.1f} deg, expected >= {MIN_PEAK_DEGREES}')
+        over = peak - brace
+        if over < MIN_DRAW_OVER_BRACE_DEGREES:
+            problems.append(f'{clip}: draw pulls only {over:.1f} deg past the {brace:.1f} deg '
+                            f'brace, expected >= {MIN_DRAW_OVER_BRACE_DEGREES}')
         else:
-            print(f'    peak {peak:.1f} deg at {seq[degs.index(peak)][0]}s, then relaxes through the loose')
-print(f"\nmax bend {report['runtime']['maxBendDegrees']:.2f} deg, "
+            print(f'    peak {peak:.1f} deg at {seq[degs.index(peak)][0]}s ({over:.1f} past brace), '
+                  'then relaxes through the loose onto the brace')
+
+# ART-01a. The author asked for "a noticeable bend on each frame after the initial attack frame".
+# That is what the brace delivers, so it is checked rather than assumed: no pose in the whole
+# bake, in any clip, may sit flatter than the braced rest curve.
+floor = report['runtime']['minBendDegrees']
+if floor < brace - 0.05:
+    problems.append(f'a pose bent only {floor:.2f} deg, below the {brace:.2f} deg brace floor')
+print(f"\nbrace {brace:.2f} deg (string cut to {report['braceFactor']:.0%} of the "
+      f"{report['unstrungTipSpan']:.1f} unstrung span)")
+print(f"bend across the bake: min {floor:.2f} deg, max {report['runtime']['maxBendDegrees']:.2f} deg, "
       f"max string error {report['runtime']['maxStringError']:.4f}")
 if problems:
     print('FAIL: unbent poses in ' + ', '.join(problems))

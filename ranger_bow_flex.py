@@ -27,7 +27,10 @@ from mathutils import Matrix, Vector
 # Donor shaft-tail centre in arrow-local space; the arrow transform itself is never modified.
 NOCK_LOCAL = Vector((.16, 0, -19.31))
 STRING_RADIUS = .8
-WOOD_RGB_MULTIPLIER = (1.32, 1.45, 1.20)
+# ART-01c. 0.5.0 shipped 1.32/1.45/1.20 and the author still reads the bow as "very dark" against
+# the body at sprite scale. Lifted again, keeping the same warm-neutral ratio (green highest so the
+# wood does not go red, blue lowest so it does not go grey).
+WOOD_RGB_MULTIPLIER = (1.92, 2.05, 1.74)
 STRING_LINEAR_RGBA = [.57, .49, .36, 1]
 # Limb rings, tip-most first on each side. Ring 0 of each side is the grip and never moves.
 RINGS = ([[16, 17, 18, 19], [12, 13, 14, 15], [8, 9, 10, 11], [4, 5, 6, 7], [0, 1, 2, 3]],
@@ -36,11 +39,41 @@ ORIGINAL_VERTEX_COUNT, FLEXED_VERTEX_COUNT = 54, 78
 # Draw-detection bounds, in donor world units against a ~200-unit rest string.
 MIN_DRAW = 1.0            # below this the nock is effectively on the rest line: no draw
 MAX_DRAW = 120.0          # beyond this the arrow is stowed or in flight, not nocked
-MAX_BEND_DEGREES = 40.0   # limb travel limit
-STRING_TOLERANCE = 0.75   # cord must still measure its rest length for a nock to be real
+# Limb travel limit. This was the real cause of "the bow does not bend enough": at the 40.0 this
+# shipped with in 0.5.0 the solver could not reach the deepest draws, and a pose it cannot solve
+# is REJECTED by STRING_TOLERANCE and rendered dead flat. So the hardest-drawn frames - the ones
+# the eye goes to - were the ones with no bend at all, and the coverage check recorded it plainly
+# as "draw_native 5/8 bend, peak 34.9 deg" without anyone reading 3/8 as "three flat frames".
+# Measured with the cap lifted, the same poses want 70-80 degrees. A cap must be headroom, never
+# a shaping parameter.
+MAX_BEND_DEGREES = 95.0
+STRING_TOLERANCE = 0.75   # cord must still measure its strung length for a nock to be real
+# ART-01a. The cord is SHORTER than the unstrung tip span, so the bow is bent before the archer
+# touches it - which is what bracing a real bow means and why a strung bow reads as a curve.
+# Two things follow, and both are what the author asked for after 0.5.0:
+#   * every frame shows bend, including all the follow-through frames after the loose, instead
+#     of the limbs snapping dead straight the instant the arrow leaves;
+#   * the same nock position now demands more limb travel, so the draw itself bends harder.
+# Lower = more pre-curve. Chosen by measuring limb deflection as a fraction of tip-to-tip span,
+# against the 0.5.0 build the author judged too weak (limb 1.12, unbraced: 0.133 at rest):
+#
+#   limb  brace  braceAngle  peakDraw | strungSpan  restDepth  drawDepth
+#   1.12   1.00       0.00     70.55  |     200.2      0.133      0.572   <- 0.5.0, but capped
+#   1.30   1.00       0.00     51.57  |     228.5      0.136      0.424      at 40 deg, so the
+#   1.30   0.95      13.62     67.00  |     217.1      0.200      0.553      deep draws rendered
+#   1.30   0.93      18.07     69.81  |     212.5      0.222      0.581      flat instead
+#   1.30   0.90      24.14     74.19  |     205.6      0.254      0.627
+#   1.30   0.86      31.44     80.42  |     196.5      0.294      0.701
+#
+# Note the second row: lengthening the limbs ALONE flattens the draw, because a longer bow takes
+# a longer string and the string then reaches the nock with less limb travel. The brace is what
+# pays that back. 0.93 keeps the bow visibly longer than 0.5.0 (strung span 212.5 against 200.2,
+# unstrung 228.5) while deepening the rest curve by two thirds and the full draw beyond anything
+# the capped build could show.
+BRACE_FACTOR = 0.93
 
 
-def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
+def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
     """Rebuild the bow and install the flex handler. Returns a provenance dict."""
     bow = bpy.data.objects.get('RangerBow')
     if bow is None:
@@ -75,9 +108,28 @@ def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
             result[i] = newcenters[side][j] + rotation @ (original[i] - centers[side][j]) * limb_cross
         return result, np.array([newcenters[0][-1], newcenters[1][-1]])
 
-    rest, resttips = geometry(0)
+    # Unstrung span first, then the cord cut shorter than it, then the angle the limbs settle at
+    # once that cord is on. Every later solve targets `restlength`, the STRUNG cord length.
+    _, unstrungtips = geometry(0)
+    unstrung = float(np.linalg.norm(unstrungtips[0] - unstrungtips[1]))
+    restlength = unstrung * BRACE_FACTOR
+
+    def tipspan(a_):
+        _, t = geometry(a_)
+        return float(np.linalg.norm(t[0] - t[1]))
+
+    lo, hi = 0.0, math.radians(MAX_BEND_DEGREES)
+    assert tipspan(hi) < restlength <= unstrung, (
+        f'brace factor {BRACE_FACTOR} needs more than {MAX_BEND_DEGREES} degrees of limb travel')
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if tipspan(mid) > restlength:
+            lo = mid
+        else:
+            hi = mid
+    brace_angle = (lo + hi) / 2
+    rest, resttips = geometry(brace_angle)
     restcenter = resttips.mean(0)
-    restlength = float(np.linalg.norm(resttips[0] - resttips[1]))
     grip_ids = [i for i, (_, j) in membership.items() if j == 0]
     assert np.array_equal(rest[grip_ids], original[grip_ids]), 'the grip must not move'
 
@@ -126,7 +178,8 @@ def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
         p.use_smooth = True
         p.material_index = 0 if p.index < old_face_count else 1
 
-    state = {'poses': 0, 'maxBendDegrees': 0.0, 'maxStringError': 0.0, 'attachedPoses': 0}
+    state = {'poses': 0, 'maxBendDegrees': 0.0, 'minBendDegrees': 1e9, 'maxStringError': 0.0,
+             'attachedPoses': 0, 'braceDegrees': math.degrees(brace_angle)}
 
     @persistent
     def update_bow(s, depsgraph=None):
@@ -138,7 +191,8 @@ def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
         graph = depsgraph or bpy.context.evaluated_depsgraph_get()
         nock = restcenter.copy()
         attached = False
-        angle, error = 0.0, 0.0
+        # At rest the bow is BRACED, not straight: the limbs keep their pre-bend on every frame.
+        angle, error = brace_angle, 0.0
 
         # Decide from GEOMETRY, not from a clip name and a timestamp.
         #
@@ -162,7 +216,8 @@ def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
                 def length(a_):
                     _, tips = geometry(a_)
                     return np.linalg.norm(tips[0] - candidate) + np.linalg.norm(tips[1] - candidate)
-                lo, hi = 0.0, math.radians(MAX_BEND_DEGREES)
+                # The braced angle is the floor: drawing can only ever add bend to it.
+                lo, hi = brace_angle, math.radians(MAX_BEND_DEGREES)
                 for _ in range(28):
                     mid = (lo + hi) / 2
                     if length(mid) > restlength:
@@ -192,6 +247,7 @@ def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
         state['lastBendDegrees'] = math.degrees(angle)
         state['lastAttached'] = attached
         state['maxBendDegrees'] = max(state['maxBendDegrees'], math.degrees(angle))
+        state['minBendDegrees'] = min(state['minBendDegrees'], math.degrees(angle))
         state['maxStringError'] = max(state['maxStringError'], abs(error))
         state['attachedPoses'] += 1 if attached else 0
         # Per-clip drawn counts, so a bake can be checked for silently unbent bow poses
@@ -204,8 +260,12 @@ def install(scene, bow_json_path, limb_length=1.12, limb_cross=1.08, log=print):
     bpy.app.handlers.frame_change_post.append(update_bow)
     update_bow(scene)
     log(f'bow flex installed: limbLength={limb_length} limbCross={limb_cross} '
-        f'restStringLength={restlength:.3f} addedTriangles={len(faces) - old_face_count}')
+        f'unstrungSpan={unstrung:.3f} braceFactor={BRACE_FACTOR} '
+        f'stringLength={restlength:.3f} braceAngle={math.degrees(brace_angle):.2f}deg '
+        f'addedTriangles={len(faces) - old_face_count}')
     return {'limbLengthFactor': limb_length, 'limbCrossSectionFactor': limb_cross,
+            'unstrungTipSpan': unstrung, 'braceFactor': BRACE_FACTOR,
+            'braceAngleDegrees': math.degrees(brace_angle), 'maxBendDegrees': MAX_BEND_DEGREES,
             'restStringLength': restlength, 'stringRadius': STRING_RADIUS,
             'woodLinearRGBMultiplier': list(WOOD_RGB_MULTIPLIER),
             'addedStringTriangles': len(faces) - old_face_count,

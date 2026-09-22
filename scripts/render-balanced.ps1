@@ -21,8 +21,12 @@ param(
     # ART-01: longer limbs, lighter wood, a real string and limb bend solved per frame while
     # drawing. Off by default so this wrapper still reproduces the approved look exactly.
     [switch]$BowFlex,
-    [double]$BowLimbLength = 1.12,
-    [double]$BowLimbCross = 1.08,
+    [double]$BowLimbLength = 1.30,
+    [double]$BowLimbCross = 1.22,
+    # ART-01d: thicken and lighten the drawn arrow, the sword treatment applied to the shaft.
+    [switch]$ArrowReadable,
+    [double]$ArrowShaftCross = 2.00,
+    [double]$ArrowFletchCross = 1.55,
     # Default 2 keeps the machine usable while the author is working. Raise only when the
     # machine is idle; BelowNormal priority still yields to foreground work either way.
     [ValidateRange(1, 4)]
@@ -73,6 +77,11 @@ if ($BowFlex) {
     $renderArgs += @('--bow-flex',
         '--bow-limb-length', $BowLimbLength.ToString([System.Globalization.CultureInfo]::InvariantCulture),
         '--bow-limb-cross', $BowLimbCross.ToString([System.Globalization.CultureInfo]::InvariantCulture))
+}
+if ($ArrowReadable) {
+    $renderArgs += @('--arrow-readable',
+        '--arrow-shaft-cross', $ArrowShaftCross.ToString([System.Globalization.CultureInfo]::InvariantCulture),
+        '--arrow-fletch-cross', $ArrowFletchCross.ToString([System.Globalization.CultureInfo]::InvariantCulture))
 }
 if ($Sheath) {
     $renderArgs += @('--sheath',

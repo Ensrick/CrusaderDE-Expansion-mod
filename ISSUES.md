@@ -34,6 +34,57 @@ Updated 2026-09-21. This is the active priority record; the workspace is a local
 
 Status vocabulary (the column is the truth): `Open` -> `In progress` -> `Installed <version>; QA pending (<headless stamp>)` -> `Verified <version>` or `Reopened: <user's words>`. Only the user's in-game verdict moves a row to Verified.
 
+## Report of 2026-09-22 (post 0.5.0). TRACKING ONLY unless marked FIX NOW
+
+User instruction: track all of these; **fix only what has now been mentioned more than once**,
+excluding anything needing image generation/editing (that is ChatGPT's). 3D geometry, materials,
+animation sampling and code are mine.
+
+| ID | Mentions | Status | Issue |
+|---|---|---|---|
+| ART-06 | **3rd** | **Root cause found; baking** | Idle still twitches back. The user has now given the cause precisely: **the poses do not play in REVERSE when he crosses his arms**, so the arms snap from crossed to uncrossed at the loop. My 0.5.0 fix made the 15 displayed slots evenly spaced, which removed the uneven gap but not the snap - an even one-way sweep still jumps when it wraps. Needs a ping-pong sample so the sequence returns to its own start. |
+| ART-01a | **2nd** | **FIX NOW** | Bow does not bend **enough**. Wanted: a noticeable bend on **every frame after the initial attack frame**, not only at peak draw. Current peak 34.9 deg, and the bend decays fast through the loose. |
+| ART-01b | **2nd** | **FIX NOW** | Bow still too **small**. x1.12 was not enough. |
+| ART-01c | **2nd** (bow) | **FIX NOW** | Bow still too **dark**, and the **arrow** is dark too. Material/render, not a painted texture, so it is mine. |
+| ART-01d | 1st | **FIX NOW** (bundled) | The drawn **arrow looks too small and black** - explicitly "the same issue we had and fixed with the sword", i.e. geometry scale plus a readable material. Bundled with the bow because it is the same bake. |
+| ART-03 | **2nd** | Track | Needs a **separate death animation for dying to arrows**. Donor `death_arrow_2` preview exists; needs baking, cause classification and corpse persistence. |
+| ART-04 | **2nd** | Track | **No blood splats on the ground.** Previews exist for both melee and ranged deaths. |
+| EDITOR-01 | **2nd** | Track | Editor **cursor preview shows an Archer frame**, and while placing, the unit is shown **walking up and to the right**. Cause known: the ghost is not a spawned unit so the sprite runtime never sees it. |
+| HUD-01 | 1st | Track | Selecting a **Ranger and an Archer together shows two Archers** on the selection bar. Currently by design - a mixed selection keeps native art - but the user wants them distinguishable. |
+| HUD-02 | 1st | Track | **Hovering the Ranger on the selection bar says "Select/Deselect Archers"** (author's exact wording, corrected 2026-09-22). So the string is the native *group-select verb* for the Archer row, not a bare unit name - the fix has to override that composed tooltip for a Ranger group, not just a name lookup. Same root as HUD-01. |
+| AUDIO-01 | 1st | Track | Enemies killed by the Ranger **in melee use a stab death sound**, not the slicing/metallic sword death. The melee damage was switched to the Swordsman row; the **death** sound was not. |
+| UNIT-05c | 1st | Track (blocking Hobilar) | **The Hobilar cannot be placed in the editor**, which is required. It is not yet a unit at all - see `HOBILAR_STATUS.md` for the seven stages. |
+| AUDIO-02 | 1st | Track | **No recruit "tic" on a Ranger** - the short click every other unit makes when it pops out of the building. Almost certainly a separate native UI cue layered over the voice line rather than part of it: our recruitment plays `Ranger_S6.wav` on channel 2 directly, so whatever native call emits the tic is never reached. Find the native cue and fire it alongside, rather than baking a tic into the voice clip. |
+| RALLY-01 | 1st | Track | **The Ranger's rally flag moves the Archers' rally point.** Expected: this is the known cost of `RangerHudAdapter.TrySetNativeRally`, which deliberately routes the Ranger card to the **Archer** assembly point because the Ranger has no native assembly slot of its own. It got the control on screen (GUI-07) at the price of sharing one point between the two rows. Needs a Ranger-owned assembly point, not a remap. |
+| REL-01 | **2nd** | **Done (branches); build split pending** | **Dev branch and public branch.** `dev` is now the working branch on both remotes and `main` is the public branch, moved only by a release merge the author has confirmed in game. Policy written into `CLAUDE.md`. Still to do at release time: make a public build actually exclude dev-only diagnostics via `RangerBuildScope`. |
+
+### What the three FIX NOW measurements found
+
+Each of these was a wrong diagnosis on my side in 0.5.0, corrected by measuring instead of assuming.
+
+**ART-06, the idle twitch.** I assumed uneven slot spacing and evened the 15 slots at 0.4s. The
+clip is not evenly paced: `soldier.ranger.idle_01` crosses the arms in ~0.6s, **holds crossed for
+~4.7s**, uncrosses in ~0.6s, and closes exactly on its own start (loop-closure arc 0.000001 of
+19.6 total, so it is a true loop and needs no ping-pong). Even time put eleven of fifteen slots
+inside the frozen hold. Motion per displayed frame ranged **0.059 to 5.58 - a 95x spread**. Slots
+are now spaced by arc length in pose space (15% time blended back so the hold keeps a beat):
+6 frames cross, 3 hold, 6 uncross, spread **2.4x**. The return leg genuinely runs back through the
+motion, which is what "they don't play in reverse when he crosses his arms" was describing.
+Measured by `scripts/measure-idle-motion.py`.
+
+**ART-01a, the weak bow bend.** Not a tuning problem. `MAX_BEND_DEGREES` was **40**, and a pose
+the solver cannot reach within that limit is *rejected* and rendered **dead flat**. So the
+hardest-drawn frames were the flat ones. The same poses want 70-80 degrees. Cap raised to 95 -
+a cap must be headroom, never a shaping parameter - and the bow is now **braced**: the string is
+cut to 93% of the unstrung tip span, so the limbs carry **18.1 degrees on every frame of every
+clip** and reach **69.8** at full draw. That is the "noticeable bend on each frame after the
+initial attack frame" the author asked for. Coverage: draw poses 7/8 (was 5/8), string error 0.0000.
+
+**ART-01b, the bow still too small.** Lengthening alone *flattens* the draw - a longer bow takes a
+longer string, which then reaches the nock with less limb travel (measured: limb 1.30 unbraced
+peaks at 51.6 degrees against 1.12's 70.6). The brace pays that back. Limbs now x1.30 length,
+x1.22 cross section: strung span **212.5** against 0.5.0's 200.2, unstrung 228.5.
+
 ## Release scope (user decisions, 2026-09-22)
 
 **Initial release is the RANGER ONLY.** Releases go one unit at a time. The gate is
