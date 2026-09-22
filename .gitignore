@@ -29,10 +29,18 @@ output/ranger-audio/
 *.dds
 *.tga
 
-# Generated work products. The rendered 2.5D sprite atlas is the one exception:
-# it is the shippable derived form and the mod cannot be rebuilt without it.
-output/*
-!output/ranger-atlas-balanced/
+# Generated work products, with two deliberate exceptions.
+#  1. The rendered 2.5D sprite atlas: the shippable derived form, and the mod cannot be
+#     rebuilt without it.
+#  2. Every *.py under output/. A reproducibility audit found 27 generator scripts living in
+#     here, including the ONLY producers of the 1,392-entry visual mapping and the selected
+#     512px cloth texture - both required by the documented world-sprite bake. Tracking them
+#     in place keeps the paths the pipeline and its docs already use, while making an
+#     `output/` clean non-destructive. Data, renders and logs stay ignored.
+output/**
+!output/**/
+!output/**/*.py
+!output/ranger-atlas-balanced/**
 
 __pycache__/
 **/bin/

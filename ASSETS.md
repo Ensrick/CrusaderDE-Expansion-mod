@@ -46,6 +46,20 @@ the *form* they travel in:
 
 Because the pack is local-only, a clone builds and passes the audits but cannot finish an install
 until `output/ranger-audio/` is present. That is intentional, and it only affects a clone on another
-machine - the author's working copy has it. The pipeline scripts that produce it from the author's own
-game installs are tracked (`extract_ranger_audio.py` and the `*.py` render/pack chain); their output
-is not.
+machine - the author's working copy has it.
+
+**Correction (2026-09-21).** An earlier version of this section claimed "the pipeline scripts that
+produce it are tracked (`extract_ranger_audio.py` and the `*.py` render/pack chain)". That was
+wrong. `extract_ranger_audio.py` and the root-level render/pack chain are tracked, but a reproducibility
+audit found **27 further generator scripts living inside the gitignored `output/` tree**, two of which
+the documented world-sprite bake cannot run without:
+
+- `output/color-detail-review/animation_smoothness_audit.py` - the only producer of
+  `ranger-smooth-visual-mapping.json`, the 1,392-entry mapping that `scripts/render-balanced.ps1`
+  and every validator require.
+- `output/team-color-audit/proposals/propose_cloth_texture_512.py` - produces the selected 512px
+  cloth texture.
+
+They are now tracked **in place** (see the `!output/**/*.py` rule in `.gitignore`) so their paths stay
+exactly as the pipeline and its docs refer to them, while git protects them from an `output/` clean.
+They still carry absolute machine paths; those must be scrubbed before this repo is ever made public.
