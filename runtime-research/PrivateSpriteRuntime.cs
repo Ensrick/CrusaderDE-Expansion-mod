@@ -49,6 +49,22 @@ namespace RangerPrototype
         private StreamWriter frameTrace;
         private bool traceVanillaArchers;
         private readonly HashSet<string> tracedFrames = new HashSet<string>();
+        // EDITOR-01. The map editor's placement ghost is not a unit: GameMap draw-record case 5
+        // paints a pooled "simpleSprite" cursor through the same SpriteMapping.SetBodySprite this
+        // class already hooks, but with no unit id, no global id and colour 0. So it never reaches
+        // the per-unit binding dictionary and the native Archer art stands. These few fields let
+        // the ghost be repainted by renderer identity instead, and only while Ranger placement is
+        // armed - the carrier is shared, so keying on mapper 270 alone would repaint the ordinary
+        // Archer's ghost too.
+        private static readonly FieldInfo CursorGameObjectField =
+            typeof(GameMap).GetField("mouseCursorGO", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly FieldInfo SecondCursorGameObjectField =
+            typeof(GameMap).GetField("mouseCursorGO2", BindingFlags.Instance | BindingFlags.NonPublic);
+        private SpriteRenderer ghostRenderer;
+        private Sprite ghostNativeSprite;
+        private Material ghostNativeMaterial;
+        private bool ghostOwned;
+        private bool loggedGhost;
 
         public PrivateSpriteRuntime(ManualLogSource log, Func<int, bool> isRanger)
         {
@@ -60,6 +76,14 @@ namespace RangerPrototype
         public int NormalFrameCount => normal.Count;
         public int AlternateFrameCount => alternate.Count;
         public event Action<int, uint, bool, int, int, int> VisualFrameObserved;
+
+        /// <summary>
+        /// EDITOR-01. Set by the HUD adapter: true only while the mod's own Ranger placement is
+        /// armed on the editor Units tab. While it is true, the map editor's placement ghost is
+        /// repainted from the Ranger atlas; while it is false, nothing about the cursor changes.
+        /// Left null, the ghost behaves exactly as it always has.
+        /// </summary>
+        public Func<bool> EditorGhostArmed { get; set; }
         public bool HasSmoothMelee => smoothMelee;
         public bool HasSmoothWalk => smoothWalk;
         public int AlternateMeleeHitSample => alternateMeleeHitSample;
@@ -248,8 +272,13 @@ namespace RangerPrototype
         private void SetBodySprite(SpriteRenderer renderer, int file, int image, int colour, bool alt, int chopFeet, int transparency)
         {
             original(renderer, file, image, colour, alt, chopFeet, transparency);
-            if (renderer == null || file != (int)SHCDESE.Interop.GM.GM_BODY_ARCHER ||
-                !bindings.TryGetValue(renderer, out Binding binding)) return;
+            if (renderer == null || file != (int)SHCDESE.Interop.GM.GM_BODY_ARCHER) return;
+            if (!bindings.TryGetValue(renderer, out Binding binding))
+            {
+                // Not a spawned unit. It may still be the editor's placement ghost (EDITOR-01).
+                PaintEditorGhost(renderer, image, chopFeet);
+                return;
+            }
             binding.Frame = new FrameRequest(file, image, colour, alt, chopFeet, transparency);
             binding.HasFrame = true;
             binding.Replaced = false;
@@ -337,6 +366,89 @@ namespace RangerPrototype
                 }
             }
             catch (Exception ex) { LogFailure(ex); }
+        }
+
+        /// <summary>
+        /// EDITOR-01. Repaint the editor placement ghost from the Ranger atlas while Ranger
+        /// placement is armed, and hand it back untouched the moment it is not.
+        ///
+        /// The native cursor record supplies its own image index each frame with no direction or
+        /// AI-state input - which is why every unit's ghost shows the same walking pose - so this
+        /// deliberately does NOT run the per-unit animation selector. It translates the index the
+        /// game asked for into the Ranger's own frame at that index, leaving the ghost's pose
+        /// choice to the game exactly as it is for every other unit.
+        /// </summary>
+        private void PaintEditorGhost(SpriteRenderer renderer, int image, int chopFeet)
+        {
+            Func<bool> armed = EditorGhostArmed;
+            if (armed == null) return;
+            try
+            {
+                if (!armed())
+                {
+                    // Ownership has ended. `original` has already repainted this renderer with the
+                    // game's own art, so releasing here is just bookkeeping - but do it, so a
+                    // pooled cursor is never left recorded as ours.
+                    if (ghostOwned && ReferenceEquals(ghostRenderer, renderer)) ReleaseEditorGhost();
+                    return;
+                }
+                if (!IsEditorCursorRenderer(renderer)) return;
+                int index = image - 1;
+                if (!normal.TryGetValue(index, out Sprite replacement) &&
+                    !normal.TryGetValue(0, out replacement)) return;
+                if (!ghostOwned || !ReferenceEquals(ghostRenderer, renderer))
+                {
+                    // Captured after `original`, so these are the game's own values for this frame.
+                    ghostRenderer = renderer;
+                    ghostNativeSprite = renderer.sprite;
+                    ghostNativeMaterial = renderer.sharedMaterial;
+                    ghostOwned = true;
+                }
+                renderer.sprite = replacement;
+                renderer.sharedMaterial = materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
+                if (!loggedGhost)
+                {
+                    loggedGhost = true;
+                    log.LogInfo($"Ranger editor placement ghost repainted from frame {index}.");
+                }
+            }
+            catch (Exception ex) { LogFailure(ex); }
+        }
+
+        private bool IsEditorCursorRenderer(SpriteRenderer renderer)
+        {
+            GameMap map = GameMap.instance;
+            if (map == null || CursorGameObjectField == null) return false;
+            if (CursorGameObjectField.GetValue(map) is GameObject first && first != null &&
+                ReferenceEquals(first.GetComponent<SpriteRenderer>(), renderer)) return true;
+            return SecondCursorGameObjectField != null &&
+                SecondCursorGameObjectField.GetValue(map) is GameObject second && second != null &&
+                ReferenceEquals(second.GetComponent<SpriteRenderer>(), renderer);
+        }
+
+        /// <summary>
+        /// EDITOR-01. Restore the cursor renderer exactly as the game last painted it. The HUD
+        /// adapter calls this when it disarms, because native draw data may stop arriving before
+        /// the next <see cref="SetBodySprite"/> would notice - and the cursor object is pooled, so
+        /// a stale Ranger sprite left on it could surface somewhere else entirely.
+        /// </summary>
+        public void ReleaseEditorGhost()
+        {
+            if (!ghostOwned) return;
+            ghostOwned = false;
+            SpriteRenderer renderer = ghostRenderer;
+            ghostRenderer = null;
+            try
+            {
+                if (!ReferenceEquals(renderer, null) && renderer != null)
+                {
+                    renderer.sprite = ghostNativeSprite;
+                    if (ghostNativeMaterial != null) renderer.sharedMaterial = ghostNativeMaterial;
+                }
+            }
+            catch (Exception ex) { LogFailure(ex); }
+            ghostNativeSprite = null;
+            ghostNativeMaterial = null;
         }
 
         private unsafe bool TryReadContext(int unitId, out uint globalId, out int direction, out int state)

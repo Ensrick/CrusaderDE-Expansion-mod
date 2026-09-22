@@ -114,7 +114,7 @@ namespace RangerPrototype
         {
             // Every ordinary build selection (including an ordinary stone barracks) cancels
             // the custom placement session. MainControls.StopAllPlacement calls this with 0.
-            _armedMapper = 0;
+            Disarm();
             int result = _startOriginal(item);
             if (_armingMapper == item && result >= 0) _armedMapper = item;
             return result;
@@ -145,6 +145,28 @@ namespace RangerPrototype
                 original();
         }
 
+        /// <summary>
+        /// EDITOR-01. True only while THIS mod's Ranger placement is armed on the editor Units
+        /// tab. The Ranger rides the Archer's mapper, so the sprite runtime must key the ghost
+        /// repaint on this rather than on mapper 270, or it would also repaint an ordinary
+        /// Archer's placement ghost.
+        /// </summary>
+        public bool RangerGhostArmed => !_disposed && _armedMapper == RangerMapper && EditorUnitsTabActive;
+
+        /// <summary>
+        /// EDITOR-01. Invoked the moment Ranger placement stops being armed, so the pooled cursor
+        /// renderer is handed back before native draw data stops arriving. Set by the plugin to
+        /// <c>PrivateSpriteRuntime.ReleaseEditorGhost</c>.
+        /// </summary>
+        public Action ReleaseEditorGhost { get; set; }
+
+        private void Disarm()
+        {
+            _armedMapper = 0;
+            try { ReleaseEditorGhost?.Invoke(); }
+            catch (Exception ex) { _log.LogWarning("Ranger editor ghost release failed: " + ex.Message); }
+        }
+
         public void Update()
         {
             if (_disposed) return;
@@ -160,11 +182,11 @@ namespace RangerPrototype
                 {
                     // Preserve the accepted editor QA behavior: cancel this exact custom session,
                     // not an ordinary Archer tool, before another tab can commit its native mapper.
-                    _armedMapper = 0;
+                    Disarm();
                     MainControls.instance.StopAllPlacement();
                 }
                 else if (MainControls.instance == null || MainControls.instance.CurrentAction != action ||
-                    MainControls.instance.CurrentSubAction != _armedMapper || !allowed) _armedMapper = 0;
+                    MainControls.instance.CurrentSubAction != _armedMapper || !allowed) Disarm();
             }
 
             if (vm.HUDmain != null && !ReferenceEquals(vm.HUDmain, _main)) AttachMain(vm.HUDmain);
@@ -910,7 +932,7 @@ namespace RangerPrototype
             return GameData.Instance?.lastGameState?.in_structure ?? 0;
         }
 
-        public void ResetPlacement() { _armingMapper = 0; _armedMapper = 0; }
+        public void ResetPlacement() { _armingMapper = 0; Disarm(); }
 
         private void RemoveCustomPanel()
         {

@@ -174,6 +174,17 @@ namespace RangerPrototype
                 RunUnitPlacement, () => CanEdit() && RangerModdedUnitSettings.Enabled,
                 canRecruitRanger: id => recruitment != null && RangerModdedUnitSettings.Enabled && recruitment.CanRecruit(id),
                 rangerRecruitmentIconPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"));
+            // EDITOR-01. The map editor's placement ghost is a pooled cursor sprite, not a unit,
+            // so the sprite runtime cannot recognise it by unit identity the way it does every
+            // spawned Ranger. These two lines are the whole contract: the runtime asks the HUD
+            // whether OUR Ranger placement is armed before it repaints anything, and the HUD tells
+            // the runtime to hand the cursor back the instant it disarms. Both are null-safe, so a
+            // failure on either side leaves the stock ghost exactly as it is.
+            if (sprites != null)
+            {
+                sprites.EditorGhostArmed = () => hud != null && hud.RangerGhostArmed;
+                hud.ReleaseEditorGhost = sprites.ReleaseEditorGhost;
+            }
             hud.PlacementRequested += (mapper, x, y, player) =>
             {
                 Logger.LogInfo($"Ranger placement request mapper={mapper} player={player} tile={x},{y}");
