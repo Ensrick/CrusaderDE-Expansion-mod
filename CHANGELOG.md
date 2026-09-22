@@ -7,9 +7,63 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
 
 ## Unreleased
 
-- Next planned: GUI-03b (no card text, hover popup with name + cost for the Ranger and the six
-  planned units, including Templar = 4 Heavy Armour + Mace and Champion = 4 Heavy Armour + Sword)
-  and GUI-07 (per-unit rally control, centred above each card icon). Then EDITOR-01, ASSET-01.
+- Next: ART-03 (arrow-death animation) is blocked on one frame trace of a native Archer dying to an
+  arrow - the donor clip is ready, but the arrow-death native index block is unknown and guessing
+  indices is banned. ART-04 (ground blood) turned out to be a drawing job, not code. Then the
+  remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
+  (AUDIO-02), and AI integration (AI-02/03/04).
+
+## 0.6.0 - 2026-09-22 - Braced bow, readable arrow, sheathed sword, motion-paced idle
+
+The author's report after 0.5.0 was "almost no progress on the Ranger". Three of the fixes in that
+build were aimed at the wrong thing; each is replaced here by a measurement rather than a guess, and
+two defects found along the way are fixed with them.
+
+- **ART-06, the idle twitch.** 0.5.0 evened the 15 displayed slots at 0.4s and the twitch stayed.
+  The clip is not evenly paced: the arms cross in ~0.6s, **hold for ~4.7s**, then uncross, and the
+  clip closes exactly on its own start (loop-closure arc 0.000001 of 19.6, so it is a true loop and
+  needs no ping-pong). Even time spent eleven of fifteen slots inside the frozen hold - motion per
+  displayed frame ranged **0.059 to 5.58, a 95x spread**. Slots are now spaced by arc length in
+  pose space with 15% time blended back: **6 frames crossing, 3 holding, 6 uncrossing**, spread
+  **2.4x**. The return leg runs back through the motion, which is what "they don't play in reverse
+  when he crosses his arms" described.
+- **ART-01a, the weak bow bend.** Not tuning. `MAX_BEND_DEGREES` was **40**, and a pose the solver
+  cannot reach within the cap is *rejected and rendered dead flat* - so the hardest-drawn frames
+  were the flat ones. Cap raised to 95, and the bow is now **braced** (string cut to 93% of the
+  unstrung tip span), so every frame of every clip carries **18.1 degrees** and full draw reaches
+  **69.8**. Draw poses bending: **7/8**, was 5/8. String error 0.0000.
+- **ART-01b/c/d, bow and arrow readability.** Lengthening alone *flattens* the draw, because a
+  longer bow takes a longer string that reaches the nock with less travel (limb 1.30 unbraced peaks
+  at 51.6 against 1.12's 70.6); the brace pays it back. Limbs x1.30 length, x1.22 cross, strung span
+  **212.5** against 200.2. Wood lifted to 1.92/2.05/1.74. The **arrow** gets the sword's remedy:
+  its shaft is a 3-sided prism of circumradius 2.17 on a 132-unit arrow, about one pixel at render
+  density, so the cross section is x2.00 (fletching x1.55) about the centreline the nock sits on,
+  length untouched, same wood lift.
+- **ART-07, the empty scabbard.** Reported during this build and fixed before the render, because
+  baking a known defect costs an hour twice. The sword was hidden outside melee, so every walk,
+  idle, run, draw and death frame showed an **empty scabbard**. There is one sword mesh, so it is
+  now placed *in* the scabbard for those poses and still rides the hand in melee - which leaves the
+  scabbard correctly empty during an attack. Measuring for it exposed a second defect: the blade is
+  **117.5** and the donor scabbard only **107.5**. The sheath goes from x1.06/x1.12 to
+  **x1.20/x1.22** (121.7), and the solver refuses to bake a blade that would not fit. Verified:
+  point 115.5 deep, guard proud by 2.0, blade parallel to the scabbard axis to 1.0000, radial 4.0
+  inside a 7.3 bore.
+- **EDITOR-01, the Archer placement ghost.** Previously deferred as Fable-tier native RE; the RE is
+  done and the fix is small. The ghost is a pooled cursor sprite painted by `GameMap` draw-record
+  case 5 through the same `SetBodySprite` this plugin hooks, but with no unit id, so it never
+  reached the per-unit bindings. It is matched by renderer identity now, gated on the mod's own
+  Ranger placement being armed - the Ranger shares the Archer's mapper, so a mapper-only gate would
+  have repainted ordinary Archers too - and handed back on every disarm path, since the cursor is
+  pooled. "Walking up and to the right" is native behaviour for every unit and is left alone.
+- **AUDIO-01, the stab death sound.** The victim's death sound is not chosen from the damage: the
+  native switches on the **attacker's carrier type**. Archer lands in the spear case
+  (`FX_DEATH_SPEAR` 118 / 153, `fx\speardth_*`), Swordsman in the sword case (119 / 154,
+  `fx\swdth_*`). The carrier is swapped for exactly the span of the one native melee call and
+  restored in a `finally`, re-resolving the unit and checking its global id so a recycled slot can
+  never be written. Melee hit sounds become the sword's too.
+- **REL-01.** `dev` is now the working branch on both remotes; `main` is the public branch and moves
+  only by a release merge the author has confirmed in game. Policy in `CLAUDE.md`.
+
 
 ## 0.5.0 - 2026-09-22 - New world atlas: bending bow, longer and lighter, bigger sheath, fixed idle
 
