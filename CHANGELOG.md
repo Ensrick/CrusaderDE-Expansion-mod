@@ -11,6 +11,29 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   planned units, including Templar = 4 Heavy Armour + Mace and Champion = 4 Heavy Armour + Sword)
   and GUI-07 (per-unit rally control, centred above each card icon). Then EDITOR-01, ASSET-01.
 
+## 0.3.1 - 2026-09-21 - Self-diagnosing rally routing; play-session logs preserved
+
+- Every launch now logs `RANGER_RALLY_ROUTING active` **or** `RANGER_RALLY_ROUTING degraded`, so a
+  single windowed session settles whether GUI-05's hook failure is environmental or a regression.
+- **Process fix: `scripts/test-headless.ps1` no longer destroys play-session evidence.** The game
+  truncates `BepInEx/LogOutput.log` on every start, so a test run wiped the user's last real
+  session - the live log was found byte-identical to the runner's own copy, i.e. the "user log" was
+  the test's. The runner now copies both the pre-existing BepInEx log and Unity's `Player.log` into
+  `output/play-sessions/` (dated) before launching. Unity's log survived only because the runner
+  redirects it with `-logFile`.
+- **The page-protection theory behind 0.3.0's mitigation is refuted by that evidence.** Scoring all
+  497 logged hook addresses from the failing session: nothing lands on the target page
+  `0x183AEFBF000` and nothing straddles into it. The only straddling hook is the known
+  `c_game_building_set_repair_costs_wood_hook` at rva `0xB6FFD`, which spills into the *gatehouse*
+  page - a different page. The re-protect is harmless and stays, but it is not the cause.
+- **What the evidence does say:** two preserved windowed sessions, identical plugin sets and
+  versions (UU-ImGUI 1.6.7, SHCDE-SE 1.44.0.0, Tweaker 2.6.5, Handicap 1.2.1, Lorrdy Subject 1.0.2)
+  and the same map - Ranger **0.2.5 installed both detours fine**, Ranger **0.2.9 failed**. Batch
+  mode has never reproduced it in any run. Leading hypothesis is now trampoline-allocation
+  pressure near the module in a windowed process (the game embeds Chromium via Vuplex plus D3D and
+  the ImGui overlay), not page protection; 0.2.6-0.2.9 touched no recruitment code, so a
+  non-deterministic allocation is at least as likely as a regression. Unresolved, tracked as GUI-05a.
+
 ## 0.3.0 - 2026-09-21 - Rangers are buyable again (GUI-05); card icon lifted (GUI-06)
 
 - **Fixes "I can't buy Rangers, they stay greyed out even with the required resources" (GUI-05).**

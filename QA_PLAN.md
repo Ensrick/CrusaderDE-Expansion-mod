@@ -1,21 +1,27 @@
 # Ranger GUI QA plan
 
-Updated 2026-09-21. Installed **0.2.9 GuiOnly**, carrying **three** separately-labelled fixes:
-GUI-01 + GUI-03 (troop-selection shield, 0.2.8) and GUI-02 (Barracks card size, 0.2.9). Read
-`CLAUDE.md` for the loop and `ISSUES.md` for the tracker.
+Updated 2026-09-21. Installed **0.3.1 GuiOnly**, carrying five separately-labelled fixes:
+GUI-01 + GUI-03 (troop-selection shield, 0.2.8), GUI-02 (Barracks card size, 0.2.9), GUI-05
+(Rangers buyable again) and GUI-06 (card icon lifted). Read `CLAUDE.md` for the loop and
+`ISSUES.md` for the tracker.
 
-## 0.3.0 - check this first
+## 0.3.1 - check this first
 
-**Buy a Ranger.** The card should no longer be greyed out. If it still is, the log line to send me is
-whatever follows `Ranger rally destination hook failed at 0x...` or `Ranger Archer state hook failed`,
-plus the `Page:` dump on the same line - that names the root cause, which four clean headless runs
-never reproduced.
+**Buy a Ranger.** The card should no longer be greyed out. Recruiting now works whether or not the
+detour that caused GUI-05 installs, so this should pass either way.
 
-Two possible outcomes, both fine:
-- No rally warning at all: the page re-protect worked and custom rally routing is live.
-- `Ranger custom rally routing is unavailable; recruitment and every other Ranger feature stay
-  enabled...`: recruiting works, and a recruited Ranger walks to the native Archer rally point
-  instead of its own Barracks' training grounds. Tell me and I will chase the hook itself.
+**No need to send me anything** - one windowed launch is enough and I will read the logs myself.
+`scripts/test-headless.ps1` now copies the live BepInEx log and Unity's `Player.log` into
+`output/play-sessions/` *before* launching, so a test run can no longer wipe your session evidence.
+That is exactly what happened to the 0.2.9 log: the live log turned out byte-identical to my own
+test run's copy, so what looked like your session was mine.
+
+That one launch also decides GUI-05a. The log will carry exactly one of:
+- `RANGER_RALLY_ROUTING active: custom rally routing installed` - the detour installed, and a
+  recruited Ranger walks to its own Barracks' training grounds.
+- `RANGER_RALLY_ROUTING degraded: ... recruitment and every other Ranger feature stay ENABLED` -
+  recruiting works and rally falls back to native Archer behaviour, plus a `Page:` dump naming the
+  target VA, RVA and page state. That is the root-cause evidence I still lack.
 
 **The Barracks card icon** should sit 3.6 logical px higher than the natives' foot line, centred in
 its arch rather than hugging the bottom. Say if it is now too high.

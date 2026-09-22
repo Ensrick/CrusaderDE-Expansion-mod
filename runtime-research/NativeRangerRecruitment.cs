@@ -165,6 +165,12 @@ namespace RangerPrototype
                     archerStateCallback = UpdateArcherState;
                     archerStateHook = InstallDetour<ArcherStateDelegate>(libraryHandle, archerRva, archerStateCallback, "Archer state");
                     RallyRoutingActive = true;
+                    // State one way or the other on every launch, so a single windowed session
+                    // settles whether the failure is environmental or a regression. A windowed
+                    // 0.2.5 session installed these fine and 0.2.9 did not, with an identical
+                    // plugin set, and batch mode has never reproduced it.
+                    log.LogInfo($"RANGER_RALLY_ROUTING active: custom rally routing installed " +
+                        $"(rally rva 0x{rallyRva:X}, Archer state rva 0x{archerRva:X}).");
                 }
                 catch (Exception error)
                 {
@@ -175,8 +181,9 @@ namespace RangerPrototype
                     try { rallyHook?.Dispose(); } catch { }
                     archerStateHook = null; rallyHook = null;
                     archerStateCallback = null; rallyCallback = null;
-                    log.LogWarning("Ranger custom rally routing is unavailable; recruitment and every other " +
-                        "Ranger feature stay enabled and rally falls back to the native Archer behaviour. Cause: " + error.Message);
+                    log.LogWarning("RANGER_RALLY_ROUTING degraded: custom rally routing is unavailable; recruitment " +
+                        "and every other Ranger feature stay ENABLED and rally falls back to native Archer " +
+                        "behaviour. Cause: " + error.Message);
                 }
             }
             transitionSubscription = UnitR3EventHooks.OnUnitTransition.Observable.Subscribe(OnTransition);

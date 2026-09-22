@@ -31,6 +31,22 @@ if ($consoleSection -notmatch '(?m)^Enabled\s*=\s*false\s*$') {
 $logs = Join-Path (Split-Path $PSScriptRoot -Parent) 'output\headless-tests'
 New-Item -ItemType Directory -Path $logs -Force | Out-Null
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+# Preserve whatever is already in the live BepInEx log BEFORE launching. The game truncates it
+# on every start, so a test run destroys the user's last play-session evidence - which is how a
+# real windowed hook failure nearly got lost. Unity's own Player.log survives because this
+# runner redirects it with -logFile, so keep a dated copy of that too.
+$sessions = Join-Path (Split-Path $PSScriptRoot -Parent) 'output\play-sessions'
+New-Item -ItemType Directory -Path $sessions -Force | Out-Null
+$liveBepLog = Join-Path $GamePath 'BepInEx\LogOutput.log'
+if (Test-Path -LiteralPath $liveBepLog) {
+    $kept = Join-Path $sessions ((Get-Item $liveBepLog).LastWriteTime.ToString('yyyyMMdd-HHmmss') + '-bepinex.log')
+    if (-not (Test-Path -LiteralPath $kept)) { Copy-Item -LiteralPath $liveBepLog -Destination $kept }
+}
+$playerLog = Join-Path $env:USERPROFILE 'AppData\LocalLow\Firefly Studios\Stronghold Crusader Definitive Edition\Player.log'
+if (Test-Path -LiteralPath $playerLog) {
+    $kept = Join-Path $sessions ((Get-Item $playerLog).LastWriteTime.ToString('yyyyMMdd-HHmmss') + '-player.log')
+    if (-not (Test-Path -LiteralPath $kept)) { Copy-Item -LiteralPath $playerLog -Destination $kept }
+}
 $unityLog = Join-Path $logs ($stamp + '-unity.log')
 $resultPath = Join-Path $logs ($stamp + '-result.json')
 # Steam receives Unity's headless options directly. There is no normal-window fallback,
