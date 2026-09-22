@@ -32,9 +32,13 @@ param(
     [ValidateRange(1, 4)]
     [int]$Threads = 2,
     # ART-02: enlarge the hip scabbard. Off by default.
+    # ART-07 raises the defaults, because a scabbard has to be longer than the blade it holds:
+    # the donor scabbard measures 107.5 against a 117.5 blade.
     [switch]$Sheath,
-    [double]$SheathLength = 1.06,
-    [double]$SheathCross = 1.12,
+    [double]$SheathLength = 1.20,
+    [double]$SheathCross = 1.22,
+    # ART-07: outside melee, put the sword IN the scabbard instead of hiding it.
+    [switch]$SwordSheathed,
     # ART-06: override the render plan, e.g. output/idle-loop-plan.json for the idle loop fix.
     [string]$ExtraPlan
 )
@@ -87,6 +91,10 @@ if ($Sheath) {
     $renderArgs += @('--sheath',
         '--sheath-length', $SheathLength.ToString([System.Globalization.CultureInfo]::InvariantCulture),
         '--sheath-cross', $SheathCross.ToString([System.Globalization.CultureInfo]::InvariantCulture))
+}
+if ($SwordSheathed) {
+    if (!$Sheath) { throw 'ART-07: -SwordSheathed needs -Sheath; the donor scabbard is shorter than the blade.' }
+    $renderArgs += '--sword-sheathed'
 }
 if ($Resume) { $renderArgs += '--resume' }
 if ($DryRun) {

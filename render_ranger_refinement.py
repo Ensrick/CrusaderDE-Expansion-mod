@@ -51,6 +51,9 @@ p.add_argument('--sheath', action='store_true',
                     'default so the approved look stays reproducible.')
 p.add_argument('--sheath-length', type=float, default=1.06)
 p.add_argument('--sheath-cross', type=float, default=1.12)
+p.add_argument('--sword-sheathed', action='store_true',
+               help='ART-07: outside melee, place the sword IN the scabbard instead of hiding it. '
+                    'Requires --sheath, because the donor scabbard is shorter than the blade.')
 p.add_argument('--donor-inspection', type=Path,
                default=ROOT/'output/ranger-bow-preview/donor-inspection.json')
 p.add_argument('--sword-profile', choices=('original','readable-v1','readable-v2','readable-v3','readable-v4'), default='original',
@@ -145,6 +148,23 @@ if args.sheath:
     import ranger_sheath
     sheath_report = ranger_sheath.install(
         str(args.donor_inspection), length_factor=args.sheath_length, cross_factor=args.sheath_cross)
+# ART-07. Solved once, after the sheath enlargement and before any frame is set, then re-applied
+# per non-melee frame in pelvis-local space so it rides the hip through every clip.
+sword_sheath = None
+if args.sword_sheathed:
+    assert args.sheath, '--sword-sheathed needs --sheath: the donor scabbard is shorter than the blade'
+    assert sword is not None, 'Sheathing requires the donor sword prop in the scene'
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    import ranger_sword_sheath
+    # One source of truth for how big the scabbard has to be to take the blade.
+    assert args.sheath_length >= ranger_sword_sheath.SCABBARD_LENGTH_FACTOR - 1e-9, (
+        f'--sheath-length {args.sheath_length} is below the '
+        f'{ranger_sword_sheath.SCABBARD_LENGTH_FACTOR} the blade needs')
+    assert args.sheath_cross >= ranger_sword_sheath.SCABBARD_CROSS_FACTOR - 1e-9, (
+        f'--sheath-cross {args.sheath_cross} is below the '
+        f'{ranger_sword_sheath.SCABBARD_CROSS_FACTOR} the blade needs')
+    sword_sheath_matrix, sword_sheath = ranger_sword_sheath.measure(rig, body, sword)
 sword_settings = dict(profile=args.sword_profile)
 if args.sword_profile != 'original':
     assert sword is not None, 'Readable sword requires the donor sword scene'
@@ -339,6 +359,8 @@ settings = dict(version=6,materialBinding='preserved-per-polygon',samples=args.s
     sheath=sheath_report,
     # None means the thin, dark donor arrow (ART-01d).
     arrow=arrow_report,
+    # None means the sword vanishes outside melee, leaving an empty scabbard (ART-07).
+    swordSheath=sword_sheath,
     colourTexture=str(args.colour_texture.resolve()) if args.colour_texture else 'original DDS',
     colourTextureHash=hashlib.sha256(args.colour_texture.read_bytes()).hexdigest() if args.colour_texture else None,
     normalTexture=str(args.normal_texture.resolve()) if args.normal_texture else None,
@@ -400,9 +422,17 @@ for ordinal,record in enumerate(frames):
     # Bow is retained in the off hand; sword occupies the arrow/right-hand prop.
     bow.hide_render = False
     if arrow:arrow.hide_render=not record.get('arrowVisible',False) or melee
-    if sword:sword.hide_render=not melee
+    # ART-07: the sword is always present when sheathing is on - in the hand for melee, in the
+    # scabbard otherwise. There is one sword mesh, so a melee frame's scabbard is empty by
+    # construction, which is the other half of what the author asked for.
+    if sword:sword.hide_render = not melee and not args.sword_sheathed
     frame = 1+30*record['seconds']
     scene.frame_set(int(frame),subframe=frame-int(frame))
+    if sword and args.sword_sheathed:
+        # After frame_set, so the hip is where this pose puts it.
+        if melee: ranger_sword_sheath.draw(sword)
+        else: ranger_sword_sheath.sheathe(rig, sword, sword_sheath_matrix, sword_sheath['bone'])
+        bpy.context.view_layer.update()
     size = expected_canvas
     scene.render.resolution_x=scene.render.resolution_y=size
     scene.camera.data.ortho_scale=size*366/192
@@ -424,7 +454,7 @@ for ordinal,record in enumerate(frames):
         saved=reuse[stem]
         assert all(abs(a-b)<1e-7 for a,b in zip(pivot,saved['ground_pivot'])),stem
         item=dict(record,image=stem+'.png',renderSize=size,orthographicScale=scene.camera.data.ortho_scale,
-                  ground_pivot=pivot,pixels_per_unit=82,swordVisible=melee)
+                  ground_pivot=pivot,pixels_per_unit=82,swordVisible=melee or bool(args.sword_sheathed))
         for field in ('mask','shadowGeometry'):
             item[field]=Path(os.path.relpath((args.reuse_geometry.parent/saved[field]).resolve(),args.output.resolve())).as_posix()
         item['geometryReference']=str(args.reuse_geometry.resolve())
@@ -465,7 +495,7 @@ for ordinal,record in enumerate(frames):
     bpy.ops.render.render(write_still=True)
     item=dict(record,image=stem+'.png',mask=stem+'_m.png',shadowGeometry=shadow_name,
         renderSize=size,orthographicScale=scene.camera.data.ortho_scale,
-        ground_pivot=pivot,pixels_per_unit=82,swordVisible=melee)
+        ground_pivot=pivot,pixels_per_unit=82,swordVisible=melee or bool(args.sword_sheathed))
     result['frames'].append(item)
     pose_cache[pose_key] = item
     if ordinal%8==0:

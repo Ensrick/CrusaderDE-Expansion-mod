@@ -25,7 +25,16 @@ limb travel was capped at 40 degrees and any pose needing more was *rejected and
 straight* - so the hardest-drawn frames were the flat ones. Seven of the eight draw poses now bend,
 where five did.
 
-**4. The bow and the arrow should read lighter, and the arrow thicker.** The arrow shaft was about
+**4. Look at his hip whenever he is not fighting.** The sword should now be **in** the scabbard,
+hilt standing proud of the mouth and lined up with it. Before this build the scabbard was always
+empty - the sword only existed in his hand during melee. During a melee attack the scabbard is
+empty again, which is correct: there is one sword, and it is in his hand.
+
+Worth knowing: the scabbard had to grow to make this honest. The blade measures 117.5 and the
+donor scabbard was 107.5, so it could never have held it. It is now 121.7. If the scabbard now
+reads as too big, that is the trade and I can rebalance it against the blade.
+
+**5. The bow and the arrow should read lighter, and the arrow thicker.** The arrow shaft was about
 one pixel wide at render density; it is now twice as thick, with the fletching up by half, and both
 bow and arrow carry the same wood lift. **If they are still too dark, say so and stop there** -
 past this point it is a texture job, which is yours and ChatGPT's, not mine.
