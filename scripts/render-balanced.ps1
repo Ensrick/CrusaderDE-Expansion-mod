@@ -17,7 +17,12 @@ param(
     [ValidatePattern('^[a-z0-9][a-z0-9-]{1,40}$')]
     [string]$CandidateName,
     [switch]$Resume,
-    [switch]$DryRun
+    [switch]$DryRun,
+    # ART-01: longer limbs, lighter wood, a real string and limb bend solved per frame while
+    # drawing. Off by default so this wrapper still reproduces the approved look exactly.
+    [switch]$BowFlex,
+    [double]$BowLimbLength = 1.12,
+    [double]$BowLimbCross = 1.08
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -54,6 +59,11 @@ $renderArgs = @('--background','--threads','2','--python','render_ranger_refinem
     '--reuse-geometry',$geometry,'--render-threads','2',
     '--samples','64','--no-denoise','--pixel-filter','.75','--lighting','balanced-v6',
     '--colour-texture',$cloth,'--sword-profile','readable-v3')
+if ($BowFlex) {
+    $renderArgs += @('--bow-flex',
+        '--bow-limb-length', $BowLimbLength.ToString([System.Globalization.CultureInfo]::InvariantCulture),
+        '--bow-limb-cross', $BowLimbCross.ToString([System.Globalization.CultureInfo]::InvariantCulture))
+}
 if ($Resume) { $renderArgs += '--resume' }
 if ($DryRun) {
     Write-Output ("Blender: $blenderPath " + ($renderArgs -join ' '))

@@ -35,6 +35,12 @@ p.add_argument('--pixel-filter',type=float,default=1.5)
 p.add_argument('--colour-texture',type=Path,help='Optional local material-source variant with identical UV layout and packed team alpha')
 p.add_argument('--normal-texture',type=Path,help='Decoded donor tangent normal map (independent RGB data)')
 p.add_argument('--normal-strength',type=float,default=.5)
+p.add_argument('--bow-flex', action='store_true',
+               help='ART-01: longer limbs, lighter wood, a real string, and limb bend solved per '
+                    'frame while the shot is drawn. Off by default so the approved look is '
+                    'reproducible; ranger_bow_flex.py holds the construction.')
+p.add_argument('--bow-limb-length', type=float, default=1.12, help='limb length multiplier with --bow-flex')
+p.add_argument('--bow-limb-cross', type=float, default=1.08, help='limb cross-section multiplier with --bow-flex')
 p.add_argument('--sword-profile', choices=('original','readable-v1','readable-v2','readable-v3','readable-v4'), default='original',
                help='Review-only blade cross-section and metal treatment; grip, length and body scale stay fixed')
 args = p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
@@ -97,6 +103,18 @@ body = bpy.data.objects['Ranger']
 bow = bpy.data.objects['RangerBow']
 arrow = bpy.data.objects.get('RangerArrow')
 sword = bpy.data.objects.get('RangerSword')
+# ART-01. Installed before any frame is set, so the handler shapes the bow on every
+# frame_set this renderer performs. Without it the baked bow is the rigid, string-less
+# donor mesh, which is what every atlas so far has carried.
+bow_flex_report = None
+if args.bow_flex:
+    # Blender runs this file by path, so the repo root is not on sys.path by default.
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    import ranger_bow_flex
+    bow_flex_report = ranger_bow_flex.install(
+        scene, ROOT/'output/ranger-bow.json',
+        limb_length=args.bow_limb_length, limb_cross=args.bow_limb_cross)
 sword_settings = dict(profile=args.sword_profile)
 if args.sword_profile != 'original':
     assert sword is not None, 'Readable sword requires the donor sword scene'
@@ -285,6 +303,8 @@ def mask_material(source, tinted):
 masks = {o.name:[mask_material(m,o in (body,bow)) for m in materials[o.name]] for o in objects}
 settings = dict(version=6,materialBinding='preserved-per-polygon',samples=args.samples,denoise=not args.no_denoise,pixelFilter=args.pixel_filter,
     sword=sword_settings,
+    # None means the rigid donor bow, which is what every atlas before ART-01 carries.
+    bowFlex=bow_flex_report,
     colourTexture=str(args.colour_texture.resolve()) if args.colour_texture else 'original DDS',
     colourTextureHash=hashlib.sha256(args.colour_texture.read_bytes()).hexdigest() if args.colour_texture else None,
     normalTexture=str(args.normal_texture.resolve()) if args.normal_texture else None,
@@ -359,7 +379,13 @@ for ordinal,record in enumerate(frames):
     scene.view_settings.view_transform='Standard'
     scene.render.filepath=str(args.output/(stem+'.png'))
     bpy.ops.render.render(write_still=True)
-    if args.reuse_geometry and stem in reusable_pose_keys and not (melee and args.sword_profile != 'original'):
+    # --bow-flex changes the bow's silhouette in every pose that carries it, and the reused
+    # fields are exactly the two that depend on silhouette: the team mask (the bow is a
+    # team-coloured object) and the projected ground shadow (built from its triangles). Reusing
+    # them would pair fresh colour with the old rigid bow's mask and shadow - a silent mismatch,
+    # the same hazard the sword profile is already excluded for. So bow-flex bakes render both.
+    if args.reuse_geometry and stem in reusable_pose_keys and not args.bow_flex \
+            and not (melee and args.sword_profile != 'original'):
         saved=reuse[stem]
         assert all(abs(a-b)<1e-7 for a,b in zip(pivot,saved['ground_pivot'])),stem
         item=dict(record,image=stem+'.png',renderSize=size,orthographicScale=scene.camera.data.ortho_scale,
