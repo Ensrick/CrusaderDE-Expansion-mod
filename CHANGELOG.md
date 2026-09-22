@@ -11,6 +11,22 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   planned units, including Templar = 4 Heavy Armour + Mace and Champion = 4 Heavy Armour + Sword)
   and GUI-07 (per-unit rally control, centred above each card icon). Then EDITOR-01, ASSET-01.
 
+## 0.4.0 - 2026-09-21 - Barracks cards carry no text; every unit reports on hover (GUI-03b)
+
+- **Every card caption is gone.** The stock Barracks cards are artwork only and put a unit's name
+  and requirements in the detail area on hover; the per-card captions (`Arch`, `Spear`, `Later`,
+  `Spare`, ...) were a mod-ism. `CompactCaption` is deleted with them.
+- **All fourteen entries now report through that hover detail**, the Ranger and the six planned
+  units included - previously only implemented units showed a cost, so a planned entry hovered to
+  nothing. A planned unit is now a bare arch that names itself on hover.
+- **Templar and Champion carry their costs** (the user's decision): `4 Heavy Armour + 1 Mace` and
+  `4 Heavy Armour + 1 Sword`. Shown under a **"Planned:"** heading, never "Per unit:", so an
+  intended requirement can never be misread as a live price. The other four planned units still
+  have no cost decided and deliberately show nothing rather than a guess.
+- Planned costs are a design statement only: `BarracksRosterEntry.PlannedCost` is not read from the
+  game and takes no part in cost sorting, which stays on real configured gold for implemented
+  units. Their roster position remains anchor-based and provisional.
+
 ## 0.3.3 - 2026-09-21 - Make the hire-voice wiring observable in batch mode
 
 - 0.3.2's headless run could not show the hire line at all: the voice pack is deliberately silent

@@ -21,17 +21,25 @@ namespace RangerPrototype
         public string Note { get; }
         public string ValueAnchorKey { get; }
         public bool BeforeValueAnchor { get; }
+        /// <summary>
+        /// Intended requirement for a unit that is not implemented yet, shown on hover so the
+        /// roster reads as a plan rather than blank arches. This is a DESIGN statement, never a
+        /// live price: it is not read from the game and never takes part in cost sorting, which
+        /// stays on real configured gold for implemented units only.
+        /// </summary>
+        public string PlannedCost { get; }
         public bool Implemented => Kind == BarracksEntryKind.Native || Kind == BarracksEntryKind.Ranger;
 
         internal BarracksRosterEntry(string key, string name, string cardLabel, BarracksEntryKind kind,
             string nativeCommand = null, string hoverName = null, string rallyCommand = null,
             int nativeIndex = -1, int availabilityIndex = -1, string note = null,
-            string valueAnchorKey = null, bool beforeValueAnchor = false)
+            string valueAnchorKey = null, bool beforeValueAnchor = false, string plannedCost = null)
         {
             Key = key; Name = name; CardLabel = cardLabel; Kind = kind;
             NativeCommand = nativeCommand; HoverName = hoverName; RallyCommand = rallyCommand;
             NativeIndex = nativeIndex; AvailabilityIndex = availabilityIndex; Note = note ?? string.Empty;
             ValueAnchorKey = valueAnchorKey; BeforeValueAnchor = beforeValueAnchor;
+            PlannedCost = plannedCost;
         }
     }
 
@@ -62,9 +70,12 @@ namespace RangerPrototype
             Planned("men-at-arms", "Men-at-Arms", "Men-at-Arms", "native:pikeman"),
             Planned("hobilar", "Hobilar", "Hobilar", "native:knight", true),
             Planned("sergeant-at-arms", "Sergeant-at-Arms", "Sergeant-at-\nArms", "native:swordsman"),
-            Planned("templar", "Templar (mace)", "Templar\n(mace)", "native:knight"),
+            // Templar and Champion costs are the user's design decision (2026-09-21). They are
+            // shown on hover as a plan and take no part in cost sorting.
+            Planned("templar", "Templar (mace)", "Templar\n(mace)", "native:knight",
+                plannedCost: "4 Heavy Armour\n1 Mace"),
             Planned("champion", "Champion", "Champion", "last", false,
-                "Provisional Stronghold 3 sword-knight source.")
+                "Provisional Stronghold 3 sword-knight source.", "4 Heavy Armour\n1 Sword")
         });
         public static IReadOnlyList<BarracksRosterEntry> Entries => entries;
 
@@ -73,10 +84,12 @@ namespace RangerPrototype
             => new BarracksRosterEntry("native:" + key, name, label, BarracksEntryKind.Native,
                 "CHIMP_TYPE_" + type, hover, "MAPPER_PLACE_ASSEMBLY_POINT" + rally, index, availability);
         private static BarracksRosterEntry Planned(string key, string name, string label, string anchor,
-            bool before = false, string note = null)
+            bool before = false, string note = null, string plannedCost = null)
             => new BarracksRosterEntry("planned:" + key, name, label, BarracksEntryKind.Planned,
-                note: "Position provisional; cost not set." + (note == null ? string.Empty : " " + note),
-                valueAnchorKey: anchor, beforeValueAnchor: before);
+                note: (plannedCost == null ? "Position provisional; cost not set."
+                                           : "Not yet available; position provisional.")
+                    + (note == null ? string.Empty : " " + note),
+                valueAnchorKey: anchor, beforeValueAnchor: before, plannedCost: plannedCost);
 
         /// <summary>Live units sort strictly by real configured gold, equipment count, then stable key.
         /// Future units have relative positions only, never fictional prices.</summary>
@@ -200,21 +213,12 @@ namespace RangerPrototype
                         Margin = new Thickness(0, 0, 0, entry.Kind == BarracksEntryKind.Ranger
                             ? EuropeanBarracksCatalog.RangerFootLift : 0) };
                     viewport.Children.Add(picture); content.Children.Add(viewport); Images.Add(entry.Key, picture);
-                    var caption = Label(CompactCaption(entry), 0, 88, 34, 15, 8, false, true);
-                    caption.Foreground = Brush(255, 53, 42, 28);
-                    content.Children.Add(caption);
                 }
-                else
-                {
-                    var name = Label(CompactCaption(entry), 0, 48, 34, 15,
-                        entry.Key == "planned:champion" ? 6.5f : 8f, false, true);
-                    name.Foreground = Brush(255, 53, 42, 28);
-                    content.Children.Add(name);
-                    var coming = Label(entry.Kind == BarracksEntryKind.Reserved ? "Spare" : "Later",
-                        0, 87, 34, 12, 7.5f, false, true);
-                    coming.Foreground = Brush(255, 79, 65, 44);
-                    content.Children.Add(coming);
-                }
+                // GUI-03b: cards carry NO text. The native Barracks puts a unit's name and
+                // requirements in the detail area on hover, and the stock cards are artwork only;
+                // per-card captions were a mod-ism. Every entry - the Ranger and the six planned
+                // units included - now reports its name and cost through the same hover detail,
+                // so a planned unit is a bare arch until its art exists rather than a label.
                 card.Content = content;
                 card.IsEnabled = false; // Refreshed from the live native/custom policy before display.
                 card.Click += delegate { activate(entry.Key); };
@@ -328,29 +332,6 @@ namespace RangerPrototype
 
         private static SolidColorBrush Brush(byte a, byte r, byte g, byte b)
             => new SolidColorBrush(Color.FromArgb(a, r, g, b));
-        private static string CompactCaption(BarracksRosterEntry entry)
-        {
-            // The full unit name and live requirements remain in the native right-hand
-            // detail area on hover. These captions fit one original-style arched row.
-            switch (entry.Key)
-            {
-                case "native:archer": return "Arch";
-                case "native:spearman": return "Spear";
-                case "native:maceman": return "Mace";
-                case "native:crossbowman": return "Xbow";
-                case "native:pikeman": return "Pike";
-                case "native:swordsman": return "Sword";
-                case "native:knight": return "Knight";
-                case "shc2:ranger": return "Ranger";
-                case "planned:conscript": return "Con";
-                case "planned:men-at-arms": return "M-at-A";
-                case "planned:hobilar": return "Hobi";
-                case "planned:sergeant-at-arms": return "Sgt";
-                case "planned:templar": return "Templ";
-                case "planned:champion": return "Champion";
-                default: return "+";
-            }
-        }
         private static Button Button(string text, float x, float y, float width, float height)
             => new Button { Content = text, Width = width, Height = height, FontSize = 11,
                 Margin = new Thickness(x, y, 0, 0), Padding = new Thickness(2, 0, 2, 0),

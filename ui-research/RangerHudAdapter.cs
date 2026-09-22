@@ -656,7 +656,13 @@ namespace RangerPrototype
                     cost = FormatRecruitmentCosts(GameUnitManagerAPI.Instance.GetUnitGoldCost(type),
                         GameUnitManagerAPI.Instance.GetUnitGoodCosts(type));
             }
-            _roster.DetailCost.Text = entry.Implemented ? "Per unit:\n" + cost : string.Empty;
+            // GUI-03b: the cards carry no text, so this hover detail is the only place a unit's
+            // name and cost appear - including the planned ones. A planned entry shows its
+            // INTENDED requirement under a "Planned" heading so it can never be mistaken for a
+            // live price; entries whose cost is still undecided show nothing rather than a guess.
+            _roster.DetailCost.Text = entry.Implemented ? "Per unit:\n" + cost
+                : string.IsNullOrEmpty(entry.PlannedCost) ? string.Empty
+                : "Planned:\n" + entry.PlannedCost;
             string status = EntryStatus(entry, buildingId);
             _roster.Footer.Text = entry.Name + " — " + status +
                 (entry.Kind == BarracksEntryKind.Native ? "  ·  Shift: 5 / Ctrl: maximum" : string.Empty);

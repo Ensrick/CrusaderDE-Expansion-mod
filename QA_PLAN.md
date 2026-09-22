@@ -5,6 +5,18 @@ GUI-01 + GUI-03 (troop-selection shield, 0.2.8), GUI-02 (Barracks card size, 0.2
 (Rangers buyable again) and GUI-06 (card icon lifted). Read `CLAUDE.md` for the loop and
 `ISSUES.md` for the tracker.
 
+## 0.4.0 - check this first
+
+**Open the Barracks.** No card should carry any text now - just artwork, like the stock cards. The
+six planned units are bare arches.
+
+**Hover each card in turn.** Every one of the fourteen should name itself and show its cost in the
+detail area, including the Ranger and the planned units. Templar and Champion show
+`Planned: 4 Heavy Armour + 1 Mace` and `... + 1 Sword`; the other four planned units show a name and
+no cost, because none is decided yet. "Per unit:" means a live price, "Planned:" means an intention.
+
+**Still to come (GUI-07):** the per-unit rally control above each icon is not in this build.
+
 ## 0.3.3 - check this first
 
 **Hire a Ranger and listen.** He should now say a line. If you hear nothing, the log tells me which
