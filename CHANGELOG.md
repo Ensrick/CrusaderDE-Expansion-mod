@@ -11,6 +11,35 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   planned units, including Templar = 4 Heavy Armour + Mace and Champion = 4 Heavy Armour + Sword)
   and GUI-07 (per-unit rally control, centred above each card icon). Then EDITOR-01, ASSET-01.
 
+## 0.4.3 - 2026-09-22 - The hire line is the right one at last (GUI-08)
+
+- The Ranger now says **"This war is never over."** when hired - `Ranger_S6.wav`, identified by
+  the user by ear after two wrong guesses from me (`CHEER`, then the `S` family).
+- **Switched from picking an event family to naming one exact clip.** SC2's Ranger bank has no
+  recruit event, so there was never a family to cycle: `S` would have landed on this line only
+  1 time in 10. `RangerAudioRuntime.RecruitClip` is now the filename.
+- Known and inherent: `Ranger_S6` also belongs to the selection family DE uses, so the same line
+  can occasionally be heard when clicking a Ranger. That is the cost of reusing a donor clip for an
+  event the donor never had.
+
+### Art candidate, not installed: longer bow (ART-01)
+
+- `output/ranger-bow-preview-len112/` holds a candidate with limbs **12% longer** (ART-01's revised
+  target) while the cross-section stays at the reviewed 1.08, so the stave lengthens without
+  fattening - which is what reads as a longbow. The grip is untouched.
+- `prototype_ranger_bow.py` now takes `--limb-length`, `--limb-cross` and `--suffix`, so length and
+  thickness are independent and a candidate cannot overwrite another.
+- Measured against the original 8% preview: rest string 193.9 -> 200.2, peak tip bend 32.2 -> 30.0
+  degrees (a longer limb needs less rotation to reach the same nock), cord length error 0.0000, and
+  nock attachment unchanged at 5 of 14 poses - the other 9 are death actions with no arrow.
+- Comparison sheet: `output/ranger-bow-preview-len112/bow-length-comparison.png`, built by
+  `scripts/preview-bow-length.py`. The two rows are the approved bake and the candidate at the same
+  scale but **not frame-matched** - the approved clips (`draw_native`/`release_native`) and the
+  preview clips (`bow_preview_draw`/`release`) sample differently.
+- **Still not in game.** The flex remains a preview-only deformation: it is not wired into
+  `render_ranger_refinement.py`, so the in-game bow is still rigid. Making the bend real needs that
+  wiring plus a full eight-facing re-bake, which is a long job and wants approval of this look first.
+
 ## 0.4.2 - 2026-09-21 - No button chrome on the cards (GUI-09, GUI-10); hire line retuned
 
 - **Removes the thick bordered rectangle that covered a card while hiring, and the outline left on

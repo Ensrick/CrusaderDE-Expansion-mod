@@ -151,19 +151,19 @@ namespace RangerPrototype
         }
 
         /// <summary>
-        /// Donor event used for "just hired". The SC2 Ranger bank defines 27 events
-        /// (milspeech.txt IDs 484-510) and **none of them is a recruit/ready/created event**, so
-        /// this is a judgement call, not a documented recruit line.
+        /// The exact clip played when a Ranger is hired: **"This war is never over."**, which the
+        /// user identified by ear as `Ranger_S6.wav`.
         ///
-        /// 0.3.2 used CHEER (491). The user heard it and rejected it: it is a cheer, not the
-        /// "ready for action" acknowledgement a newly hired soldier should give. S (510) is the
-        /// selection/acknowledgement family - the "yes, ready" line - and is the closest thing the
-        /// bank has, with 10 variants so repeated hiring does not repeat one line.
+        /// Deliberately one named file, not an event family. SC2's Ranger bank defines 27 events
+        /// (milspeech.txt 484-510) and has **no recruit event at all**, so there is nothing to
+        /// cycle and guessing a family produced two wrong lines already: CHEER (a cheer, not an
+        /// acknowledgement) and then the S family, which would only land on this line 1 time in 10.
         ///
-        /// Remaining candidates if this is wrong too: GUARD (496), AGGRESSIVE (484),
-        /// DEFENSIVE (493), PATROL (509). Change this one constant.
+        /// Note S6 also belongs to the selection family DE uses, so the same line can occasionally
+        /// be heard when clicking a Ranger. That is inherent to reusing a donor clip and is not a
+        /// fault. Change this constant to retune.
         /// </summary>
-        private const string RecruitEventKey = "S";
+        private const string RecruitClip = "Ranger_S6.wav";
         /// <summary>Speech channel for the hire bark. MyAudioManager has exactly two (1 and 2).</summary>
         private const int RecruitChannel = 2;
         private const double RecruitDebounceSeconds = 1.25;
@@ -186,7 +186,7 @@ namespace RangerPrototype
                 // Batch mode never auditions clips, but log that the recruiter's event reached the
                 // voice pack - otherwise a headless run proves only that this compiles.
                 log.LogInfo("RANGER_HIRE_VOICE suppressed: batch mode is silent; recruitment event " +
-                    "reached the voice pack and would have played donor " + RecruitEventKey + ".");
+                    "reached the voice pack and would have played " + RecruitClip + ".");
                 return false;
             }
             try
@@ -194,27 +194,15 @@ namespace RangerPrototype
                 if (!enabled() || GameNetworkAPI.IsMultiplayerGame()) return false;
                 DateTime now = DateTime.UtcNow;
                 if ((now - lastRecruitBark).TotalSeconds < RecruitDebounceSeconds) return false;
-                string basename;
-                lock (catalogLock)
+                if (!clips.TryGetValue(RecruitClip, out string path))
                 {
-                    if (!groups.TryGetValue(RecruitEventKey, out string[] choices) || choices.Length == 0)
-                    {
-                        log.LogWarning("Ranger hire voice unavailable: no donor " + RecruitEventKey + " recordings.");
-                        return false;
-                    }
-                    sequence.TryGetValue(RecruitEventKey, out int index);
-                    basename = choices[index % choices.Length];
-                    sequence[RecruitEventKey] = (index + 1) % choices.Length;
-                }
-                if (!clips.TryGetValue(basename, out string path))
-                {
-                    log.LogWarning("Ranger hire voice missing on disk: " + basename);
+                    log.LogWarning("Ranger hire voice missing from the installed pack: " + RecruitClip);
                     return false;
                 }
                 lastRecruitBark = now;
                 MyAudioManager.Instance.PlaySpeech(RecruitChannel, "*", path, false, true, false, false);
-                log.LogInfo($"RANGER_HIRE_VOICE: clip={basename} channel={RecruitChannel} " +
-                    $"(donor {RecruitEventKey}; skipped by the audio manager if that channel is busy).");
+                log.LogInfo($"RANGER_HIRE_VOICE: clip={RecruitClip} channel={RecruitChannel} " +
+                    "(skipped by the audio manager if that channel is busy).");
                 return true;
             }
             catch (Exception error)

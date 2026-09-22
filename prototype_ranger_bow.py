@@ -14,7 +14,16 @@ from mathutils import Matrix,Vector
 ROOT=Path(__file__).resolve().parent;OUT=ROOT/'output/ranger-bow-preview'
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--candidate',choices=['bow','quiver','sheath'],default='bow')
+# ART-01. The first preview used 1.08 for both. The user asked for a LONGER bow, so length
+# and cross-section are now independent: lengthening the limbs without fattening them is what
+# reads as a longbow. 1.12 is ART-01's revised target; cross-section stays at the reviewed 1.08.
+parser.add_argument('--limb-length',type=float,default=1.12,
+                    help='limb length multiplier along the limb (grip untouched)')
+parser.add_argument('--limb-cross',type=float,default=1.08,
+                    help='limb cross-section multiplier; raise only to thicken the stave')
+parser.add_argument('--suffix',default='',help='name this candidate so it cannot overwrite another')
 args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+if args.suffix:OUT=OUT.parent/(OUT.name+'-'+args.suffix)
 ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(),0x4000)
 OUT.mkdir(exist_ok=True)
 source_scene=ROOT/'output/ranger-sword-actions.blend'
@@ -61,13 +70,13 @@ else:
    sign=1 if side==0 else -1;c=[centers[side][0].copy()]
    for j in range(1,5):
     rotation=np.array(Matrix.Rotation(-sign*angle*(j-.5)/4,3,'Y'))
-    c.append(c[-1]+rotation@(centers[side][j]-centers[side][j-1])*1.08)
+    c.append(c[-1]+rotation@(centers[side][j]-centers[side][j-1])*args.limb_length)
    newcenters.append(c)
   for i,(side,j) in membership.items():
    if j==0:continue
    sign=1 if side==0 else -1
    rotation=np.array(Matrix.Rotation(-sign*angle*j/4,3,'Y'))
-   result[i]=newcenters[side][j]+rotation@(original[i]-centers[side][j])*1.08
+   result[i]=newcenters[side][j]+rotation@(original[i]-centers[side][j])*args.limb_cross
   return result,np.array([newcenters[0][-1],newcenters[1][-1]])
  rest,resttips=geometry(0);restcenter=resttips.mean(0);restlength=np.linalg.norm(resttips[0]-resttips[1])
  grip_ids=[i for i,(_,j) in membership.items() if j==0]
@@ -98,7 +107,7 @@ else:
  cord.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=.85
  bow.data.materials.append(cord)
  for p in bow.data.polygons:p.use_smooth=True;p.material_index=0 if p.index<old_face_count else 1
- report.update(limbLengthFactor=1.08,limbCrossSectionFactor=1.08,gripVertexIds=grip_ids,
+ report.update(limbLengthFactor=args.limb_length,limbCrossSectionFactor=args.limb_cross,gripVertexIds=grip_ids,
                woodLinearRGBMultiplier=[1.32,1.45,1.20],restStringLength=restlength,
                stringRadius=.8,addedStringTriangles=len(faces)-old_face_count,
                addedStringIsNonTeam=True,nockDefinition='Donor shaft-tail center local(.16,0,-19.31); arrow transform untouched.')
