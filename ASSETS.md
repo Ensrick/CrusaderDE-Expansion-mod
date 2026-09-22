@@ -61,33 +61,21 @@ the *form* they travel in:
 - **Route:** author's machine -> build -> installed plugin. Not through git. `scripts/install.ps1`
   reads the pack from the local `output/ranger-audio/` and installs it, exactly as it does today.
   Git simply never becomes a copy of the originals.
-- **Form: loose `RangerAudio\*.wav` beside the DLL. Decided 2026-09-21 by the author**, who judged
-  the exposure acceptable: "we'll have to risk loose audio files. It's not like loose wav voice
-  files are going to cause a stir." `ASSET-01` is closed as an accepted risk, **not** a release
-  gate.
-
-  The alternative was embedding the clips as assembly resources. It was investigated and would not
-  have delivered what it promises: the engine's `MyAudioManager.PlaySpeech` takes a **file path**,
-  so embedded clips would still have to be unpacked to a cache directory at runtime. That moves the
-  loose files rather than removing them, in exchange for real risk of silencing the unit. Revisit
-  only if Firefly or a distribution platform actually objects.
-
-  This does not loosen the rule above it: the **route** is unchanged. The clips still travel from
-  the author's machine into the build, never through git, and are never attached to a release as a
-  standalone download.
-
-## Consequence: a fresh clone cannot complete an install
-
-Because the pack is local-only, a clone builds and passes the audits but cannot finish an install
-until `output/ranger-audio/` is present. That is intentional, and it only affects a clone on another
-machine - the author's working copy has it.
-
-**Correction (2026-09-21).** An earlier version of this section claimed "the pipeline scripts that
-produce it are tracked (`extract_ranger_audio.py` and the `*.py` render/pack chain)". That was
-wrong. `extract_ranger_audio.py` and the root-level render/pack chain are tracked, but a reproducibility
-audit found **27 further generator scripts living inside the gitignored `output/` tree**, two of which
-the documented world-sprite bake cannot run without:
-
+- **Form: one packed container, `RangerAudio\RangerVoices.dat`. Changed 2026-09-22 (ASSET-01).**
+  The earlier decision shipped 65 loose `Ranger_*.wav`, which the author accepted as a risk. Of
+  everything in the package those were the weakest item: the sprites are at least re-rendered
+  from a model, a wav is a byte-identical copy of Firefly's original, sitting in a folder ready
+  to drag out. The container holds raw PCM samples under a SHA-256 keystream, and
+  `RangerVoicePack.cs` decodes **one clip at a time, in memory**, building a Unity `AudioClip`
+  directly. **No playable audio file is installed, and none is written at runtime.**
+  This works because `MyAudioManager.LoadClip(string)` is the single leaf loader for all
+  speech; hooking it means the game's own channel, volume, unit-speech, pause and music-fade
+  logic still run untouched, and only the clip is substituted. Loose clips stay as a runtime
+  fallback so an older install keeps working, but the installer refuses to create one.
+  **It is obfuscation, not security** - the key ships in the DLL and the samples are in memory
+  while a line plays. The point is that the distributed package contains no audio file.
+  Build with `py -3.13 scripts/build-voice-pack.py`; the container and its manifest are
+  ignored by git like every other donor-derived artefact.
 - `output/color-detail-review/animation_smoothness_audit.py` - the only producer of
   `ranger-smooth-visual-mapping.json`, the 1,392-entry mapping that `scripts/render-balanced.ps1`
   and every validator require.

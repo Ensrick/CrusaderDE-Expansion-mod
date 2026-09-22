@@ -51,6 +51,18 @@ namespace RangerPrototype
         private QueueSpeechDelegate queueCallback;
         private Hook managedHook;
         private PlaySpeechDelegate managedCallback, originalPlaySpeech;
+        // ASSET-01. MyAudioManager.LoadClip(string) is the single leaf loader for all speech:
+        // everything above it resolves a path, and it turns that path into an AudioClip via
+        // UnityWebRequestMultimedia. Hooking it - rather than duplicating PlaySpeech's channel,
+        // volume, unit-speech, pause and music-fade logic - means the game keeps doing all of
+        // that exactly as it does for its own units, and we only substitute the clip itself.
+        private delegate System.Threading.Tasks.Task<UnityEngine.AudioClip> LoadClipDelegate(
+            MyAudioManager manager, string path);
+        private LoadClipDelegate loadClipCallback, originalLoadClip;
+        private Hook loadClipHook;
+        private RangerVoicePack pack;
+        private readonly HashSet<string> warnedPackMiss = new HashSet<string>();
+        private bool warnedPackFailure;
         private bool disposed, initialized;
         private long capturedCount, consumedCount, ordinaryCount;
         public int ClipCount => clips.Count;
@@ -77,18 +89,36 @@ namespace RangerPrototype
         {
             if (disposed) throw new ObjectDisposedException(nameof(RangerAudioRuntime));
             if (initialized) return;
-            foreach (string path in Directory.GetFiles(directory, "Ranger_*.wav"))
+            // ASSET-01. Prefer the packed container: one file, no playable audio on disk, nothing
+            // written at runtime. Loose clips remain a fallback so an older install, or a broken
+            // container, leaves the Ranger audible rather than silent.
+            pack = RangerVoicePack.TryLoad(Path.Combine(directory, "RangerVoices.dat"), log.LogWarning);
+            if (pack != null)
             {
-                string name = Path.GetFileName(path);
-                if (!Regex.IsMatch(name, @"^Ranger_[A-Za-z_]+[0-9]*\.wav$", RegexOptions.IgnoreCase)) continue;
-                using (var reader = new BinaryReader(File.OpenRead(path)))
+                foreach (string name in pack.Names)
                 {
-                    if (reader.BaseStream.Length < 44 || reader.ReadUInt32() != 0x46464952)
-                        throw new InvalidDataException("Invalid Ranger WAV: " + name);
-                    reader.BaseStream.Position = 8;
-                    if (reader.ReadUInt32() != 0x45564157) throw new InvalidDataException("Invalid Ranger WAVE: " + name);
+                    if (!Regex.IsMatch(name, @"^Ranger_[A-Za-z_]+[0-9]*\.wav$", RegexOptions.IgnoreCase)) continue;
+                    clips.Add(name, RangerVoicePack.MarkerFor(name));
                 }
-                clips.Add(name, path);
+                log.LogInfo("Ranger voices: packed container, " + clips.Count +
+                            " clips held in memory only; no audio file on disk.");
+            }
+            else
+            {
+                foreach (string path in Directory.GetFiles(directory, "Ranger_*.wav"))
+                {
+                    string name = Path.GetFileName(path);
+                    if (!Regex.IsMatch(name, @"^Ranger_[A-Za-z_]+[0-9]*\.wav$", RegexOptions.IgnoreCase)) continue;
+                    using (var reader = new BinaryReader(File.OpenRead(path)))
+                    {
+                        if (reader.BaseStream.Length < 44 || reader.ReadUInt32() != 0x46464952)
+                            throw new InvalidDataException("Invalid Ranger WAV: " + name);
+                        reader.BaseStream.Position = 8;
+                        if (reader.ReadUInt32() != 0x45564157) throw new InvalidDataException("Invalid Ranger WAVE: " + name);
+                    }
+                    clips.Add(name, path);
+                }
+                log.LogWarning("Ranger voices: no packed container found; using loose .wav files.");
             }
             if (clips.Count != 65) throw new InvalidDataException("Expected the 65 original SC2 English Ranger clips; found " + clips.Count);
             foreach (var group in clips.Keys.GroupBy(name => EventKey(name, "Ranger_"), StringComparer.OrdinalIgnoreCase))
@@ -107,6 +137,16 @@ namespace RangerPrototype
                 managedCallback = PlaySpeech;
                 managedHook = new Hook(method, managedCallback);
                 originalPlaySpeech = managedHook.GenerateTrampoline<PlaySpeechDelegate>();
+                if (pack != null)
+                {
+                    // Leaf loader, private instance method on MyAudioManager returning Task<AudioClip>.
+                    var loader = typeof(MyAudioManager).GetMethod("LoadClip",
+                        BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(string) }, null);
+                    if (loader == null) throw new MissingMethodException("MyAudioManager.LoadClip(string)");
+                    loadClipCallback = LoadClipDetour;
+                    loadClipHook = new Hook(loader, loadClipCallback);
+                    originalLoadClip = loadClipHook.GenerateTrampoline<LoadClipDelegate>();
+                }
                 queueCallback = QueueSpeech;
                 speechCallback = GenerateSpeech;
                 selectionCallback = SelectUnit;
@@ -282,6 +322,40 @@ namespace RangerPrototype
             finally { if (marker != IntPtr.Zero) Marshal.FreeHGlobal(marker); }
         }
 
+        /// <summary>
+        /// ASSET-01. Returns a Ranger clip built in memory when the path is one of our markers, and
+        /// otherwise hands straight back to the game. Completing synchronously is fine: the caller
+        /// awaits a Task, and a finished one simply resumes immediately - the engine's own path
+        /// awaits a web request only because it is reading a file.
+        /// </summary>
+        private System.Threading.Tasks.Task<UnityEngine.AudioClip> LoadClipDetour(
+            MyAudioManager manager, string path)
+        {
+            try
+            {
+                string name = RangerVoicePack.NameFromMarker(path);
+                if (name != null && pack != null)
+                {
+                    UnityEngine.AudioClip clip = pack.GetClip(name);
+                    if (clip != null)
+                        return System.Threading.Tasks.Task.FromResult(clip);
+                    if (warnedPackMiss.Add(name))
+                        log.LogWarning("Ranger voice clip " + name + " is not in the container.");
+                    return System.Threading.Tasks.Task.FromResult<UnityEngine.AudioClip>(null);
+                }
+            }
+            catch (Exception error)
+            {
+                if (!warnedPackFailure)
+                {
+                    warnedPackFailure = true;
+                    log.LogError("Ranger voice pack playback failed; the line is skipped: " + error);
+                }
+                return System.Threading.Tasks.Task.FromResult<UnityEngine.AudioClip>(null);
+            }
+            return originalLoadClip(manager, path);
+        }
+
         private void PlaySpeech(SFXManager manager, int channel, string fullpath, float volume,
             bool ignoreSpeechMuting, bool ignorePauseState)
         {
@@ -324,6 +398,10 @@ namespace RangerPrototype
             speechHook?.Dispose();
             queueHook?.Dispose();
             managedHook?.Dispose();
+            // ASSET-01. Release the leaf-loader hook before the pack, so no in-flight detour can
+            // reach a disposed container, and destroy the built AudioClips rather than leaking them.
+            loadClipHook?.Dispose();
+            pack?.Dispose();
             // Delegates remain rooted until the owner releases this disposed helper.
             log.LogInfo($"Ranger speech stopped: captured={CapturedCount}, consumed={ConsumedCount}, ordinary={OrdinaryCount}.");
         }

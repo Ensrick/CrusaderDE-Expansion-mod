@@ -153,7 +153,19 @@ $fileSet = [ordered]@{
 foreach ($png in Get-ChildItem -LiteralPath $assetsDir -Filter *.png) { $fileSet["Assets\$($png.Name)"] = $png.FullName }
 foreach ($f in 'atlas.json', 'atlas.png', 'atlas_m.png') { $fileSet["RangerAtlas\$f"] = Join-Path $AtlasDirectory $f }
 $fileSet['RangerAudio\manifest.json'] = Join-Path $AudioDirectory 'manifest.json'
-foreach ($s in $audioManifest.samples) { $fileSet["RangerAudio\$($s.file)"] = Join-Path $AudioDirectory $s.file }
+# ASSET-01. Install the packed container, never the loose .wav files. Those are byte-identical
+# copies of Firefly's originals; the container holds raw samples under a keystream and the runtime
+# decodes one clip in memory when it plays, so no playable audio file reaches the game folder.
+# Loose clips remain the runtime's fallback, so an OLD install keeps working - but a new install
+# must not create one, and the installer refuses to fall back silently.
+$voicePack = Join-Path $AudioDirectory 'RangerVoices.dat'
+if (!(Test-Path -LiteralPath $voicePack)) {
+    throw "Missing $voicePack. Build it with: py -3.13 scripts/build-voice-pack.py"
+}
+$voiceReport = Get-Content -LiteralPath (Join-Path $AudioDirectory 'RangerVoices.json') -Raw | ConvertFrom-Json
+if ($voiceReport.clips -ne 65) { throw "Voice container holds $($voiceReport.clips) clips, expected 65." }
+if ((Get-Sha $voicePack) -ne $voiceReport.containerSHA256) { throw 'RangerVoices.dat does not match its manifest hash.' }
+$fileSet['RangerAudio\RangerVoices.dat'] = $voicePack
 foreach ($kv in $fileSet.GetEnumerator()) { if (!(Test-Path -LiteralPath $kv.Value)) { throw "Missing install input: $($kv.Key) <- $($kv.Value)" } }
 
 # Diff against what is installed.
