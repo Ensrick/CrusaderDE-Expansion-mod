@@ -5,6 +5,21 @@ GUI-01 + GUI-03 (troop-selection shield, 0.2.8), GUI-02 (Barracks card size, 0.2
 (Rangers buyable again) and GUI-06 (card icon lifted). Read `CLAUDE.md` for the loop and
 `ISSUES.md` for the tracker.
 
+## 0.3.3 - check this first
+
+**Hire a Ranger and listen.** He should now say a line. If you hear nothing, the log tells me which
+half failed - `RANGER_HIRE_VOICE: clip=Ranger_cheerN` means the mod asked the game to play it (so
+the problem is downstream: channel busy, volume, or the clip itself), while no such line means the
+recruitment event never reached the voice pack.
+
+**This line is an inference, so judge it by ear.** DE plays no Archer voice on hire at all, and the
+SC2 Ranger bank has no recruit event either - `CHEER` is simply the only one of its 27 events that
+reads as a new soldier speaking up. If it sounds wrong, say so and I will switch the event; `GUARD`
+and `AGGRESSIVE` are the next closest, and it is a one-constant change.
+
+It should never talk over itself: hiring several at once plays at most one line, and it can never
+interrupt a selection or order acknowledgement.
+
 ## 0.3.1 - check this first
 
 **Buy a Ranger.** The card should no longer be greyed out. Recruiting now works whether or not the

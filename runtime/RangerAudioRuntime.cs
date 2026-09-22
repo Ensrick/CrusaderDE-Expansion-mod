@@ -150,6 +150,76 @@ namespace RangerPrototype
             return true;
         }
 
+        /// <summary>
+        /// Donor event chosen for "just hired". The SC2 Ranger bank defines 27 events
+        /// (milspeech.txt IDs 484-510) and **none of them is a recruit/ready/created event**;
+        /// CHEER (491) is the only one that reads as a new soldier speaking up, the rest being
+        /// orders, stances, movement, attack, disband or demote. So this is an inference, not a
+        /// documented recruit line - change this one constant to retune it (GUARD and AGGRESSIVE
+        /// are the next closest). It is also one of the ~27 clips DE can never trigger on its
+        /// own, because the native Archer has only 24 voice files and no equivalent event.
+        /// </summary>
+        private const string RecruitEventKey = "CHEER";
+        /// <summary>Speech channel for the hire bark. MyAudioManager has exactly two (1 and 2).</summary>
+        private const int RecruitChannel = 2;
+        private const double RecruitDebounceSeconds = 1.25;
+        private DateTime lastRecruitBark = DateTime.MinValue;
+
+        /// <summary>
+        /// Play the Ranger's "just hired" line. DE plays no Archer voice on recruitment at all,
+        /// so this is additive rather than a substitution, and there is no native call to hook.
+        ///
+        /// Deliberately passes force:false, so MyAudioManager skips the call outright when that
+        /// speech channel is already busy: a hire bark must never cut off a selection or order
+        /// acknowledgement, and hiring several at once must not stack voices. The debounce is
+        /// only to stop log spam from a burst.
+        /// </summary>
+        public bool PlayRecruitAcknowledgement()
+        {
+            if (disposed || !initialized) return false;
+            if (silent)
+            {
+                // Batch mode never auditions clips, but log that the recruiter's event reached the
+                // voice pack - otherwise a headless run proves only that this compiles.
+                log.LogInfo("RANGER_HIRE_VOICE suppressed: batch mode is silent; recruitment event " +
+                    "reached the voice pack and would have played donor " + RecruitEventKey + ".");
+                return false;
+            }
+            try
+            {
+                if (!enabled() || GameNetworkAPI.IsMultiplayerGame()) return false;
+                DateTime now = DateTime.UtcNow;
+                if ((now - lastRecruitBark).TotalSeconds < RecruitDebounceSeconds) return false;
+                string basename;
+                lock (catalogLock)
+                {
+                    if (!groups.TryGetValue(RecruitEventKey, out string[] choices) || choices.Length == 0)
+                    {
+                        log.LogWarning("Ranger hire voice unavailable: no donor " + RecruitEventKey + " recordings.");
+                        return false;
+                    }
+                    sequence.TryGetValue(RecruitEventKey, out int index);
+                    basename = choices[index % choices.Length];
+                    sequence[RecruitEventKey] = (index + 1) % choices.Length;
+                }
+                if (!clips.TryGetValue(basename, out string path))
+                {
+                    log.LogWarning("Ranger hire voice missing on disk: " + basename);
+                    return false;
+                }
+                lastRecruitBark = now;
+                MyAudioManager.Instance.PlaySpeech(RecruitChannel, "*", path, false, true, false, false);
+                log.LogInfo($"RANGER_HIRE_VOICE: clip={basename} channel={RecruitChannel} " +
+                    $"(donor {RecruitEventKey}; skipped by the audio manager if that channel is busy).");
+                return true;
+            }
+            catch (Exception error)
+            {
+                log.LogWarning("Ranger hire voice failed: " + error.Message);
+                return false;
+            }
+        }
+
         private void SelectUnit(IntPtr manager, int player, int unit, int group)
         {
             int previous = selectionScope.Value;

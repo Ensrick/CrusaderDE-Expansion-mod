@@ -234,6 +234,11 @@ namespace RangerPrototype
                 voices = new RangerAudioRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(),
                     Path.Combine(Path.GetDirectoryName(Info.Location), "RangerAudio"), headlessSmoke);
                 voices.Initialize(handle, image);
+                // GUI-08: DE plays no Archer voice when a troop is hired, so there is no native
+                // call to substitute - the hire line has to be raised by us. Subscribed here,
+                // after both the recruiter and the voice pack exist.
+                if (recruitment != null)
+                    recruitment.RecruitmentCompleted += (buildingId, reserved) => voices?.PlayRecruitAcknowledgement();
                 if (headlessSmoke && headlessRecruitment) voiceAudit = new HeadlessVoiceAudit(Logger, voices, IsRanger, handle, image);
             }
             catch (Exception error) { Logger.LogError("Ranger speech unavailable: " + error); voices?.Dispose(); voices = null; }

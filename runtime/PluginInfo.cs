@@ -10,6 +10,6 @@ namespace RangerPrototype
     internal static class PluginInfo
     {
         public const string Name = "Ranger Prototype";
-        public const string Version = "0.3.1";
+        public const string Version = "0.3.3";
     }
 }

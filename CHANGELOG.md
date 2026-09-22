@@ -11,6 +11,42 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   planned units, including Templar = 4 Heavy Armour + Mace and Champion = 4 Heavy Armour + Sword)
   and GUI-07 (per-unit rally control, centred above each card icon). Then EDITOR-01, ASSET-01.
 
+## 0.3.3 - 2026-09-21 - Make the hire-voice wiring observable in batch mode
+
+- 0.3.2's headless run could not show the hire line at all: the voice pack is deliberately silent
+  in batch mode, so the subscriber returned before logging and the run proved only that the code
+  compiled. It now logs `RANGER_HIRE_VOICE suppressed: batch mode is silent; recruitment event
+  reached the voice pack`, so a headless run proves the recruiter's event actually reaches the
+  audio runtime. Confirmed in `20260921-233045`.
+
+## 0.3.2 - 2026-09-21 - Rangers speak when hired (GUI-08); GUI-05a resolved
+
+- **Fixes "no sound upon being hired".** It was not a broken substitution. Substitution works -
+  the play session shows `arch_s1.wav -> Ranger_S1.wav`. The cause is that **DE plays no Archer
+  voice on recruitment at all**, so there was no native call to intercept. The installed English
+  Archer has exactly **24** voice files
+  (`StreamingAssets/EnglishSpeech/Troops/Arch_*.wav`: ATK_EQP1, ATKA1, ATKH1, ATKM1-4, ATKNT,
+  Disband1, Light_Pitch1, m1-5, Moat1-3, s1-6) and **none of them is a hire/ready/created line**.
+  The hire voice therefore has to be raised by the mod, not swapped in.
+- The donor bank does have spare material: SC2's `assets/sound/milspeech.txt` defines **27 Ranger
+  events, IDs 484-510**, against the Archer's 24 files, so roughly 27 of the extracted 65 clips are
+  orphans DE can never trigger. **No donor event is a recruit/ready/created event either**, so
+  `CHEER` (491, 4 variants) is used as the hire line. That is an inference from the event list, not
+  a documented recruit event - `RangerAudioRuntime.RecruitEventKey` is one constant to retune, and
+  `GUARD`/`AGGRESSIVE` are the next closest candidates.
+- Played through the same `MyAudioManager.PlaySpeech` path the substitution hook already uses, with
+  **`force: false`**: the audio manager has exactly two speech channels and, unforced, skips the
+  call when the chosen channel is busy. So a hire line can never cut off a selection or order
+  acknowledgement, and hiring several Rangers at once cannot stack voices. A 1.25s debounce only
+  suppresses log spam from a burst.
+- Raised from a new `NativeRangerRecruitment.RecruitmentCompleted` event, once per completed batch
+  rather than per unit, and wrapped so a presentation subscriber cannot affect payment. Logs
+  `RANGER_HIRE_VOICE: clip=... channel=...`. Silent in batch mode, as the rest of the voice pack is.
+- **GUI-05a resolved.** The user's 0.3.1 windowed session logs `RANGER_RALLY_ROUTING active`, so the
+  detour that broke GUI-05 now installs in the real game and custom rally routing is live. Whether
+  the page re-protect fixed it or the original failure was intermittent remains unproven, but the
+  degradation path stays as the safety net either way.
+
 ## 0.3.1 - 2026-09-21 - Self-diagnosing rally routing; play-session logs preserved
 
 - Every launch now logs `RANGER_RALLY_ROUTING active` **or** `RANGER_RALLY_ROUTING degraded`, so a

@@ -85,6 +85,8 @@ namespace RangerPrototype
         public event Action<int> ArcherStateExecuting;
         public event Action<int> ArcherStateExecuted;
         public event Action<RangerRecruitmentReceipt> RecruitmentReserved;
+        /// <summary>(buildingId, reservedCount) once per completed batch. Presentation only.</summary>
+        public event Action<int, int> RecruitmentCompleted;
         internal Func<int, bool> AiPlayerAllowed { get; set; }
 
         /// <param name="onReserved">Receives unit ID, unit global ID, barracks ID and barracks global ID.
@@ -524,6 +526,13 @@ namespace RangerPrototype
                 log.LogInfo($"Ranger reservation exact: tick={tick}, barracks={request.BuildingId}/{request.BuildingGlobalId}, unit={unitId}/{scope.GlobalId}.");
             }
             log.LogInfo($"Ranger recruitment completed: requested={request.Amount}, reserved={recruited}, barracks={request.BuildingId}.");
+            // Raised once per completed batch, not per unit, so a hire of several Rangers is one
+            // acknowledgement. Presentation only: a throwing subscriber must not affect payment.
+            if (recruited > 0)
+            {
+                try { RecruitmentCompleted?.Invoke(request.BuildingId, recruited); }
+                catch (Exception error) { log.LogWarning("Ranger recruitment-completed observer failed: " + error.Message); }
+            }
         }
 
         private void OnTransition(UnitTransitionEventArgs args)
