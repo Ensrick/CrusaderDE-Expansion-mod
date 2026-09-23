@@ -1,11 +1,18 @@
 # Claude handoff — installed Ranger and Hobilar dev candidate
 
 Updated 2026-09-23. Read `AGENTS.md`, `CLAUDE.md`, `installed.json`, `QA_PLAN.md` and
-`ISSUES.md`. `installed.json` is authoritative and currently records **RangerPrototype 0.8.12
+`ISSUES.md`. `installed.json` is authoritative and currently records **RangerPrototype 0.8.13
 GuiOnly**. This is an installed development candidate, not a public release or visible-acceptance
 claim.
 
 ## Current result
+
+`UNIT-05a` is the current single-change build: Hobilar's idle spear points 62° up and its
+pennant is attached along the verified wooden shaft edge below the tip. Only 96 idle sources
+and 384 aliases changed at PPU82; all 1,696 non-idle aliases keep identical decoded pixels,
+masks and pivots. Hidden editor `20260923-130830` and native recruitment `20260923-130948`
+passed. The user's visible pennant/idle-loop verdict is pending; attack and other art issues
+remain separate. See `HOBILAR_IDLE_SPEAR_PROOF.md` and `QA_PLAN.md`.
 
 The ordinary European Stone Barracks has **fourteen slots in one row**: seven stock units, Ranger,
 the typed Hobilar candidate and five disabled future units. Champion remains the final slot. There

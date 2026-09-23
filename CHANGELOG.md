@@ -16,6 +16,15 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.13 - 2026-09-23 - Raise Hobilar idle spear and attach its pennant (UNIT-05a)
+
+The Hobilar holds its lance at 62° while idle. Its pennant's two-sided cloth root is attached
+along the wooden shaft below the spearhead, with the loose cloth bent downward while retaining
+the donor's frame-by-frame flutter. Only the 96 unique idle poses changed; 384 idle aliases were
+rebuilt at the accepted PPU82 scale, and all 1,696 non-idle aliases retain identical decoded
+pixels, masks and pivots. The other actions, Ranger art, GUI, audio, recruitment and balance are
+unchanged. Offline atlas validation passed; visible in-game QA is pending.
+
 ## 0.8.12 - 2026-09-23 - Prove Hobilar editor placement and map persistence (UNIT-05c)
 
 Installed as a dev GuiOnly build. The hidden `-HobilarEditor` fixture runs the editor identity and

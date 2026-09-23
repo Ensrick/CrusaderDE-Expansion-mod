@@ -1,12 +1,16 @@
 # SH2 Hobilar: installed evidence and remaining gates
 
-Updated 2026-09-23. `installed.json` records **0.8.12 GuiOnly** with the complete Hobilar atlas and
-GUI art. Hidden headless run `output/headless-tests/20260923-033459-result.json` is the first passing
+Updated 2026-09-23. `installed.json` records **0.8.13 GuiOnly** with the complete Hobilar atlas and
+GUI art. The new atlas changes only 96 idle sources (384 aliases): the spear points 62° up and
+the pennant attaches along the real wood-shaft edge, then hangs with preserved donor flutter.
+Packed validation preserves all 1,696 non-idle aliases pixel-identically. Hidden editor
+`20260923-130830` and native recruitment `20260923-130948` both passed; visible idle/pennant
+approval remains with the user. The older hidden run `output/headless-tests/20260923-033459-result.json` is the first passing
 native Hobilar purchase/horse-receipt proof. It is automated batch evidence, not a claim that the
 user has seen or accepted the unit in game. Ranger remains the first public release; Hobilar remains
 development work on `dev`.
 
-Visible QA on 2026-09-23 reopened the Hobilar art: the user sees the idle spear nearly horizontal
+Earlier visible QA on 2026-09-23 reopened the Hobilar art: the user saw the 0.8.12 idle spear nearly horizontal
 and the rider's attack-lance motion as incorrect. The installed `lc_stationary_attack` render
 rotates the spear up to about 48° in some phases to clear the ground, so its clip and mounting
 need a bounded donor-action comparison before rebaking. The user also wants the pennant attached
@@ -29,20 +33,20 @@ remains a separate design check, not part of the current installed build.
 The user briefly questioned both units' world scale, then compared the native Horse Archer and
 confirmed **the installed scale is perfect**. `UNIT-05h` and Ranger `ART-12` are closed without
 an install. A PPU70 Hobilar candidate and equal-world review sheet remain offline research only;
-do not install or use them as the baseline. The next single-change build is `UNIT-05a`, the upright
-idle spear; the rider-lance attack is a later, separate `UNIT-05j` build.
+do not install or use them as the baseline. `UNIT-05a` is now installed for one-change visible QA;
+the rider-lance attack is a later, separate `UNIT-05j` build.
 
 | Area | Evidence and current state | Remaining gate |
 | --- | --- | --- |
 | SH2 donor import | The pinned local Python `blendergranny` importer loads rider, horse, lance, shield, 13 rider/flag action pairings and seven horse actions. The first Knight-carrier atlas uses five clips: `lc_walk`, `lc_canter`, `lc_idle_1`, `lc_stationary_attack`, and `lc_death`. | Donor originals and importer remain local and ignored. Review additional actions before extending the five-clip mapping. |
-| Finished art | The corrected target contains **944 unique direct renders** and **2,080 exact Knight names**: 1,568 normal and 512 `x` aliases. The v2 art has a white pennant/team cross, front-only tabard cross, team-colored shield face, narrower boots, smoothing and compact shadow. The user accepted its in-game scale. | Repair the idle upright spear first (`UNIT-05a`), then the rider attack separately (`UNIT-05j`). Preserve the installed v2 atlas until a replacement is validated. |
-| Packed atlas | The validated v2 renders were strict-packed and installed as the private file-44 Hobilar atlas. `installed.json` records `HobilarAtlas/atlas.json`, `atlas.png`, and `atlas_m.png`; startup reports 1,568 normal plus 512 alternate frames. Vanilla atlas arrays remain unchanged. | Visible sprite selection and animation remain unapproved. Do not substitute the stopped pre-v2 bake. |
+| Finished art | The corrected target contains **944 unique direct renders** and **2,080 exact Knight names**: 1,568 normal and 512 `x` aliases. The 0.8.13 overlay changes only the 96 idle sources at the accepted PPU82 size. Their front/back pennant root vertices attach to the real wood edge, with a checked 12-phase loop and team mask. | User judges the installed upright idle pennant and loop; rider attack remains separate `UNIT-05j`. |
+| Packed atlas | The idle overlay packed as the private file-44 Hobilar atlas. `validation.json` confirms 384 idle aliases replaced and **1,696 non-idle aliases pixel-identical**, including masks and pivots. `installed.json` records the three new atlas hashes; vanilla arrays remain unchanged. | Headless cannot inspect visible pixels. Do not substitute the stopped early midpoint proof or the PPU70 research atlas. |
 | GUI art | All **12** Hobilar neutral/mask PNGs are installed: normal/hover Barracks, editor, selected detail, and normal/hover selection shield pairs. The 14-slot Barracks contains seven native units, Ranger, Hobilar and five planned entries; the small editor popup contains Ranger and Hobilar only on the European Units tab. | Barracks portrait camera/turn/scale and pennant are reopened by the user. A lower-angle portrait-only render is needed; editor/detail/selection art, hover highlights, owner colours and ghost pixels still need QA. |
 | Native purchase and horse receipt | Headless stamp `20260923-033459` is **PASS**. The paid request deducted exactly **30 gold, one spear and one leather armour**, changed unused horses **1→0**, transformed the reserved peasant into Knight carrier type 28, tagged exact typed global ID **16**, and retained an exact bidirectional link to stable **15/15**, slot **0**. The log then applied the private Hobilar sprite route to that exact unit. | This proves one batch purchase only. Save/load, cancellation/death cleanup, repeated purchases, live ordinary-Knight isolation and a user's visible purchase are separate gates. |
 | Editor route | Hidden stamp `20260923-034631` is **PASS** for `editor-integration-combat`: two cards on the European Units tab, keyed Hobilar ghost arming, ordinary-Knight disarming and Ranger combat/audio regressions. The separate 0.8.12 `-HobilarEditor` stamp `20260923-041302` is **PASS** for `hobilar-editor-identity-save-load`. It placed Ranger/Archer and Hobilar/Knight pairs, verified distinct exact global IDs, saved the map and verified the same four identities after reload. The log applied the private Hobilar sprite to the placed unit. | The new fixture deliberately omits the combat audit. Visible ghost pixels, world motion and user placement still need QA. It does not prove purchased Hobilar save/load or the stable link after load. |
 | Batch permission scope | The hidden recruitment fixture temporarily reasserted Knight mission permission across managed game-state refreshes, then restored all **580** captured arrays after the audit. This is fixture-only support for the generated headless map. | Do not infer mission availability changes in normal play. Hobilar still follows the real scenario's Knight permission. |
 | Runtime identity | Installed code uses stable key `sh2:hobilar`, exact global-ID identity, private file-44 routing and a typed Knight-carrier route. The passing receipt reports `global=16`, `transformed=True`, `exactStableLink=True`, `slot=0` and `unusedHorses=0`; the separate editor save/load pass retained placed Hobilar global ID **10** and ordinary Knight global ID **12**. | Purchased-unit save/load identity and horse-link recovery are untested: the recruitment result explicitly reports `saveMarked=False`, `loadPost=False`, `identityAfterLoad=False`, and `linkAfterLoad=False`. |
-| Ranger preservation | The 0.8.12 manifest records the approved Ranger atlas and Ranger audio pack as unchanged across the install. | Continue preserving those assets byte-for-byte unless the user opens a Ranger-specific issue. |
+| Ranger preservation | The 0.8.13 dry run changed only DLL/info and the three Hobilar atlas files. The approved Ranger atlas and Ranger audio pack remained unchanged. | Continue preserving those assets byte-for-byte unless the user opens a Ranger-specific issue. |
 | Hobilar audio | No separate Hobilar speech route is installed. The SH2 install has 52 `Cavalry_*.mp3` clips indexed by 23 `FXT_CAVALRY_*` events; this is the likely light-cavalry voice bank. | Build a local WAV/DAT pack and add exact-ID routing to the existing speech hook. Keep horse and combat effects as later, separate checks. |
 | Balance and later systems | The 30-gold price, required horse slot and Knight combat are still provisional installed plumbing. The user now specifies 15 gold + spear + leather with no Stable, health just above Maceman and damage just above Spearman. | `UNIT-05f` needs exact-ID price, horse-free recruitment, Tweaker auto-link exemption, HP and melee/ranged remapping in a separate later build. Prove no-Stable and Stable-present cases without changing ordinary Knights. AI hiring and mount/dismount remain later work. |
 

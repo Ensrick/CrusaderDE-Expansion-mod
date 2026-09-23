@@ -1,11 +1,19 @@
-# Hobilar hand-off: installed 0.8.12 candidate
+# Hobilar hand-off: installed 0.8.13 candidate
 
 Read `CLAUDE.md`, `AGENTS.md`, `ISSUES.md` (`UNIT-05a`/`UNIT-05b`/`UNIT-05c`), `installed.json`,
 `HOBILAR_STATUS.md`, `HOBILAR_UI_ROUTE.md`, `HOBILAR_KNIGHT_TARGET_RENDER.md`,
 `HOBILAR_KNIGHT_ATLAS_PACKING.md`, and `HOBILAR_RUNTIME_ROUTE.md`. `installed.json` is the authority:
-the user currently has **0.8.12 GuiOnly**. Hobilar is installed on `dev`, while Ranger remains the
+the user currently has **0.8.13 GuiOnly**. Hobilar is installed on `dev`, while Ranger remains the
 sole planned first public release. The user controls the desktop; never automate it or launch the
 visible game.
+
+**Current one-change QA:** `UNIT-05a` is installed. Its 62° idle spear has a pennant pinned along
+the verified wood-shaft edge 17→4, with the loose cloth bent down and donor flutter preserved.
+The packed atlas replaced exactly 96 idle sources/384 aliases; all 1,696 non-idle aliases are
+pixel-identical to 0.8.12. Hidden editor `20260923-130830` and recruitment `20260923-130948`
+passed. The user's visible judgement of the idle flag and loop is pending. A clarification was
+requested about whether the user instead meant a sideways crossbar; this candidate uses the
+donor's along-shaft attachment. See `HOBILAR_IDLE_SPEAR_PROOF.md` and `QA_PLAN.md`.
 
 **New user-visible QA, 2026-09-23:** the Hobilar's idle spear should point up, and its rider-lance
 attack motion is incorrect. The installed attack atlas uses only `lc_stationary_attack`; many spear
@@ -22,7 +30,7 @@ animation fix. See `ISSUES.md` UNIT-05a/b/d/e and `HOBILAR_STATUS.md`.
 **Latest priority:** the user compared the native Horse Archer and confirmed the installed Hobilar
 size is **perfect**; Ranger size also remains unchanged. `UNIT-05h` and `ART-12` are closed with
 **no scale install**. A PPU70 candidate exists offline only and must not be substituted for the
-installed PPU82 atlas. The next single-change build is `UNIT-05a`: upright idle spear only.
+installed PPU82 atlas. The installed single-change build is `UNIT-05a`: upright idle spear only.
 `UNIT-05j` is the separate later attack-lance correction. The user reaffirmed both, but wants
 one issue per install and visible QA pass. The game is currently under the user's control; do
 not stop it or render/launch while it runs. For any eventual atlas install, explicitly pass
@@ -33,7 +41,7 @@ The balance design also changed after this handoff began: **15 gold, one spear, 
 armour; no Stable requirement or horse slot/payment.** The light-cavalry Hobilar spawns mounted.
 Target health is a little **above Maceman**, with melee damage only a little **above Spearman**.
 This supersedes the earlier Camel-Lancer-damage and narrow-Maceman-win proposal. The installed
-0.8.12 recruiter still consumes a Stable horse and charges 30 gold; `UNIT-05f` will change it
+0.8.13 recruiter still consumes a Stable horse and charges 30 gold; `UNIT-05f` will change it
 in its own later QA build. `HOBILAR_BALANCE_CANDIDATE.md` must be revised to these latest targets.
 
 ## Exact stop point, 2026-09-23
@@ -66,7 +74,7 @@ restored all **580** captured arrays afterward. That hook is fixture-only; it do
 or Hobilars in ordinary scenarios. The 30-gold price remains provisional, and the carrier still uses
 native Knight health, damage, armour and speed.
 
-The 0.8.12 install preserved the approved Ranger atlas and Ranger audio files unchanged. Do not
+The 0.8.13 install preserved the approved Ranger atlas and Ranger audio files unchanged. Do not
 regenerate, repack or replace them while continuing Hobilar work.
 
 `output/headless-tests/20260923-034631-result.json` is **PASS** for scope
@@ -110,9 +118,9 @@ Hobilar save/load.
 Keep one evidence goal per build and preserve the installed atlas, GUI art, Ranger atlas and Ranger
 audio unless the active issue specifically changes one of them.
 
-1. `UNIT-05a`: preview and render an upright **idle spear only** at the accepted PPU82 world scale.
-   Repack a new atlas with all non-idle images/masks byte-for-byte equivalent after decode,
-   validate all 96 unique idle poses and 384 aliases, then install one issue/build for user QA.
+1. `UNIT-05a`: await the user's visible QA of installed 0.8.13 upright idle spear/pennant.
+   Inspect several facings and the animation loop. Do not mark it verified from the passing
+   offline atlas validator or headless tests alone.
 2. `UNIT-05j`: compare donor attack actions and correct rider-lance motion in a separate later
    atlas/build. The pennant, portrait, voice and final balance also have separate rows in `ISSUES.md`.
 3. Preserve a focused **purchased-unit** save/load gate for exact `sh2:hobilar` identity and the
