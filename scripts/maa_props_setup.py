@@ -1,7 +1,7 @@
 """Attach Men-at-Arms proof props to the SC2 23-bone character rig.
 
-For offline Blender background renders only. The shield is continuously attached
-to Prop2 (left hand). The native spear and drawn arming sword use Prop1 (right
+For offline Blender background renders only. The shield is continuously strapped
+to the left forearm near Prop2 (left hand). The native spear and drawn arming sword use Prop1 (right
 hand); a second sword copy is visible inside an authored hip scabbard when the
 weapon is not drawn. The source models remain local under ignored output/.
 
@@ -166,6 +166,32 @@ def _repair_fbx_image_paths():
             image.reload()
 
 
+def _sword_materials():
+    """Use the downloaded CC-BY PBR maps explicitly; never trust FBX paths.
+
+    The FBX remembers the creator's drive letters, which rendered as magenta
+    even when a same-named image existed locally. Replacing its material slots
+    with these materials guarantees that both drawn and sheathed copies read
+    only the staged local files.
+    """
+    metal_path = SWORD_TEXTURES / "MetalStainlessSteelBrushedWorn004_COL_4K_M.jpg"
+    leather_path = SWORD_TEXTURES / "FabricLeatherBlack001_COL_4K.jpg"
+    for path in (metal_path, leather_path):
+        if not path.is_file():
+            raise FileNotFoundError(path)
+
+    def make(name, path, metallic, roughness):
+        mat = _principled(name, (1, 1, 1, 1), metallic, roughness)
+        image = mat.node_tree.nodes.new("ShaderNodeTexImage")
+        image.image = bpy.data.images.load(str(path), check_existing=True)
+        mat.node_tree.links.new(image.outputs["Color"],
+                                mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"])
+        return mat
+
+    return (make("MAA_ArmingSword_Steel", metal_path, 0.90, 0.21),
+            make("MAA_ArmingSword_LeatherGrip", leather_path, 0.02, 0.61))
+
+
 def _import_sword():
     if not SWORD_FBX.is_file():
         raise FileNotFoundError(SWORD_FBX)
@@ -206,12 +232,21 @@ def _import_sword():
     grip_projected = (lows[axis] if hilt_low else highs[axis]) + tip_sign * 0.16 * ranges[axis]
     origin = Vector(tuple(grip_projected if i == axis else (lows[i] + highs[i]) / 2 for i in range(3)))
     scale = SWORD_LENGTH / ranges[axis]
+    steel, leather = _sword_materials()
     meshes = []
+    material_choices = {}
     for index, (name, baked) in enumerate(geometry):
         for vert in baked.vertices:
             vert.co = (rotation @ (vert.co - origin)) * scale
-        if not baked.materials:
-            baked.materials.append(_principled("MAA_Sword_PolishedSteel", (0.62, 0.65, 0.68, 1), 0.82, 0.28))
+        # FBX Box1399 is the short grip body. The long blade, wide crossguard,
+        # pommel and end fitting are all steel. This fixed donor is hash-pinned
+        # in the proof manifest; audit names to catch a changed import order.
+        choice = leather if name.startswith("Box1399") else steel
+        material_choices[name] = choice.name
+        baked.materials.clear()
+        baked.materials.append(choice)
+        for poly in baked.polygons:
+            poly.material_index = 0
         obj = bpy.data.objects.new(f"MAA_Sword_{index:02d}_{name[:18]}", baked)
         bpy.context.collection.objects.link(obj)
         meshes.append(obj)
@@ -224,34 +259,47 @@ def _import_sword():
         "normalizedBounds": {"min": [min(p[i] for p in normalized) for i in range(3)],
                              "max": [max(p[i] for p in normalized) for i in range(3)]},
         "parts": [name for name, _ in geometry],
+        "assignedMaterials": material_choices,
     }
     return meshes, audit
 
 
-def _frustum(name, z0, z1, radius0, radius1, mat, *, x0=0, x1=0, sides=8):
+def _frustum(name, z0, z1, radius0, radius1, mat, *, x0=0, x1=0,
+             sides=8, depth_ratio=0.55):
     verts = []
     for z, x, r in ((z0, x0, radius0), (z1, x1, radius1)):
         for i in range(sides):
             a = 2 * math.pi * i / sides
-            verts.append((x + math.cos(a) * r, math.sin(a) * r * 0.55, z))
+            verts.append((x + math.cos(a) * r, math.sin(a) * r * depth_ratio, z))
     faces = [tuple(range(sides - 1, -1, -1)), tuple(range(sides, sides * 2))]
     faces += [(i, (i + 1) % sides, (i + 1) % sides + sides, i + sides) for i in range(sides)]
     mesh = bpy.data.meshes.new(name + "Mesh")
     mesh.from_pydata(verts, [], faces)
     mesh.materials.append(mat)
+    for index, poly in enumerate(mesh.polygons):
+        if index >= 2:
+            poly.use_smooth = True
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
     return obj
 
 
 def _make_sheath():
-    leather = _principled("MAA_Sheath_Leather", (0.16, 0.09, 0.045, 1), 0.0, 0.66)
-    metal = _principled("MAA_Sheath_MetalFittings", (0.50, 0.48, 0.38, 1), 0.75, 0.38)
+    leather = _principled("MAA_Sheath_DarkLeather", (0.075, 0.039, 0.022, 1), 0.0, 0.72)
+    metal = _principled("MAA_Sheath_BurnishedBrass", (0.37, 0.29, 0.15, 1), 0.75, 0.33)
     # Local origin = scabbard throat. Its blade cavity is 74 model units long.
-    main = _frustum("MAA_Sheath", -74, -2, 1.0, 5.7, leather)
-    mouth = _frustum("MAA_Sheath_Throat", -4, 1.5, 5.9, 6.4, metal)
-    chape = _frustum("MAA_Sheath_Chape", -75, -69, 0.9, 2.0, metal)
-    return [main, mouth, chape]
+    # In the first light pass its ~3.7-unit deep side silhouette read as a
+    # flat stick. The 8.2-unit top width / ~5.7-unit depth below is midway
+    # between that and the rejected broad ~11.4-unit early sheath.
+    main = _frustum("MAA_Sheath", -74, -2, 1.05, 4.10, leather,
+                    sides=12, depth_ratio=0.70)
+    mouth = _frustum("MAA_Sheath_Throat", -3, 1.5, 4.25, 4.45, metal,
+                     sides=12, depth_ratio=0.70)
+    upper_band = _frustum("MAA_Sheath_UpperBand", -12, -9, 3.75, 3.85, metal,
+                          sides=12, depth_ratio=0.70)
+    chape = _frustum("MAA_Sheath_Chape", -75, -68, 1.1, 1.5, metal,
+                     sides=12, depth_ratio=0.70)
+    return [main, mouth, upper_band, chape]
 
 
 def _socket(rig, name: str) -> Matrix:
@@ -310,13 +358,17 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     _position(spear, spear_world, rig, "Bip01 Prop1", offsets)
     sword_world = Matrix.Translation(right) @ Matrix.Rotation(math.radians(43), 4, "X")
     _position(sword, sword_world, rig, "Bip01 Prop1", offsets)
-    # Kite face is model -Y. Center sits below/forward of the left fist.
-    shield_world = Matrix.Translation(left + Vector((0, -8, -8))) @ Matrix.Rotation(math.radians(-12), 4, "Z")
-    _position(shield, shield_world, rig, "Bip01 Prop2", offsets)
+    # Kite face is model -Y. The center is close to the left fist, but its
+    # rotation follows the forearm rather than the much twitchier wrist socket.
+    # This behaves like a forearm strap with a fist grip in all donor attacks.
+    shield_world = Matrix.Translation(left + Vector((0, -3, -5))) @ Matrix.Rotation(math.radians(-12), 4, "Z")
+    _position(shield, shield_world, rig, "Bip01 L Forearm", offsets)
     # Hip prop was measured from the donor body at X 16.75..26.89,
     # Z 107.14..137.38. Keep the new scabbard just to its outside.
-    hip = Vector((27, 3, SHEATH_TOP_Z))
-    sheath_world = Matrix.Translation(hip) @ Matrix.Rotation(math.radians(-8), 4, "Y")
+    # Four units farther forward (-Y) narrows the measured 26.18-unit
+    # sheathing contact gap without moving the hilt to the shield edge.
+    hip = Vector((27, -14, SHEATH_TOP_Z))
+    sheath_world = Matrix.Translation(hip) @ Matrix.Rotation(math.radians(-4), 4, "Y")
     _position(sheath, sheath_world, rig, "Bip01 Pelvis", offsets)
     # Source blade points +Z. In the scabbard it points downward.
     sheathed_world = sheath_world @ Matrix.Rotation(math.pi, 4, "X")

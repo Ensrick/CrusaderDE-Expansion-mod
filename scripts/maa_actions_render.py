@@ -62,7 +62,13 @@ def vision_matrix(t, q):
     return Matrix.Translation(Vector(t)) @ Quaternion((q[3], q[0], q[1], q[2])).conjugated().to_matrix().to_4x4()
 
 
-def setup_body(model):
+TEAM_PREVIEW = {
+    "red": (0.84, 0.10, 0.16, 1.0),
+    "blue": (0.10, 0.30, 0.82, 1.0),
+}
+
+
+def setup_body(model, team_color):
     mesh = bpy.data.meshes.new("MAA_BodyMesh")
     ids = model["indices"]
     mesh.from_pydata(model["positions"], [], [ids[i:i + 3] for i in range(0, len(ids), 3)])
@@ -86,13 +92,13 @@ def setup_body(model):
     mask = nodes.new("ShaderNodeTexImage")
     mask.image = bpy.data.images.load(str(TEAM_MASK), check_existing=True)
     mask.image.colorspace_settings.name = "Non-Color"
-    red = nodes.new("ShaderNodeRGB")
-    red.outputs[0].default_value = (0.84, 0.1, 0.16, 1)
+    team = nodes.new("ShaderNodeRGB")
+    team.outputs[0].default_value = team_color
     tinted = nodes.new("ShaderNodeMixRGB")
     tinted.blend_type = "MULTIPLY"
     tinted.inputs[0].default_value = 1
     links.new(diffuse.outputs["Color"], tinted.inputs[1])
-    links.new(red.outputs[0], tinted.inputs[2])
+    links.new(team.outputs[0], tinted.inputs[2])
     mix = nodes.new("ShaderNodeMixRGB")
     links.new(mask.outputs["Color"], mix.inputs[0])
     links.new(diffuse.outputs["Color"], mix.inputs[1])
@@ -202,6 +208,7 @@ def setup_scene(quality):
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.film_transparent = True
     scene.view_settings.view_transform = "Standard"
+    scene.view_settings.exposure = 1.0 if quality == "full" else 0.0
     target = Vector((0, 0, 108))
     camera_data = bpy.data.cameras.new("MAA_ProofCamera")
     camera = bpy.data.objects.new("MAA_ProofCamera", camera_data)
@@ -212,9 +219,14 @@ def setup_scene(quality):
     camera_data.ortho_scale = 350
     scene.camera = camera
     if quality == "full":
+        scene.world = bpy.data.worlds.new("MAA_ProofAmbient")
+        scene.world.use_nodes = True
+        ambient = scene.world.node_tree.nodes.get("Background")
+        ambient.inputs["Color"].default_value = (0.55, 0.59, 0.65, 1.0)
+        ambient.inputs["Strength"].default_value = 0.8
         for name, location, power, size in (
-            ("MAA_Key", (-300, -400, 500), 1000000, 330),
-            ("MAA_Fill", (300, -150, 350), 620000, 420),
+            ("MAA_Key", (-300, -400, 500), 3000000, 330),
+            ("MAA_Fill", (300, -150, 350), 1200000, 420),
         ):
             light_data = bpy.data.lights.new(name, "AREA")
             light_data.energy = power
@@ -229,6 +241,8 @@ def setup_scene(quality):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quality", choices=("draft", "full"), default="draft")
+    parser.add_argument("--team", choices=tuple(TEAM_PREVIEW), default="red",
+                        help="Illustrative preview tint only; not a DE palette validation")
     parser.add_argument("--output", type=Path, default=ROOT / "output/shc2-men-at-arms/action-proofs-v1")
     parser.add_argument("--frames", type=int, default=12,
                         help="Base donor samples (including endpoints); transitions add samples. This is review, not production FPS.")
@@ -255,7 +269,7 @@ def main():
     if "soldier.spearman.spear_throw_end" not in animation["clips"]:
         raise ValueError("Missing native spear throw recovery")
     scene = setup_scene(args.quality)
-    body, rig = setup_body(model)
+    body, rig = setup_body(model, TEAM_PREVIEW[args.team])
     # The donor mesh includes a small disconnected hip scabbard. The authored
     # full arming-sword sheath replaces it in this in-memory review scene.
     props_setup.remove_native_hip_prop(body)
@@ -264,7 +278,7 @@ def main():
     scene.frame_set(1)
     idle = animation["clips"]["soldier.man_of_arms.attack_idle_01"]
     sample_pose(rig, model, animation, idle, 0.0)
-    props = props_setup.setup_props(rig, source_root=ROOT)
+    props = props_setup.setup_props(rig, source_root=ROOT, team_color=TEAM_PREVIEW[args.team])
     if args.quality == "draft":
         # Workbench does not reproduce the PBR/team shaders. Distinct solid
         # colors make socket motion and intersections legible in the draft.
@@ -283,6 +297,7 @@ def main():
         "modelSha256": sha256(MODEL), "animationSha256": sha256(ANIMATION),
         "diffuseSha256": sha256(DIFFUSE), "teamMaskSha256": sha256(TEAM_MASK),
         "quality": args.quality, "baseFrameCountPerDonor": args.frames,
+        "previewTeam": args.team,
         "shieldPolicy": "Attached in every action; visual visibility and clearance require review",
         "limitations": ["Native donor poses with rigid attached props are unapproved candidates.",
                         "The generic stab has 0.45s blended entry and exit, but needs visual approval.",

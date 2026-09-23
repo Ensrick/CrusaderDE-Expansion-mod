@@ -232,11 +232,14 @@ Work on later units (SH2 Hobilar, Spearman) is groundwork and must not enter a r
 | NET-01 | Later gate | Prove multiplayer determinism and replication before enabling multiplayer support. The current prototype remains singleplayer. |
 
 **UNIT-02 current evidence (2026-09-23):** The reproducible offline 3D proof scripts are staged in
-`342789a`; the 22-file local texture pack and revised brief are in `61422fb`. Static clip and
-socket audits pass, but the guarded Blender preview refused to run because the author has SHCDE
-open. No Men-at-Arms build is installed. Before sprite production, review spear and sword motion,
-shield clearance, sheath fit, draw-to-attack grip, and spear stow/rearm continuity. The current
-draw diagnostic starts after spear release; it does not solve a direct spear-to-sword change.
+`342789a`; the 22-file local texture pack and revised brief are in `61422fb`. Guarded hidden
+Blender runs now produce draft/full-color red and blue action previews under ignored
+`output/shc2-men-at-arms/`, with no Men-at-Arms game install. The missing sword textures are
+fixed in the current offline prop source. The shield motion, sheath and draw-to-attack grip
+need visual approval; spear stow/rearm is unsolved. The current draw diagnostic starts after
+spear release. Carrier candidate Bedouin Skirmisher ID 82 is unverified; UI, editor, purchase,
+atlas, combat, audio and installer work remain. See `MEN_AT_ARMS_RUNTIME_AUDIT.md` before any
+in-game QA build.
 
 ## Evidence links
 

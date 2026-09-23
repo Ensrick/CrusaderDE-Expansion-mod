@@ -62,13 +62,20 @@ the shared names needed by the proof match. The generic stab begins 95.447 donor
 native idle at the right prop socket and 73.006 at the left, so a 0.45 s blend is staged.
 The alternate native attack joins idle with zero socket-position gap, but may read as a swing
 until rendered. The SC2 Lord arm supplies candidate sword draw/sheath clips; their transfer
-grip, shield clearance and draw-to-attack continuity remain unapproved. The first guarded
-Blender attempt did not launch because SHCDE was running. No visible preview exists yet.
+grip, shield clearance and draw-to-attack continuity remain unapproved. After the author's
+game closed, guarded hidden Blender runs produced draft and full-color previews under ignored
+`output/shc2-men-at-arms/`: `action-proofs-draft-v1`, `lighting-proof-v3`,
+`draw-proof-full-v1`, `sheath-proof-full-v2`, and `team-blue-full-v1`. The sword's missing-FBX-
+texture magenta was fixed by binding explicit metal/leather materials, and the sheath transfer
+gap fell from 26.18 to 22.43 model units after a fitted adjustment. The visible shield remains
+an **unapproved motion candidate**, and the spear-to-sword stow/rearm and draw-to-attack grip
+are still unsolved. The red/blue previews are illustrative, not a DE palette validation.
 
 **Offline clip audit for the first test:** the donor's 23-bone Men-at-Arms mesh has `Bip01
 Prop1` adjacent to the right hand and `Bip01 Prop2` coincident with the left hand across
-sampled idle, melee and throw clips. Attach the spear to Prop1/right hand and the shield
-to Prop2/left hand. The best existing one-handed thrust donor in
+sampled idle, melee and throw clips. Attach the spear to Prop1/right hand. The first shield
+proof attached to Prop2, but the later proof follows the left forearm for a steadier held
+silhouette. The best existing one-handed thrust donor in
 `animations/characters/soldier_master.anim` is `soldier.generic.attack_stab` (108 keys,
 2.46 s): its right hand drives forward while the left hand stays separate. Its animation
 skeleton contains both prop joints. The dedicated Men-at-Arms melee clips are overhead or

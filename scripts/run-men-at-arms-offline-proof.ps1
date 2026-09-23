@@ -1,5 +1,6 @@
 param(
     [ValidateSet('draft', 'full')][string]$Quality = 'draft',
+    [ValidateSet('red', 'blue')][string]$Team = 'red',
     [ValidateRange(5, 60)][int]$Frames = 12,
     [string]$Actions = '',
     [string]$Output = 'output/shc2-men-at-arms/action-proofs-v1',
@@ -39,7 +40,7 @@ $stderr = Join-Path $logDir "maa-$stamp-err.log"
 $blenderArgs = @(
     '--background', '--factory-startup', '--threads', '2', '--python-exit-code', '42',
     '--python', (Join-Path $repo 'scripts/maa_actions_render.py'), '--',
-    '--quality', $Quality, '--frames', $Frames
+    '--quality', $Quality, '--team', $Team, '--frames', $Frames
 )
 $selectedActions = @($Actions -split ',' | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
 if ($selectedActions.Count -gt 0) {
@@ -66,11 +67,14 @@ while ($true) {
         throw 'Game launched during the offline proof. Stopped only the Blender worker.'
     }
 }
+$worker.WaitForExit()
+$exitCode = $worker.ExitCode
+$manifestPath = Join-Path $outputPath 'manifest.json'
 
-if ($worker.ExitCode -ne 0) {
+if (($null -ne $exitCode -and $exitCode -ne 0) -or -not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
     Get-Content -LiteralPath $stderr -Tail 60
     Get-Content -LiteralPath $stdout -Tail 60
-    throw "Blender offline proof failed with exit code $($worker.ExitCode); logs: $stdout and $stderr"
+    throw "Blender offline proof failed with exit code $exitCode; logs: $stdout and $stderr"
 }
 Get-Content -LiteralPath $stdout -Tail 12
 Write-Output "Offline proof: $outputPath"
