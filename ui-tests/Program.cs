@@ -168,4 +168,43 @@ refresh.Invalidate();
 Check(!refresh.Ready && refresh.NeedsRefresh(red),
     "invalid/unavailable native palette clears readiness and permits retry");
 
-Console.WriteLine("PASS: 14-slot catalog, typed UI gate, neutral/mask validation, red/blue/yellow shading/alpha and palette refresh.");
+Check(HobilarTeamIconOwnerPolicy.TryUniformOwner(new[] { 2 }, out int singleOwner) && singleOwner == 2 &&
+    HobilarTeamIconOwnerPolicy.TryUniformOwner(new[] { 3, 3, 3 }, out int groupOwner) && groupOwner == 3,
+    "detail and same-owner group use the selected unit owner, not local owner");
+Check(!HobilarTeamIconOwnerPolicy.TryUniformOwner(new[] { 2, 3 }, out _) &&
+    !HobilarTeamIconOwnerPolicy.TryUniformOwner(new[] { 0 }, out _) &&
+    !HobilarTeamIconOwnerPolicy.TryUniformOwner(Array.Empty<int>(), out _),
+    "mixed, neutral, and empty groups retain native layout");
+
+var groupNormal = new HobilarRgbaSurface(2, 1, new byte[]
+{ 92, 85, 78, 255, 225, 225, 225, 255 }); // native stone plate, neutral rider cross
+var groupHover = new HobilarRgbaSurface(2, 1, new byte[]
+{ 112, 104, 96, 255, 245, 245, 245, 255 });
+var groupMask = new HobilarRgbaSurface(2, 1, new byte[]
+{ 0, 0, 0, 255, 255, 0, 0, 255 });
+foreach (var team in new[]
+{
+    (name: "red", owner: 1, r: (byte)204, g: (byte)28, b: (byte)56),
+    (name: "blue", owner: 2, r: (byte)15, g: (byte)146, b: (byte)212),
+    (name: "yellow", owner: 4, r: (byte)255, g: (byte)210, b: (byte)35)
+})
+{
+    var ownerPalette = new HobilarTeamIconPalette(team.owner, team.owner, team.r, team.g, team.b);
+    var detail = HobilarTeamIconComposer.Compose(neutral, mask,
+        ownerPalette.Red, ownerPalette.Green, ownerPalette.Blue);
+    var normal = HobilarTeamIconComposer.Compose(groupNormal, groupMask,
+        ownerPalette.Red, ownerPalette.Green, ownerPalette.Blue);
+    var hover = HobilarTeamIconComposer.Compose(groupHover, groupMask,
+        ownerPalette.Red, ownerPalette.Green, ownerPalette.Blue);
+    Check(detail.Pixels[0] == team.r && detail.Pixels[1] == team.g &&
+        detail.Pixels[2] == team.b, team.name + " selected detail takes its owner palette");
+    Check(normal.Pixels.Take(4).SequenceEqual(groupNormal.Pixels.Take(4)) &&
+        hover.Pixels.Take(4).SequenceEqual(groupHover.Pixels.Take(4)),
+        team.name + " normal/hover preserve unmasked Knight stone plate");
+    Check(normal.Pixels[4] == (225 * team.r + 127) / 255 &&
+        hover.Pixels[4] == (245 * team.r + 127) / 255 &&
+        normal.Pixels[7] == 255 && hover.Pixels[7] == 255,
+        team.name + " normal/hover tint rider while retaining distinct lighting and alpha");
+}
+
+Console.WriteLine("PASS: typed UI; red/blue/yellow Barracks, selected detail and group art; mask/alpha, owner and remap gates.");
