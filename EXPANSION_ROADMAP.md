@@ -72,6 +72,55 @@ Allow optional integration into existing lords, specifically **Wolf and Bullseye
 
 Use versioned, shareable profiles with explicit dependencies. Preview the selected roster and changes before applying a profile; keep per-trail/profile data separated from the user's global Tweaker defaults. Do not assume Serpens APIShared already provides complete unit/building/AI registration.
 
+## Optional Arabian and Bedouin faction addon — later idea
+
+Tracked in [GitHub issue #2](https://github.com/Ensrick/CrusaderDE-Expansion-mod/issues/2)
+and local `ADDON-01` through `ADDON-04`.
+
+**Design goal:** give each lord culturally appropriate peasants, workers, voices, portraits
+and military presentation while keeping recruitment choices balanced. Preserve existing
+European culture for European lords; do not turn an Arabian or Bedouin lord's own troops
+into the easy mercenary shortcut merely because the native game prices them in gold.
+
+The author proposed a **separate, opt-in Arabian-themed addon** for Arabian lords. It would
+replace the appearance of the ordinary peasant and all worker-peasant roles with Arabian
+versions, and give those peasants/workers matching voice lines and selection portraits.
+For Arabian owners, the Barracks should show **scimitars and lamellar armour** in place of
+European swords and shields. **Bedouin lords need a similar system**, with their own
+appropriate worker looks, voices, portraits, equipment presentation and balance decisions
+to be designed later. Do not assume every Arabian asset or cost maps directly to Bedouin.
+
+The addon also changes recruitment costs. For an Arabian lord, Arabian units should consume
+weapons and armour instead of remaining purely gold-hired mercenaries, while Crusader units
+should have a gold-paid mercenary role. **Keep each unit in its existing recruitment building.**
+The author explicitly rejected a literal full cost swap: actual gold/equipment mixes,
+production requirements and prices must be balanced unit by unit. Apply the same design
+approach to Bedouin lords rather than copying an untested price matrix. European-lord costs
+and the current installed build remain as-is.
+
+Provide an **optional configurable mercenary gold premium** during that balance pass.
+In a gold-rich deathmatch, instant mercenary hiring can outpace weapon/armour production
+and even undercut buying equipment. Choose the premium only after comparing real costs and
+wait times, and define which owner/roster pairs count as mercenaries. Leave standard
+prices unchanged when this option is off; do not freeze a percentage from this idea alone.
+
+For an Arabian lord's **Crusader mercenaries**, use the existing Definitive Edition
+Knight and Swordsman sprites. Create cross-free mercenary skins for the expansion's
+European custom units: normally a solid team-colour outfit, while the Ranger keeps its
+team-coloured arms and legs with the cross removed. Treat them as owner-scoped variants
+of the units, with matching animation frames, portraits/icons and team masks, rather than
+global replacements. Bedouin lords need a comparable presentation; their exact skins are
+still open. Keep the standard Crusader art for European owners.
+
+When this is scheduled, inventory the worker variants, animation/atlas sets, speech events
+and portrait surfaces; determine Arabian/Bedouin owner rules (including player-controlled
+cases), source or commission voice/art with recorded permissions, and test mixed-faction
+maps and save/load. Decide whether scimitar/lamellar are **new goods** or faction-specific
+presentation for existing goods, then specify production, stockpile and AI purchase
+behavior. Track worker art, balanced costs, cross-free mercenary visuals and the optional
+price premium separately as `ADDON-01` through `ADDON-04` in `ISSUES.md`, and QA them one
+change at a time. **No implementation or further feasibility work is scheduled now.**
+
 ## Reusable implementation foundation
 
 1. Register stable namespaced unit/building IDs with native carrier, visuals, equipment list, balance policy, allowed buildings and editor presentation. Keep per-instance global IDs as the authoritative identity. No proximity tagging or changing global Archer tables.
