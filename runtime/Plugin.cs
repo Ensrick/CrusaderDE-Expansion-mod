@@ -284,9 +284,17 @@ namespace RangerPrototype
             string hobilarTroopHoverMask = Path.Combine(uiAssets, "hobilar-troop-hover-mask.png");
             if (sprites?.HasHobilarAtlas == true && File.Exists(hobilarDetailNeutral) &&
                 File.Exists(hobilarDetailMask))
-                hobilarSelectedPortrait = new VariantSelectedUnitDetailPortrait(Logger, IsHobilar,
-                    () => CanInteract() || CanEdit(), eChimps.CHIMP_TYPE_KNIGHT,
-                    hobilarDetailNeutral, hobilarDetailMask);
+                try
+                {
+                    HobilarNoesisTeamPair.Preflight(hobilarDetailNeutral, hobilarDetailMask);
+                    hobilarSelectedPortrait = new VariantSelectedUnitDetailPortrait(Logger, IsHobilar,
+                        () => CanInteract() || CanEdit(), eChimps.CHIMP_TYPE_KNIGHT,
+                        hobilarDetailNeutral, hobilarDetailMask);
+                }
+                catch (Exception error)
+                {
+                    Logger.LogWarning("Hobilar detail neutral/mask pair rejected; recruit card remains disabled: " + error.Message);
+                }
             // UNIT_FRAMEWORK.md: the Ranger is the first registered variant. Surfaces built from here
             // on read the registry rather than naming the Ranger or the Archer.
             if (UnitVariants.All.Count == 0)
@@ -315,9 +323,18 @@ namespace RangerPrototype
                         File.Exists(hobilarTroopNormalNeutral) && File.Exists(hobilarTroopNormalMask) &&
                         File.Exists(hobilarTroopHoverNeutral) && File.Exists(hobilarTroopHoverMask))
                     {
-                        selectionBar.SetTeamArt(variant, hobilarTroopNormalNeutral, hobilarTroopNormalMask,
-                            hobilarTroopHoverNeutral, hobilarTroopHoverMask);
-                        hobilarSelectionArtConfigured = true;
+                        try
+                        {
+                            HobilarNoesisTeamPair.Preflight(hobilarTroopNormalNeutral, hobilarTroopNormalMask);
+                            HobilarNoesisTeamPair.Preflight(hobilarTroopHoverNeutral, hobilarTroopHoverMask);
+                            selectionBar.SetTeamArt(variant, hobilarTroopNormalNeutral, hobilarTroopNormalMask,
+                                hobilarTroopHoverNeutral, hobilarTroopHoverMask);
+                            hobilarSelectionArtConfigured = true;
+                        }
+                        catch (Exception error)
+                        {
+                            Logger.LogWarning("Hobilar Knight-shield art rejected; recruit card remains disabled: " + error.Message);
+                        }
                     }
                 selectionBar.UseTeamColours(teamIcons);
                 selectedPortrait.ManageTroopButton = false;

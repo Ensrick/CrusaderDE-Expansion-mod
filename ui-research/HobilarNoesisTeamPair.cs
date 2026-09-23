@@ -26,6 +26,15 @@ namespace RangerPrototype
             this.maskPath = maskPath;
         }
 
+        /// <summary>Decode and validate art before exposing a recruitable Hobilar card.
+        /// Palette/owner-specific Noesis composition still occurs on selection.</summary>
+        internal static void Preflight(string neutralPath, string maskPath)
+        {
+            HobilarRgbaSurface neutral = HobilarNoesisTeamIcons.Decode(neutralPath);
+            HobilarRgbaSurface mask = HobilarNoesisTeamIcons.Decode(maskPath);
+            HobilarTeamIconComposer.Compose(neutral, mask, 255, 255, 255);
+        }
+
         internal bool TryRefresh(MainViewModel vm, int unitOwner)
         {
             if (vm == null || string.IsNullOrWhiteSpace(neutralPath) ||
