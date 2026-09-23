@@ -81,3 +81,36 @@ Claude should render these four coats on the real horse for an offline
 turntable/normal-sprite-scale check. After that, the complete four
 coats still need full action/facing sprites and an identity-stable random variant route.
 No game files, installed atlas, or team-color mask changed.
+
+## ART-HOB-004 — four complete native horse-tail textures (2026-09-23)
+
+**Issue `UNIT-05m`; status: UV-complete 2D coat/tail candidates for Claude's real-model preview;
+not installed or visually approved in game.** This supersedes the partial tail treatment in
+`ART-HOB-003` while preserving its immutable files. Directory:
+`output/sh2-hobilar/2d-candidates/unit-05m-black-tail-v2/`.
+
+| Coat | 256×256 RGBA file | SHA-256 |
+| --- | --- | --- |
+| Brown | `horse-brown-black-tail-v2.png` | `275115BAAEB4C0E16F7667ADE7B0951D0188CF716EB028B8C8A4F6D887F981F0` |
+| Black | `horse-black-black-tail-v2.png` | `E8F1E284EC0D44C3A49F67760918E7B910A18D910BBA210F274C52CB54437EA5` |
+| Grey | `horse-grey-black-tail-v2.png` | `C85EBFE8D758254BB144ADC77F0726CBB542D44052E81462C900E7F39D117165` |
+| White | `horse-white-black-tail-v2.png` | `5FA7BDFB3CE5B65A7617C425E2885BBE9B64E611759F204093D9BB8B309594A9` |
+
+The new `scripts/build-hobilar-horse-black-tail-v2.py` pins the v1 UV helper by hash. It
+transfers native black-coat hair RGB into the main tail UVs, then maps a textured part of that
+hair into face 84's otherwise blue-painted UV triangle. The geometry audit found **zero UV
+overlap** between all nine tail faces and the rest of the horse; even a two-pixel expansion
+around face 84 remains clear. Serialized-image verification found zero changed RGB pixels
+outside the nine tail UV footprints and zero changed alpha/specular pixels. Exact donor,
+builder, candidate and UV-mask hashes are in `manifest.json`.
+
+`coat-tail-contact.png` (SHA-256
+`8B502CA7F5E67E07C6A7EB35DD975CAEB5E0EB0B7C028EDB95127EE4084501BE`) shows all four
+original/candidate texture pairs; `tail-tip-contact.png` (SHA-256
+`2C985AAA7A918DCA95FB8D2AA68A36ACC6712CF4620534E1AAA678777C3DBEDD`) enlarges
+the corrected tip. Both are **UV sheets**, not proof of the model's appearance. The native
+horse mesh has no separate visible mane material or UV island: its neck crest is armored.
+The mane was left untouched to preserve that armor; Claude should confirm on the actual
+horse render whether any exposed mane is visible. Claude's next step is a bounded real-model
+turntable and normal-sprite-size preview for four coats, including tail seams/lighting, before
+any atlas or random-variant integration. `installed.json` remains the installation authority.

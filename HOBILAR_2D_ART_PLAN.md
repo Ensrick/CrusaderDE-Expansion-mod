@@ -22,6 +22,10 @@ are local under `C:/Users/danjo/Downloads/Hobilar_Vanilla_Textures_2026-09-22/`.
 The copied, hash-recorded `ART-HOB-001` source set is in
 `output/sh2-hobilar/2d-candidates/unit-05m-native-coats-v1/`; it is explicitly **not** the
 finished black-hair delivery.
+The later `ART-HOB-004` candidate in `unit-05m-black-tail-v2/` supplies all four coats with
+UV-correct black tails, including the otherwise blue native tail-tip triangle. It awaits a
+real-model preview and is not installed. The neck crest is armored and has no separate
+visible mane UV island; Claude should check that on the rendered horse.
 
 1. Retain the current base coat as a control; make local decoded candidates from base,
    `_2`, `_3` and `_5`, preserving each alpha/specular channel and the unchanged normal map.
