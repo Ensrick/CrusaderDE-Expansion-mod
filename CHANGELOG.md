@@ -16,6 +16,27 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.5 - 2026-09-23 - Dev candidate: Hobilar visual and recruitment QA (UNIT-05a/b/c)
+
+Prepared on `hobilar-integration-dev`; **not installed or merged**. `installed.json` still records
+Ranger 0.8.4. This version identifies the staged Hobilar integration for a later dev-only QA build;
+it is not a public release or an in-game acceptance claim.
+
+- Typed `sh2:hobilar` identity selects a private Knight file-44 sprite route while ordinary Knights
+  keep their own art. The existing fourteen-slot Barracks can show a live Hobilar card, and the editor
+  Units popup can place one through a typed Knight route. Owner-aware neutral/mask portraits are staged
+  for Barracks, editor, selected-unit detail and selection bar. All twelve UI PNGs are present in source;
+  their appearance in game is unverified.
+- The candidate recruitment route uses one spear, one leather armour, one stable horse and a
+  **provisional 30 gold**. Its exact-global-ID receipt and horse-link fixture are wired in source,
+  but the native purchase/headless result has not been observed. The Hobilar still inherits Knight
+  combat health, damage, armour and speed; tune those by exact identity after visual/recruitment QA.
+- The frozen v2 render job and offline art proofs do not yet establish a complete validated
+  2,080-name atlas. Finish the full bake, independent validation and strict pack before installing
+  this candidate. Then run `scripts/test-headless.ps1 -HobilarRecruitment` and the editor/Ranger gates,
+  followed by the user's visible in-game check. Record result stamps and the user's verdict in
+  `ISSUES.md`. AI hiring, mount/dismount and final balance are later work.
+
 ## 0.8.4 - 2026-09-23 - GUI-10: Ranger portraits take the player's team colour
 
 The author: "make sure the icon changes color in the editor and in the barracks where red is, there

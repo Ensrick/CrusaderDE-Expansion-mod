@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup>
   <ItemGroup><Compile Include="..\runtime\VariantIdentities.cs" Link="VariantIdentities.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\runtime\VariantTransitionCleanup.cs" Link="VariantTransitionCleanup.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\runtime-research\HobilarSpriteSelection.cs" Link="HobilarSpriteSelection.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\runtime-research\HobilarRecruitmentContract.cs" Link="HobilarRecruitmentContract.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\runtime-research\HobilarHorseAuditLogic.cs" Link="HobilarHorseAuditLogic.cs" /></ItemGroup>
 </Project>

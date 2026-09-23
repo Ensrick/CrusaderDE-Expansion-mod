@@ -41,7 +41,11 @@ namespace RangerPrototype
         /// <summary>Carrier-profile data: the native bar button for each carrier type, and the
         /// plural word native's tooltip uses for it.</summary>
         private static readonly Dictionary<eChimps, (string Button, string NativePlural)> CarrierButtons =
-            new Dictionary<eChimps, (string, string)> { [eChimps.CHIMP_TYPE_ARCHER] = ("ArchersSelected", "Archers") };
+            new Dictionary<eChimps, (string, string)>
+            {
+                [eChimps.CHIMP_TYPE_ARCHER] = ("ArchersSelected", "Archers"),
+                [eChimps.CHIMP_TYPE_KNIGHT] = ("KnightsSelected", "Knights")
+            };
 
         private static readonly DependencyProperty[] SpriteProperties = {
             PropEx.Sprite1Property, PropEx.Sprite2Property, PropEx.Sprite3Property };
@@ -56,7 +60,13 @@ namespace RangerPrototype
         private readonly Dictionary<UnitVariant, (TeamIcon Normal, TeamIcon Hover)> artPaths = new Dictionary<UnitVariant, (TeamIcon, TeamIcon)>();
         private TeamColourIcons teamIcons;
         private readonly Dictionary<UnitVariant, ImageSource[]> art = new Dictionary<UnitVariant, ImageSource[]>();
+        private readonly Dictionary<UnitVariant, (HobilarNoesisTeamPair Normal, HobilarNoesisTeamPair Hover)> teamArt =
+            new Dictionary<UnitVariant, (HobilarNoesisTeamPair, HobilarNoesisTeamPair)>();
+        private readonly HashSet<UnitVariant> failedTeamArt = new HashSet<UnitVariant>();
+        private readonly Dictionary<UnitVariant, (int Normal, int Hover)> appliedTeamRevisions =
+            new Dictionary<UnitVariant, (int, int)>();
         private readonly Dictionary<UnitVariant, Button> buttons = new Dictionary<UnitVariant, Button>();
+        private readonly HashSet<eChimps> splitCarriers = new HashSet<eChimps>();
         private readonly SetupDelegate setupCallback;
         private readonly ClickDelegate leftCallback, rightCallback;
         private readonly FieldInfo positionsField, pagesField, currentPageField, page1Field, page2Field;
@@ -131,12 +141,77 @@ namespace RangerPrototype
             }
         }
 
+        /// <summary>Owner-aware Knight plate-plus-figure images; both pairs must be approved.</summary>
+        public void SetTeamArt(UnitVariant variant, string normalNeutralPath, string normalMaskPath,
+            string hoverNeutralPath, string hoverMaskPath)
+        {
+            if (variant == null || variant.Carrier != eChimps.CHIMP_TYPE_KNIGHT)
+                throw new ArgumentException("Team selection art requires a Knight-carrier variant.", nameof(variant));
+            teamArt[variant] = (new HobilarNoesisTeamPair(normalNeutralPath, normalMaskPath),
+                new HobilarNoesisTeamPair(hoverNeutralPath, hoverMaskPath));
+            failedTeamArt.Remove(variant);
+        }
+
+        /// <summary>True only for a composed image matching the currently selected single owner.</summary>
+        public bool TeamArtReady(UnitVariant variant)
+        {
+            if (disposed || variant == null || !teamArt.TryGetValue(variant, out var pair) ||
+                !pair.Normal.Ready || !pair.Hover.Ready || failedTeamArt.Contains(variant)) return false;
+            try
+            {
+                Selected selection = canPresent() ? Capture() : null;
+                if (selection == null) return false;
+                var owners = new List<int>();
+                for (int i = 0; i < selection.Ids.Count; i++)
+                    if (ReferenceEquals(selection.Variants[i], variant)) owners.Add(selection.Owners[i]);
+                return HobilarTeamIconOwnerPolicy.TryUniformOwner(owners.ToArray(), out int owner) &&
+                    pair.Normal.ReadyOwner == owner && pair.Hover.ReadyOwner == owner;
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>Call from the Unity/Noesis tick to repaint an unchanged selection after a
+        /// player-colour remap. Redraws through the native setup hook only when the art changed.</summary>
+        public void RefreshTeamArt()
+        {
+            if (disposed || attachedPanel == null || teamArt.Count == 0) return;
+            try
+            {
+                Selected selection = canPresent() ? Capture() : null;
+                if (selection == null) return;
+                bool ready = TryTeamLayers(selection, out Dictionary<UnitVariant, ImageSource[]> layers);
+                bool visible = false;
+                foreach (var pair in teamArt)
+                    visible |= buttons.TryGetValue(pair.Key, out Button button) &&
+                        button?.Visibility == Visibility.Visible;
+                if (!ready)
+                {
+                    if (visible || appliedTeamRevisions.Count > 0) attachedPanel.SetupSelectedTroops();
+                    return;
+                }
+                bool changed = false;
+                foreach (var pair in teamArt)
+                {
+                    if (!layers.ContainsKey(pair.Key)) continue;
+                    var revisions = (pair.Value.Normal.Revision, pair.Value.Hover.Revision);
+                    changed |= !appliedTeamRevisions.TryGetValue(pair.Key, out var applied) ||
+                        applied != revisions;
+                }
+                if (changed || (visible && layers.Count == 0)) attachedPanel.SetupSelectedTroops();
+            }
+            catch (Exception error)
+            {
+                if (!warned) { warned = true; log.LogWarning("Variant team art refresh failed: " + error.Message); }
+            }
+        }
+
         // ----------------------------------------------------------------- selection snapshot
 
         private sealed class Selected
         {
             internal readonly List<int> Ids = new List<int>();
             internal readonly List<eChimps> Types = new List<eChimps>();
+            internal readonly List<int> Owners = new List<int>();
             internal readonly List<UnitVariant> Variants = new List<UnitVariant>();
             internal bool AnyVariant;
         }
@@ -160,11 +235,43 @@ namespace RangerPrototype
                         unit->r_GlobalId == 0 || unit->r_AliveState != AliveState.IsAlive ||
                         (int)unit->r_UnitChimp != state.selectedChimpTypes[i]) return null;
                     UnitVariant variant = UnitVariants.IsCarrier(unit->r_UnitChimp) ? UnitVariants.Classify(id) : null;
-                    result.Ids.Add(id); result.Types.Add(unit->r_UnitChimp); result.Variants.Add(variant);
+                    result.Ids.Add(id); result.Types.Add(unit->r_UnitChimp);
+                    result.Owners.Add(unit->r_ControllableForPlayerId); result.Variants.Add(variant);
                     result.AnyVariant |= variant != null;
                 }
                 return result;
             }
+        }
+
+        private bool TryTeamLayers(Selected selection, out Dictionary<UnitVariant, ImageSource[]> layers)
+        {
+            layers = new Dictionary<UnitVariant, ImageSource[]>();
+            MainViewModel vm = MainViewModel.Instance;
+            foreach (var pair in teamArt)
+            {
+                var owners = new List<int>();
+                for (int i = 0; i < selection.Ids.Count; i++)
+                    if (ReferenceEquals(selection.Variants[i], pair.Key)) owners.Add(selection.Owners[i]);
+                if (owners.Count == 0) continue;
+                if (failedTeamArt.Contains(pair.Key) ||
+                    !HobilarTeamIconOwnerPolicy.TryUniformOwner(owners.ToArray(), out int owner))
+                    return false;
+                try
+                {
+                    if (!pair.Value.Normal.TryRefresh(vm, owner) ||
+                        !pair.Value.Hover.TryRefresh(vm, owner)) return false;
+                }
+                catch (Exception error)
+                {
+                    failedTeamArt.Add(pair.Key);
+                    pair.Value.Normal.Invalidate(); pair.Value.Hover.Invalidate();
+                    log.LogWarning("Variant team selection art disabled for " + pair.Key.Key + ": " + error.Message);
+                    return false;
+                }
+                layers[pair.Key] = new[] { pair.Value.Normal.Source,
+                    pair.Value.Hover.Source, pair.Value.Hover.Source };
+            }
+            return true;
         }
 
         // ------------------------------------------------------------------------- layout
@@ -176,6 +283,7 @@ namespace RangerPrototype
             catch (Exception error)
             {
                 HideButtons();
+                splitCarriers.Clear();
                 if (!warned) { warned = true; log.LogWarning("Variant selection bar fell back to native layout: " + error.Message); }
             }
         }
@@ -185,7 +293,12 @@ namespace RangerPrototype
             if (disposed || hud == null) return;
             if (!ReferenceEquals(attachedPanel, hud)) { buttons.Clear(); attachedPanel = hud; }
             Selected selection = canPresent() ? Capture() : null;
-            if (selection == null || !selection.AnyVariant) { HideButtons(); return; }
+            if (selection == null || !selection.AnyVariant)
+            { HideButtons(); splitCarriers.Clear(); appliedTeamRevisions.Clear(); return; }
+            // The native layout is still intact here. Incomplete team art or mixed owners must
+            // fail before we remove any Hobilar counts from the Knight carrier group.
+            if (!TryTeamLayers(selection, out Dictionary<UnitVariant, ImageSource[]> teamLayers))
+            { HideButtons(); splitCarriers.Clear(); appliedTeamRevisions.Clear(); return; }
 
             // Native counts, with every variant unit taken out of its carrier's count.
             var nativeCounts = new int[MaxTypes];
@@ -230,7 +343,8 @@ namespace RangerPrototype
                 }
                 else
                 {
-                    Button button = EnsureButton(hud, entry.Variant);
+                    Button button = EnsureButton(hud, entry.Variant,
+                        teamLayers.TryGetValue(entry.Variant, out ImageSource[] tinted) ? tinted : LoadArt(entry.Variant));
                     if (button == null) continue;
                     positions[slot].Y = CarrierY(hud, entry.Variant.Carrier);
                     button.RenderTransform = positions[slot];
@@ -238,6 +352,16 @@ namespace RangerPrototype
                 }
                 hud.ShowSelectedTroopsNumber(slot, entry.Count);
             }
+            appliedTeamRevisions.Clear();
+            foreach (var pair in teamArt)
+                if (teamLayers.ContainsKey(pair.Key))
+                    appliedTeamRevisions[pair.Key] = (pair.Value.Normal.Revision, pair.Value.Hover.Revision);
+            // Layout is split across *all* pages, even when the variant button is not
+            // visible on the current page. Carrier clicks must use this committed layout
+            // state rather than the current page's button visibility.
+            splitCarriers.Clear();
+            foreach (var pair in variantCounts)
+                if (pair.Value > 0) splitCarriers.Add(pair.Key.Carrier);
             if (!loggedLayout)
             {
                 loggedLayout = true;
@@ -277,11 +401,15 @@ namespace RangerPrototype
             return y;
         }
 
-        private Button EnsureButton(HUD_Troops hud, UnitVariant variant)
+        private Button EnsureButton(HUD_Troops hud, UnitVariant variant, ImageSource[] layers)
         {
-            if (buttons.TryGetValue(variant, out Button existing) && existing != null) return existing;
             if (!CarrierButtons.TryGetValue(variant.Carrier, out var names)) return null;
             if (!(hud.FindName(names.Button) is Button carrier) || !(carrier.Parent is Panel parent)) return null;
+            if (buttons.TryGetValue(variant, out Button existing) && existing != null)
+            {
+                SetButtonArt(existing, carrier, layers);
+                return existing;
+            }
 
             var button = new Button
             {
@@ -290,9 +418,7 @@ namespace RangerPrototype
                 HorizontalAlignment = carrier.HorizontalAlignment, VerticalAlignment = carrier.VerticalAlignment,
                 Visibility = Visibility.Hidden,
             };
-            ImageSource[] layers = LoadArt(variant);
-            for (int i = 0; i < SpriteProperties.Length; i++)
-                button.SetValue(SpriteProperties[i], layers != null ? layers[i] : carrier.GetValue(SpriteProperties[i]));
+            SetButtonArt(button, carrier, layers);
             button.PreviewMouseLeftButtonDown += (sender, e) => { e.Handled = true; OnVariantClick(variant, keep: true); };
             button.PreviewMouseRightButtonDown += (sender, e) => { e.Handled = true; OnVariantClick(variant, keep: false); };
             button.MouseEnter += (sender, e) => ShowRollover(hud, variant);
@@ -301,6 +427,12 @@ namespace RangerPrototype
             parent.Children.Insert(at < 0 ? parent.Children.Count : at + 1, button);
             buttons[variant] = button;
             return button;
+        }
+
+        private static void SetButtonArt(Button button, Button carrier, ImageSource[] layers)
+        {
+            for (int i = 0; i < SpriteProperties.Length; i++)
+                button.SetValue(SpriteProperties[i], layers != null ? layers[i] : carrier.GetValue(SpriteProperties[i]));
         }
 
         private ImageSource[] LoadArt(UnitVariant variant)
@@ -363,7 +495,7 @@ namespace RangerPrototype
             {
                 Selected selection = Capture();
                 if (selection == null) return;
-                SelectWhere(selection, i => ReferenceEquals(selection.Variants[i], variant) == keep, variant.Carrier);
+                SelectWhere(selection, i => ReferenceEquals(selection.Variants[i], variant) == keep);
             }
             catch (Exception error) { if (!warned) { warned = true; log.LogWarning("Variant group click failed: " + error.Message); } }
         }
@@ -386,9 +518,11 @@ namespace RangerPrototype
                     if (selection != null && selection.AnyVariant)
                     {
                         bool VariantOfThisCarrier(int i) => selection.Variants[i] != null && selection.Types[i] == type;
-                        if (Exists(selection, VariantOfThisCarrier))
+                        // A failed team-art/layout pass leaves the native aggregate button;
+                        // a successful split applies on every page, including hidden ones.
+                        if (splitCarriers.Contains(type) && Exists(selection, VariantOfThisCarrier))
                         {
-                            SelectWhere(selection, i => (selection.Types[i] == type && selection.Variants[i] == null) == keep, type);
+                            SelectWhere(selection, i => (selection.Types[i] == type && selection.Variants[i] == null) == keep);
                             return;
                         }
                     }
@@ -404,7 +538,7 @@ namespace RangerPrototype
             return false;
         }
 
-        private void SelectWhere(Selected selection, Func<int, bool> keep, eChimps carrier)
+        private void SelectWhere(Selected selection, Func<int, bool> keep)
         {
             // Native ignores group clicks while paused (EditorDirector.removeSelectedChimpTypes); so do we.
             if (Director.instance != null && Director.instance.Paused) return;
@@ -412,10 +546,15 @@ namespace RangerPrototype
             for (int i = 0; i < selection.Ids.Count; i++) if (keep(i)) ids.Add(selection.Ids[i]);
             lock (engineLock)
             {
-                // Nothing left means every selected unit was in the removed set, and those are all
-                // this carrier's - so native's own deselect-by-type produces exactly that.
+                // An empty filtered set must clear *all* types in the captured selection.
+                // TroopSelectionChanged(empty) is a native no-op; deselect-by-type is the
+                // game's proven path, applied once for every distinct selected type.
                 if (ids.Count == 0)
-                    global::EngineInterface.GameAction(Enums.GameActionCommand.Troops_DeSelectType, 0, (int)carrier);
+                {
+                    var types = new HashSet<eChimps>(selection.Types);
+                    foreach (eChimps type in types)
+                        global::EngineInterface.GameAction(Enums.GameActionCommand.Troops_DeSelectType, 0, (int)type);
+                }
                 else global::EngineInterface.TroopSelectionChanged(ids.ToArray());
             }
             MainViewModel.Instance?.HUDTroopPanel?.SelectedTroops();
@@ -426,6 +565,7 @@ namespace RangerPrototype
             if (disposed) return;
             disposed = true;
             HideButtons();
+            splitCarriers.Clear();
             foreach (Button button in buttons.Values)
                 if (button?.Parent is Panel parent) parent.Children.Remove(button);
             buttons.Clear();

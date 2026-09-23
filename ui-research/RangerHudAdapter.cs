@@ -14,7 +14,7 @@ using Path = System.IO.Path;
 namespace RangerPrototype
 {
     /// <summary>
-    /// Adds an expanded European Barracks roster and an editor-only Ranger placement catalog.
+    /// Adds an expanded European Barracks roster and an editor-only custom-unit catalog.
     /// The original seven-unit panel remains reachable through Standard, with its rally controls intact.
     /// Call Update from the Unity thread. Command callbacks receive the ordinary native action
     /// as a fallback; the runtime may replace it with its audited per-instance native route.
@@ -23,6 +23,7 @@ namespace RangerPrototype
     {
         private const int BarracksMapper = (int)global::Enums.eMappers.MAPPER_BARRACKS_STONE;
         private const int RangerMapper = (int)global::Enums.eMappers.MAPPER_PEOPLE_ARCHERS;
+        private const int HobilarMapper = HobilarUiPolicy.KnightMapper;
         private readonly ManualLogSource _log;
         private readonly Func<int, bool> _isRangerBarracks;
         private readonly Action<Action> _runRangerRecruitment;
@@ -31,6 +32,8 @@ namespace RangerPrototype
         private readonly Action<Action> _runRangerUnitPlacement;
         private readonly Func<bool> _canEdit;
         private readonly Func<int, bool> _canRecruitRanger;
+        private readonly HobilarUiRoute _hobilarRoute;
+        private readonly HobilarNoesisTeamIcons _hobilarTeamIcons;
         private readonly string _rangerIconPath;
         private readonly string _rangerRecruitmentIconPath;
         private readonly object _engineLock;
@@ -40,14 +43,18 @@ namespace RangerPrototype
         private HUD_Main _main;
         private HUD_Buildings _buildings;
         private Grid _mainRoot, _buildingRoot, _customPanel;
-        private Button _customToggle, _unitButton;
+        private Button _customToggle, _unitButton, _hobilarUnitButton;
         private Image _unitButtonImage;   // GUI-10: repainted when the team colour changes
         private StackPanel _editorCatalog;
         private EuropeanBarracksView _roster;
         private bool _showedRangerPanel, _disposed, _editorExpanded = true, _expandedRecruitment = true;
         private string _detailEntryKey = EuropeanBarracksCatalog.RangerKey, _nativeHoveredKey, _hoveredEntryKey;
         private int _armingMapper, _armedMapper;
+        private string _armingVariantKey, _armedVariantKey;
         private ImageSource _rangerIcon, _rangerRecruitmentIcon, _rangerBarracksIcon, _rangerBarracksHoverIcon, _nativeExpandedBackground;
+        private ImageSource _hobilarBarracksIcon, _hobilarBarracksHoverIcon, _hobilarEditorIcon;
+        private Image _hobilarEditorImage;
+        private bool _hobilarArtFailed, _hobilarQueryWarning;
         /// <summary>GUI-07: native rally artwork harvested once from a suppressed native control.</summary>
         private ImageSource _cardRallyNormal, _cardRallyHover;
         private Style _cardRallyStyle;
@@ -69,6 +76,8 @@ namespace RangerPrototype
         /// an arbitrary subsequent barracks. Calls caused by preview are excluded.</summary>
         public event Action<int, int, int, int> PlacementRequested;
         public event Action<int, int, int, int> UnitPlacementRequested;
+        /// <summary>Variant-keyed editor request; the legacy event above remains Ranger-only.</summary>
+        public event Action<string, int, int, int, int> VariantUnitPlacementRequested;
         /// <summary>Reports a dispatched UI command, not proof of a completed purchase.</summary>
         public event Action<string, int> RecruitmentEntryDispatched;
 
@@ -80,7 +89,7 @@ namespace RangerPrototype
             Action<Action> runRangerRecruitment, Action<Action> runRangerPlacement,
             Func<bool> canInteract = null, Action<Action> runRangerUnitPlacement = null,
             Func<bool> canEdit = null, string rangerIconPath = null, Func<int, bool> canRecruitRanger = null,
-            string rangerRecruitmentIconPath = null)
+            string rangerRecruitmentIconPath = null, HobilarUiRoute hobilarRoute = null)
         {
             _log = log ?? throw new ArgumentNullException(nameof(log));
             _isRangerBarracks = isRangerBarracks ?? throw new ArgumentNullException(nameof(isRangerBarracks));
@@ -90,6 +99,8 @@ namespace RangerPrototype
             _runRangerUnitPlacement = runRangerUnitPlacement;
             _canEdit = canEdit ?? (() => false);
             _canRecruitRanger = canRecruitRanger;
+            _hobilarRoute = hobilarRoute;
+            _hobilarTeamIcons = new HobilarNoesisTeamIcons(hobilarRoute);
             _rangerIconPath = rangerIconPath ?? Path.Combine(Path.GetDirectoryName(
                 typeof(RangerHudAdapter).Assembly.Location), "Assets", "ranger-icon.png");
             _rangerRecruitmentIconPath = rangerRecruitmentIconPath;
@@ -108,7 +119,7 @@ namespace RangerPrototype
             _placeHook = new Hook(typeof(global::EngineInterface).GetMethod("PlaceMapperItem", flags),
                 (PlaceMapper)PlaceMapperDetour);
             _placeOriginal = _placeHook.GenerateTrampoline<PlaceMapper>();
-            _log.LogInfo("Ranger HUD: 14-slot single-row European Barracks roster, native Standard fallback and editor Ranger placement installed.");
+            _log.LogInfo("Ranger HUD: 14-slot single-row European Barracks roster, native Standard fallback and keyed custom editor placement installed.");
         }
 
         private int StartMapperDetour(int item)
@@ -117,7 +128,11 @@ namespace RangerPrototype
             // the custom placement session. MainControls.StopAllPlacement calls this with 0.
             Disarm();
             int result = _startOriginal(item);
-            if (_armingMapper == item && result >= 0) _armedMapper = item;
+            if (_armingMapper == item && result >= 0)
+            {
+                _armedMapper = item;
+                _armedVariantKey = _armingVariantKey;
+            }
             return result;
         }
 
@@ -134,13 +149,34 @@ namespace RangerPrototype
                 PlacementRequested?.Invoke(item, x, y, player);
                 _runRangerPlacement(original);
             }
-            else if (_armedMapper == RangerMapper && item == RangerMapper && !inGameNotEditor &&
+            else if (_armedVariantKey == EuropeanBarracksCatalog.RangerKey &&
+                _armedMapper == RangerMapper && item == RangerMapper && !inGameNotEditor &&
                 !constructingOnly && mouseState == 3 && EditorUnitsTabActive && _canEdit() && _runRangerUnitPlacement != null)
             {
                 // EditorDirector invokes this once per placed unit, including its Shift/Ctrl/Alt
                 // loops, so the scope covers precisely the native spawn for each requested Ranger.
                 UnitPlacementRequested?.Invoke(item, x, y, player);
+                VariantUnitPlacementRequested?.Invoke(EuropeanBarracksCatalog.RangerKey, item, x, y, player);
                 _runRangerUnitPlacement(original);
+            }
+            else if (_armedVariantKey == EuropeanBarracksCatalog.HobilarKey &&
+                _armedMapper == HobilarMapper && item == HobilarMapper &&
+                !constructingOnly && mouseState == 3)
+            {
+                if (!HobilarUiPolicy.ShouldRouteEditorPlacement(_armedVariantKey, _armedMapper,
+                    item, inGameNotEditor, constructingOnly, mouseState, EditorUnitsTabActive,
+                    HobilarCanEdit, HobilarUiReady))
+                {
+                    // A route that goes unready between arming and clicking must not fall
+                    // through to an untagged native Knight purchase/placement.
+                    Disarm();
+                    _log.LogWarning("Hobilar editor placement cancelled: typed route or Units tab unavailable.");
+                    return;
+                }
+                // Mapper 276 also belongs to ordinary Knights. Only a button armed with the
+                // exact variant key enters the typed scope; a native Knight goes to original().
+                VariantUnitPlacementRequested?.Invoke(EuropeanBarracksCatalog.HobilarKey, item, x, y, player);
+                _hobilarRoute.RunEditorPlacement(original);
             }
             else
                 original();
@@ -152,10 +188,14 @@ namespace RangerPrototype
         /// repaint on this rather than on mapper 270, or it would also repaint an ordinary
         /// Archer's placement ghost.
         /// </summary>
-        public bool RangerGhostArmed => !_disposed && _armedMapper == RangerMapper && EditorUnitsTabActive;
+        public bool RangerGhostArmed => !_disposed && _armedMapper == RangerMapper &&
+            _armedVariantKey == EuropeanBarracksCatalog.RangerKey && EditorUnitsTabActive;
+        public bool HobilarGhostArmed => !_disposed && _armedMapper == HobilarMapper &&
+            _armedVariantKey == EuropeanBarracksCatalog.HobilarKey && EditorUnitsTabActive && HobilarCanEdit;
+        public string ArmedEditorVariantKey => RangerGhostArmed || HobilarGhostArmed ? _armedVariantKey : null;
 
         /// <summary>
-        /// EDITOR-01. Invoked the moment Ranger placement stops being armed, so the pooled cursor
+        /// EDITOR-01. Invoked the moment custom placement stops being armed, so the pooled cursor
         /// renderer is handed back before native draw data stops arriving. Set by the plugin to
         /// <c>PrivateSpriteRuntime.ReleaseEditorGhost</c>.
         /// </summary>
@@ -164,8 +204,9 @@ namespace RangerPrototype
         private void Disarm()
         {
             _armedMapper = 0;
+            _armedVariantKey = null;
             try { ReleaseEditorGhost?.Invoke(); }
-            catch (Exception ex) { _log.LogWarning("Ranger editor ghost release failed: " + ex.Message); }
+            catch (Exception ex) { _log.LogWarning("Custom editor ghost release failed: " + ex.Message); }
         }
 
         public void Update()
@@ -173,16 +214,22 @@ namespace RangerPrototype
             if (_disposed) return;
             MainViewModel vm = MainViewModel.Instance;
             if (vm == null) return;
+            RefreshHobilarIcons(vm);
             if (_armedMapper != 0)
             {
-                int action = _armedMapper == RangerMapper ? 7 : 5;
-                bool allowed = vm.IsMapEditorMode ? _canEdit() : _canInteract();
-                if (_armedMapper == RangerMapper) allowed &= EditorUnitsTabActive;
-                if (_armedMapper == RangerMapper && !EditorUnitsTabActive && MainControls.instance != null &&
-                    MainControls.instance.CurrentAction == 7 && MainControls.instance.CurrentSubAction == RangerMapper)
+                bool editorUnitArmed = _armedVariantKey == EuropeanBarracksCatalog.RangerKey ||
+                    _armedVariantKey == EuropeanBarracksCatalog.HobilarKey;
+                int action = editorUnitArmed ? 7 : 5;
+                bool allowed = vm.IsMapEditorMode
+                    ? (_armedVariantKey == EuropeanBarracksCatalog.HobilarKey ? HobilarCanEdit : _canEdit())
+                    : _canInteract();
+                if (editorUnitArmed) allowed &= EditorUnitsTabActive;
+                if (_armedVariantKey == EuropeanBarracksCatalog.HobilarKey) allowed &= HobilarUiReady;
+                if (editorUnitArmed && !EditorUnitsTabActive && MainControls.instance != null &&
+                    MainControls.instance.CurrentAction == 7 && MainControls.instance.CurrentSubAction == _armedMapper)
                 {
                     // Preserve the accepted editor QA behavior: cancel this exact custom session,
-                    // not an ordinary Archer tool, before another tab can commit its native mapper.
+                    // not an ordinary Archer or Knight tool, before another tab commits its mapper.
                     Disarm();
                     MainControls.instance.StopAllPlacement();
                 }
@@ -197,12 +244,19 @@ namespace RangerPrototype
             if (_customToggle != null)
             {
                 bool editor = vm.IsMapEditorMode;
-                bool visible = vm.Show_HUD_Main && EditorUnitsTabActive && _canEdit();
+                bool visible = vm.Show_HUD_Main && EditorUnitsTabActive && (_canEdit() || HobilarCanEdit);
                 _customToggle.Visibility = visible ? Visibility.Visible : Visibility.Hidden;
                 _customToggle.Content = (_editorExpanded ? "- " : "+ ") + "Custom";
                 _customPanel.Visibility = visible && _editorExpanded ? Visibility.Visible : Visibility.Hidden;
                 _unitButton.Visibility = editor ? Visibility.Visible : Visibility.Collapsed;
                 _unitButton.IsEnabled = EditorUnitsTabActive && _canEdit() && _runRangerUnitPlacement != null;
+                if (_hobilarUnitButton != null)
+                {
+                    _hobilarUnitButton.Visibility = editor && HobilarUiReady ? Visibility.Visible : Visibility.Collapsed;
+                    _hobilarUnitButton.IsEnabled = EditorUnitsTabActive && HobilarCanEdit;
+                    _customPanel.Width = HobilarUiReady
+                        ? HobilarUiPolicy.WithHobilarPopupWidth : HobilarUiPolicy.RangerOnlyPopupWidth;
+                }
             }
 
             if (_roster == null) return;
@@ -317,7 +371,8 @@ namespace RangerPrototype
             };
             _customPanel = new Grid
             {
-                Width = 64, Height = 65, Margin = new Thickness(284, 44, 0, 0),
+                Width = HobilarUiPolicy.RangerOnlyPopupWidth, Height = HobilarUiPolicy.PopupHeight,
+                Margin = new Thickness(284, 44, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
                 Background = new SolidColorBrush(Color.FromArgb(248, 35, 42, 30)),
                 Visibility = Visibility.Hidden
@@ -333,6 +388,15 @@ namespace RangerPrototype
                 ? (_unitButton.Content as StackPanel).Children[0] as Image : null;
             _unitButton.Click += PlaceRangerClicked;
             catalog.Children.Add(_unitButton);
+            if (_hobilarRoute?.IsConfigured == true)
+            {
+                _hobilarUnitButton = MakeCatalogButton("Hobilar", _hobilarEditorIcon);
+                _hobilarEditorImage = (Image)((StackPanel)_hobilarUnitButton.Content).Children[0];
+                _hobilarUnitButton.Click += delegate { BeginHobilarUnitPlacement(); };
+                _hobilarUnitButton.Visibility = Visibility.Collapsed;
+                catalog.Children.Add(_hobilarUnitButton);
+            }
+            else _hobilarUnitButton = null;
             _customPanel.Children.Add(catalog);
             Panel.SetZIndex(_customToggle, 100);
             Panel.SetZIndex(_customPanel, 100);
@@ -365,7 +429,7 @@ namespace RangerPrototype
                 HoverRecruitmentEntry, SetExpandedRecruitment, () => TrySetNativeRally(_detailEntryKey),
                 key => TrySetNativeRally(key));
             _buildingRoot.Children.Add(_roster.Root);
-            _log.LogInfo("European Barracks catalog attached INSIDE native BarracksPanel: 14 named entries, 8 implemented, 6 Coming later; live-cost order; Standard keeps all native controls.");
+            _log.LogInfo("European Barracks catalog attached INSIDE native BarracksPanel: 14 named entries; Hobilar requires an explicit typed route; Standard keeps all native controls.");
         }
 
         private void SetNativeBarracksPresentation(bool expanded)
@@ -415,7 +479,7 @@ namespace RangerPrototype
             {
                 foreach (BarracksRosterEntry entry in EuropeanBarracksCatalog.Entries)
                 {
-                    if (!entry.Implemented) continue;
+                    if (!entry.Implemented || entry.Kind == BarracksEntryKind.Hobilar) continue;
                     int gold;
                     UnitGoodCosts goods;
                     if (entry.Kind == BarracksEntryKind.Ranger)
@@ -434,6 +498,13 @@ namespace RangerPrototype
                         if (good != eGoods32.STORED_NULL) count++;
                     _entryPrices[entry.Key] = new BarracksEntryPrice { Gold = gold, EquipmentCount = count };
                 }
+                if (HobilarUiReady)
+                    _entryPrices[EuropeanBarracksCatalog.HobilarKey] = new BarracksEntryPrice
+                    {
+                        Gold = _hobilarRoute.GetGoldCost(),
+                        EquipmentCount = HobilarUiPolicy.EquipmentRequirementCount
+                    };
+                else _entryPrices.Remove(EuropeanBarracksCatalog.HobilarKey);
             }
             _roster.SetOrder(EuropeanBarracksCatalog.OrderByLiveCosts(_entryPrices));
         }
@@ -526,6 +597,55 @@ namespace RangerPrototype
             if (_unitButtonImage != null) _unitButtonImage.Source = _rangerBarracksIcon ?? _rangerIcon;
         }
 
+        private void RefreshHobilarIcons(MainViewModel vm)
+        {
+            if (_hobilarRoute?.IsConfigured != true) return;
+            bool ready = false;
+            try
+            {
+                if (!_hobilarArtFailed) ready = _hobilarTeamIcons.TryRefresh(vm);
+            }
+            catch (Exception ex)
+            {
+                _hobilarArtFailed = true;
+                _hobilarTeamIcons.Invalidate();
+                _log.LogWarning("Hobilar neutral/team-mask art failed validation; its route remains disabled: " + ex.Message);
+            }
+            ImageSource barracks = ready ? _hobilarTeamIcons.Barracks : null;
+            ImageSource hover = ready ? _hobilarTeamIcons.Hover : null;
+            ImageSource editor = ready ? _hobilarTeamIcons.Editor : null;
+            bool changed = !ReferenceEquals(_hobilarBarracksIcon, barracks) ||
+                !ReferenceEquals(_hobilarBarracksHoverIcon, hover) ||
+                !ReferenceEquals(_hobilarEditorIcon, editor);
+            _hobilarBarracksIcon = barracks;
+            _hobilarBarracksHoverIcon = hover;
+            _hobilarEditorIcon = editor;
+            if (!changed) return;
+            if (_hobilarEditorImage != null) _hobilarEditorImage.Source = editor;
+            RefreshCardPortrait(EuropeanBarracksCatalog.HobilarKey);
+        }
+
+        private bool HobilarUiReady
+        {
+            get
+            {
+                if (_disposed || _hobilarRoute?.ServicesReady != true || !_hobilarTeamIcons.Ready ||
+                    _hobilarBarracksIcon == null || _hobilarBarracksHoverIcon == null ||
+                    _hobilarEditorIcon == null) return false;
+                return true;
+            }
+        }
+
+        private bool HobilarCanEdit
+        {
+            get
+            {
+                if (!HobilarUiReady) return false;
+                try { return _hobilarRoute.CanEdit(); }
+                catch (Exception) { return false; }
+            }
+        }
+
         private static Button MakeButton(string label, float width, float height)
         {
             return new Button
@@ -546,7 +666,7 @@ namespace RangerPrototype
             button.Margin = new Thickness(0);
             var row = new StackPanel { Orientation = Orientation.Vertical };
             // Match the native56x57 building-button footprint, keeping the editor icon distinct.
-            if (icon != null) row.Children.Add(new Image { Source = icon, Width = 48, Height = 38, Stretch = Stretch.Uniform });
+            row.Children.Add(new Image { Source = icon, Width = 48, Height = 38, Stretch = Stretch.Uniform });
             row.Children.Add(new TextBlock
             {
                 Text = title, FontSize = 10, Width = 48, TextAlignment = TextAlignment.Center,
@@ -579,9 +699,21 @@ namespace RangerPrototype
         {
             if (!_canEdit() || !EditorUnitsTabActive || _runRangerUnitPlacement == null) return false;
             _armingMapper = RangerMapper;
+            _armingVariantKey = EuropeanBarracksCatalog.RangerKey;
             try { EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_ARCHERS); }
-            finally { _armingMapper = 0; }
-            return _armedMapper == RangerMapper;
+            finally { _armingMapper = 0; _armingVariantKey = null; }
+            return _armedMapper == RangerMapper && _armedVariantKey == EuropeanBarracksCatalog.RangerKey;
+        }
+
+        /// <summary>Arms mapper 276 only with the exact Hobilar key and a live typed route.</summary>
+        public bool BeginHobilarUnitPlacement()
+        {
+            if (!HobilarCanEdit || !EditorUnitsTabActive) return false;
+            _armingMapper = HobilarMapper;
+            _armingVariantKey = EuropeanBarracksCatalog.HobilarKey;
+            try { EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_KNIGHTS); }
+            finally { _armingMapper = 0; _armingVariantKey = null; }
+            return _armedMapper == HobilarMapper && _armedVariantKey == EuropeanBarracksCatalog.HobilarKey;
         }
 
         public bool CustomCatalogAttached => _customPanel != null && _unitButton != null;
@@ -594,7 +726,8 @@ namespace RangerPrototype
             get
             {
                 MainViewModel vm = MainViewModel.Instance;
-                return vm != null && vm.IsMapEditorMode && vm.MEMode == 1 && vm.SubMode == 26 && vm.buildScreenID == 16;
+                return vm != null && HobilarUiPolicy.IsEuropeanEditorUnitsTab(
+                    vm.IsMapEditorMode, vm.MEMode, vm.SubMode, vm.buildScreenID);
             }
         }
 
@@ -620,6 +753,8 @@ namespace RangerPrototype
             bool hovered = _hoveredEntryKey == entry.Key;
             if (entry.Kind == BarracksEntryKind.Ranger)
                 return (hovered ? _rangerBarracksHoverIcon : null) ?? _rangerBarracksIcon ?? _rangerRecruitmentIcon;
+            if (entry.Kind == BarracksEntryKind.Hobilar)
+                return HobilarUiReady ? (hovered ? _hobilarBarracksHoverIcon : null) ?? _hobilarBarracksIcon : null;
             ToggleButton native = NativeVisual(entry);
             return native != null ? (hovered ? PropEx.GetSprite2(native) as ImageSource : null)
                 ?? PropEx.GetSprite1(native) as ImageSource : null;
@@ -649,6 +784,21 @@ namespace RangerPrototype
             if (entry == null || !entry.Implemented || !CanShowRecruitment(buildingId)) return false;
             if (entry.Kind == BarracksEntryKind.Native)
                 return NativeTypeAllowed(entry) && NativeVisual(entry)?.IsEnabled == true;
+            if (entry.Kind == BarracksEntryKind.Hobilar)
+            {
+                if (!HobilarUiReady || !_entryPrices.ContainsKey(EuropeanBarracksCatalog.HobilarKey) ||
+                    !NativeTypeAllowed(EuropeanBarracksCatalog.Find("native:knight"))) return false;
+                try { return _hobilarRoute.CanRecruit(buildingId); }
+                catch (Exception ex)
+                {
+                    if (!_hobilarQueryWarning)
+                    {
+                        _hobilarQueryWarning = true;
+                        _log.LogWarning("Hobilar recruit query failed; its card stays disabled: " + ex.Message);
+                    }
+                    return false;
+                }
+            }
             if (!NativeTypeAllowed(EuropeanBarracksCatalog.Find("native:archer"))) return false;
             return _canRecruitRanger != null ? _canRecruitRanger(buildingId) :
                 _buildings.RefRecruitArcherButton.IsEnabled &&
@@ -657,10 +807,13 @@ namespace RangerPrototype
 
         private string EntryStatus(BarracksRosterEntry entry, int buildingId)
         {
-            if (entry.Kind == BarracksEntryKind.Planned) return "Coming later";
+            if (entry.Kind == BarracksEntryKind.Planned ||
+                (entry.Kind == BarracksEntryKind.Hobilar && !HobilarUiReady)) return "Coming later";
             if (entry.Kind == BarracksEntryKind.Reserved) return "Future slot";
             if (!CanShowRecruitment(buildingId)) return "Select an owned Barracks";
             if (entry.Kind == BarracksEntryKind.Native && !NativeTypeAllowed(entry)) return "Unavailable in this mission";
+            if (entry.Kind == BarracksEntryKind.Hobilar &&
+                !NativeTypeAllowed(EuropeanBarracksCatalog.Find("native:knight"))) return "Unavailable in this mission";
             return IsEntryAvailable(entry, buildingId) ? "Ready to recruit" : "Currently unavailable";
         }
 
@@ -685,6 +838,12 @@ namespace RangerPrototype
                 // building native purchase. Never invoke an additional MakeTroop afterward.
                 _runRangerRecruitment(() => EngineInterface.GameAction(global::Enums.GameActionCommand.MakeTroop,
                     1, (int)global::Enums.eChimps.CHIMP_TYPE_ARCHER));
+            }
+            else if (entry.Kind == BarracksEntryKind.Hobilar)
+            {
+                // No native Knight fallback: that would buy the wrong unit and could tag an
+                // unrelated Knight. The injected callback owns the exact typed purchase.
+                _hobilarRoute.Recruit(selected);
             }
             else return false;
             RecruitmentEntryDispatched?.Invoke(entry.Key, selected);
@@ -712,6 +871,12 @@ namespace RangerPrototype
                     MainViewModel.Instance.Show_BarracksBows2 = true;
                     MainViewModel.Instance.Show_BarracksSwords2 = true;
                 }
+                else if (entry.Kind == BarracksEntryKind.Hobilar)
+                {
+                    // The game's second equipment layer is the same one native Knight hover
+                    // lights for horses. These three requirements are intentional for Hobilar.
+                    SetHobilarEquipmentHover(MainViewModel.Instance, true);
+                }
                 RefreshCardPortrait(key);
             }
             else if (_hoveredEntryKey == key) ClearNativeHover();
@@ -737,7 +902,17 @@ namespace RangerPrototype
                 MainViewModel.Instance.Show_BarracksBows2 = false;
                 MainViewModel.Instance.Show_BarracksSwords2 = false;
             }
+            if (previousKey == EuropeanBarracksCatalog.HobilarKey && MainViewModel.Instance != null)
+                SetHobilarEquipmentHover(MainViewModel.Instance, false);
             RefreshCardPortrait(previousKey);
+        }
+
+        private static void SetHobilarEquipmentHover(MainViewModel vm, bool active)
+        {
+            HobilarHoverEquipment layers = active ? HobilarUiPolicy.HoverEquipment : HobilarHoverEquipment.None;
+            vm.Show_BarracksSpears2 = (layers & HobilarHoverEquipment.Spear) != 0;
+            vm.Show_BarracksLeatherArmour2 = (layers & HobilarHoverEquipment.LeatherArmour) != 0;
+            vm.Show_BarracksHorses2 = (layers & HobilarHoverEquipment.Horse) != 0;
         }
 
         private void RefreshRecruitmentDetails(int buildingId)
@@ -750,6 +925,10 @@ namespace RangerPrototype
                 ? _rangerRecruitmentIcon : EntryImage(entry);
             string cost = string.Empty;
             if (entry.Kind == BarracksEntryKind.Ranger) cost = GetRecruitmentCostText();
+            else if (entry.Kind == BarracksEntryKind.Hobilar && HobilarUiReady)
+                cost = FormatRecruitmentCosts(_hobilarRoute.GetGoldCost(), new UnitGoodCosts(
+                    eGoods32.STORED_SPEARS, eGoods32.STORED_LEATHER_ARMOUR,
+                    eGoods32.STORED_NULL, eGoods32._SE_REQUIRE_HORSE));
             else if (entry.Kind == BarracksEntryKind.Native)
             {
                 var type = (eChimps)(int)MainViewModel.Instance.getChimpEnum(entry.NativeCommand);
@@ -761,7 +940,8 @@ namespace RangerPrototype
             // name and cost appear - including the planned ones. A planned entry shows its
             // INTENDED requirement under a "Planned" heading so it can never be mistaken for a
             // live price; entries whose cost is still undecided show nothing rather than a guess.
-            _roster.DetailCost.Text = entry.Implemented ? "Per unit:\n" + cost
+            bool live = entry.Kind != BarracksEntryKind.Hobilar ? entry.Implemented : HobilarUiReady;
+            _roster.DetailCost.Text = live ? "Per unit:\n" + cost
                 : string.IsNullOrEmpty(entry.PlannedCost) ? string.Empty
                 : "Planned:\n" + entry.PlannedCost;
             string status = EntryStatus(entry, buildingId);
@@ -770,7 +950,8 @@ namespace RangerPrototype
             bool nativeRally = entry.Kind == BarracksEntryKind.Native && NativeTypeAllowed(entry);
             _roster.Rally.Visibility = nativeRally ? Visibility.Visible : Visibility.Hidden;
             _roster.Rally.IsEnabled = nativeRally;
-            _roster.DetailNote.Text = nativeRally ? string.Empty : entry.Note;
+            _roster.DetailNote.Text = nativeRally || (entry.Kind == BarracksEntryKind.Hobilar && live)
+                ? string.Empty : entry.Note;
         }
 
         /// <summary>Uses the same existing mapper strings as the seven original rally buttons.</summary>
@@ -865,15 +1046,28 @@ namespace RangerPrototype
                 RangerSwordHighlighted = MainViewModel.Instance?.Show_BarracksSwords2 == true,
                 RangerHoverPortraitShown = _roster != null && _rangerBarracksHoverIcon != null &&
                     ReferenceEquals(_roster.Images[EuropeanBarracksCatalog.RangerKey].Source, _rangerBarracksHoverIcon),
+                HobilarRouteReady = HobilarUiReady,
+                HobilarIconLoaded = _hobilarBarracksIcon != null && _hobilarBarracksHoverIcon != null,
+                HobilarHoverActive = _hoveredEntryKey == EuropeanBarracksCatalog.HobilarKey,
+                HobilarSpearHighlighted = _hoveredEntryKey == EuropeanBarracksCatalog.HobilarKey &&
+                    MainViewModel.Instance?.Show_BarracksSpears2 == true,
+                HobilarLeatherHighlighted = _hoveredEntryKey == EuropeanBarracksCatalog.HobilarKey &&
+                    MainViewModel.Instance?.Show_BarracksLeatherArmour2 == true,
+                HobilarHorseHighlighted = _hoveredEntryKey == EuropeanBarracksCatalog.HobilarKey &&
+                    MainViewModel.Instance?.Show_BarracksHorses2 == true,
+                HobilarGhostArmed = HobilarGhostArmed,
                 EditorCatalogEntries = _editorCatalog?.Children.Count ?? 0,
-                EditorOnlyUnit = _editorCatalog != null && _editorCatalog.Children.Count == 1 &&
-                    ReferenceEquals(_editorCatalog.Children[0], _unitButton),
+                EditorOnlyUnit = _editorCatalog != null && _editorCatalog.Children.Count >= 1 &&
+                    _editorCatalog.Children.Count <= 2 && ReferenceEquals(_editorCatalog.Children[0], _unitButton) &&
+                    (_editorCatalog.Children.Count == 1 ||
+                        ReferenceEquals(_editorCatalog.Children[1], _hobilarUnitButton)),
                 EditorCatalogVisible = _customPanel?.Visibility == Visibility.Visible,
                 EditorUnitsTabActive = EditorUnitsTabActive,
                 EditorRangerAvailable = _unitButton != null && _unitButton.IsEnabled,
+                EditorHobilarAvailable = _hobilarUnitButton != null && _hobilarUnitButton.IsEnabled,
             };
-            // Fail closed if any unexpected extra editor card appears; the MVP contains only
-            // the exact Ranger unit button, rather than an unexamined list of building cards.
+            // Fail closed if any unexpected building card appears. The optional second card is
+            // exactly Hobilar; the ordinary Barracks build card is never added here.
             state.RangerBarracksBuildCardVisible = state.EditorCatalogVisible && state.EditorCatalogEntries > 0 && !state.EditorOnlyUnit;
             state.NativePanelVisible = _buildings?.RefBarracksPanel?.Visibility == Visibility.Visible;
             state.HostName = _buildingRoot?.Name;
@@ -935,15 +1129,18 @@ namespace RangerPrototype
             foreach (BarracksRosterEntry entry in ordered)
             {
                 if (entry.Kind != BarracksEntryKind.Reserved) state.NamedEntries++;
-                if (entry.Implemented) state.ImplementedEntries++;
-                if (entry.Kind == BarracksEntryKind.Planned) state.PlannedEntries++;
+                bool entryLive = entry.Implemented && (entry.Kind != BarracksEntryKind.Hobilar || HobilarUiReady);
+                if (entryLive) state.ImplementedEntries++;
+                if (entry.Kind == BarracksEntryKind.Planned ||
+                    (entry.Kind == BarracksEntryKind.Hobilar && !entryLive)) state.PlannedEntries++;
                 if (entry.Kind == BarracksEntryKind.Reserved) state.ReservedEntries++;
                 Button card = _roster != null ? _roster.Cards[entry.Key] : null;
                 var entryState = new BarracksEntryUiState { Key = entry.Key, Name = entry.Name, Kind = entry.Kind,
-                    Implemented = entry.Implemented, Enabled = card?.IsEnabled == true,
+                    Implemented = entryLive, Enabled = card?.IsEnabled == true,
                     Visible = state.ExpandedVisible && card?.Visibility == Visibility.Visible,
                     NativeCommand = entry.NativeCommand, RallyCommand = entry.RallyCommand,
-                    Position = position++, ProvisionalOrder = entry.Kind == BarracksEntryKind.Planned,
+                    Position = position++, ProvisionalOrder = entry.Kind == BarracksEntryKind.Planned ||
+                        (entry.Kind == BarracksEntryKind.Hobilar && !entryLive),
                     Status = EntryStatus(entry, state.SelectedBuildingId) };
                 if (_entryPrices.TryGetValue(entry.Key, out BarracksEntryPrice price))
                 {
@@ -1006,7 +1203,7 @@ namespace RangerPrototype
             return GameData.Instance?.lastGameState?.in_structure ?? 0;
         }
 
-        public void ResetPlacement() { _armingMapper = 0; Disarm(); }
+        public void ResetPlacement() { _armingMapper = 0; _armingVariantKey = null; Disarm(); }
 
         private void RemoveCustomPanel()
         {

@@ -4,6 +4,7 @@ param(
     [switch]$Editor,
     [switch]$EditorUi,
     [switch]$Recruitment,
+    [switch]$HobilarRecruitment,
     [switch]$DeathOnly,
     [switch]$NativeControl,
     [switch]$NoGraphics,
@@ -14,6 +15,13 @@ if ($NativeControl) { $Recruitment = $true }
 if ($DeathOnly) { $Recruitment = $true }
 if ($Editor -and $Recruitment) { throw 'Choose either -Editor or -Recruitment for an isolated test run.' }
 if ($EditorUi -and ($Editor -or $Recruitment)) { throw 'Choose -EditorUi by itself for the isolated editor UI QA layer.' }
+if ($HobilarRecruitment -and ($Editor -or $EditorUi -or $Recruitment -or $DeathOnly -or $NativeControl)) {
+    throw 'Choose -HobilarRecruitment by itself for the isolated native horse receipt audit.'
+}
+if ($HobilarRecruitment -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) {
+    # The fixture waits for a real stable horse before observing the native recruit.
+    $TimeoutSeconds = 540
+}
 $processName = 'Stronghold Crusader Definitive Edition'
 if (Get-Process -Name $processName -ErrorAction SilentlyContinue) {
     throw 'SHCDE is already running. This test will not attach to, close, or change an existing game.'
@@ -58,6 +66,7 @@ if ($NoGraphics) { $launchArgs += '-nographics' }
 if ($Editor) { $launchArgs += '-ranger-editor-test' }
 if ($EditorUi) { $launchArgs += '-ranger-editor-ui-test' }
 if ($Recruitment) { $launchArgs += '-ranger-recruitment-test' }
+if ($HobilarRecruitment) { $launchArgs += '-hobilar-recruitment-test' }
 if ($DeathOnly) { $launchArgs += '-ranger-death-only' }
 if ($NativeControl) { $launchArgs += '-ranger-native-control' }
 if ($DryRun) {
@@ -83,6 +92,9 @@ try {
         if (Test-Path -LiteralPath $resultPath) {
             $result = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
             if ($result.pass -and $result.batchMode) {
+                if ($HobilarRecruitment -and $result.scope -ne 'hobilar-native-horse-recruitment') {
+                    throw ('Hobilar audit returned the wrong scope: ' + $result.scope + '. Result: ' + $resultPath)
+                }
                 Write-Output ('PASS: ' + $result.scope + '. Result: ' + $resultPath)
                 exit 0
             }

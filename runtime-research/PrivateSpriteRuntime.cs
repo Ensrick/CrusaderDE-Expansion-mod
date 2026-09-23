@@ -17,8 +17,9 @@ using UnityEngine;
 namespace RangerPrototype
 {
     /// <summary>
-    /// Private Archer-compatible frames selected by concrete unit identity. Never registers a
-    /// global atlas override. Initialize/Refresh/Dispose must run on the Unity thread.
+    /// Private Ranger frames and an optional Hobilar Knight atlas selected by concrete unit
+    /// identity. Never registers a global atlas override. Initialize/Refresh/Dispose must run
+    /// on the Unity thread.
     /// The owning runtime must keep this object rooted for the process lifetime.
     /// </summary>
     public sealed class PrivateSpriteRuntime : IDisposable
@@ -28,6 +29,7 @@ namespace RangerPrototype
 
         private readonly ManualLogSource log;
         private readonly Func<int, bool> isRanger;
+        private readonly Func<int, bool> isHobilar;
         private readonly object engineLock;
         private readonly Dictionary<SpriteRenderer, Binding> bindings =
             new Dictionary<SpriteRenderer, Binding>(RendererReferenceComparer.Instance);
@@ -36,13 +38,16 @@ namespace RangerPrototype
         private readonly List<IDisposable> subscriptions = new List<IDisposable>();
         private readonly List<UnityEngine.Object> ownedAssets = new List<UnityEngine.Object>();
         private readonly HashSet<int> missingFrames = new HashSet<int>();
+        private readonly HashSet<int> missingHobilarFrames = new HashSet<int>();
         private readonly Material[] materials = new Material[7];
+        private HobilarAtlas hobilar;
         private Hook hook;
         private SetBodySpriteDelegate original;
         private bool initialized;
         private bool disposed;
         private bool loggedApplied;
         private bool loggedFailure;
+        private bool loggedHobilarApplied;
         private bool smoothMelee;
         private bool smoothWalk;
         private int alternateMeleeHitSample = 16;
@@ -52,10 +57,9 @@ namespace RangerPrototype
         // EDITOR-01. The map editor's placement ghost is not a unit: GameMap draw-record case 5
         // paints a pooled "simpleSprite" cursor through the same SpriteMapping.SetBodySprite this
         // class already hooks, but with no unit id, no global id and colour 0. So it never reaches
-        // the per-unit binding dictionary and the native Archer art stands. These few fields let
-        // the ghost be repainted by renderer identity instead, and only while Ranger placement is
-        // armed - the carrier is shared, so keying on mapper 270 alone would repaint the ordinary
-        // Archer's ghost too.
+        // the per-unit binding dictionary and the native carrier art stands. These few fields let
+        // the ghost be repainted by renderer identity instead, and only while the corresponding
+        // typed placement is armed. Keying on the carrier alone would repaint ordinary ghosts.
         private static readonly FieldInfo CursorGameObjectField =
             typeof(GameMap).GetField("mouseCursorGO", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo SecondCursorGameObjectField =
@@ -65,16 +69,30 @@ namespace RangerPrototype
         private Material ghostNativeMaterial;
         private bool ghostOwned;
         private bool loggedGhost;
+        private bool loggedHobilarGhost;
 
         public PrivateSpriteRuntime(ManualLogSource log, Func<int, bool> isRanger)
+            : this(log, isRanger, null)
+        {
+        }
+
+        /// <summary>
+        /// The optional predicate must identify a live, typed Hobilar by global unit ID.
+        /// Supplying it alone changes nothing; Initialize must also receive HobilarAtlas.
+        /// </summary>
+        public PrivateSpriteRuntime(ManualLogSource log, Func<int, bool> isRanger, Func<int, bool> isHobilar)
         {
             this.log = log ?? throw new ArgumentNullException(nameof(log));
             this.isRanger = isRanger ?? throw new ArgumentNullException(nameof(isRanger));
+            this.isHobilar = isHobilar;
             engineLock = typeof(EngineInterface).GetField("threadLock", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
         }
 
         public int NormalFrameCount => normal.Count;
         public int AlternateFrameCount => alternate.Count;
+        public int HobilarNormalFrameCount => hobilar?.Normal.Count ?? 0;
+        public int HobilarAlternateFrameCount => hobilar?.Alternate.Count ?? 0;
+        public bool HasHobilarAtlas => hobilar != null;
         public event Action<int, uint, bool, int, int, int> VisualFrameObserved;
 
         /// <summary>
@@ -84,6 +102,14 @@ namespace RangerPrototype
         /// Left null, the ghost behaves exactly as it always has.
         /// </summary>
         public Func<bool> EditorGhostArmed { get; set; }
+
+        /// <summary>
+        /// Optional typed Hobilar editor placement key. The future HUD adapter must return true
+        /// only while Hobilar placement is armed on the editor Units tab. File 44 by itself cannot
+        /// identify a Hobilar because the pooled cursor has no live unit/global ID.
+        /// Left null, Knight placement ghosts retain native art.
+        /// </summary>
+        public Func<bool> HobilarEditorGhostArmed { get; set; }
 
         /// <summary>
         /// ART-11. Donor strides shown per native 16-step gait cycle. 2.0 is the old behaviour;
@@ -128,10 +154,18 @@ namespace RangerPrototype
         /// Rectangles use bottom-left texture coordinates. Missing poses use a clearly logged
         /// Ranger-only approximation until that action receives its own authored frames.
         /// </summary>
-        public void Initialize(string atlasDirectory)
+        public void Initialize(string atlasDirectory) => Initialize(atlasDirectory, null);
+
+        /// <summary>
+        /// A separate Knight atlas is opt-in. The existing Ranger-only call leaves the route
+        /// inert, and a Knight atlas cannot be enabled without a typed identity predicate.
+        /// </summary>
+        public void Initialize(string atlasDirectory, string hobilarAtlasDirectory)
         {
             if (disposed) throw new ObjectDisposedException(nameof(PrivateSpriteRuntime));
             if (initialized) throw new InvalidOperationException("Private sprite runtime is already initialized.");
+            if (hobilarAtlasDirectory != null && isHobilar == null)
+                throw new InvalidOperationException("HobilarAtlas requires a typed isHobilar predicate.");
             try
             {
                 Texture2D colourTexture = LoadTexture(Path.Combine(atlasDirectory, "atlas.png"));
@@ -168,6 +202,9 @@ namespace RangerPrototype
                     materials[index] = material;
                 }
 
+                if (hobilarAtlasDirectory != null)
+                    hobilar = LoadHobilarAtlas(hobilarAtlasDirectory, shader);
+
                 MethodInfo method = typeof(SpriteMapping).GetMethod(nameof(SpriteMapping.SetBodySprite),
                     BindingFlags.Public | BindingFlags.Static, null,
                     new[] { typeof(SpriteRenderer), typeof(int), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(int) }, null);
@@ -179,6 +216,8 @@ namespace RangerPrototype
                 subscriptions.Add(UnitR3EventHooks.OnUnitUnityVisualRemove.Observable.Subscribe(OnRemove));
                 initialized = true;
                 log.LogInfo($"Ranger private sprite runtime ready: {normal.Count} normal, {alternate.Count} alternate frames. Vanilla atlas arrays unchanged.");
+                if (hobilar != null)
+                    log.LogInfo($"Hobilar private Knight atlas ready: {hobilar.Normal.Count} normal, {hobilar.Alternate.Count} alternate frames. Vanilla atlas arrays unchanged.");
             }
             catch
             {
@@ -187,15 +226,91 @@ namespace RangerPrototype
             }
         }
 
-        private Texture2D LoadTexture(string path)
+        private Texture2D LoadTexture(string path, string assetPrefix = "RangerPrototype_")
         {
             Texture2D texture = Own(new Texture2D(2, 2, TextureFormat.RGBA32, false));
             if (!texture.LoadImage(File.ReadAllBytes(path)))
-                throw new InvalidDataException("Cannot decode Ranger texture: " + path);
-            texture.name = "RangerPrototype_" + Path.GetFileName(path);
+                throw new InvalidDataException("Cannot decode private sprite texture: " + path);
+            texture.name = assetPrefix + Path.GetFileName(path);
             texture.filterMode = FilterMode.Point;
             texture.wrapMode = TextureWrapMode.Clamp;
             return texture;
+        }
+
+        private sealed class HobilarAtlas
+        {
+            internal readonly Dictionary<int, Sprite> Normal = new Dictionary<int, Sprite>();
+            internal readonly Dictionary<int, Sprite> Alternate = new Dictionary<int, Sprite>();
+            internal readonly Material[] Materials = new Material[7];
+        }
+
+        private HobilarAtlas LoadHobilarAtlas(string directory, Shader shader)
+        {
+            // A partial Atlas is useful for art QA but cannot be routed in-game: both native
+            // Knight parity families and all movement x midpoints must be present together.
+            string maskPath = Path.Combine(directory, "atlas_m.png");
+            if (!File.Exists(maskPath))
+                throw new InvalidDataException("HobilarAtlas requires its own team mask: " + maskPath);
+            Texture2D colour = LoadTexture(Path.Combine(directory, "atlas.png"), "HobilarPrototype_");
+            Texture2D mask = LoadTexture(maskPath, "HobilarPrototype_");
+            if (mask.width != colour.width || mask.height != colour.height)
+                throw new InvalidDataException("Hobilar colour and team-mask dimensions differ.");
+            var atlas = new HobilarAtlas();
+            ReadHobilarFrames(Path.Combine(directory, "atlas.json"), colour, atlas);
+            if (atlas.Normal.Count != 1568 || atlas.Alternate.Count != 512)
+                throw new InvalidDataException($"Incomplete Hobilar Knight atlas: {atlas.Normal.Count} normal, {atlas.Alternate.Count} alternate; expected 1568/512.");
+            for (int index = 0; index < atlas.Materials.Length; index++)
+            {
+                Material material = Own(new Material(shader));
+                material.name = "HobilarPrototype_Chop" + index;
+                material.SetTexture("_TeamMask", mask);
+                material.SetFloat("_SpriteCutoff", index == 0 ? 0f : (index + 4f) / 20f);
+                atlas.Materials[index] = material;
+            }
+            return atlas;
+        }
+
+        private void ReadHobilarFrames(string path, Texture2D texture, HobilarAtlas atlas)
+        {
+            using (JsonDocument document = JsonDocument.Parse(File.ReadAllText(path)))
+            {
+                JsonElement root = document.RootElement;
+                float defaultPpu = root.TryGetProperty("pixelsPerUnit", out JsonElement globalPpu) ? globalPpu.GetSingle() : 64f;
+                foreach (JsonElement frame in root.GetProperty("frames").EnumerateArray())
+                {
+                    string name = frame.GetProperty("name").GetString();
+                    const string prefix = "body_knight-";
+                    if (string.IsNullOrEmpty(name) || !name.StartsWith(prefix, StringComparison.Ordinal))
+                        throw new InvalidDataException("Expected body_knight-N or body_knight-Nx: " + name);
+                    bool isAlternate = name.EndsWith("x", StringComparison.Ordinal);
+                    string suffix = name.Substring(prefix.Length);
+                    if (isAlternate) suffix = suffix.Substring(0, suffix.Length - 1);
+                    if (!int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out int index) ||
+                        !IsRequiredHobilarIndex(index, isAlternate))
+                        throw new InvalidDataException("Unexpected Hobilar Knight frame: " + name);
+                    Dictionary<int, Sprite> target = isAlternate ? atlas.Alternate : atlas.Normal;
+                    if (target.ContainsKey(index)) throw new InvalidDataException("Duplicate Hobilar Knight frame: " + name);
+                    JsonElement rect = frame.GetProperty("rect");
+                    JsonElement pivot = frame.GetProperty("pivot");
+                    float x = rect.GetProperty("x").GetSingle(), y = rect.GetProperty("y").GetSingle();
+                    float w = rect.GetProperty("w").GetSingle(), h = rect.GetProperty("h").GetSingle();
+                    float px = pivot.GetProperty("x").GetSingle(), py = pivot.GetProperty("y").GetSingle();
+                    float ppu = frame.TryGetProperty("pixelsPerUnit", out JsonElement localPpu) ? localPpu.GetSingle() : defaultPpu;
+                    if (!Finite(x) || !Finite(y) || !Finite(w) || !Finite(h) || !Finite(px) || !Finite(py) || !Finite(ppu) ||
+                        x < 0 || y < 0 || w <= 0 || h <= 0 || ppu <= 0 || x + w > texture.width || y + h > texture.height)
+                        throw new InvalidDataException("Invalid Hobilar frame geometry: " + name);
+                    Sprite sprite = Own(Sprite.Create(texture, new Rect(x, y, w, h), new Vector2(px, py), ppu, 0, SpriteMeshType.FullRect));
+                    sprite.name = "HobilarPrototype_" + name;
+                    target.Add(index, sprite);
+                }
+            }
+        }
+
+        private static bool IsRequiredHobilarIndex(int index, bool alternate)
+        {
+            return alternate ? (index >= 0 && index <= 255) || (index >= 720 && index <= 975) :
+                (index >= 0 && index <= 255) || (index >= 384 && index <= 975) ||
+                (index >= 1104 && index <= 1823);
         }
 
         private T Own<T>(T asset) where T : UnityEngine.Object
@@ -266,11 +381,19 @@ namespace RangerPrototype
             try
             {
                 bool ranger = isRanger(chimp.objectID);
+                int hobilarState = -1;
+                uint hobilarGlobalId = 0;
+                bool hobilarUnit = chimp.file1 == (int)SHCDESE.Interop.GM.GM_BODY_KNIGHT &&
+                    TryReadHobilarContext(chimp.objectID, out hobilarGlobalId, out hobilarState);
                 bool repaint = !bindings.TryGetValue(chimp.sprRenderer, out Binding binding) ||
                     binding.UnitId != chimp.objectID || binding.WasRanger != ranger || !binding.HasFrame;
                 if (binding == null || binding.UnitId != chimp.objectID)
                     bindings[chimp.sprRenderer] = binding = new Binding { UnitId = chimp.objectID };
+                repaint |= HobilarSpriteSelection.NeedsRepaint(binding.WasHobilar, hobilarUnit,
+                    binding.GlobalId, hobilarGlobalId, binding.LastAppliedState, hobilarState,
+                    binding.LastAppliedIndex, chimp.image1 - 1);
                 binding.WasRanger = ranger;
+                binding.WasHobilar = hobilarUnit;
                 if (ranger && binding.HasFrame && TryVisualIndex(binding.UnitId, binding.Frame.Image - 1, out int visualIndex))
                     repaint |= visualIndex != binding.LastAppliedIndex;
                 if (repaint)
@@ -289,7 +412,22 @@ namespace RangerPrototype
         private void SetBodySprite(SpriteRenderer renderer, int file, int image, int colour, bool alt, int chopFeet, int transparency)
         {
             original(renderer, file, image, colour, alt, chopFeet, transparency);
-            if (renderer == null || file != (int)SHCDESE.Interop.GM.GM_BODY_ARCHER) return;
+            if (renderer == null) return;
+            if (ghostOwned && ReferenceEquals(ghostRenderer, renderer))
+            {
+                // Native has just repainted the pooled cursor. Discard the prior ghost ownership
+                // without restoring an older native frame; a new overlay captures this draw below.
+                ForgetEditorGhostOwnership();
+            }
+            if (file == (int)SHCDESE.Interop.GM.GM_BODY_KNIGHT && hobilar != null)
+            {
+                if (bindings.ContainsKey(renderer))
+                    PaintHobilar(renderer, file, image, colour, alt, chopFeet, transparency);
+                else
+                    PaintHobilarEditorGhost(renderer, image, alt, chopFeet);
+                return;
+            }
+            if (file != (int)SHCDESE.Interop.GM.GM_BODY_ARCHER) return;
             if (!bindings.TryGetValue(renderer, out Binding binding))
             {
                 // Not a spawned unit. It may still be the editor's placement ghost (EDITOR-01).
@@ -385,6 +523,51 @@ namespace RangerPrototype
             catch (Exception ex) { LogFailure(ex); }
         }
 
+        private void PaintHobilar(SpriteRenderer renderer, int file, int image, int colour,
+            bool alt, int chopFeet, int transparency)
+        {
+            // An unbound file-44 renderer can be a native editor ghost. Never repaint it
+            // merely because it uses the Knight carrier; a typed live identity is required.
+            if (!bindings.TryGetValue(renderer, out Binding binding)) return;
+            binding.Frame = new FrameRequest(file, image, colour, alt, chopFeet, transparency);
+            binding.HasFrame = true;
+            binding.Replaced = false;
+            try
+            {
+                binding.WasHobilar = TryReadHobilarContext(binding.UnitId, out uint globalId, out int state);
+                if (!binding.WasHobilar) return;
+                if (binding.GlobalId != globalId)
+                {
+                    binding.LastDeathSprite = null;
+                    binding.LastDeathIndex = -1;
+                    binding.GlobalId = globalId;
+                }
+                int nativeIndex = image - 1;
+                int atlasIndex = HobilarSpriteSelection.AtlasIndex(state, nativeIndex);
+                Sprite replacement = null;
+                if (alt) hobilar.Alternate.TryGetValue(atlasIndex, out replacement);
+                if (replacement == null) hobilar.Normal.TryGetValue(atlasIndex, out replacement);
+                if (replacement == null)
+                {
+                    if (missingHobilarFrames.Add(atlasIndex))
+                        log.LogError($"Hobilar Knight frame {atlasIndex} is missing (native={nativeIndex}, state={state}); stock sprite retained.");
+                    return;
+                }
+                renderer.sprite = replacement;
+                renderer.sharedMaterial = hobilar.Materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
+                // The original call supplied owner colour, transparency and sort order.
+                binding.Replaced = true;
+                binding.LastAppliedIndex = atlasIndex;
+                binding.LastAppliedState = state;
+                if (!loggedHobilarApplied)
+                {
+                    loggedHobilarApplied = true;
+                    log.LogInfo($"Hobilar private Knight sprite applied to unit {binding.UnitId}, native={nativeIndex}, selected={atlasIndex}, state={state}.");
+                }
+            }
+            catch (Exception ex) { LogFailure(ex); }
+        }
+
         /// <summary>
         /// EDITOR-01. Repaint the editor placement ghost from the Ranger atlas while Ranger
         /// placement is armed, and hand it back untouched the moment it is not.
@@ -401,26 +584,12 @@ namespace RangerPrototype
             if (armed == null) return;
             try
             {
-                if (!armed())
-                {
-                    // Ownership has ended. `original` has already repainted this renderer with the
-                    // game's own art, so releasing here is just bookkeeping - but do it, so a
-                    // pooled cursor is never left recorded as ours.
-                    if (ghostOwned && ReferenceEquals(ghostRenderer, renderer)) ReleaseEditorGhost();
-                    return;
-                }
+                if (!armed()) return;
                 if (!IsEditorCursorRenderer(renderer)) return;
                 int index = image - 1;
                 if (!normal.TryGetValue(index, out Sprite replacement) &&
                     !normal.TryGetValue(0, out replacement)) return;
-                if (!ghostOwned || !ReferenceEquals(ghostRenderer, renderer))
-                {
-                    // Captured after `original`, so these are the game's own values for this frame.
-                    ghostRenderer = renderer;
-                    ghostNativeSprite = renderer.sprite;
-                    ghostNativeMaterial = renderer.sharedMaterial;
-                    ghostOwned = true;
-                }
+                CaptureEditorGhostNative(renderer);
                 renderer.sprite = replacement;
                 renderer.sharedMaterial = materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
                 if (!loggedGhost)
@@ -430,6 +599,47 @@ namespace RangerPrototype
                 }
             }
             catch (Exception ex) { LogFailure(ex); }
+        }
+
+        private void PaintHobilarEditorGhost(SpriteRenderer renderer, int image, bool alt, int chopFeet)
+        {
+            Func<bool> armed = HobilarEditorGhostArmed;
+            if (armed == null) return;
+            try
+            {
+                if (!armed() || !IsEditorCursorRenderer(renderer)) return;
+                int index = image - 1;
+                Sprite replacement = null;
+                if (alt) hobilar.Alternate.TryGetValue(index, out replacement);
+                if (replacement == null) hobilar.Normal.TryGetValue(index, out replacement);
+                if (replacement == null) return;
+                CaptureEditorGhostNative(renderer);
+                renderer.sprite = replacement;
+                renderer.sharedMaterial = hobilar.Materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
+                if (!loggedHobilarGhost)
+                {
+                    loggedHobilarGhost = true;
+                    log.LogInfo($"Hobilar editor placement ghost repainted from Knight frame {index}.");
+                }
+            }
+            catch (Exception ex) { LogFailure(ex); }
+        }
+
+        private void CaptureEditorGhostNative(SpriteRenderer renderer)
+        {
+            // Called only after the game's original paint, so these are its current native values.
+            ghostRenderer = renderer;
+            ghostNativeSprite = renderer.sprite;
+            ghostNativeMaterial = renderer.sharedMaterial;
+            ghostOwned = true;
+        }
+
+        private void ForgetEditorGhostOwnership()
+        {
+            ghostOwned = false;
+            ghostRenderer = null;
+            ghostNativeSprite = null;
+            ghostNativeMaterial = null;
         }
 
         private bool IsEditorCursorRenderer(SpriteRenderer renderer)
@@ -447,25 +657,24 @@ namespace RangerPrototype
         /// EDITOR-01. Restore the cursor renderer exactly as the game last painted it. The HUD
         /// adapter calls this when it disarms, because native draw data may stop arriving before
         /// the next <see cref="SetBodySprite"/> would notice - and the cursor object is pooled, so
-        /// a stale Ranger sprite left on it could surface somewhere else entirely.
+        /// a stale Ranger or Hobilar sprite left on it could surface somewhere else entirely.
         /// </summary>
         public void ReleaseEditorGhost()
         {
             if (!ghostOwned) return;
-            ghostOwned = false;
             SpriteRenderer renderer = ghostRenderer;
-            ghostRenderer = null;
+            Sprite nativeSprite = ghostNativeSprite;
+            Material nativeMaterial = ghostNativeMaterial;
+            ForgetEditorGhostOwnership();
             try
             {
                 if (!ReferenceEquals(renderer, null) && renderer != null)
                 {
-                    renderer.sprite = ghostNativeSprite;
-                    if (ghostNativeMaterial != null) renderer.sharedMaterial = ghostNativeMaterial;
+                    renderer.sprite = nativeSprite;
+                    renderer.sharedMaterial = nativeMaterial;
                 }
             }
             catch (Exception ex) { LogFailure(ex); }
-            ghostNativeSprite = null;
-            ghostNativeMaterial = null;
         }
 
         private unsafe bool TryReadContext(int unitId, out uint globalId, out int direction, out int state)
@@ -481,6 +690,22 @@ namespace RangerPrototype
             direction = (int)unit->r_Direction & 7;
             state = unit->r_AIState;
             return true;
+            }
+        }
+
+        private unsafe bool TryReadHobilarContext(int unitId, out uint globalId, out int state)
+        {
+            globalId = 0;
+            state = -1;
+            if (hobilar == null || isHobilar == null || unitId <= 0) return false;
+            lock (engineLock)
+            {
+                if (!GameUnitManagerAPI.Instance.TryGetUnitById(unitId, out GameUnit* unit) ||
+                    unit == null || unit->r_GlobalId == 0 ||
+                    unit->r_UnitChimp != eChimps.CHIMP_TYPE_KNIGHT || !isHobilar(unitId)) return false;
+                globalId = unit->r_GlobalId;
+                state = unit->r_AIState;
+                return true;
             }
         }
 
@@ -735,6 +960,13 @@ namespace RangerPrototype
                 if (pair.Key == null || !pair.Value.HasFrame) continue;
                 bool ranger = isRanger(pair.Value.UnitId);
                 bool changed = ranger != pair.Value.WasRanger;
+                int hobilarState = -1;
+                uint hobilarGlobalId = 0;
+                bool hobilarUnit = pair.Value.Frame.File == (int)SHCDESE.Interop.GM.GM_BODY_KNIGHT &&
+                    TryReadHobilarContext(pair.Value.UnitId, out hobilarGlobalId, out hobilarState);
+                changed |= HobilarSpriteSelection.NeedsRepaint(pair.Value.WasHobilar, hobilarUnit,
+                    pair.Value.GlobalId, hobilarGlobalId, pair.Value.LastAppliedState, hobilarState, pair.Value.LastAppliedIndex,
+                    pair.Value.Frame.Image - 1);
                 if (ranger && TryVisualIndex(pair.Value.UnitId, pair.Value.Frame.Image - 1, out int visual))
                     changed |= visual != pair.Value.LastAppliedIndex;
                 if (!changed) continue;
@@ -746,6 +978,7 @@ namespace RangerPrototype
         /// <summary>Call when the map unloads. Loaded textures and hooks remain available for the next map.</summary>
         public void ClearBindings()
         {
+            ReleaseEditorGhost();
             bindings.Clear();
             tracedFrames.Clear();
         }
@@ -754,6 +987,7 @@ namespace RangerPrototype
         {
             if (disposed) return;
             disposed = true;
+            ReleaseEditorGhost();
             frameTrace?.Dispose();
             frameTrace = null;
             foreach (IDisposable subscription in subscriptions) subscription.Dispose();
@@ -773,6 +1007,9 @@ namespace RangerPrototype
             ownedAssets.Clear();
             normal.Clear();
             alternate.Clear();
+            hobilar?.Normal.Clear();
+            hobilar?.Alternate.Clear();
+            hobilar = null;
         }
 
         private sealed class Binding
@@ -783,7 +1020,8 @@ namespace RangerPrototype
             internal Sprite LastDeathSprite;
             internal int LastDeathIndex = -1;
             internal int LastDeathDirection;
-            internal bool WasRanger, HasFrame, Replaced;
+            internal int LastAppliedState = -1;
+            internal bool WasRanger, WasHobilar, HasFrame, Replaced;
             internal FrameRequest Frame;
         }
 

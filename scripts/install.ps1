@@ -27,6 +27,7 @@ param(
     [string]$Rollback,
     [string]$Scope = 'GuiOnly',
     [string]$AtlasDirectory,
+    [string]$HobilarAtlasDirectory,
     [string]$AudioDirectory,
     [switch]$DryRun,
     [switch]$SkipBuild,
@@ -51,6 +52,49 @@ function Write-Json([string]$path, $object) {
 function Read-InstalledVersion {
     $info = Join-Path $destination 'info.json'
     if (Test-Path -LiteralPath $info) { (Get-Content -LiteralPath $info -Raw | ConvertFrom-Json).Version } else { $null }
+}
+function Invoke-InstallFileCopy($plan, [string]$destination, [string]$backupDir, $backedUp) {
+    # Record a new target before copying: Copy-Item can create a partial file and then fail.
+    # Never remove an unexpected file that appeared after the plan was calculated.
+    $created = [System.Collections.Generic.List[string]]::new()
+    try {
+        foreach ($p in ($plan | Where-Object state -ne 'unchanged')) {
+            $target = Join-Path $destination $p.relativePath
+            if ($p.state -eq 'new') {
+                if (Test-Path -LiteralPath $target) {
+                    throw "Install target appeared after planning; refusing to overwrite it: $target"
+                }
+                $created.Add($target)
+            }
+            New-Item -ItemType Directory -Path (Split-Path $target -Parent) -Force | Out-Null
+            Copy-Item -LiteralPath $p.source -Destination $target
+            if ((Get-Sha $target) -ne $p.sha256) { throw "Installed file verification failed: $($p.relativePath)" }
+        }
+    }
+    catch {
+        $installError = $_
+        $rollbackErrors = [System.Collections.Generic.List[string]]::new()
+        foreach ($b in $backedUp) {
+            try {
+                $target = Join-Path $destination $b.relativePath
+                Copy-Item -LiteralPath (Join-Path $backupDir $b.relativePath) -Destination $target
+                if ((Get-Sha $target) -ne $b.sha256) { throw "Restore verification failed: $($b.relativePath)" }
+            }
+            catch { $rollbackErrors.Add("$($b.relativePath): $($_.Exception.Message)") }
+        }
+        foreach ($target in $created) {
+            try {
+                if (Test-Path -LiteralPath $target -PathType Leaf) {
+                    Remove-Item -LiteralPath $target -Force
+                }
+            }
+            catch { $rollbackErrors.Add("$target`: $($_.Exception.Message)") }
+        }
+        if ($rollbackErrors.Count -gt 0) {
+            throw "Install failed: $($installError.Exception.Message). Rollback incomplete: $($rollbackErrors -join '; ')"
+        }
+        throw $installError
+    }
 }
 
 # ---------------------------------------------------------------- rollback mode
@@ -152,6 +196,55 @@ $fileSet = [ordered]@{
 }
 foreach ($png in Get-ChildItem -LiteralPath $assetsDir -Filter *.png) { $fileSet["Assets\$($png.Name)"] = $png.FullName }
 foreach ($f in 'atlas.json', 'atlas.png', 'atlas_m.png') { $fileSet["RangerAtlas\$f"] = Join-Path $AtlasDirectory $f }
+if ($HobilarAtlasDirectory) {
+    $hobilarUiFiles = @(
+        'hobilar-barracks-neutral.png', 'hobilar-barracks-mask.png',
+        'hobilar-barracks-hover-neutral.png', 'hobilar-barracks-hover-mask.png',
+        'hobilar-editor-neutral.png', 'hobilar-editor-mask.png',
+        'hobilar-detail-neutral.png', 'hobilar-detail-mask.png',
+        'hobilar-troop-normal-neutral.png', 'hobilar-troop-normal-mask.png',
+        'hobilar-troop-hover-neutral.png', 'hobilar-troop-hover-mask.png'
+    )
+    foreach ($f in $hobilarUiFiles) {
+        if (-not (Test-Path -LiteralPath (Join-Path $assetsDir $f) -PathType Leaf)) {
+            throw "Hobilar atlas install requires complete owner-aware UI art: $f"
+        }
+    }
+    $hobilarValidationPath = Join-Path $HobilarAtlasDirectory 'validation.json'
+    if (-not (Test-Path -LiteralPath $hobilarValidationPath -PathType Leaf)) {
+        throw "Hobilar atlas requires packer validation.json: $hobilarValidationPath"
+    }
+    $hobilarValidation = Get-Content -LiteralPath $hobilarValidationPath -Raw | ConvertFrom-Json
+    if ($hobilarValidation.schema -ne 'hobilar-knight-atlas-pack-v1' -or
+        $hobilarValidation.nativeFrames -ne 2080 -or
+        $hobilarValidation.uniqueDirectRenders -ne 944 -or
+        $hobilarValidation.fullTargetValidation.uniqueRendersChecked -ne 944 -or
+        $hobilarValidation.fullTargetValidation.nativeAliasesChecked -ne 2080) {
+        throw 'Hobilar atlas is not a fully validated 2,080-slot Knight pack.'
+    }
+    $hobilarAtlasPath = Join-Path $HobilarAtlasDirectory 'atlas.json'
+    $hobilarAtlas = Get-Content -LiteralPath $hobilarAtlasPath -Raw | ConvertFrom-Json
+    $hobilarNames = @($hobilarAtlas.frames | ForEach-Object { $_.name })
+    if ($hobilarNames.Count -ne 2080 -or
+        @($hobilarNames | Where-Object { $_ -notmatch '^body_knight-\d+x?$' }).Count -ne 0 -or
+        @($hobilarNames | Select-Object -Unique).Count -ne 2080) {
+        throw 'Hobilar atlas must carry 2,080 unique native body_knight frame names.'
+    }
+    foreach ($f in 'atlas.json', 'atlas.png', 'atlas_m.png') {
+        $candidateFile = Join-Path $HobilarAtlasDirectory $f
+        if (-not (Test-Path -LiteralPath $candidateFile -PathType Leaf)) {
+            throw "Hobilar atlas file missing: $candidateFile"
+        }
+    }
+    if ((Get-Sha $hobilarAtlasPath) -ne $hobilarValidation.atlasJsonSha256 -or
+        (Get-Sha (Join-Path $HobilarAtlasDirectory 'atlas.png')) -ne $hobilarValidation.atlasSha256 -or
+        (Get-Sha (Join-Path $HobilarAtlasDirectory 'atlas_m.png')) -ne $hobilarValidation.maskSha256) {
+        throw 'Hobilar atlas files differ from the validated packer output.'
+    }
+    foreach ($f in 'atlas.json', 'atlas.png', 'atlas_m.png') {
+        $fileSet["HobilarAtlas\$f"] = Join-Path $HobilarAtlasDirectory $f
+    }
+}
 $fileSet['RangerAudio\manifest.json'] = Join-Path $AudioDirectory 'manifest.json'
 # ASSET-01. Install the packed container, never the loose .wav files. Those are byte-identical
 # copies of Firefly's originals; the container holds raw samples under a keystream and the runtime
@@ -201,18 +294,7 @@ $backedUp = foreach ($p in ($plan | Where-Object state -eq 'changed')) {
 Write-Json (Join-Path $backupDir 'backup.json') ([pscustomobject]@{
     version = $installedVersion; replacedByVersion = $version; takenAt = (Get-Date).ToString('s'); scope = $Scope
     files = @($backedUp); newFiles = @($plan | Where-Object state -eq 'new' | ForEach-Object relativePath) })
-try {
-    foreach ($p in ($plan | Where-Object state -ne 'unchanged')) {
-        $target = Join-Path $destination $p.relativePath
-        New-Item -ItemType Directory -Path (Split-Path $target -Parent) -Force | Out-Null
-        Copy-Item -LiteralPath $p.source -Destination $target
-        if ((Get-Sha $target) -ne $p.sha256) { throw "Installed file verification failed: $($p.relativePath)" }
-    }
-}
-catch {
-    foreach ($b in $backedUp) { Copy-Item -LiteralPath (Join-Path $backupDir $b.relativePath) -Destination (Join-Path $destination $b.relativePath) }
-    throw
-}
+Invoke-InstallFileCopy $plan $destination $backupDir $backedUp
 
 # ---------------------------------------------------------------- manifest + history
 $manifest = [pscustomobject]@{
