@@ -408,6 +408,22 @@ Check(HobilarHorseAuditLogic.SlotsHoldingUnit(new[] { stable }, 801, 901).Count 
     HobilarHorseAuditLogic.SlotsHoldingUnit(Array.Empty<StableHorseObservation>(), 801, 900).Count == 0,
     "stable-free guard never matches a recycled ID or another Knight's slot");
 Console.WriteLine("PASS: no-stable guard and exact bidirectional stable-slot evidence.");
+// GUI-13: the native export deselects the IDs it is given, so a group click passes the complement.
+{
+    int[] ids = { 11, 12, 13, 14, 15 };
+    string[] kind = { "archer", "ranger", "archer", "ranger", "spearman" };
+    int[] leftRanger = VariantSelectionPolicy.IdsToDeselect(ids, i => kind[i] == "ranger");
+    Check(leftRanger.SequenceEqual(new[] { 11, 13, 15 }), "left-click Rangers drops every non-Ranger, keeps exact Ranger IDs");
+    int[] rightRanger = VariantSelectionPolicy.IdsToDeselect(ids, i => kind[i] != "ranger");
+    Check(rightRanger.SequenceEqual(new[] { 12, 14 }), "right-click Rangers drops exactly the Ranger IDs");
+    int[] leftArcher = VariantSelectionPolicy.IdsToDeselect(ids, i => kind[i] == "archer");
+    Check(leftArcher.SequenceEqual(new[] { 12, 14, 15 }), "left-click Archers keeps only ordinary Archers");
+    int[] rightArcher = VariantSelectionPolicy.IdsToDeselect(ids, i => kind[i] != "archer");
+    Check(rightArcher.SequenceEqual(new[] { 11, 13 }), "right-click Archers drops only ordinary Archers, keeps Rangers");
+    Check(VariantSelectionPolicy.IdsToDeselect(ids, i => true).Length == 0, "keeping everything deselects nothing");
+    Check(VariantSelectionPolicy.IdsToDeselect(ids, i => false).SequenceEqual(ids), "keeping nothing deselects all");
+}
+Console.WriteLine("PASS: GUI-13 selection-bar clicks keep/drop exact variant IDs.");
 
 static byte[] Raw(Action<BinaryWriter> write)
 {

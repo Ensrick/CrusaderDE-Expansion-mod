@@ -23,6 +23,14 @@ Once installed, with sound on:
 5. For AUDIO-03, say whether any voice goes silent afterwards, and send `LogOutput.log`. The
    `RANGER_VOICE_DECISION carrier=knight` and `HOBILAR_VOICE_READY` lines are the evidence.
 
+## GUI-13 0.8.24 selection-bar group clicks (built, install pending)
+
+Once installed: select Rangers, ordinary Archers and Spearmen together. Left-click the Ranger group:
+only the Rangers stay selected. Reselect, right-click the Ranger group: the Rangers drop, Archers
+and Spearmen stay. Left-click the Archer group with Rangers in the selection: only ordinary Archers
+stay; right-click it: only ordinary Archers drop. Repeat with Hobilars and Knights. A plain
+Spearmen/Archers selection with no Ranger must behave exactly as before.
+
 ## GUI-12 0.8.22 troop-bar hover glow (built, install pending)
 
 Once installed: select a few Rangers with some Archers, then a few Hobilars with some Knights. Hover

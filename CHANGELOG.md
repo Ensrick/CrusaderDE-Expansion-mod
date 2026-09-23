@@ -16,6 +16,29 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.24 - 2026-09-23 - Ranger/Hobilar group clicks select and deselect like native (GUI-13)
+
+User: "when I click the Select/Deselect Rangers it doesn't select them like it does for spearmen.
+Clicking should select them, Right-Clicking should deselect." Same for the Hobilar. Built only;
+not installed (the game was running).
+
+- Native group buttons: `LeftClickSelectedTroopCommand` -> `TroopsLeftClickCommand` ->
+  `EditorDirector.removeSelectedChimpTypes(type, 0)` = `Troops_DeSelectExceptType`; right-click
+  -> mode 1 = `Troops_DeSelectType`. Both skip while `Director.instance.Paused`.
+- Cause: our variant buttons (and the Archer/Knight group while a variant is selected) called
+  `EngineInterface.TroopSelectionChanged(keptIds)`, assuming it narrows the selection. It
+  **deselects** the IDs it is given. Installed CrusaderDE.dll (FBCB9319): `DLL_TroopSelectionChanged`
+  (RVA 0x87B20) -> 0x19A7E0 sets a bitset of the given alive, owned, selected IDs and queues message
+  0x6C; the message table (RVA 0x2C7A30) maps 0x6C to 0x10A50 -> 0x19A700, which clears the
+  selection of every unit in the bitset. So left-click removed the Rangers and right-click kept only
+  them.
+- Fix: new `VariantSelectionPolicy.IdsToDeselect` passes the complement, every selected ID not kept.
+  Left-click keeps exactly the variant's IDs, right-click drops exactly them; the Archer/Knight group
+  keeps or drops only ordinary Archers/Knights. Keeping nothing still uses native deselect-by-type.
+  Native groups with no variant selected are untouched.
+- Offline test `runtime-tests` covers all four clicks. No headless in-game assertion: the fixture
+  cannot establish a native selection (`runtime-research/SELECTED_UNIT_PORTRAIT_AUDIT.md`).
+
 ## 0.8.23 - 2026-09-23 - Hobilar SH2 voice, recruit tic and hire line (UNIT-05d, UNIT-05q)
 
 User: "There's no sound effect when recruited, they should play a voice wav and the tick sound for

@@ -30,7 +30,8 @@ namespace RangerPrototype
     /// and native's paging rule (8 per page). Each variant gets one button of its own, built from
     /// the carrier's button style, with its own art, tooltip and ID-based clicks. The carrier's group
     /// clicks are overridden only while a variant of that carrier is selected, and then select by
-    /// unit ID (<c>EngineInterface.TroopSelectionChanged</c>, which narrows the current selection).
+    /// unit ID (<c>EngineInterface.TroopSelectionChanged</c>, which DESELECTS the IDs it is given -
+    /// so the click passes every selected ID it does not keep; see <see cref="VariantSelectionPolicy"/>).
     ///
     /// Everything reads <see cref="UnitVariants"/>; nothing here names the Ranger or the Archer
     /// except the carrier-button table, which is carrier-profile data (UNIT_FRAMEWORK.md).
@@ -542,20 +543,21 @@ namespace RangerPrototype
         {
             // Native ignores group clicks while paused (EditorDirector.removeSelectedChimpTypes); so do we.
             if (Director.instance != null && Director.instance.Paused) return;
-            var ids = new List<int>();
-            for (int i = 0; i < selection.Ids.Count; i++) if (keep(i)) ids.Add(selection.Ids[i]);
+            // GUI-13: TroopSelectionChanged DESELECTS the IDs it is given (VariantSelectionPolicy has
+            // the native trace). Passing the kept IDs, as before, dropped exactly the units the
+            // click meant to keep: left-click removed the Rangers, right-click kept only them.
+            int[] drop = VariantSelectionPolicy.IdsToDeselect(selection.Ids, keep);
+            if (drop.Length == 0) return;
             lock (engineLock)
             {
-                // An empty filtered set must clear *all* types in the captured selection.
-                // TroopSelectionChanged(empty) is a native no-op; deselect-by-type is the
-                // game's proven path, applied once for every distinct selected type.
-                if (ids.Count == 0)
+                // Nothing kept: deselect-by-type is the game's own path, once per selected type.
+                if (drop.Length == selection.Ids.Count)
                 {
                     var types = new HashSet<eChimps>(selection.Types);
                     foreach (eChimps type in types)
                         global::EngineInterface.GameAction(Enums.GameActionCommand.Troops_DeSelectType, 0, (int)type);
                 }
-                else global::EngineInterface.TroopSelectionChanged(ids.ToArray());
+                else global::EngineInterface.TroopSelectionChanged(drop);
             }
             MainViewModel.Instance?.HUDTroopPanel?.SelectedTroops();
         }
