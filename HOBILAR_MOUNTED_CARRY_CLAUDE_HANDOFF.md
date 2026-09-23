@@ -104,11 +104,20 @@ attack pennant. Death cloth should follow the fall rather than an artificial sta
 ## 2D requests to route to Codex/Astra later
 
 - `UNIT-05m`: current horse coat plus black, grey and white coats, with black mane and tail on
-  every variant. Codex/Astra owns the UV-correct texture variants and previews; Claude owns
+  every variant. Stronghold 2 already has matching base, `_2` black, `_3` grey and `_5` white
+  256×256 DDS art. Codex/Astra owns UV-correct texture variants and previews; Claude owns
   stable per-unit variant selection, complete 3D sprite bakes and save/load continuity.
+  Codex needs a verified **tail/mane face/UV selection** from Claude: the tail's small UV
+  triangle overlaps cloth artwork, and the neck armor hides much of the mane. The native
+  source set is recorded as `ART-HOB-001` in `HOBILAR_CODEX_2D_DELIVERIES.md`; it is not yet
+  black-haired on all coats. A per-face hair material sampled from the black `_2` texture
+  may avoid recoloring the shared UV area on tack.
 - `UNIT-05n`: darker team-colored sleeves/pants; brown boots and gloves stay neutral.
   Codex/Astra owns neutral clothing texture and selected mask regions; Claude owns the UV
-  integration, bake and owner-color validation. Preserve the front tabard cross, shield face
+  integration, bake and owner-color validation. Codex needs a **semantic sleeve/pants face-ID
+  and UV guide** from the high GR2: current exported UV components mix cloth with boots,
+  gloves and skin. The current mask code selects torso faces only, so Claude must extend
+  face selection as part of this later bake. Preserve the front tabard cross, shield face
   and pennant cross masks already in use.
 - `UNIT-05b`/portrait art: Codex/Astra owns pennant cross texture and 2D GUI finishing; Claude
   supplies exact UV guides and 3D source renders at the agreed pose/camera. Do not substitute

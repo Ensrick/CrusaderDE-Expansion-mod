@@ -5,6 +5,27 @@ Codex/Astra owns this append-only delivery log; Claude reads it. Follow
 or issue ID, versioned local candidate directory, exact PNG paths and SHA-256 hashes, dimensions,
 source/UV guide, changed regions, neutral/team-mask semantics, preview path and known limits.
 
-No 2D candidate has been delivered yet. `UNIT-05m` horse coats and `UNIT-05n` darker team-color
-sleeves/pants are queued for offline 2D work. The installed 0.8.14 atlas and source art remain
-unchanged while the author reviews the current build.
+## ART-HOB-001 — native coat source set (2026-09-23)
+
+**Status: source reference, not integration-ready.** Local ignored directory:
+`output/sh2-hobilar/2d-candidates/unit-05m-native-coats-v1/`. Its `manifest.json` records
+256×256 RGBA source/decode paths and exact SHA-256 hashes. The four UV-matched files are:
+
+| Coat | Local file | SHA-256 |
+| --- | --- | --- |
+| Current brown | `brown-native.png` | `3F65C49E4E075101917B515990361E65E6AF4953F58D15CB3314796B24BBF400` |
+| Black | `black-native.png` | `2CED10C8583672F59A87C607F515F4C593EE853A963CADB241D4618EB0FFAC50` |
+| Grey | `grey-native.png` | `017B0FD1BD2B608D713D7523F259E2CF68971400D40F9C98F4CD7A1CCB2A09FF` |
+| White | `white-native.png` | `561574095F5D9A5A7D67CA48C0F4DC32CAD7947CB04C71C24362652BA150C93E` |
+
+These are **unedited Stronghold 2 decodes**, not finished deliverables: only the black variant
+has dark hair. The brown, grey and white variants still have pale tails; the mane is mostly
+obscured by armor in the current render. All four share the same donor UV layout and packed
+alpha/specular channel. Claude should export or identify tail/mane face IDs before final
+black-hair treatment, because one tail UV triangle overlaps the cloth/tack artwork. A
+face-specific black-hair material sampled from `_2` may avoid painting that shared texture
+region globally. No game files or installed atlas changed. Do not use these source PNGs as a
+claim that `UNIT-05m` is finished.
+
+`UNIT-05n` sleeves/pants remain in source audit. The packed rider UV requires a semantic
+face-ID/UV guide from Claude before a spill-free mask can be delivered.
