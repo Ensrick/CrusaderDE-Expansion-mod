@@ -17,6 +17,8 @@ namespace RangerPrototype
     /// </summary>
     public sealed unsafe class HeadlessEditorTest
     {
+        private const string RendererNotBoundMessage = "Sprite audit needs bound Ranger and ordinary Archer renderers.";
+        private const float RendererReadinessLimitSeconds = 20f;
         private readonly ManualLogSource _log;
         private readonly RangerHudAdapter _hud;
         private readonly Func<int, bool> _isRanger;
@@ -35,6 +37,8 @@ namespace RangerPrototype
         private bool _freshCombatFinished, _freshCombatSuccess;
         private string _freshCombatDetails;
         private string _spriteAuditResult;
+        private float _spriteReadinessStarted = -1f, _nextSpriteReadinessLog;
+        private int _spriteReadinessAttempts;
         private int _stage;
         private int _minimumSimulationTick;
         private float _nextStep;
@@ -68,7 +72,7 @@ namespace RangerPrototype
             _legacyBuildingFixture = legacyBuildingFixture;
             _engineLock = typeof(EngineInterface).GetField("threadLock", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null)
                 ?? throw new MissingFieldException("EngineInterface.threadLock");
-            _deadline = UnityEngine.Time.realtimeSinceStartup + 90;
+            _deadline = UnityEngine.Time.realtimeSinceStartup + 180;
             if (!string.IsNullOrEmpty(saveTestDirectory))
             {
                 Directory.CreateDirectory(saveTestDirectory);
@@ -165,7 +169,7 @@ namespace RangerPrototype
                     case 2:
                         Snapshot placed = ReadSnapshot();
                         RequireExpected(placed);
-                        _spriteAuditResult = _auditSprites?.Invoke();
+                        if (!TryAuditSprites(now, "fresh editor", out _spriteAuditResult)) return;
                         if (_spriteAuditResult != null) _log.LogInfo("RANGER_EDITOR_TEST: " + _spriteAuditResult);
                         _log.LogInfo("RANGER_EDITOR_TEST: independent entities verified. " + placed);
                         _beforeReload = placed;
@@ -205,7 +209,7 @@ namespace RangerPrototype
                         Require(_beforeReload.SameIdentities(reloaded), "Global identities changed or were lost across map save/load.");
                         if (_auditSprites != null)
                         {
-                            string reloadedSpriteAudit = _auditSprites();
+                            if (!TryAuditSprites(now, "reloaded editor", out string reloadedSpriteAudit)) return;
                             _spriteAuditResult += "; after reload: " + reloadedSpriteAudit;
                             _log.LogInfo("RANGER_EDITOR_TEST: reloaded sprite/palette isolation: " + reloadedSpriteAudit);
                         }
@@ -265,6 +269,40 @@ namespace RangerPrototype
                 }
             }
             catch (Exception error) { Finish(false, error.ToString()); }
+        }
+
+        private bool TryAuditSprites(float now, string context, out string result)
+        {
+            result = null;
+            if (_auditSprites == null) return true;
+            try
+            {
+                result = _auditSprites();
+                if (_spriteReadinessAttempts > 0)
+                    _log.LogInfo("RANGER_EDITOR_TEST: " + context + " sprite renderers bound after " +
+                        (now - _spriteReadinessStarted).ToString("F1") + "s and " + _spriteReadinessAttempts + " readiness retries.");
+                _spriteReadinessStarted = -1f;
+                _spriteReadinessAttempts = 0;
+                _nextSpriteReadinessLog = 0f;
+                return true;
+            }
+            catch (InvalidOperationException error) when (error.Message == RendererNotBoundMessage)
+            {
+                if (_spriteReadinessStarted < 0f) _spriteReadinessStarted = now;
+                _spriteReadinessAttempts++;
+                float waited = now - _spriteReadinessStarted;
+                if (waited >= RendererReadinessLimitSeconds)
+                    throw new TimeoutException(context + " sprite audit renderers did not bind within " +
+                        RendererReadinessLimitSeconds + "s after " + _spriteReadinessAttempts + " attempts.", error);
+                if (now >= _nextSpriteReadinessLog)
+                {
+                    _log.LogInfo("RANGER_EDITOR_TEST: waiting for " + context + " Ranger and ordinary Archer renderers; elapsed=" +
+                        waited.ToString("F1") + "s, attempts=" + _spriteReadinessAttempts + ".");
+                    _nextSpriteReadinessLog = now + 5f;
+                }
+                _nextStep = now + 0.5f;
+                return false;
+            }
         }
 
         private void SaveAndStartReload(Snapshot placed, float now)

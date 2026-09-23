@@ -25,6 +25,10 @@ if ($HobilarRecruitment -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds
     # The fixture waits for a real stable horse before observing the native recruit.
     $TimeoutSeconds = 540
 }
+if ($Editor -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) {
+    # Stock sprite loading and the fresh-editor combat audit can exceed the old 90s runner limit.
+    $TimeoutSeconds = 210
+}
 $processName = 'Stronghold Crusader Definitive Edition'
 if (Get-Process -Name $processName -ErrorAction SilentlyContinue) {
     throw 'SHCDE is already running. This test will not attach to, close, or change an existing game.'
