@@ -1,0 +1,394 @@
+using BepInEx.Logging;
+using R3;
+using SHCDESE.API;
+using SHCDESE.EventAPI;
+using SHCDESE.EventAPI.Units;
+using SHCDESE.Interop;
+using SHCDESE.Interop.Enums;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+
+namespace RangerPrototype
+{
+    /// <summary>
+    /// Opt-in batch observer for one native Hobilar purchase. The fixture supplies an ordinary
+    /// Barracks and a stable; this class never builds, deletes, kills, saves or loads anything.
+    /// It can request one recruit through the inert native service after proving a horse candidate.
+    /// </summary>
+    internal sealed unsafe class HeadlessHobilarRecruitmentAudit : IDisposable
+    {
+        private const int MaxTraceLines = 128;
+        private const int CoreGraceTicks = 30;
+        private const int MaxTickSpan = 5000;
+        private const int MaxWallSeconds = 180;
+
+        private readonly ManualLogSource log;
+        private readonly NativeHobilarRecruitment recruitment;
+        private readonly VariantIdentities identities;
+        private readonly Action<bool, string> complete;
+        private readonly object engineLock;
+        private readonly List<IDisposable> subscriptions = new List<IDisposable>();
+        private readonly List<int> stableIds = new List<int>();
+        private readonly List<StableHorseObservation> stables = new List<StableHorseObservation>();
+        private readonly List<string> trace = new List<string>();
+        private readonly Stopwatch timer = new Stopwatch();
+        private readonly bool autoCompleteCore;
+        private HobilarRecruitmentReceipt receipt;
+        private string lastSnapshot, failure;
+        private int playerId, barracksId, currentUnitId, startTick, currentTick, coreProofTick = -1;
+        private int latestUnusedHorses = -1, stableLinkSlot = -1;
+        private bool running, disposed, transformed, linkVerified, deletedBeforeKnight,
+            deletedAfterKnight, loadObserved, identityObservedAfterLoad, linkObservedAfterLoad,
+            saveMarked, meleeKillEvent, projectileKillEvent;
+
+        internal bool CoreProofReady => transformed && linkVerified && receipt != null && failure == null;
+        internal IReadOnlyList<string> Trace
+        {
+            get { lock (engineLock) return trace.ToArray(); }
+        }
+
+        internal HeadlessHobilarRecruitmentAudit(ManualLogSource log, NativeHobilarRecruitment recruitment,
+            VariantIdentities identities, Action<bool, string> complete, bool autoCompleteCore = true)
+        {
+            this.log = log ?? throw new ArgumentNullException(nameof(log));
+            this.recruitment = recruitment ?? throw new ArgumentNullException(nameof(recruitment));
+            this.identities = identities ?? throw new ArgumentNullException(nameof(identities));
+            this.complete = complete ?? throw new ArgumentNullException(nameof(complete));
+            this.autoCompleteCore = autoCompleteCore;
+            engineLock = typeof(global::EngineInterface)
+                .GetField("threadLock", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null)
+                ?? throw new MissingFieldException("EngineInterface.threadLock");
+        }
+
+        /// <summary>
+        /// Called by a future headless fixture only after real gameplay starts. A missing stable,
+        /// occupied slots, or no free horse returns false without queuing any purchase.
+        /// </summary>
+        internal bool TryStart(int selectedBarracksId, int selectedPlayerId, out string diagnostic)
+        {
+            diagnostic = null;
+            if (running || disposed) { diagnostic = "Hobilar horse audit already started or disposed."; return false; }
+            string[] args = Environment.GetCommandLineArgs();
+            if (!UnityEngine.Application.isBatchMode || !args.Contains("-batchmode") || !args.Contains("-nosound"))
+            { diagnostic = "Hobilar horse audit requires silent Unity batch mode."; return false; }
+            if (selectedBarracksId <= 0 || selectedPlayerId <= 0 || selectedPlayerId > 8 ||
+                GameNetworkAPI.IsMultiplayerGame())
+            { diagnostic = "Hobilar horse audit requires one local singleplayer Barracks."; return false; }
+            lock (engineLock)
+            {
+                barracksId = selectedBarracksId;
+                playerId = selectedPlayerId;
+                if (GamePlayerManagerAPI.Instance.GetLocalPlayerId() != playerId)
+                { diagnostic = "Hobilar horse audit must use the local player."; return false; }
+                ReadStablesAndHorses();
+                if (!HobilarHorseAuditLogic.HasCandidateHorse(latestUnusedHorses, stables))
+                {
+                    diagnostic = "No available stable horse/slot; no Hobilar purchase requested. " + DescribeStables();
+                    log.LogWarning("HOBILAR_HORSE_AUDIT_SKIP " + diagnostic);
+                    return false;
+                }
+                if (!recruitment.CanRecruit(barracksId))
+                { diagnostic = "Native Knight availability query refused Hobilar price/equipment; no purchase requested."; return false; }
+                TraceSnapshot("before-request");
+                recruitment.RecruitmentReserved += OnReserved;
+                subscriptions.Add(UnitR3EventHooks.OnUnitTransition.Observable.Subscribe(OnTransition));
+                subscriptions.Add(UnitR3EventHooks.OnUnitDelete.Observable.Subscribe(OnDelete));
+                subscriptions.Add(UnitR3EventHooks.OnUnitKilledByMelee.Observable.Subscribe(args2 =>
+                    ObserveKill(args2.Phase, args2.AttackedUnitId, "melee")));
+                subscriptions.Add(UnitR3EventHooks.OnUnitKilledByProjectile.Observable.Subscribe(args2 =>
+                    ObserveKill(args2.Phase, args2.AttackedUnitId, "projectile")));
+                subscriptions.Add(MapLoaderR3EventHooks.OnLoadSave.Observable.Subscribe(args2 =>
+                {
+                    if (args2.Phase != EventHookPhase.Post || receipt == null) return;
+                    lock (engineLock)
+                    {
+                        loadObserved = true;
+                        log.LogInfo("HOBILAR_HORSE_AUDIT_LOAD_POST global=" + receipt.UnitGlobalId);
+                    }
+                }));
+                GameTimeManagerAPI.Instance.OnTick += OnTick;
+                running = true;
+                timer.Start();
+                if (!recruitment.RequestRecruitment(barracksId, 1))
+                {
+                    diagnostic = "Native Hobilar request was rejected after availability query; no purchase queued.";
+                    Dispose();
+                    return false;
+                }
+                log.LogInfo("HOBILAR_HORSE_AUDIT_START player=" + playerId + " barracks=" + barracksId +
+                    " unusedHorses=" + latestUnusedHorses + " " + DescribeStables());
+                return true;
+            }
+        }
+
+        private void OnReserved(HobilarRecruitmentReceipt paid)
+        {
+            if (!running || paid.PlayerId != playerId || paid.BuildingId != barracksId) return;
+            lock (engineLock)
+            {
+                if (receipt != null) { failure = "More than one Hobilar reservation reached a one-unit audit."; return; }
+                receipt = paid;
+                currentUnitId = paid.UnitId;
+                if (!paid.GoldAndStockpilePaidExactly ||
+                    !identities.IsUnit(paid.UnitGlobalId, VariantIdentities.HobilarKey))
+                    failure = "Exact paid receipt or typed global-ID tag missing at reservation.";
+                if (!TryExactUnit(out GameUnit* unit) || unit->r_UnitChimp != eChimps.CHIMP_TYPE_PEASANT ||
+                    unit->r_TransformIntoUnitOfType != eChimps.CHIMP_TYPE_KNIGHT)
+                    failure = "Receipt does not identify the native peasant reserved to become a Knight.";
+                ReadStablesAndHorses();
+                TraceSnapshot("reservation");
+                log.LogInfo("HOBILAR_HORSE_AUDIT_PAID global=" + paid.UnitGlobalId +
+                    " gold=" + (paid.GoldBefore - paid.GoldAfter) + "/" + paid.ExpectedGold +
+                    " spear=" + Delta(paid, eGoods.STORED_SPEARS) +
+                    " leather=" + Delta(paid, eGoods.STORED_LEATHER_ARMOUR) +
+                    " unusedHorses=" + paid.UnusedHorsesBefore + "->" + paid.UnusedHorsesAfter +
+                    " stableAtReservation=" + paid.LinkedStableBuildingIdAtReservation + "/" +
+                    paid.LinkedStableGlobalIdAtReservation);
+            }
+        }
+
+        private static string Delta(HobilarRecruitmentReceipt paid, eGoods good)
+        {
+            int key = (int)good;
+            if (!paid.StockpileBefore.TryGetValue(key, out int before) ||
+                !paid.StockpileAfter.TryGetValue(key, out int after) ||
+                !paid.ExpectedStockpile.TryGetValue(key, out int expected)) return "unavailable";
+            return (before - after) + "/" + expected;
+        }
+
+        private void OnTick(int tick)
+        {
+            lock (engineLock)
+            {
+                if (!running || disposed) return;
+                if (startTick == 0) startTick = tick;
+                currentTick = tick;
+                if (failure != null) { Finish(false, failure); return; }
+                if (timer.Elapsed.TotalSeconds > MaxWallSeconds || tick - startTick > MaxTickSpan)
+                { Finish(false, "Timed out awaiting exact Knight/stable proof. " + Describe()); return; }
+                ReadStablesAndHorses();
+                if (receipt != null)
+                {
+                    if (TryExactUnit(out GameUnit* unit))
+                    {
+                        if (unit->r_AliveState != AliveState.IsAlive)
+                        {
+                            if (transformed) deletedAfterKnight = true;
+                            else deletedBeforeKnight = true;
+                        }
+                        transformed |= unit->r_UnitChimp == eChimps.CHIMP_TYPE_KNIGHT;
+                        if (loadObserved && identities.IsUnit(receipt.UnitGlobalId, VariantIdentities.HobilarKey))
+                            identityObservedAfterLoad = true;
+                        if (unit->r_UnitChimp == eChimps.CHIMP_TYPE_KNIGHT &&
+                            unit->r_AliveState == AliveState.IsAlive &&
+                            HobilarHorseAuditLogic.TryExactBidirectionalLink(stables,
+                                currentUnitId, receipt.UnitGlobalId,
+                                unit->r_LinkedStableBuildingId, unchecked((int)unit->r_LinkedStableGlobalId),
+                                out int slot))
+                        {
+                            linkVerified = true; stableLinkSlot = slot;
+                            if (loadObserved) linkObservedAfterLoad = true;
+                        }
+                    }
+                    else if (!transformed && !loadObserved)
+                    { Finish(false, "Reserved global ID disappeared before Knight transformation. " + Describe()); return; }
+                }
+                TraceSnapshot("tick");
+                if (CoreProofReady)
+                {
+                    if (coreProofTick < 0) coreProofTick = tick;
+                    if (autoCompleteCore && tick - coreProofTick >= CoreGraceTicks)
+                        Finish(true, Describe());
+                }
+            }
+        }
+
+        /// <summary>Call from the future Plugin update driver to bound a stalled simulation too.</summary>
+        internal void Poll()
+        {
+            if (!running || disposed) return;
+            lock (engineLock)
+                if (running && timer.Elapsed.TotalSeconds > MaxWallSeconds)
+                    Finish(false, "Simulation stalled before Hobilar horse proof. " + Describe());
+        }
+
+        private bool TryExactUnit(out GameUnit* unit)
+        {
+            unit = null;
+            if (receipt == null || receipt.UnitGlobalId <= 0) return false;
+            var api = GameUnitManagerAPI.Instance;
+            if (currentUnitId > 0 && api.TryGetUnitById(currentUnitId, out unit) && unit != null &&
+                unit->r_GlobalId == unchecked((uint)receipt.UnitGlobalId) &&
+                unit->r_ControllableForPlayerId == playerId) return true;
+            var units = api.GetUnitsAsSpan();
+            for (int i = 0; i < units.Length; i++)
+                if (units[i].r_GlobalId == unchecked((uint)receipt.UnitGlobalId) &&
+                    units[i].r_ControllableForPlayerId == playerId &&
+                    api.TryGetUnitById(i + 1, out unit) && unit != null)
+                { currentUnitId = i + 1; return true; }
+            unit = null;
+            return false;
+        }
+
+        private void ReadStablesAndHorses()
+        {
+            latestUnusedHorses = GamePlayerManagerAPI.Instance.TryGetPlayerResourcesById(
+                playerId, out GamePlayerResources* resources) && resources != null
+                ? resources->r_UnusedHorsesTotal : -1;
+            stables.Clear();
+            stableIds.Clear();
+            var buildings = GameBuildingManagerAPI.Instance;
+            buildings.GetAllBuildings(stableIds, AliveState.IsAlive, eStructs.STRUCT_STABLES,
+                PlayerRelationship.Self, playerId);
+            foreach (int id in stableIds)
+            {
+                if (!buildings.TryGetBuildingById(id, out GameBuilding* stable) || stable == null ||
+                    stable->r_AliveState != AliveState.IsAlive || stable->r_PlayerIdOwner != playerId ||
+                    stable->r_GlobalId == 0 || stable->r_GlobalId > int.MaxValue) continue;
+                var slots = new HorseSlotObservation[4];
+                // The four native ID fields are adjacent ushort values. Read them directly:
+                // the SE GetStablesUnitIdLink accessor currently casts this region to int*.
+                ushort* ids = &stable->r_UsedHorse1UnitId;
+                uint* globals = &stable->r_UsedHorse1GlobalId;
+                for (int slot = 0; slot < 4; slot++)
+                    slots[slot] = new HorseSlotObservation(ids[slot], unchecked((int)globals[slot]));
+                stables.Add(new StableHorseObservation(id, unchecked((int)stable->r_GlobalId),
+                    stable->r_TotalHorses, stable->r_UsedHorses, slots));
+            }
+        }
+
+        private string DescribeStables()
+        {
+            var text = new StringBuilder("stables=").Append(stables.Count);
+            foreach (StableHorseObservation stable in stables)
+            {
+                text.Append(" [").Append(stable.BuildingId).Append('/').Append(stable.BuildingGlobalId)
+                    .Append(" total=").Append(stable.TotalHorses).Append(" used=").Append(stable.UsedHorses);
+                for (int slot = 0; slot < stable.Slots.Length; slot++)
+                    text.Append(" s").Append(slot).Append('=')
+                        .Append(stable.Slots[slot].UnitId).Append('/')
+                        .Append(stable.Slots[slot].UnitGlobalId);
+                text.Append(']');
+            }
+            return text.ToString();
+        }
+
+        private void TraceSnapshot(string stage)
+        {
+            string unitState = "unreserved";
+            if (receipt != null)
+                unitState = TryExactUnit(out GameUnit* unit)
+                    ? currentUnitId + "/" + unit->r_GlobalId + " type=" + (int)unit->r_UnitChimp +
+                      " target=" + (int)unit->r_TransformIntoUnitOfType + " alive=" + (int)unit->r_AliveState +
+                      " stable=" + unit->r_LinkedStableBuildingId + "/" + unit->r_LinkedStableGlobalId
+                    : "global=" + receipt.UnitGlobalId + " absent";
+            string snapshot = "unit=" + unitState + " unusedHorses=" + latestUnusedHorses + " " + DescribeStables();
+            if (snapshot == lastSnapshot) return;
+            lastSnapshot = snapshot;
+            string line = "tick=" + currentTick + " stage=" + stage + " " + snapshot;
+            if (trace.Count < MaxTraceLines)
+            {
+                trace.Add(line);
+                log.LogInfo("HOBILAR_HORSE_AUDIT_TRACE " + line);
+            }
+        }
+
+        private void OnTransition(UnitTransitionEventArgs args)
+        {
+            if (!running || receipt == null || args.UnitId != currentUnitId) return;
+            lock (engineLock)
+            {
+                if (!TryExactUnit(out _)) return;
+                log.LogInfo("HOBILAR_HORSE_AUDIT_TRANSITION global=" + receipt.UnitGlobalId +
+                    " phase=" + args.Phase + " source=" + args.Source + " next=" + args.NextUnitType);
+            }
+        }
+
+        private void OnDelete(UnitDeleteEventArgs args)
+        {
+            if (!running || receipt == null || args.Phase != EventHookPhase.Pre ||
+                args.UnitId != currentUnitId) return;
+            lock (engineLock)
+            {
+                if (!TryExactUnit(out _)) return;
+                if (transformed) deletedAfterKnight = true;
+                else deletedBeforeKnight = true;
+                log.LogInfo("HOBILAR_HORSE_AUDIT_DELETE_PRE global=" + receipt.UnitGlobalId +
+                    " transformed=" + transformed + " tick=" + currentTick);
+            }
+        }
+
+        private void ObserveKill(EventHookPhase phase, long attackedUnitId, string cause)
+        {
+            if (!running || receipt == null || phase != EventHookPhase.Pre ||
+                attackedUnitId != currentUnitId) return;
+            lock (engineLock)
+            {
+                if (!TryExactUnit(out _)) return;
+                if (cause == "melee") meleeKillEvent = true;
+                else projectileKillEvent = true;
+                log.LogInfo("HOBILAR_HORSE_AUDIT_KILL_EVENT global=" + receipt.UnitGlobalId +
+                    " cause=" + cause + " tick=" + currentTick);
+            }
+        }
+
+        /// <summary>Read-only marker for a fixture about to invoke its existing native save path.</summary>
+        internal bool MarkBeforeSave()
+        {
+            lock (engineLock)
+            {
+                if (!running || !CoreProofReady) return false;
+                ReadStablesAndHorses();
+                TraceSnapshot("before-save");
+                saveMarked = true;
+                log.LogInfo("HOBILAR_HORSE_AUDIT_SAVE_MARK global=" + receipt.UnitGlobalId);
+                return true;
+            }
+        }
+
+        /// <summary>For a fixture that explicitly exercises save/load or death after core proof.</summary>
+        internal void CompleteAfterOptionalStages()
+        {
+            lock (engineLock)
+            {
+                if (!running) return;
+                Finish(CoreProofReady, Describe());
+            }
+        }
+
+        internal string Describe()
+        {
+            return "global=" + (receipt?.UnitGlobalId ?? 0) + " transformed=" + transformed +
+                " exactStableLink=" + linkVerified + " slot=" + stableLinkSlot +
+                " unusedHorses=" + latestUnusedHorses + " deletedBeforeKnight=" + deletedBeforeKnight +
+                " deletedAfterKnight=" + deletedAfterKnight + " meleeKillEvent=" + meleeKillEvent +
+                " projectileKillEvent=" + projectileKillEvent + " saveMarked=" + saveMarked +
+                " loadPost=" + loadObserved + " identityAfterLoad=" + identityObservedAfterLoad +
+                " linkAfterLoad=" + linkObservedAfterLoad + " traceLines=" + trace.Count +
+                " last=" + (lastSnapshot ?? "none");
+        }
+
+        private void Finish(bool pass, string details)
+        {
+            if (!running) return;
+            running = false;
+            Dispose();
+            log.LogInfo("HOBILAR_HORSE_AUDIT_" + (pass ? "PASS " : "FAIL ") + details);
+            complete(pass, details);
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true; running = false;
+            GameTimeManagerAPI.Instance.OnTick -= OnTick;
+            recruitment.RecruitmentReserved -= OnReserved;
+            foreach (IDisposable subscription in subscriptions) subscription.Dispose();
+            subscriptions.Clear();
+        }
+    }
+}
