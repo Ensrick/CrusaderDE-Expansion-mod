@@ -1,0 +1,74 @@
+{
+  "schema": "hobilar-knight-target-v2-art-qa-v1",
+  "status": "Offline v2 art/direction QA approved for first-pass exact-target bake; no installed-game QA",
+  "targetPlanSha256": "540f8618e6c9efb053ae0f157ac3b5e2ee557132ccf368d31a2bdb3350d2c074",
+  "artVariant": "hobilar-v2-white-cross-tip-banner",
+  "settings": {
+    "flagAnchorLanceLocal": [7.6, 0.6, 235.0],
+    "pennantScale": 0.65,
+    "flagGravityBlend": 0.65,
+    "deathFlagGravityBlend": 0.25,
+    "lanceMinimumTipZ": 45.0,
+    "deathMinimumTipZ": 60.0,
+    "attackMinimumTipZ": 135.0,
+    "bootScale": 0.85,
+    "smoothFactor": 0.08,
+    "pixelsPerUnit": 82,
+    "cyclesSamples": 64,
+    "cameraElevationDegrees": 30,
+    "look": "Medium High Contrast"
+  },
+  "gates": {
+    "shieldTeamMaterialValidated": true,
+    "nativeDirectionsReviewed": true,
+    "guardAttackBoundaryReviewed": true,
+    "coOrbitLightingReviewed": true,
+    "v2IdleTeamCrossValidated": true,
+    "v2AttackContinuityReviewed": true,
+    "v2DeathAboveGroundReviewed": true,
+    "knightTargetExactPhasesGeometryPreflightPassed": true
+  },
+  "evidence": {
+    "priorTargetArtQa": {
+      "path": "runtime-research/hobilar-knight-target-art-qa-20260922.json",
+      "sha256": "e1d21df384af4f08770499cf3fd97e5b020da8ec3ae5845d68eed9f6a756c762"
+    },
+    "v2FiveFrameProof": {
+      "path": "output/sh2-hobilar/v2-art-proof-20260923-c/manifest.json",
+      "sha256": "6fc311b45478476c505fb303547e39bdf539a322c947235a44b7fc1fffdccce8"
+    },
+    "v2FiveFrameValidation": {
+      "path": "output/sh2-hobilar/v2-art-proof-20260923-c/validation.json",
+      "sha256": "ce68530cf4d82f84003d09d97df355a35b8025aaee4268d07d5640110e4cee4c"
+    },
+    "v2AttackContinuity": {
+      "path": "output/sh2-hobilar/v2-art-continuity-20260923-c/v2-attack-continuity-1x.png",
+      "sha256": "2f3344d4c0159d11ef78ab4b9a31d64746f6e9c70f172a7408bcd70eed881c32"
+    },
+    "v2DeathContinuity": {
+      "path": "output/sh2-hobilar/v2-death-final-tip60-20260923/v2-death-continuity-1x.png",
+      "sha256": "6e8b1e382b4635286263fd5645e6aefcd5a9dad8179e43e7bd22d21f216fe9af"
+    },
+    "v2DeathValidation": {
+      "path": "output/sh2-hobilar/v2-death-final-tip60-20260923/motion-validation.json",
+      "sha256": "a704403c9a45a3c2fccaa890c975896dbf9107050648a4dbe1f6ef19033181ba"
+    },
+    "v2ExactGeometryCoverage": {
+      "path": "output/sh2-hobilar/v2-knight-exact-coverage-deathtip60-20260923.json",
+      "sha256": "793f0fb7f2e0cae80cbd6104c83e0032db0751af4f2f644a56353e5c6635c1d7",
+      "distinctPhaseCount": 118,
+      "coveredRenderKeys": 944,
+      "lowestFlagWorldZ": 3.1228
+    },
+    "v2FlagArt": {
+      "path": "output/sh2-hobilar/v2-pennant-cross-uvmask-20260923-v3/manifest.json",
+      "sha256": "f33f683ea8ab54a11bfa5ccaa362c0889da21ce6c8250614672b54e43f5e8dd8"
+    },
+    "shieldArt": {
+      "path": "output/sh2-hobilar/shield-team-candidate-20260922/manifest.json",
+      "sha256": "08052aca7cca1aa4ca93595076192f53c44cb2f5a0b272278b3257e61a6181ae"
+    }
+  },
+  "runtimeBlocker": "Hobilar-only state-3 continuation requests indices 481..576 and 1201..1296 one slot ahead. Remap requested index-1 in PrivateSpriteRuntime; the static atlas cannot encode both guard and attack at the shared boundary. Stock Knights must remain unchanged.",
+  "notYetDone": ["944-frame v2 bake", "strict v2 finished-frame validation", "atlas packing", "user installed-game QA"]
+}
