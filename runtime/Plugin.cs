@@ -274,6 +274,7 @@ namespace RangerPrototype
                 fallbackPortraitPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"),
                 shieldNormalPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-normal.png"),
                 shieldHoverPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-hover.png"));
+            selectedPortrait.TeamIcons = teamIcons;
             string uiAssets = Path.Combine(Path.GetDirectoryName(Info.Location), "Assets");
             string hobilarDetailNeutral = Path.Combine(uiAssets, "hobilar-detail-neutral.png");
             string hobilarDetailMask = Path.Combine(uiAssets, "hobilar-detail-mask.png");
@@ -320,7 +321,6 @@ namespace RangerPrototype
                     }
                 selectionBar.UseTeamColours(teamIcons);
                 selectedPortrait.ManageTroopButton = false;
-                selectedPortrait.TeamIcons = teamIcons;
             }
             catch (Exception error) { Logger.LogError("Variant selection bar unavailable; native bar retained: " + error); selectionBar?.Dispose(); selectionBar = null; }
             placement = new NativeRangerPlacement(Logger, CanInteract, (id, global) => identities.AddBuilding(global), CanEdit, IsRangerBarracks,

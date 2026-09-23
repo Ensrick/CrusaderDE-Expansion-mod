@@ -66,6 +66,7 @@ namespace RangerPrototype
         private readonly Dictionary<UnitVariant, (int Normal, int Hover)> appliedTeamRevisions =
             new Dictionary<UnitVariant, (int, int)>();
         private readonly Dictionary<UnitVariant, Button> buttons = new Dictionary<UnitVariant, Button>();
+        private readonly HashSet<eChimps> splitCarriers = new HashSet<eChimps>();
         private readonly SetupDelegate setupCallback;
         private readonly ClickDelegate leftCallback, rightCallback;
         private readonly FieldInfo positionsField, pagesField, currentPageField, page1Field, page2Field;
@@ -282,6 +283,7 @@ namespace RangerPrototype
             catch (Exception error)
             {
                 HideButtons();
+                splitCarriers.Clear();
                 if (!warned) { warned = true; log.LogWarning("Variant selection bar fell back to native layout: " + error.Message); }
             }
         }
@@ -292,11 +294,11 @@ namespace RangerPrototype
             if (!ReferenceEquals(attachedPanel, hud)) { buttons.Clear(); attachedPanel = hud; }
             Selected selection = canPresent() ? Capture() : null;
             if (selection == null || !selection.AnyVariant)
-            { HideButtons(); appliedTeamRevisions.Clear(); return; }
+            { HideButtons(); splitCarriers.Clear(); appliedTeamRevisions.Clear(); return; }
             // The native layout is still intact here. Incomplete team art or mixed owners must
             // fail before we remove any Hobilar counts from the Knight carrier group.
             if (!TryTeamLayers(selection, out Dictionary<UnitVariant, ImageSource[]> teamLayers))
-            { HideButtons(); appliedTeamRevisions.Clear(); return; }
+            { HideButtons(); splitCarriers.Clear(); appliedTeamRevisions.Clear(); return; }
 
             // Native counts, with every variant unit taken out of its carrier's count.
             var nativeCounts = new int[MaxTypes];
@@ -354,6 +356,12 @@ namespace RangerPrototype
             foreach (var pair in teamArt)
                 if (teamLayers.ContainsKey(pair.Key))
                     appliedTeamRevisions[pair.Key] = (pair.Value.Normal.Revision, pair.Value.Hover.Revision);
+            // Layout is split across *all* pages, even when the variant button is not
+            // visible on the current page. Carrier clicks must use this committed layout
+            // state rather than the current page's button visibility.
+            splitCarriers.Clear();
+            foreach (var pair in variantCounts)
+                if (pair.Value > 0) splitCarriers.Add(pair.Key.Carrier);
             if (!loggedLayout)
             {
                 loggedLayout = true;
@@ -510,13 +518,9 @@ namespace RangerPrototype
                     if (selection != null && selection.AnyVariant)
                     {
                         bool VariantOfThisCarrier(int i) => selection.Variants[i] != null && selection.Types[i] == type;
-                        // If team art cannot be composed, Relayout keeps the native aggregate
-                        // carrier button. Its click must also keep the native aggregate action.
-                        bool splitLayoutVisible = false;
-                        foreach (var entry in buttons)
-                            if (entry.Key.Carrier == type && entry.Value?.Visibility == Visibility.Visible)
-                            { splitLayoutVisible = true; break; }
-                        if (splitLayoutVisible && Exists(selection, VariantOfThisCarrier))
+                        // A failed team-art/layout pass leaves the native aggregate button;
+                        // a successful split applies on every page, including hidden ones.
+                        if (splitCarriers.Contains(type) && Exists(selection, VariantOfThisCarrier))
                         {
                             SelectWhere(selection, i => (selection.Types[i] == type && selection.Variants[i] == null) == keep);
                             return;
@@ -561,6 +565,7 @@ namespace RangerPrototype
             if (disposed) return;
             disposed = true;
             HideButtons();
+            splitCarriers.Clear();
             foreach (Button button in buttons.Values)
                 if (button?.Parent is Panel parent) parent.Children.Remove(button);
             buttons.Clear();
