@@ -34,8 +34,8 @@ namespace RangerPrototype
         /// <summary>BAL-03 rev. Per-projectile damage the Hobilar takes, on the native projectile-table
         /// scale (replaces the Knight carrier's row). Maceman 1000/5000/500/2000, Arabian Swordsman
         /// 300/8000/200/300 (arrow/bolt/sling/javelin, RVAs 0x322990/0x322C70/0x322B00/0x322DE0).</summary>
-        public static int IncomingArrowDamage { get; private set; } = 400;
-        public static int IncomingBoltDamage { get; private set; } = 8000;
+        public static int IncomingArrowDamage { get; private set; } = 534;
+        public static int IncomingBoltDamage { get; private set; } = 2000;
         public static int IncomingSlingDamage { get; private set; } = 300;
         public static int IncomingJavelinDamage { get; private set; } = 400;
         /// <summary>BAL-03 rev. Extra scale on melee an exact Ranger deals to an exact Hobilar.</summary>
@@ -63,12 +63,14 @@ namespace RangerPrototype
             IncomingMeleeMultiplier = Multiplier(config.Bind("Hobilar", "IncomingMeleeMultiplier", 1.25,
                 "BAL-03. Multiple of the IncomingMeleeAs damage the Hobilar takes. Range 0.001-100.").Value,
                 1.25, "IncomingMeleeMultiplier", log);
-            IncomingArrowDamage = Damage(config.Bind("Hobilar", "IncomingArrowDamage", 400,
+            IncomingArrowDamage = Damage(config.Bind("Hobilar", "IncomingArrowDamage", 534,
                 "BAL-03. Arrow damage the Hobilar takes, native table scale (Maceman 1000, Arabian Swordsman 300, Knight 150, " +
-                "Horse Archer 1250). Replaces the Knight row; native and Tweaker modifiers still apply. Range 1-1000000.").Value, 400, "IncomingArrowDamage", log);
-            IncomingBoltDamage = Damage(config.Bind("Hobilar", "IncomingBoltDamage", 8000,
-                "BAL-03. Crossbow bolt damage the Hobilar takes (Maceman 5000, Arabian Swordsman 8000, Knight 2500). Range 1-1000000.").Value,
-                8000, "IncomingBoltDamage", log);
+                "Horse Archer 1250). 534 = 30 Archer arrows to kill 16,000 HP. Applies to every Archer, Arabian Archer and " +
+                "Horse Archer projectile. Replaces the Knight row; native and Tweaker modifiers still apply. Range 1-1000000.").Value, 534, "IncomingArrowDamage", log);
+            IncomingBoltDamage = Damage(config.Bind("Hobilar", "IncomingBoltDamage", 2000,
+                "BAL-03. Crossbow bolt damage the Hobilar takes (Maceman 5000, Arabian Swordsman 8000, Knight 2500). " +
+                "2000 = 8 bolts to kill 16,000 HP. Range 1-1000000.").Value,
+                2000, "IncomingBoltDamage", log);
             IncomingSlingDamage = Damage(config.Bind("Hobilar", "IncomingSlingDamage", 300,
                 "BAL-03. Sling damage the Hobilar takes (Maceman 500, Arabian Swordsman 200, Knight 150). Range 1-1000000.").Value,
                 300, "IncomingSlingDamage", log);
@@ -136,6 +138,7 @@ namespace RangerPrototype
         private readonly object engineLock;
         private readonly string saveKey;
         private readonly HashSet<uint> applied = new HashSet<uint>();
+        private readonly HashSet<int> loggedShots = new HashSet<int>();
         private readonly IDisposable projectileSubscription;
         private bool disposed, warned;
 
@@ -211,15 +214,29 @@ namespace RangerPrototype
                     // Native c_game_unit_takedamage_projectile picks the table by projectile type:
                     // 1 arrow (RVA 0x192BDA), 0x26 javelin (0x192C4E), 0x21 sling (0x192C8A), bolt (0x192C94).
                     eChimps knight = eChimps.CHIMP_TYPE_KNIGHT;
-                    int nativeRow, hobilarRow;
-                    switch (projectile->r_ProjectileType)
-                    {
-                        case ProjectileType.ArcherArrow: nativeRow = units.GetRangedArrowDamageTo(knight); hobilarRow = HobilarCombatSettings.IncomingArrowDamage; break;
-                        case ProjectileType.CrossbowBolt: nativeRow = units.GetRangedBoltDamageTo(knight); hobilarRow = HobilarCombatSettings.IncomingBoltDamage; break;
-                        case ProjectileType.SlingerStone: nativeRow = units.GetRangedSlingerDamageTo(knight); hobilarRow = HobilarCombatSettings.IncomingSlingDamage; break;
-                        case ProjectileType.BedouinLance: nativeRow = units.GetRangedJavelinDamageTo(knight); hobilarRow = HobilarCombatSettings.IncomingJavelinDamage; break;
-                        default: return; // siege, fire and other special projectiles keep the Knight carrier's native damage
-                    }
+                    ProjectileType type = projectile->r_ProjectileType;
+                    // The shooter decides "arrow": the Arabian Archer and Horse Archer fire through native's
+                    // shared helper 0x1883B0, whose projectile-type argument was not resolved from source, so
+                    // their arrows are matched by shooter type rather than by ArcherArrow alone.
+                    eChimps shooter = eChimps.CHIMP_TYPE_NULL;
+                    if (args.AttackingUnitId > 0 && units.TryGetUnitById(args.AttackingUnitId, out GameUnit* source) && source != null)
+                        shooter = source->r_UnitChimp;
+                    bool archerShot = shooter == eChimps.CHIMP_TYPE_ARCHER || shooter == eChimps.CHIMP_TYPE_ARAB_BOW ||
+                        shooter == eChimps.CHIMP_TYPE_ARAB_HORSEMAN;
+                    if (loggedShots.Add(((int)shooter << 16) | (int)type))
+                        log.LogInfo($"HOBILAR_PROJECTILE_TYPE shooter={shooter}, projectileType={type} ({(int)type}); arrow override={archerShot || type == ProjectileType.ArcherArrow}.");
+                    // Native table used for the Knight row, by projectile type: 1 arrow (RVA 0x192BDA),
+                    // 0x26 javelin (0x192C4E), 0x21 sling (0x192C8A), any other type the bolt table (0x192C94).
+                    int nativeRow = type == ProjectileType.ArcherArrow ? units.GetRangedArrowDamageTo(knight)
+                        : type == ProjectileType.SlingerStone ? units.GetRangedSlingerDamageTo(knight)
+                        : type == ProjectileType.BedouinLance ? units.GetRangedJavelinDamageTo(knight)
+                        : units.GetRangedBoltDamageTo(knight);
+                    int hobilarRow;
+                    if (archerShot || type == ProjectileType.ArcherArrow) hobilarRow = HobilarCombatSettings.IncomingArrowDamage;
+                    else if (type == ProjectileType.CrossbowBolt) hobilarRow = HobilarCombatSettings.IncomingBoltDamage;
+                    else if (type == ProjectileType.SlingerStone) hobilarRow = HobilarCombatSettings.IncomingSlingDamage;
+                    else if (type == ProjectileType.BedouinLance) hobilarRow = HobilarCombatSettings.IncomingJavelinDamage;
+                    else return; // siege, fire and other special projectiles keep the Knight carrier's native damage
                     if (nativeRow <= 0) return;
                     // args.Damage already carries native's owner modifier and special cases for the live Knight
                     // row; replacing that row by ratio keeps them (and Tweaker's ranged multiplier) once.

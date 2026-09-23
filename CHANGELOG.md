@@ -26,6 +26,15 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.27 - 2026-09-23 - Hobilar: 30 arrows, 8 bolts; Arabian/Horse Archer arrows covered (BAL-03)
+
+- `[Hobilar] IncomingArrowDamage` 400 -> **534** (30 Archer arrows; Ranger 801, 20 arrows) and
+  `IncomingBoltDamage` 8000 -> **2000** (8 bolts; Maceman and Arabian Swordsman die to 3).
+- The arrow override now applies to every shot from an Archer, Arabian Archer or Horse Archer
+  whatever its native projectile type (their shared fire helper `0x1883B0` passes a computed
+  type not resolved from source); `HOBILAR_PROJECTILE_TYPE` logs each shooter/type pair once.
+- Zero warnings; not installed; not headless-tested.
+
 ## 0.8.26 - 2026-09-23 - Hobilar projectile resistances and Ranger interactions (BAL-03)
 
 - Hobilar projectile damage taken is now set per type (`[Hobilar] IncomingArrowDamage` 400,
