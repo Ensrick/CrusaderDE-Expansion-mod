@@ -1,5 +1,23 @@
 # Ranger GUI QA plan
 
+## Hobilar 0.8.5 dev candidate - after a validated v2 atlas is installed
+
+This candidate is staged only on `hobilar-integration-dev`. `installed.json` still records Ranger
+0.8.4, so these checks are **pending**, not a report of a completed headless or in-game test. Finish
+the full v2 atlas validation and strict pack first; install only the coherent dev build. Run the
+isolated `scripts/test-headless.ps1 -HobilarRecruitment` horse receipt and editor/Ranger gates, and
+record their actual result stamps in `ISSUES.md` before asking the user for a visible verdict.
+
+In game, inspect Hobilar beside a native Knight at normal scale through idle, both movement gaits,
+attack, death and the editor ghost; check direction, timing, ground contact and pennant motion.
+Switch team colour and inspect the front tabard cross, both pennant sides, shield face, Barracks card
+and hover, editor button, selected-unit detail and troop shield. The back tabard and horse should stay
+neutral. Recruit one Hobilar from an ordinary European Barracks with a spear, leather armour, stable
+horse and the configured provisional gold cost; confirm those resources change once and an ordinary
+Knight remains independently recruitable. Place Hobilar and Knight separately in the editor. Combat
+balance is **provisional Knight-carrier health, damage, armour and speed**; this check does not approve
+final balance or AI hiring.
+
 Updated 2026-09-21. Installed **0.3.1 GuiOnly**, carrying five separately-labelled fixes:
 GUI-01 + GUI-03 (troop-selection shield, 0.2.8), GUI-02 (Barracks card size, 0.2.9), GUI-05
 (Rangers buyable again) and GUI-06 (card icon lifted). Read `CLAUDE.md` for the loop and
