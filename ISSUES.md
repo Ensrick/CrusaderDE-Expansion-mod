@@ -247,8 +247,11 @@ upright pose through sampled spear and sword attacks, and measures fist clearanc
 The arming sword is 15% longer; its neutral-steel, dark-leather sheath is angled and moved
 to the right hip so it can be seen beside the shield. Guard/mouth and blade-tip clearances
 are recorded in `equipment-revision-v3/manifest.json` under ignored local `output/`.
-The shield spans nearly shoulder to ankle at this requested scale. **Author visual verdict
-pending; no installed build and no final atlas.** Details: `MEN_AT_ARMS_ART_HANDOFF.md`.
+The shield spans nearly shoulder to ankle. **Author approved this 2.25x shield size on
+2026-09-23: “That's perfect size!”** Keep that scale in subsequent art revisions. This
+approval covers size only; forearm fit, animation and the remaining equipment details still
+need their own verdicts. No installed build or final atlas. Details:
+`MEN_AT_ARMS_ART_HANDOFF.md`.
 
 ## Evidence links
 

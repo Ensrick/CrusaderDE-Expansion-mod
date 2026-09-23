@@ -84,8 +84,9 @@ dark-leather cuffs and bridges connect forearm to shield back. Per-frame
 the tested idle, spear-thrust and sword-swing frames, the fist center stays at
 least 7 units behind the shield back, leaving 2 units under the present
 5-unit fist-radius estimate. This is a geometric candidate, not final collision
-or visible-game proof; at the requested size the shield spans almost shoulder
-to ankle and needs the author's scale judgment.
+or visible-game proof. **The author approved the 2.25x shield size on 2026-09-23:
+“That's perfect size!”** Lock this scale for further attachment and animation
+work; that approval does not establish final forearm fit or action quality.
 
 The arming sword is 15% longer than the prior proof. Its authored sheath is
 dark leather with neutral steel fittings on the right hip, slanted 18 degrees
@@ -235,8 +236,8 @@ tunic. Red/blue are illustrative multipliers, **not proof of DE palette behavior
 chest laces visibly interrupt the cross's vertical bar, which might merit a later art
 revision after a real lighting/pose preview.
 
-Next, get the author's verdict on the revised shield size, forearm contact and right-hip
-sheath from the focused offline proof above. Then complete the animation-first gate,
+Next, get the author's verdict on forearm contact and the right-hip sheath from the focused
+offline proof above. Then complete the animation-first gate,
 including throw, sword stab, draw/sheath and continuous transitions; inspect all eight
 facings under the established DE camera/light/PPU82 recipe. Check normal-map response,
 cross readability and sprite scale before these source masks feed a production atlas and
