@@ -1,31 +1,89 @@
-# Hobilar hand-off: first in-game candidate
+# Hobilar hand-off: installed 0.8.7 candidate
 
-Read `CLAUDE.md`, `AGENTS.md`, `ISSUES.md` (`UNIT-05a`/`UNIT-05b`/`UNIT-05c`), `installed.json`, this file, `HOBILAR_KNIGHT_TARGET_RENDER.md`, `HOBILAR_KNIGHT_ATLAS_PACKING.md`, and `HOBILAR_RUNTIME_ROUTE.md`. `installed.json` is the authority for what the user can actually see. As of 2026-09-23 it records Ranger 0.8.4, **without Hobilar**. The isolated integration source is versioned 0.8.5 as a dev QA candidate, not installed or merged. Ranger is the sole planned first public release; Hobilar belongs on `dev` for separate user QA. The user controls the desktop: never automate it or visibly launch the game. Use only `scripts/test-headless.ps1` for a game test, and only with no existing SHCDE process.
+Read `CLAUDE.md`, `AGENTS.md`, `ISSUES.md` (`UNIT-05a`/`UNIT-05b`/`UNIT-05c`), `installed.json`,
+`HOBILAR_STATUS.md`, `HOBILAR_UI_ROUTE.md`, `HOBILAR_KNIGHT_TARGET_RENDER.md`,
+`HOBILAR_KNIGHT_ATLAS_PACKING.md`, and `HOBILAR_RUNTIME_ROUTE.md`. `installed.json` is the authority:
+the user currently has **0.8.7 GuiOnly**. Hobilar is installed on `dev`, while Ranger remains the
+sole planned first public release. The user controls the desktop; never automate it or launch the
+visible game.
 
-## Current stop point, 2026-09-23
+## Exact stop point, 2026-09-23
 
-The corrected native Knight target plan covers **2,080 names** (1,568 ordinary and 512 `x`) with **944 direct donor-rig renders** and exact aliases. It samples five SH2 clips: `lc_walk`, `lc_canter`, `lc_idle_1`, `lc_stationary_attack`, and `lc_death`. Its plan is `output/sh2-hobilar/knight-target-plan-20260922-camera-orbit-corrected.json`, SHA-256 `540F8618E6C9EFB053AE0F157AC3B5E2EE557132CCF368D31A2BDB3350D2C074`. Camera and fixed lighting orbit the donor; native-facing-to-donor direction is `[5,6,7,0,1,2,3,4]`. The 30° elevation, PPU82, 64 Cycles samples, compact rider/horse/shield shadow, and exact-phase animation are the current production candidate, still subject to game-scale QA.
+The finished v2 Knight target contains **944 unique donor-rig renders** and **2,080 exact atlas
+names**: 1,568 ordinary and 512 `x` aliases. It maps `lc_walk`, `lc_canter`, `lc_idle_1`,
+`lc_stationary_attack`, and `lc_death`. The strict-packed private atlas is installed, along with all
+**12** Hobilar neutral/mask GUI PNGs for the Barracks, editor, selected detail and selection shield.
+The stopped pre-v2 bake is historical and must never be resumed or substituted.
 
-**Do not resume or pack** `output/sh2-hobilar/candidates/hobilar-knight-target-full-corrected-20260922/`. That older full job was intentionally stopped after the user requested a new pennant, narrower boots, and smoothing. Preserve it as historical comparison only. The new **v2** full job is frozen at `output/sh2-hobilar/candidates/hobilar-knight-target-v2-20260923/job.json`, SHA-256 `59B3065B72016EF3E30CCA91484535C5575577BF7598AE4F22E657F9BA8DE8F8`. Its two-key raw smoke passed (`logs/v2-raw-smoke-blender.log`: two rendered walk midpoint keys), and the hidden 944-pose bake is now running. A validated complete atlas pack and game install are **not yet available**. Do not substitute the old atlas or a partial candidate to meet a deadline.
+The installed GUI has one 14-slot European Barracks row: seven native units, Ranger, Hobilar and
+five planned entries. The small editor popup is 124×65 with side-by-side 56×57 Ranger and Hobilar
+buttons and appears only on the European Units tab. Team art is composed from neutral images and
+owner-aware R-selection masks. These routes and files are installed, but the user has not yet
+visually accepted any Hobilar GUI or world-sprite result.
 
-The bounded v2 proof at `output/sh2-hobilar/v2-art-proof-20260923-c/`, attack continuity at `output/sh2-hobilar/v2-art-continuity-20260923-c/`, and **final death-only Z60** continuity at `output/sh2-hobilar/v2-death-final-tip60-20260923/` use the actual SH2 meshes and donor cloth motion. The spear pennant is a smaller white cloth with a **team-coloured cross only**, attached just below the spear tip. Its UV-mask manifest is `output/sh2-hobilar/v2-pennant-cross-uvmask-20260923-v3/manifest.json`; front and back share the UV island, so the cross shows on both pennant sides. The SH2 donor has animated flag cloth: the pipeline preserves and reorients its deformation at each sampled donor frame and bakes it into 2.5D sprites. DE does **not** run live cloth physics on those sprites. The rider's tabard instead has a team-coloured cross on the **front only** and a plain white back. The shield face uses the neutral/team-mask candidate; the metal rim and boss stay uncoloured. Boots have a toe/foot taper to 85% of original width, returning to full size at the calf seam without changing topology or weights. A low topology-aware smoothing factor keeps the silhouette from losing detail.
+`output/headless-tests/20260923-033459-result.json` is **PASS** for scope
+`hobilar-native-horse-recruitment`. Its accompanying log proves one request:
 
-The frozen v2 job uses pennant scale 0.65, lance-local attachment `(7.6, 0.6, 235)`, gravity-biased cloth blend 0.65 except death 0.25, attack spear-tip floor 135, other live-action floor 45, death-only floor 60, boot scale 0.85, and smoothing 0.08. The **exact** five-clip Knight sweep found one death frame below ground under Z45; death-only Z60 resolved it without changing the live-action C art. `output/sh2-hobilar/v2-knight-exact-coverage-deathtip60-20260923.json` reports PASS across all 118 distinct target fractions/944 render keys, minimum pennant world Z +3.1228 and maximum root error 0.00007. Seven other imported clips dipped below ground in an earlier wider 13-action diagnostic; they are **outside this 2,080-slot Knight atlas** and remain future motion work.
+- deducted exactly **30 gold**, **one spear**, and **one leather armour**;
+- changed unused stable horses from **1 to 0**;
+- reserved a peasant and transformed it into native Knight carrier type 28;
+- tagged exact Hobilar global ID **16**;
+- retained the bidirectional unit/stable link to stable **15/15**, slot **0**; and
+- applied the private Hobilar sprite route to that exact unit.
 
-## Runtime and GUI state
+The batch fixture maintained Knight mission permission across generated-map state refreshes and
+restored all **580** captured arrays afterward. That hook is fixture-only; it does not grant Knights
+or Hobilars in ordinary scenarios. The 30-gold price remains provisional, and the carrier still uses
+native Knight health, damage, armour and speed.
 
-The isolated `hobilar-integration-dev` worktree (`C:\Users\danjo\source\repos\ranger-sprite-prototype-hobilar-integration`) contains the staged typed `sh2:hobilar` identity, exact-global-ID private file-44 Knight sprite route, Hobilar-only state-3 index correction, Knight-carrier purchase with spear + leather armour + stable horse, small editor Units-tab entry and placement ghost, the existing **single-row 14-slot** Barracks card, owner-aware GUI/selected portraits, and an isolated headless horse-receipt fixture. It also has fail-closed art preflight and an optional `-HobilarAtlasDirectory` installer path requiring a validated 2,080-name pack plus twelve UI PNGs. Those changes are **not merged into the primary `dev` checkout or installed** at this checkpoint. Version 0.8.5 GuiOnly and Full source builds pass with zero warnings; earlier offline runtime/UI tests passed before the version bump. Rerun the required checks after any further merge or art wiring. The headless Hobilar fixture has not yet run against a complete atlas.
+The 0.8.7 install preserved the approved Ranger atlas and Ranger audio files unchanged. Do not
+regenerate, repack or replace them while continuing Hobilar work.
 
-The existing 14-slot Barracks reserves a Hobilar position near Knight cost order. The final v2 front-quarter/upright-spear **offline-approved candidate** uses the revised real 3D donor at yaw 300°, attack phase 4/17: `output/sh2-hobilar/portrait-pose-v2-upright-y300-p4/`. `scripts/build-hobilar-barracks-icon-candidate.py --runtime-art` generated Barracks normal/hover and editor neutral/mask pairs at `output/sh2-hobilar/gui-icon-candidate-v2-upright-y300-p4/`; its 1× game-size contact has a complete 32.47×54.2 logical-pixel silhouette beside native Knight 34×56, without crop. `scripts/build-hobilar-selected-art.py` generated detail and selected-troop normal/hover pairs on native Knight plates in the isolated integration worktree at `output/sh2-hobilar/selected-art-v2-upright-y300-p4/`. All **twelve** neutral/mask PNGs are copied to primary `ui-research/Assets` for the future dev build, **not installed**. The old low trailing flag made the baseline yaw-300 icon width-constrained and too small; the near-tip pennant fixes its measured scale. Windowed UI QA by the user is still pending. The editor popup stays small and appears only on the Units tab.
+## What the PASS does not prove
 
-The Hobilar's **30 gold** is a provisional plumbing cost, not a balance claim. Until exact-ID combat overrides are added, the Knight carrier still provides Knight-level health, attack, armour, and speed, which is too strong for that cost. User QA may cover art and recruitment first; track combat tuning separately. Do not change global Knight stats. AI-lord recruitment, mount/dismount, extended donor motions, and final balance are outside this first visual/recruitment build.
+The result explicitly reports `saveMarked=False`, `loadPost=False`, `identityAfterLoad=False`, and
+`linkAfterLoad=False`. Save/load was outside this run. It also did not prove:
 
-## Next work, in order
+- an ordinary Knight stays native during live Hobilar use;
+- editor button placement, exact tagging, ghost art or tab-exit cancellation;
+- visible Barracks/editor/detail/selection art or red/blue/yellow team colours;
+- renderer-facing selection, animation cadence, death, shadow, cloth or other visible motion;
+- final Hobilar cost or exact-ID combat balance; or
+- AI recruitment, mounting/dismounting, multiplayer or extra donor actions.
 
-1. Preserve the frozen v2 job and its exact source/code hashes. Continue the currently running v2 PowerShell wrapper on that **same** candidate; if interrupted, use `-Execute -Resume`: hidden Blender `--background --factory-startup --threads 2`, BelowNormal priority, one worker at a time, and stop only its own worker if SHCDE starts. The complete command is in `HOBILAR_KNIGHT_TARGET_RENDER.md`. Never restart the stopped v1 job.
-2. Render the 944 unique v2 poses. Require independent `target-validation.json` and `v2-art-validation.json` PASS with 944 unique renders, 2,080 aliases, exact colour/mask alpha, R-only team selection, native G cutaway, B=0, preserved pivots, compact shadows, and no cloth-ground penetration. Audit then pack with `scripts/pack-hobilar-knight-atlas.py` into a fresh ignored directory; check its `validation.json` and inspect full-size native comparison/motion sheets.
-3. Recheck the staged twelve GUI PNGs against the finished v2 world atlas and native Knight at 1× game size. Confirm team colours on the front tabard cross, both pennant sides and shield face; keep the back tabard, spear, horse, shield metal and shadows neutral. The offline portrait/icon/selected contacts and source paths are above; copying to `ui-research/Assets` is already done, but nothing has been installed or user-verified.
-4. Rebase/merge the isolated integration branch onto current `dev` without changing approved Ranger atlas/audio. Version 0.8.5 and its dev QA metadata are prepared in this branch; verify they still match the final candidate after the merge. Run warning-free GuiOnly and Full builds and `runtime-tests`/`ui-tests`, then install with the canonical `scripts/install.ps1 -HobilarAtlasDirectory <validated-pack>` while the game is closed. `installed.json` must record the exact installed files and version.
-5. Run only `scripts/test-headless.ps1 -HobilarRecruitment` for the isolated native purchase/horse receipt, then the appropriate editor/Ranger gates if the shared SE 2.8.0 test environment allows them. `SE-01` records intermittent baseline headless failures, so identify environmental failures rather than claiming a Hobilar regression or success without a matching result stamp. The user will do the visible in-game check; nothing is verified until they report it.
+Hidden editor run `20260923-034021` failed an obsolete one-card assertion after the popup changed to
+Ranger plus Hobilar. The fixture is being updated. Until a new two-card result passes, editor
+placement remains unproven rather than regressed or accepted.
 
-Do not take control of the user's desktop or start the ordinary game. Do not commit extracted SH2 originals, textures, or voice files. Do not infer new engine behaviour from an offline sprite sheet. `HOBILAR_STATUS.md` summarizes evidence; `HOBILAR_KNIGHT_TARGET_RENDER.md` records the reproducible art contract and replaces the obsolete v1 resume instruction.
+Do not describe Hobilar as complete or user-verified. The hidden PASS proves the narrow native
+purchase and horse receipt above.
+
+## Next work for Claude
+
+Keep one evidence goal per build and preserve the installed atlas, GUI art, Ranger atlas and Ranger
+audio unless the active issue specifically changes one of them.
+
+1. Finish the editor fixture update for the two-card Units-only popup, then rerun it. Require mapper
+   276 plus `sh2:hobilar`, exact spawned global-ID tagging, private placement ghost, and safe disarm
+   when leaving the tab. Do not treat source inspection as a placement PASS.
+2. Add or run a focused save/load gate for exact `sh2:hobilar` identity and the unit↔stable slot-0
+   link. Require a result stamp that actually reaches post-load before claiming persistence.
+3. Prove live ordinary-Knight isolation: recruit or create both types, then show only the exact
+   Hobilar global ID receives private art/identity while the ordinary Knight keeps native art,
+   classification and tables.
+4. After those automated gates, hand the same installed build to the user for visible QA. Record the
+   user's exact verdict before changing art or calling a surface verified.
+5. Tune exact-ID balance only after visual/recruitment QA. AI hiring and mount/dismount remain later
+   issues and must not be folded into this candidate.
+
+Use only `scripts/test-headless.ps1` for automated game tests, only when no SHCDE process is running.
+Do not take desktop control, start the ordinary game, or touch the user's running session.
+
+## Next check for the user
+
+In a normal singleplayer match where Knights are available, inspect one recruited Hobilar and one
+ordinary Knight side by side. Check the Hobilar Barracks portrait/hover requirements, the exact
+30-gold + spear + leather + horse purchase, team colours, private world art and five mapped motions,
+while confirming the ordinary Knight still looks and behaves normally. Then check the small editor
+popup and placement ghost on the European Units tab. This is the first visible acceptance pass; the
+headless result does not predict the visual verdict.
