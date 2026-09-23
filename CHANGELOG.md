@@ -5,6 +5,12 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.28 - UNIT-05q Hobilar hire line
+
+- The Hobilar's recruit voice line is now `Cavalry_S5.wav`, chosen by the author by ear from the
+  52 SH2 cavalry clips (was `Cavalry_S1.wav`, picked by event type). `[Hobilar] RecruitVoiceClip`
+  still overrides it. The FX_BUILD_UNIT tic is unchanged.
+
 ## Unreleased
 
 - Offline art candidate, no build, nothing installed: `ART-14` (bow) and `ART-13` (quiver and

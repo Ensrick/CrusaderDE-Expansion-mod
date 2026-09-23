@@ -472,7 +472,7 @@ namespace RangerPrototype
                     string hobilarRecruitClip = Config.Bind("Hobilar", "RecruitVoiceClip", VariantVoiceTable.HobilarDefaultRecruitClip,
                         "UNIT-05q hire line: any of the 52 Stronghold 2 light-cavalry clips in HobilarVoices.dat " +
                         "(Cavalry_S1-10, Cavalry_M1-10, Cavalry_ATKS1-4, Cavalry_ATKW1-4, Cavalry_Guard, Cavalry_Aggressive, " +
-                        "Cavalry_battle_cry1-4, ... .wav). Default Cavalry_S1.wav, the first SH2 select acknowledgement.").Value;
+                        "Cavalry_battle_cry1-4, ... .wav). Default Cavalry_S5.wav, chosen by the author by ear (2026-09-23).").Value;
                     voices.AddVariant(VariantVoiceTable.Hobilar(hobilarRecruitClip), variant.Carrier, variant.Owns,
                         Path.Combine(Path.GetDirectoryName(Info.Location), "HobilarAudio"));
                 }

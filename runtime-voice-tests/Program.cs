@@ -14,7 +14,7 @@ Check(ranger.DonorEventFor("knight_s1.wav") == null, "Ranger never answers Knigh
 Check(ranger.ClipName.IsMatch("Ranger_S6.wav") && !ranger.ClipName.IsMatch("Cavalry_S1.wav"), "Ranger clip-name filter");
 
 var hobilar = VariantVoiceTable.Hobilar(null);
-Check(hobilar.RecruitClip == "Cavalry_S1.wav", "Hobilar default recruit clip");
+Check(hobilar.RecruitClip == "Cavalry_S5.wav", "Hobilar default recruit clip");
 Check(VariantVoiceTable.Hobilar("  Cavalry_Guard.wav ").RecruitClip == "Cavalry_Guard.wav", "Hobilar recruit clip is configurable");
 string[] knightFiles = { "knight_s1", "knight_s6", "knight_m1", "knight_m5", "knight_atks1", "knight_atks4",
     "knight_atkw1", "knight_atkw4", "knight_disband1", "knight_moat1", "knight_moat3" };

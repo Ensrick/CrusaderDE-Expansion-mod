@@ -136,7 +136,7 @@ namespace RangerPrototype
         /// FXT_CAVALRY_SELECT is the unit's "ready for orders" acknowledgement. Swap it with the
         /// config key [Hobilar] RecruitVoiceClip, any of the 52 Cavalry_*.wav names.
         /// </summary>
-        public const string HobilarDefaultRecruitClip = "Cavalry_S1.wav";
+        public const string HobilarDefaultRecruitClip = "Cavalry_S5.wav";
 
         public static VariantVoiceDefinition Hobilar(string recruitClip) => new VariantVoiceDefinition
         {
