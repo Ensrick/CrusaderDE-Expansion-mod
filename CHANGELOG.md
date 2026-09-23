@@ -16,6 +16,18 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.12 - 2026-09-23 - Prove Hobilar editor placement and map persistence (UNIT-05c)
+
+Installed as a dev GuiOnly build. The hidden `-HobilarEditor` fixture runs the editor identity and
+save/load route independently of the Ranger combat-audio fixture; `-Editor` retains its full Ranger
+regression. Run `20260923-041302` **passed**: the Units-only Ranger + Hobilar popup armed the typed
+Knight ghost, placed a Hobilar beside an ordinary Knight, bound the private Hobilar sprite, and
+preserved both distinct global identities after native map save/reload. The ordinary Barracks stayed
+untagged, and Ranger/ordinary sprite and owner-palette isolation passed. This build changes no
+production art, purchase logic, or combat rules; the user's visible sprite/animation verdict is
+still pending. The 0.8.7 native-horse purchase and 0.8.8 Ranger combat-editor passes remain the
+separate baseline evidence.
+
 ## 0.8.11 - 2026-09-23 - Isolate mounted editor controls after Ranger combat (UNIT-05c)
 
 Installed as a dev GuiOnly build. The editor fixture keeps the original Ranger/Archer map through
