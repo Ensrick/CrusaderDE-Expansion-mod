@@ -55,6 +55,24 @@ namespace RangerPrototype
         /// </summary>
         public bool ManageTroopButton { get; set; } = true;
 
+        /// <summary>GUI-10: the detail portrait follows the player's team colour like the Barracks card.</summary>
+        public TeamColourIcons TeamIcons
+        {
+            get => teamIcons;
+            set
+            {
+                if (teamIcons != null) teamIcons.Changed -= OnTeamColourChanged;
+                teamIcons = value;
+                if (teamIcons != null) teamIcons.Changed += OnTeamColourChanged;
+            }
+        }
+        private TeamColourIcons teamIcons;
+        // Reloaded in the new colour on the next Update; Attach then re-points the detail image.
+        private void OnTeamColourChanged() => portrait = null;
+
+        private static string Sibling(string path, string suffix) =>
+            System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path), System.IO.Path.GetFileNameWithoutExtension(path) + suffix + System.IO.Path.GetExtension(path));
+
         /// <param name="detailPortraitPath">Full-body art for the single-unit ChimpPanel detail.</param>
         /// <param name="shieldNormalPath">Troop-button sprite INCLUDING the native stone shield
         /// plate. The native sprite is one image holding plate plus figure, so a plateless
@@ -96,7 +114,9 @@ namespace RangerPrototype
                         missingPortrait = true;
                         log.LogWarning("Ranger selected-unit portrait unavailable: " + detailPortraitPath);
                     }
-                    else portrait = vm.LoadImageFile(File.ReadAllBytes(sourcePath));
+                    else portrait = (sourcePath == detailPortraitPath ? teamIcons?.Get(new TeamIcon(sourcePath,
+                            Sibling(sourcePath, "-neutral"), Sibling(sourcePath, "-team"))) : null)
+                        ?? vm.LoadImageFile(File.ReadAllBytes(sourcePath));
                 }
                 EnsureShieldLayers(vm);
                 Attach(vm);

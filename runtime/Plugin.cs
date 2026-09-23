@@ -40,6 +40,7 @@ namespace RangerPrototype
         private RangerMeleeRecoveryRuntime meleeRecovery;
         private VariantDoubleClickRuntime doubleClick;
         private VariantSelectionBar selectionBar;
+        private TeamColourIcons teamIcons;
         private HeadlessVoiceAudit voiceAudit;
         private HeadlessCombatAudioAudit combatAudit;
         private HeadlessVisualMotionAudit visualAudit;
@@ -186,6 +187,9 @@ namespace RangerPrototype
 #else
             RangerModdedUnitSettings.Initialize(Logger);
 #endif
+            // GUI-10: one tinter for every Ranger portrait, following native's own colour swap.
+            try { teamIcons = new TeamColourIcons(Logger); }
+            catch (Exception error) { Logger.LogError("Team-coloured icons unavailable; red icons retained: " + error); teamIcons = null; }
             hud = new RangerHudAdapter(Logger, IsRecruitmentBarracks, RunRecruitment, RunPlacement, CanInteract,
                 RunUnitPlacement, () => CanEdit() && RangerModdedUnitSettings.Enabled,
                 canRecruitRanger: id => recruitment != null && RangerModdedUnitSettings.Enabled && recruitment.CanRecruit(id),
@@ -201,6 +205,7 @@ namespace RangerPrototype
                 sprites.EditorGhostArmed = () => hud != null && hud.RangerGhostArmed;
                 hud.ReleaseEditorGhost = sprites.ReleaseEditorGhost;
             }
+            hud.TeamIcons = teamIcons;
             hud.PlacementRequested += (mapper, x, y, player) =>
             {
                 Logger.LogInfo($"Ranger placement request mapper={mapper} player={player} tile={x},{y}");
@@ -230,10 +235,16 @@ namespace RangerPrototype
                 selectionBar = new VariantSelectionBar(Logger, () => CanInteract() || CanEdit());
                 foreach (UnitVariant variant in UnitVariants.All)
                     if (variant.Key == RangerModdedUnitSettings.UnitKey)
+                    {
+                        string assets = Path.Combine(Path.GetDirectoryName(Info.Location), "Assets");
+                        string team = Path.Combine(assets, "ranger-troop-team.png");
                         selectionBar.SetArt(variant,
-                            Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-normal.png"),
-                            Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-hover.png"));
+                            new TeamIcon(Path.Combine(assets, "ranger-troop-normal.png"), Path.Combine(assets, "ranger-troop-normal-neutral.png"), team),
+                            new TeamIcon(Path.Combine(assets, "ranger-troop-hover.png"), Path.Combine(assets, "ranger-troop-hover-neutral.png"), team));
+                    }
+                selectionBar.UseTeamColours(teamIcons);
                 selectedPortrait.ManageTroopButton = false;
+                selectedPortrait.TeamIcons = teamIcons;
             }
             catch (Exception error) { Logger.LogError("Variant selection bar unavailable; native bar retained: " + error); selectionBar?.Dispose(); selectionBar = null; }
             placement = new NativeRangerPlacement(Logger, CanInteract, (id, global) => identities.AddBuilding(global), CanEdit, IsRangerBarracks,
@@ -504,6 +515,7 @@ namespace RangerPrototype
             driver.Tick = null;
             doubleClick?.Dispose();
             selectionBar?.Dispose();
+            teamIcons?.Dispose();
             nativeTrace?.Dispose();
             combatAudit?.Dispose();
             visualAudit?.Dispose();

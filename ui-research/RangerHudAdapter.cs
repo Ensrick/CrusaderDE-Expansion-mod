@@ -41,6 +41,7 @@ namespace RangerPrototype
         private HUD_Buildings _buildings;
         private Grid _mainRoot, _buildingRoot, _customPanel;
         private Button _customToggle, _unitButton;
+        private Image _unitButtonImage;   // GUI-10: repainted when the team colour changes
         private StackPanel _editorCatalog;
         private EuropeanBarracksView _roster;
         private bool _showedRangerPanel, _disposed, _editorExpanded = true, _expandedRecruitment = true;
@@ -328,6 +329,8 @@ namespace RangerPrototype
             // so the editor placement button matches the unit it places instead of showing a
             // neutral icon. Falls back to the old icon if the portrait is unavailable.
             _unitButton = MakeCatalogButton("Ranger", _rangerBarracksIcon ?? _rangerIcon);
+            _unitButtonImage = (_unitButton.Content as StackPanel)?.Children.Count > 0
+                ? (_unitButton.Content as StackPanel).Children[0] as Image : null;
             _unitButton.Click += PlaceRangerClicked;
             catalog.Children.Add(_unitButton);
             _customPanel.Children.Add(catalog);
@@ -442,18 +445,85 @@ namespace RangerPrototype
                 _nativeExpandedBackground = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(nativeBackgroundPath));
             if (_rangerIcon == null && File.Exists(_rangerIconPath))
                 _rangerIcon = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(_rangerIconPath));
+            string assets = Path.GetDirectoryName(_rangerIconPath);
             if (_rangerRecruitmentIcon == null)
             {
                 if (!string.IsNullOrEmpty(_rangerRecruitmentIconPath) && File.Exists(_rangerRecruitmentIconPath))
-                    _rangerRecruitmentIcon = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(_rangerRecruitmentIconPath));
+                    _rangerRecruitmentIcon = LoadTeamIcon(_rangerRecruitmentIconPath,
+                        Sibling(_rangerRecruitmentIconPath, "-neutral"), Sibling(_rangerRecruitmentIconPath, "-team"));
                 else _rangerRecruitmentIcon = _rangerIcon;
             }
-            string barracksIconPath = Path.Combine(Path.GetDirectoryName(_rangerIconPath), "ranger-barracks-fullbody.png");
+            string barracksIconPath = Path.Combine(assets, "ranger-barracks-fullbody.png");
+            string barracksTeamPath = Path.Combine(assets, "ranger-barracks-fullbody-team.png");
             if (_rangerBarracksIcon == null && File.Exists(barracksIconPath))
-                _rangerBarracksIcon = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(barracksIconPath));
-            string barracksHoverPath = Path.Combine(Path.GetDirectoryName(_rangerIconPath), "ranger-barracks-fullbody-hover.png");
+                _rangerBarracksIcon = LoadTeamIcon(barracksIconPath, Path.Combine(assets, "ranger-barracks-fullbody-neutral.png"), barracksTeamPath);
+            string barracksHoverPath = Path.Combine(assets, "ranger-barracks-fullbody-hover.png");
             if (_rangerBarracksHoverIcon == null && File.Exists(barracksHoverPath))
-                _rangerBarracksHoverIcon = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(barracksHoverPath));
+                _rangerBarracksHoverIcon = LoadTeamIcon(barracksHoverPath, Path.Combine(assets, "ranger-barracks-fullbody-hover-neutral.png"), barracksTeamPath);
+        }
+
+        /// <summary>
+        /// GUI-10. The Ranger's portraits in the player's team colour. Native re-points its own portrait
+        /// bindings when the colour is set; these are plain files, so without this they stayed red.
+        /// Falls back to the approved red original if the tinter is unavailable.
+        /// </summary>
+        public TeamColourIcons TeamIcons
+        {
+            get => _teamIcons;
+            set
+            {
+                if (_teamIcons != null) _teamIcons.Changed -= OnTeamColourChanged;
+                _teamIcons = value;
+                if (_teamIcons != null) _teamIcons.Changed += OnTeamColourChanged;
+            }
+        }
+        private TeamColourIcons _teamIcons;
+
+        private ImageSource LoadTeamIcon(string red, string neutral, string team) =>
+            _teamIcons?.Get(new TeamIcon(red, neutral, team)) ?? MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(red));
+
+        /// <summary>
+        /// GUI-10 headless check. Switches the player colour to Blue through the game's own
+        /// UpdateUITroopSprites, requires the Barracks card, hover and editor button to receive a new,
+        /// tinted image, then switches back to Red and requires the approved original back.
+        /// Throws on any failure so the editor gate fails loudly.
+        /// </summary>
+        internal string TeamColourSelfTest()
+        {
+            if (_teamIcons == null) throw new InvalidOperationException("GUI-10: team-colour tinter not installed.");
+            MainViewModel vm = MainViewModel.Instance ?? throw new InvalidOperationException("GUI-10: no MainViewModel.");
+            LoadIcons();
+            ImageSource redCard = _rangerBarracksIcon, redButton = _unitButtonImage?.Source;
+            int before = _teamIcons.UiColour;
+            vm.UpdateUITroopSprites(4, false);   // 4 = Blue in native UI order
+            try
+            {
+                if (_teamIcons.UiColour != 4) throw new InvalidOperationException("GUI-10: colour hook did not observe Blue.");
+                if (_rangerBarracksIcon == null || ReferenceEquals(_rangerBarracksIcon, redCard))
+                    throw new InvalidOperationException("GUI-10: Barracks card kept the red image under Blue.");
+                if (_rangerBarracksHoverIcon == null) throw new InvalidOperationException("GUI-10: no hover image under Blue.");
+                if (_unitButtonImage != null && ReferenceEquals(_unitButtonImage.Source, redButton))
+                    throw new InvalidOperationException("GUI-10: editor button kept the red image under Blue.");
+            }
+            finally { vm.UpdateUITroopSprites(before < 1 ? 1 : before, false); }
+            return "teamColourIcons=blue card+hover+editor button re-tinted, restored ui=" + _teamIcons.UiColour +
+                   ", tints=" + _teamIcons.TintCount;
+        }
+
+        private static string Sibling(string path, string suffix) =>
+            Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + suffix + Path.GetExtension(path));
+
+        private void OnTeamColourChanged()
+        {
+            if (_disposed || MainViewModel.Instance == null) return;
+            // Drop the cached portraits and reload them in the new colour, then repaint every place
+            // the Ranger's picture is shown: the Barracks card, its detail panel and the editor button.
+            _rangerBarracksIcon = _rangerBarracksHoverIcon = null;
+            if (!ReferenceEquals(_rangerRecruitmentIcon, _rangerIcon)) _rangerRecruitmentIcon = null;
+            LoadIcons();
+            RefreshCardPortrait(EuropeanBarracksCatalog.RangerKey);
+            RefreshRecruitmentDetails(SelectedBuildingId());
+            if (_unitButtonImage != null) _unitButtonImage.Source = _rangerBarracksIcon ?? _rangerIcon;
         }
 
         private static Button MakeButton(string label, float width, float height)

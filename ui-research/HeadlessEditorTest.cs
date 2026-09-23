@@ -217,6 +217,7 @@ namespace RangerPrototype
                         if (!_legacyBuildingFixture)
                         {
                             VerifyOrdinaryRegistry();
+                            _spriteAuditResult += "; " + _hud.TeamColourSelfTest();
                             Finish(true, "MVP editor Ranger-only popup, no Ranger Barracks card or custom building; exact Ranger and ordinary Archer identities, native sprite/palette audit, fresh-editor audio and map save/load preserved; ordinary Barracks remains untagged: " + reloaded +
                                 "; ordinaryRegistryVerified=" + (_readOrdinaryBarracksId != null) + "; " + _spriteAuditResult + "; artifact=" + _savePath);
                             break;
