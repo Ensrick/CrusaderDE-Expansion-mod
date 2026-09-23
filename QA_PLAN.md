@@ -5,6 +5,27 @@ GUI-01 + GUI-03 (troop-selection shield, 0.2.8), GUI-02 (Barracks card size, 0.2
 (Rangers buyable again) and GUI-06 (card icon lifted). Read `CLAUDE.md` for the loop and
 `ISSUES.md` for the tracker.
 
+## 0.8.x re-test - the author asked to redo all of it on 2026-09-23, then check the log
+
+Installed build runs on SHCDE-SE 2.8.0. Test in a normal windowed game, then have Claude read
+`BepInEx/LogOutput.log` for any `Ranger Prototype` / `SHCDE-SE` errors, warnings or exceptions.
+
+1. **Selection bar:** select Rangers and Archers together - two separate groups, Ranger group shows
+   the Ranger shield, own count, tooltip "Select/Deselect Rangers". Left-click each group keeps only
+   that kind; right-click drops only that kind.
+2. **Double-click** a Ranger: only Rangers selected. Double-click an Archer: only Archers.
+3. **Recruit tic** plays when hiring a Ranger, alongside the voice line.
+4. **Speed 2** (Crossbowman/Pikeman pace) feels right; `[Balance] Speed` in
+   `BepInEx/config/RangerPrototype.cfg` if not (1 = Archer pace).
+5. **Walking feet** at 1.5 strides per cycle; `[Visual] GaitStridesPerNativeCycle` to tune.
+6. **SE-01:** ordinary Archers walk at normal speed under SE 2.8.0 (the headless test says they
+   crawl even with the mod's hooks off - this decides whether that is headless-only).
+7. **Icons take team colour** (GUI-10, installed 0.8.4): pick a non-red colour and check the red
+   cross and sleeves follow it on the Barracks card (and its hover), the Barracks detail portrait, the
+   editor placement button, the unit detail panel and the troop-bar shield. Red must look exactly as
+   before. In the editor, switching the editor player should switch the colour too.
+8. Everything accepted in 0.7.0 still holds: bow bend, sheathed sword, idles, team colour, editor ghost.
+
 ## Next build (bow, arrow, idle) - check this first
 
 Four things, all in the world sprite, none in the GUI. Everything below is measured; what is not

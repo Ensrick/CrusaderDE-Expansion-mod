@@ -8,6 +8,11 @@ import argparse, hashlib, json, math, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'output/ranger-recruitment-portrait-v2'
+# Overridable by callers. Defaults reproduce the originally approved portraits exactly; GUI-10
+# (scripts/render-ranger-icon-source.py) sets the ART-10 Archer-matched cloth and the current
+# production bow/arrow/sheath so the icons match the world sprite.
+COLOUR_TEXTURE=ROOT/'output/team-color-audit/proposals/ranger-neutral-cloth-512-shoulder20-cool.png'
+EXTRA_ARGS=()
 CANDIDATES=[
     dict(key='A_ready',seconds=0.0,yaw=-40,description='Attack start / ready'),
     dict(key='B_raised',seconds=0.3,yaw=-45,description='Normal attack / raised sword'),
@@ -36,7 +41,7 @@ def render():
     sys.argv=['render_ranger_refinement.py','--','--output',str(OUT/'raw'),
         '--lighting','balanced-v6','--sword-profile','readable-v3','--samples','64',
         '--no-denoise','--pixel-filter','.75','--render-threads','2',
-        '--colour-texture',str(ROOT/'output/team-color-audit/proposals/ranger-neutral-cloth-512-shoulder20-cool.png')]
+        '--colour-texture',str(COLOUR_TEXTURE)]+list(EXTRA_ARGS)
     ns={'__file__':str(ROOT/'render_ranger_refinement.py'),'__name__':'portrait_setup'}
     exec(compile(source.split(marker)[0],str(ROOT/'render_ranger_refinement.py'),'exec'),ns)
     sys.argv=oldargs

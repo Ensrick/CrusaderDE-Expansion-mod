@@ -57,7 +57,8 @@ namespace RangerPrototype
         private readonly ManualLogSource log;
         private readonly Func<bool> canPresent;
         private readonly object engineLock;
-        private readonly Dictionary<UnitVariant, (string Normal, string Hover)> artPaths = new Dictionary<UnitVariant, (string, string)>();
+        private readonly Dictionary<UnitVariant, (TeamIcon Normal, TeamIcon Hover)> artPaths = new Dictionary<UnitVariant, (TeamIcon, TeamIcon)>();
+        private TeamColourIcons teamIcons;
         private readonly Dictionary<UnitVariant, ImageSource[]> art = new Dictionary<UnitVariant, ImageSource[]>();
         private readonly Dictionary<UnitVariant, (HobilarNoesisTeamPair Normal, HobilarNoesisTeamPair Hover)> teamArt =
             new Dictionary<UnitVariant, (HobilarNoesisTeamPair, HobilarNoesisTeamPair)>();
@@ -113,8 +114,31 @@ namespace RangerPrototype
             type.GetField(name, flags) ?? throw new MissingFieldException(type.Name + "." + name);
 
         /// <summary>Shield-bearing troop-button art for a variant (plate plus figure, as native).</summary>
-        public void SetArt(UnitVariant variant, string normalPath, string hoverPath) =>
-            artPaths[variant] = (normalPath, hoverPath);
+        public void SetArt(UnitVariant variant, TeamIcon normal, TeamIcon hover) =>
+            artPaths[variant] = (normal, hover);
+
+        /// <summary>
+        /// GUI-10. Native troop-bar portraits are per-colour art swapped by UpdateUITroopSprites; the
+        /// variant's shield follows the same colour through the shared tinter.
+        /// </summary>
+        public void UseTeamColours(TeamColourIcons icons)
+        {
+            if (teamIcons != null) teamIcons.Changed -= OnTeamColourChanged;
+            teamIcons = icons;
+            if (teamIcons != null) teamIcons.Changed += OnTeamColourChanged;
+        }
+
+        private void OnTeamColourChanged()
+        {
+            art.Clear();
+            foreach (var pair in buttons)
+            {
+                if (pair.Value == null) continue;
+                ImageSource[] layers = LoadArt(pair.Key);
+                if (layers == null) continue;
+                for (int i = 0; i < SpriteProperties.Length; i++) pair.Value.SetValue(SpriteProperties[i], layers[i]);
+            }
+        }
 
         /// <summary>Owner-aware Knight plate-plus-figure images; both pairs must be approved.</summary>
         public void SetTeamArt(UnitVariant variant, string normalNeutralPath, string normalMaskPath,
@@ -407,10 +431,10 @@ namespace RangerPrototype
         {
             if (art.TryGetValue(variant, out ImageSource[] cached)) return cached;
             ImageSource[] layers = null;
-            if (artPaths.TryGetValue(variant, out var paths) && File.Exists(paths.Normal) && File.Exists(paths.Hover))
+            if (artPaths.TryGetValue(variant, out var paths) && File.Exists(paths.Normal.Red) && File.Exists(paths.Hover.Red))
             {
-                ImageSource normal = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(paths.Normal));
-                ImageSource hover = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(paths.Hover));
+                ImageSource normal = teamIcons?.Get(paths.Normal) ?? MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(paths.Normal.Red));
+                ImageSource hover = teamIcons?.Get(paths.Hover) ?? MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(paths.Hover.Red));
                 // Native binds one hover image to both mouse-over and pressed (K023/K024/K024).
                 if (normal != null && hover != null) layers = new[] { normal, hover, hover };
             }
@@ -540,6 +564,7 @@ namespace RangerPrototype
             foreach (Button button in buttons.Values)
                 if (button?.Parent is Panel parent) parent.Children.Remove(button);
             buttons.Clear();
+            if (teamIcons != null) teamIcons.Changed -= OnTeamColourChanged;
             setupHook?.Dispose(); leftHook?.Dispose(); rightHook?.Dispose();
         }
     }

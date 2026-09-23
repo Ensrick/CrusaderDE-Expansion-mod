@@ -16,6 +16,33 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.4 - 2026-09-23 - GUI-10: Ranger portraits take the player's team colour
+
+The author: "make sure the icon changes color in the editor and in the barracks where red is, there
+must be the team color."
+
+- **How native does it:** portraits are never tinted at runtime. The game ships eight pre-painted copies
+  of each UI portrait and `MainViewModel.UpdateUITroopSprites(colour, arabic)` re-points ~200 bindings
+  whenever the player's colour is set - skirmish start, save load, multiplayer, and the editor's player
+  switch. The Ranger's portraits were plain files loaded once, so they stayed red.
+- **What this does:** hooks that same method, so every path native covers is covered, and tints the
+  Ranger's portraits with the game's **own world-sprite team colour** read from the Archer body material
+  - the exact colour on his tunic in the field - using the world sprite's formula
+  `pixel = neutral x ((1 - m) + m x teamColour)`. **Red players get the author's approved original file,
+  byte for byte.** Covers the Barracks card and its hover, the Barracks detail portrait, the editor
+  placement button, the single-unit detail panel, and the troop-bar shield.
+- **The art is the author's and is not replaced.** The Barracks icon is `ranger-ai15`, an image-gen edit
+  of the author's own portrait. A first attempt rebuilt it from a fresh render; that would have swapped
+  the author's picture for a different one, and was abandoned before install. Instead the team mask is
+  taken from the icon's **own red**: its saturated pixels form two clean hue clusters - team red near
+  -3 deg and the bow wood, boots and skin at 20-25 deg, with a 67-pixel valley between - so the mask
+  takes the cross and sleeves and leaves browns, the white tabard, steel and skin alone. The detail
+  portrait has a pinker red (peak near -12 deg) and gets its own measured window.
+- The troop-bar shield placement was reproduced and proven byte-exact against the installed shields
+  before any shield mask was written.
+- Headless: the editor gate now switches the colour to Blue through the game's own method, requires the
+  card, hover and editor button to receive new tinted images, then restores Red.
+
 ## 0.8.3 - 2026-09-22 - Headless harness: recruitment budget starts after the game loads
 
 Test harness only; no gameplay change. Under SE 2.8.0 the recruitment gate failed - and so did native
