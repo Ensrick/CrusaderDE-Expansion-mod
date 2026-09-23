@@ -21,6 +21,10 @@ Only the named owner edits a request/delivery log. Read the other log at the sta
 session and before using an asset. Each request or delivery gets a stable ID (`ART-HOB-001`,
 etc.), an issue ID, date, status and exact paths; append a new dated note to revise an entry
 instead of rewriting history. If work overlaps, write a new candidate directory and link it.
+The shared checkout also has a shared Git index: stage and commit only explicitly named owned
+paths (`git add -- <paths>` and `git commit --only -- <paths>`), inspect the resulting commit's
+file list, and avoid `git add -A` while another agent is working. This keeps 2D delivery notes
+out of unrelated implementation commits.
 
 ## Asset contract
 
