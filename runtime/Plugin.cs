@@ -415,9 +415,6 @@ namespace RangerPrototype
                 IsRuntimeReady = () => initialized && sprites?.HasHobilarAtlas == true &&
                     hobilarRecruitment != null && hobilarSelectedPortrait != null &&
                     selectionBar?.Active == true && (CanInteract() || CanEdit()),
-                // Static red candidate PNGs are not team-aware. A future neutral+mask
-                // compositor must replace this false gate before the card can activate.
-                TeamColourIconsReady = () => false,
                 GetGoldCost = () => hobilarGoldCost,
                 CanRecruit = id => hobilarRecruitment != null && hobilarRecruitment.CanRecruit(id),
                 CanEdit = () => CanEdit() && sprites?.HasHobilarAtlas == true,
@@ -427,9 +424,12 @@ namespace RangerPrototype
                         Logger.LogWarning("Hobilar recruitment request unavailable; no resources were spent.");
                 },
                 RunEditorPlacement = RunHobilarEditorPlacement,
-                BarracksIconPath = Path.Combine(assets, "hobilar-barracks-normal.png"),
-                BarracksHoverIconPath = Path.Combine(assets, "hobilar-barracks-hover.png"),
-                EditorIconPath = Path.Combine(assets, "hobilar-editor.png")
+                BarracksNeutralIconPath = Path.Combine(assets, "hobilar-barracks-neutral.png"),
+                BarracksTeamMaskPath = Path.Combine(assets, "hobilar-barracks-mask.png"),
+                BarracksHoverNeutralIconPath = Path.Combine(assets, "hobilar-barracks-hover-neutral.png"),
+                BarracksHoverTeamMaskPath = Path.Combine(assets, "hobilar-barracks-hover-mask.png"),
+                EditorNeutralIconPath = Path.Combine(assets, "hobilar-editor-neutral.png"),
+                EditorTeamMaskPath = Path.Combine(assets, "hobilar-editor-mask.png")
             };
         }
         private void RunHobilarEditorPlacement(Action nativePlacement)
