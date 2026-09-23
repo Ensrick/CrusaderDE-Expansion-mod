@@ -463,7 +463,7 @@ namespace RangerPrototype
             {
                 Selected selection = Capture();
                 if (selection == null) return;
-                SelectWhere(selection, i => ReferenceEquals(selection.Variants[i], variant) == keep, variant.Carrier);
+                SelectWhere(selection, i => ReferenceEquals(selection.Variants[i], variant) == keep);
             }
             catch (Exception error) { if (!warned) { warned = true; log.LogWarning("Variant group click failed: " + error.Message); } }
         }
@@ -486,9 +486,15 @@ namespace RangerPrototype
                     if (selection != null && selection.AnyVariant)
                     {
                         bool VariantOfThisCarrier(int i) => selection.Variants[i] != null && selection.Types[i] == type;
-                        if (Exists(selection, VariantOfThisCarrier))
+                        // If team art cannot be composed, Relayout keeps the native aggregate
+                        // carrier button. Its click must also keep the native aggregate action.
+                        bool splitLayoutVisible = false;
+                        foreach (var entry in buttons)
+                            if (entry.Key.Carrier == type && entry.Value?.Visibility == Visibility.Visible)
+                            { splitLayoutVisible = true; break; }
+                        if (splitLayoutVisible && Exists(selection, VariantOfThisCarrier))
                         {
-                            SelectWhere(selection, i => (selection.Types[i] == type && selection.Variants[i] == null) == keep, type);
+                            SelectWhere(selection, i => (selection.Types[i] == type && selection.Variants[i] == null) == keep);
                             return;
                         }
                     }
@@ -504,7 +510,7 @@ namespace RangerPrototype
             return false;
         }
 
-        private void SelectWhere(Selected selection, Func<int, bool> keep, eChimps carrier)
+        private void SelectWhere(Selected selection, Func<int, bool> keep)
         {
             // Native ignores group clicks while paused (EditorDirector.removeSelectedChimpTypes); so do we.
             if (Director.instance != null && Director.instance.Paused) return;
@@ -512,10 +518,15 @@ namespace RangerPrototype
             for (int i = 0; i < selection.Ids.Count; i++) if (keep(i)) ids.Add(selection.Ids[i]);
             lock (engineLock)
             {
-                // Nothing left means every selected unit was in the removed set, and those are all
-                // this carrier's - so native's own deselect-by-type produces exactly that.
+                // An empty filtered set must clear *all* types in the captured selection.
+                // TroopSelectionChanged(empty) is a native no-op; deselect-by-type is the
+                // game's proven path, applied once for every distinct selected type.
                 if (ids.Count == 0)
-                    global::EngineInterface.GameAction(Enums.GameActionCommand.Troops_DeSelectType, 0, (int)carrier);
+                {
+                    var types = new HashSet<eChimps>(selection.Types);
+                    foreach (eChimps type in types)
+                        global::EngineInterface.GameAction(Enums.GameActionCommand.Troops_DeSelectType, 0, (int)type);
+                }
                 else global::EngineInterface.TroopSelectionChanged(ids.ToArray());
             }
             MainViewModel.Instance?.HUDTroopPanel?.SelectedTroops();
