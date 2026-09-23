@@ -193,3 +193,15 @@ bringing units, buildings and AI lords ..." (unsent; source text for the reply).
 | 2026-09-22 | Policy located and quoted; Gmail draft created to pr@fireflyworlds.com; `LEGAL-01` opened as the public-release gate. Not sent yet. |
 | 2026-09-22 | Author widened the scope: units, buildings (economic and military), AI lords, environmental art; donors now SC2, SH2, SH3, Warlords and Stronghold: DE. Draft reconciled (usage section, ask, subject, GitHub link de-mangled). Reconciled draft left unsent. |
 | 2026-09-22 | **SENT 18:46 UTC** from Gmail with a ~16 MB in-game clip attached. The author sent his own edit (scope widened, usage section not widened); see the clarifications list above. Next: wait ~2 weeks, then nudge on the official Discord. |
+
+## 2026-09-23: Help Center FAQ found (weighs against, scope differs)
+
+Firefly's Help Center FAQ "Can I use Firefly game assets to make my own games?"
+(https://firefly-studios.helpshift.com/hc/en/3-firefly-studios/faq/545-can-i-use-firefly-game-assets-to-make-my-own-games/)
+says every project using Firefly assets needs express permission, assets "cannot be modified in
+any way, shape or form unless authorised", no monetisation, and permission is revocable. Its
+framing is fan projects/own games, not mods inside Firefly's own titles, so it does not directly
+address cross-game ports into SHCDE - but it is the only public written statement found so far
+and it points the other way. The author recalls a Firefly email saying assets may be used and
+modified within Firefly's own games; not yet located. If found, archive it here verbatim with
+date, sender and link.
