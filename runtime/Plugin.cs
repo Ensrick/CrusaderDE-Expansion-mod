@@ -248,6 +248,10 @@ namespace RangerPrototype
                     "Default melee damage a Ranger takes, as a multiple of what an Archer would take from the same attacker. " +
                     "1.0 = Archer. SC2's Ranger is 0.375. Range 0.001-100.").Value,
                 Logger);
+            // BAL-03: a Hobilar is a Knight carrier in leather; keep it out of the Ranger's heavy-armour arrow bonus.
+            RangerModdedUnitSettings.HeavyArmourExcludesHobilar = Config.Bind("Balance", "HeavyArmourExcludesHobilar", true,
+                "Hobilars are Knight carriers but wear leather. true = Ranger arrows use ArrowDamageMultiplier against them, " +
+                "not ArrowHeavyArmourMultiplier.").Value;
             // ART-11. The one visual constant worth tuning in game: donor strides per native gait
             // cycle. 2.0 was the old fixed cadence; the author found the feet too fast. Lives in
             // BepInEx/config/RangerPrototype.cfg, read at startup.
@@ -432,6 +436,7 @@ namespace RangerPrototype
             {
                 hobilarCombat = new HobilarCombatRuntime(Logger, IsHobilar, () => CanInteract() || CanEdit(), Id + ".hobilarbalance");
                 balance.MeleeDamage.IsHobilar = IsHobilar;
+                balance.RangedDamage.IsHobilar = IsHobilar;
             }
             catch (Exception error) { Logger.LogError("Hobilar combat balance unavailable; Knight-carrier values remain: " + error); hobilarCombat = null; }
             if (recruitment != null)

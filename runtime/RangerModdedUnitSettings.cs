@@ -49,6 +49,8 @@ namespace RangerPrototype
         /// SC2 rules.xml gives the Ranger miss_arm 0.75 and 0.375x an Archer's melee; 0.70 / 0.35 beat both.</summary>
         public static double IncomingMissileMultiplier { get; private set; } = 0.70;
         public static double IncomingMeleeMultiplier { get; private set; } = 0.35;
+        /// <summary>BAL-03: exact Hobilars (leather, Knight carrier) do not take the heavy-armour arrow multiplier.</summary>
+        public static bool HeavyArmourExcludesHobilar { get; internal set; } = true;
 
         private static double ValidMultiplier(double value, double fallback, string key, ManualLogSource log)
         {

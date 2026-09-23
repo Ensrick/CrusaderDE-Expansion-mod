@@ -31,9 +31,15 @@ namespace RangerPrototype
         /// <summary>Melee damage taken is read from this defender's column instead of the Knight's.</summary>
         public static eChimps IncomingMeleeAs { get; private set; } = eChimps.CHIMP_TYPE_BEDOUIN_CAMEL_LANCER;
         public static double IncomingMeleeMultiplier { get; private set; } = 1.25;
-        /// <summary>Arrow/bolt/sling/javelin damage taken is read from this defender's row instead of the Knight's.</summary>
-        public static eChimps IncomingMissileAs { get; private set; } = eChimps.CHIMP_TYPE_ARAB_HORSEMAN;
-        public static double IncomingMissileMultiplier { get; private set; } = 0.6;
+        /// <summary>BAL-03 rev. Per-projectile damage the Hobilar takes, on the native projectile-table
+        /// scale (replaces the Knight carrier's row). Maceman 1000/5000/500/2000, Arabian Swordsman
+        /// 300/8000/200/300 (arrow/bolt/sling/javelin, RVAs 0x322990/0x322C70/0x322B00/0x322DE0).</summary>
+        public static int IncomingArrowDamage { get; private set; } = 400;
+        public static int IncomingBoltDamage { get; private set; } = 8000;
+        public static int IncomingSlingDamage { get; private set; } = 300;
+        public static int IncomingJavelinDamage { get; private set; } = 400;
+        /// <summary>BAL-03 rev. Extra scale on melee an exact Ranger deals to an exact Hobilar.</summary>
+        public static double IncomingMeleeMultiplierFromRanger { get; private set; } = 0.83;
 
         public const string DefaultDefenderMultipliers = "CHIMP_TYPE_ARAB_SWORDSMAN=1.75";
 
@@ -57,12 +63,29 @@ namespace RangerPrototype
             IncomingMeleeMultiplier = Multiplier(config.Bind("Hobilar", "IncomingMeleeMultiplier", 1.25,
                 "BAL-03. Multiple of the IncomingMeleeAs damage the Hobilar takes. Range 0.001-100.").Value,
                 1.25, "IncomingMeleeMultiplier", log);
-            IncomingMissileAs = Chimp(config.Bind("Hobilar", "IncomingMissileAs", "CHIMP_TYPE_ARAB_HORSEMAN",
-                "BAL-03. The Hobilar takes arrow, bolt, sling and javelin damage as this unit type would.").Value,
-                eChimps.CHIMP_TYPE_ARAB_HORSEMAN, "IncomingMissileAs", log);
-            IncomingMissileMultiplier = Multiplier(config.Bind("Hobilar", "IncomingMissileMultiplier", 0.6,
-                "BAL-03. Multiple of the IncomingMissileAs damage the Hobilar takes (0.6 x Horse Archer: arrow 750, " +
-                "versus Knight 150 and Horse Archer 1,250). Range 0.001-100.").Value, 0.6, "IncomingMissileMultiplier", log);
+            IncomingArrowDamage = Damage(config.Bind("Hobilar", "IncomingArrowDamage", 400,
+                "BAL-03. Arrow damage the Hobilar takes, native table scale (Maceman 1000, Arabian Swordsman 300, Knight 150, " +
+                "Horse Archer 1250). Replaces the Knight row; native and Tweaker modifiers still apply. Range 1-1000000.").Value, 400, "IncomingArrowDamage", log);
+            IncomingBoltDamage = Damage(config.Bind("Hobilar", "IncomingBoltDamage", 8000,
+                "BAL-03. Crossbow bolt damage the Hobilar takes (Maceman 5000, Arabian Swordsman 8000, Knight 2500). Range 1-1000000.").Value,
+                8000, "IncomingBoltDamage", log);
+            IncomingSlingDamage = Damage(config.Bind("Hobilar", "IncomingSlingDamage", 300,
+                "BAL-03. Sling damage the Hobilar takes (Maceman 500, Arabian Swordsman 200, Knight 150). Range 1-1000000.").Value,
+                300, "IncomingSlingDamage", log);
+            IncomingJavelinDamage = Damage(config.Bind("Hobilar", "IncomingJavelinDamage", 400,
+                "BAL-03. Javelin damage the Hobilar takes (Maceman 2000, Arabian Swordsman 300, Knight 200). Range 1-1000000.").Value,
+                400, "IncomingJavelinDamage", log);
+            IncomingMeleeMultiplierFromRanger = Multiplier(config.Bind("Hobilar", "IncomingMeleeMultiplierFromRanger", 0.83,
+                "BAL-03. Extra scale on melee an exact Ranger deals to a Hobilar, on top of IncomingMeleeMultiplier. 0.83 makes the " +
+                "Hobilar narrowly beat the Ranger under each pending BAL-02 option (see HOBILAR_STATS.md). Range 0.001-100.").Value,
+                0.83, "IncomingMeleeMultiplierFromRanger", log);
+        }
+
+        private static int Damage(int value, int fallback, string key, ManualLogSource log)
+        {
+            if (value >= 1 && value <= 1000000) return value;
+            log.LogWarning("Hobilar [Hobilar] " + key + "=" + value + " is outside 1-1000000; using " + fallback + ".");
+            return fallback;
         }
 
         private static double Multiplier(double value, double fallback, string key, ManualLogSource log)
@@ -138,7 +161,9 @@ namespace RangerPrototype
                 $"{HobilarCombatSettings.MeleeDamageMultiplier} of the Knight row (per-defender: " +
                 string.Join(", ", HobilarCombatSettings.MeleeDefenderMultipliers.Select(p => p.Key + "=" + p.Value)) +
                 $"), melee taken as {HobilarCombatSettings.IncomingMeleeAs} x{HobilarCombatSettings.IncomingMeleeMultiplier}, " +
-                $"missiles taken as {HobilarCombatSettings.IncomingMissileAs} x{HobilarCombatSettings.IncomingMissileMultiplier}; exact IDs, singleplayer only.");
+                $"projectiles taken arrow/bolt/sling/javelin {HobilarCombatSettings.IncomingArrowDamage}/{HobilarCombatSettings.IncomingBoltDamage}/" +
+                $"{HobilarCombatSettings.IncomingSlingDamage}/{HobilarCombatSettings.IncomingJavelinDamage}, Ranger melee taken x" +
+                $"{HobilarCombatSettings.IncomingMeleeMultiplierFromRanger}; exact IDs, singleplayer only.");
         }
 
         private bool Enabled => !disposed && canMutate() && !GameNetworkAPI.IsMultiplayerGame();
@@ -185,21 +210,20 @@ namespace RangerPrototype
                         projectile == null) return;
                     // Native c_game_unit_takedamage_projectile picks the table by projectile type:
                     // 1 arrow (RVA 0x192BDA), 0x26 javelin (0x192C4E), 0x21 sling (0x192C8A), bolt (0x192C94).
-                    eChimps knight = eChimps.CHIMP_TYPE_KNIGHT, asType = HobilarCombatSettings.IncomingMissileAs;
-                    int nativeRow, asRow;
+                    eChimps knight = eChimps.CHIMP_TYPE_KNIGHT;
+                    int nativeRow, hobilarRow;
                     switch (projectile->r_ProjectileType)
                     {
-                        case ProjectileType.ArcherArrow: nativeRow = units.GetRangedArrowDamageTo(knight); asRow = units.GetRangedArrowDamageTo(asType); break;
-                        case ProjectileType.CrossbowBolt: nativeRow = units.GetRangedBoltDamageTo(knight); asRow = units.GetRangedBoltDamageTo(asType); break;
-                        case ProjectileType.SlingerStone: nativeRow = units.GetRangedSlingerDamageTo(knight); asRow = units.GetRangedSlingerDamageTo(asType); break;
-                        case ProjectileType.BedouinLance: nativeRow = units.GetRangedJavelinDamageTo(knight); asRow = units.GetRangedJavelinDamageTo(asType); break;
+                        case ProjectileType.ArcherArrow: nativeRow = units.GetRangedArrowDamageTo(knight); hobilarRow = HobilarCombatSettings.IncomingArrowDamage; break;
+                        case ProjectileType.CrossbowBolt: nativeRow = units.GetRangedBoltDamageTo(knight); hobilarRow = HobilarCombatSettings.IncomingBoltDamage; break;
+                        case ProjectileType.SlingerStone: nativeRow = units.GetRangedSlingerDamageTo(knight); hobilarRow = HobilarCombatSettings.IncomingSlingDamage; break;
+                        case ProjectileType.BedouinLance: nativeRow = units.GetRangedJavelinDamageTo(knight); hobilarRow = HobilarCombatSettings.IncomingJavelinDamage; break;
                         default: return; // siege, fire and other special projectiles keep the Knight carrier's native damage
                     }
-                    if (nativeRow <= 0 || asRow <= 0) return;
-                    // args.Damage already carries native's owner modifier and special cases for the Knight row;
-                    // swapping the row by ratio keeps them, then the Hobilar multiplier applies once.
-                    args.Damage = RangerRangedDamageRuntime.Scale(args.Damage,
-                        (double)asRow / nativeRow * HobilarCombatSettings.IncomingMissileMultiplier);
+                    if (nativeRow <= 0) return;
+                    // args.Damage already carries native's owner modifier and special cases for the live Knight
+                    // row; replacing that row by ratio keeps them (and Tweaker's ranged multiplier) once.
+                    args.Damage = RangerRangedDamageRuntime.Scale(args.Damage, (double)hobilarRow / nativeRow);
                     ProjectileHits++;
                 }
             }

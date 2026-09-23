@@ -123,6 +123,14 @@ Structure attacks use a separate native state and remain Archer behavior: raw or
 
 A nonpositive Swordsman matrix entry is an explicit edge-case limitation: native and SE use nonpositive input to request a carrier-table lookup. The helper blocks that Ranger hit with a diagnostic rather than falling back to Archer damage.
 
+## Against the Hobilar (BAL-03, 0.8.26)
+
+The Hobilar (a Knight carrier, exact ID) takes 400 per arrow, so an Archer needs 40 arrows. A Ranger
+deals 600 (1.5x), 27 arrows: `[Balance] HeavyArmourExcludesHobilar = true` keeps it out of the
+heavy-armour 2.0x (800, 20 arrows). In melee the Ranger hits a Hobilar for 104 (Swordsman row vs
+the Hobilar's Camel Lancer column, x1.25 x0.83). The Ranger wins that 1v1 at 0.8.18 values and at
+plain 3.1x HP; the Hobilar wins narrowly under BAL-02 options A, B and C. Table in `HOBILAR_STATS.md`.
+
 ## Verification
 
 - 2026-09-21 Swordsman melee: silent gameplay acceptance `20260921-144150` and editor acceptance `20260921-144341` passed; the native-damage audit measured equal HP loss against a real Swordsman.

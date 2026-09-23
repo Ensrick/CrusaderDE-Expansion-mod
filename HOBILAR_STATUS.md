@@ -23,6 +23,10 @@ melee (x1.75 vs Arabian Swordsman), melee taken as a Camel Lancer x1.25, missile
 Archer x0.6, speed 120% of a Knight (= 120% of a Horse Archer; both 0.75 steps/update natively).
 Duel table and citations in `HOBILAR_STATS.md`. Untested in game and headless.
 
+**0.8.26 (built, not installed): BAL-03 revision.** Per-type projectile damage (arrow 400, bolt
+8000, sling 300, javelin 400), Ranger heavy-arrow bonus excluded for Hobilars, and Ranger melee on
+Hobilars x0.83 so the Hobilar narrowly beats the Ranger under BAL-02 options A/B/C.
+
 Earlier visible QA on 2026-09-23 reopened the Hobilar art: the user saw the 0.8.12 idle spear nearly horizontal
 and the rider's attack-lance motion as incorrect. The installed `lc_stationary_attack` render
 rotates the spear up to about 48° in some phases to clear the ground, so its clip and mounting

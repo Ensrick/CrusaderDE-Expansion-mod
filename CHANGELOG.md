@@ -26,6 +26,21 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.26 - 2026-09-23 - Hobilar projectile resistances and Ranger interactions (BAL-03)
+
+- Hobilar projectile damage taken is now set per type (`[Hobilar] IncomingArrowDamage` 400,
+  `IncomingBoltDamage` 8000, `IncomingSlingDamage` 300, `IncomingJavelinDamage` 400, native table
+  scale), replacing `IncomingMissileAs/Multiplier`. Arrows: below Maceman 1000, a little above
+  Arabian Swordsman 300 (40 arrows to kill). Bolts equal the Arabian Swordsman's 8000; note this
+  is weaker than the Maceman's 5000, which the request also asked to beat.
+- Ranger arrows no longer give Hobilars the heavy-armour 2.0x (`[Balance] HeavyArmourExcludesHobilar`,
+  default true): 600 per arrow, 27 to kill (20 with the bonus).
+- New `[Hobilar] IncomingMeleeMultiplierFromRanger` 0.83: the Hobilar narrowly beats the Ranger in
+  melee under each pending BAL-02 option (A/B/C, ratio 1.10-1.12, its closest ranged matchup); the
+  Ranger still wins at 0.8.18 values and at plain 3.1x HP.
+- Gold cost suggestion (30) recorded in `HOBILAR_STATS.md`; 15 unchanged. Zero warnings; not
+  installed; not headless-tested.
+
 ## 0.8.25 - 2026-09-23 - Hobilar combat balance and 20% speed (BAL-03)
 
 Hobilar only, by exact global ID; ordinary Knights unchanged; singleplayer only. Cost unchanged

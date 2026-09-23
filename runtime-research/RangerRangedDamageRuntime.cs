@@ -49,6 +49,9 @@ namespace RangerPrototype
         public long RangerArrowHits { get; private set; }
         public long RangerHeavyArrowHits { get; private set; }
         public long IncomingMissileHits { get; private set; }
+        /// <summary>BAL-03: exact-ID Hobilar test, set by the plugin. A Hobilar is a Knight carrier but wears
+        /// leather, so with [Balance] HeavyArmourExcludesHobilar (default true) it takes the normal multiplier.</summary>
+        public Func<int, bool> IsHobilar { get; set; }
 
         private struct Shot { public int SourceUnitId; public uint ShooterGlobalId; }
 
@@ -130,7 +133,9 @@ namespace RangerPrototype
                         }
                         else
                         {
-                            bool heavy = RangerBalancePolicy.IsHeavyArmour(victim->r_UnitChimp);
+                            Func<int, bool> hobilar = IsHobilar;
+                            bool heavy = RangerBalancePolicy.IsHeavyArmour(victim->r_UnitChimp) &&
+                                !(RangerModdedUnitSettings.HeavyArmourExcludesHobilar && hobilar != null && hobilar(args.AttackedUnitId));
                             factor *= heavy ? RangerBalancePolicy.ArrowHeavyArmourMultiplier : RangerBalancePolicy.ArrowDamageMultiplier;
                             RangerArrowHits++;
                             if (heavy) RangerHeavyArrowHits++;

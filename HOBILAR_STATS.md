@@ -1,6 +1,6 @@
 # Hobilar stats (BAL-03)
 
-**Status:** built in 0.8.25 on 2026-09-23. It is not installed, not headless-tested and not played.
+**Status:** built in 0.8.25 on 2026-09-23 and revised in 0.8.26 (per-type projectile values, Ranger interactions). It is not installed, not headless-tested and not played.
 
 The Hobilar is an ordinary `CHIMP_TYPE_KNIGHT` (28) carrier that the mod identifies by its exact global ID. Every value below applies to exact Hobilars only. Ordinary Knights and the native Knight tables are untouched, and the rules only run in singleplayer. The price is unchanged at 15 gold, one spear and one leather armour (UNIT-05f).
 
@@ -11,6 +11,8 @@ The author's goals (2026-09-23):
 - "just a bit stronger than the camel lancers."
 - "good at killing Heavy Camels."
 - Speed: "about 20% faster than a Knight."
+- Revision: "more resistant to bows, crossbows and arrows than macemen. About the same weakness to crossbows as arabian swordsmen, and a bit weaker to arrows than arabian swordsmen. We must include the ranger in these calcs too."
+- Revision: in 1v1 melee the Hobilar must beat the Ranger, as the closest of its matchups against ranged units.
 
 ## Values (`[Hobilar]` in `BepInEx/config/RangerPrototype.cfg`)
 
@@ -21,8 +23,12 @@ The author's goals (2026-09-23):
 | `MeleeDefenderMultipliers` | `CHIMP_TYPE_ARAB_SWORDSMAN=1.75` | Extra per-defender scale. This makes the Arabian Swordsman loss as close as the Maceman loss (see the duel notes). |
 | `IncomingMeleeAs` | `CHIMP_TYPE_BEDOUIN_CAMEL_LANCER` | Melee damage taken is read from the Camel Lancer's defender column instead of the Knight's heavy-armour column. |
 | `IncomingMeleeMultiplier` | 1.25 | The Hobilar takes 1.25x the damage a Camel Lancer would take. |
-| `IncomingMissileAs` | `CHIMP_TYPE_ARAB_HORSEMAN` | Arrow, bolt, sling and javelin damage taken is read from the Horse Archer's row. |
-| `IncomingMissileMultiplier` | 0.6 | The Hobilar takes 0.6x the Horse Archer's missile damage. |
+| `IncomingArrowDamage` | 400 | Arrow damage taken, native table scale: Maceman 1,000, Arabian Swordsman 300. |
+| `IncomingBoltDamage` | 8,000 | Bolt damage taken: Arabian Swordsman 8,000, Maceman 5,000. |
+| `IncomingSlingDamage` | 300 | Sling damage taken: Maceman 500, Arabian Swordsman 200. |
+| `IncomingJavelinDamage` | 400 | Javelin damage taken: Maceman 2,000, Arabian Swordsman 300. |
+| `IncomingMeleeMultiplierFromRanger` | 0.83 | Extra scale on melee an exact Ranger deals to a Hobilar. This makes the Hobilar narrowly beat the Ranger under BAL-02 options A, B and C. |
+| `[Balance] HeavyArmourExcludesHobilar` | true | Ranger arrows use 1.5x, not the heavy-armour 2.0x, against a Hobilar (a leather-wearing Knight carrier). |
 | `SpeedPercentOfKnight` | **120** (was 112) | A cfg value that still equals the old default 112 is migrated to 120 at startup. |
 
 Other damage is not rebalanced and stays at the Knight carrier's native value: fire, siege and ballista projectiles, and explicit scripted melee.
@@ -47,7 +53,7 @@ The installed `CrusaderDETweaker_Units.toml` has every relevant `Health = -1` (u
 | Knight (28) | 20,000 | 150 | 134 | 1 | **2** (`0x1496B5`, FSM `0x1493E0`) | **0.75** |
 | Camel Lancer `BEDOUIN_CAMEL_LANCER` (78) | 12,000 | 1,250 | 10 | 1 | 2 (`0x1734B1`, FSM `0x1731F0`) | 0.75 |
 | Heavy Camel `BEDOUIN_HEAVY_CAMEL` (83) | 11,000 | 250 | 44 | 2 | from a register (`0x17A79D`) [unverified] | - |
-| **Hobilar** | **16,000** | **750** | **22** | 1 (Knight) | 2 (Knight) | **0.90** at 120% |
+| **Hobilar** | **16,000** | **400** | **40** | 1 (Knight) | 2 (Knight) | **0.90** at 120% |
 
 "-" means not computed; those units are not movement comparators.
 
@@ -56,10 +62,24 @@ The installed `CrusaderDETweaker_Units.toml` has every relevant `Health = -1` (u
 - The author's belief that they are the same is correct, so 120% of the Knight is also 120% of the Horse Archer: 0.90 steps per update, 20% faster than both.
 - The Hobilar at 112% would already have beaten the Horse Archer (0.84).
 
-**Arrows.** The Hobilar takes 750 per arrow, 22 arrows to kill.
-- Archer 5 and Horse Archer 8, so the Hobilar is tougher.
-- Knight 134, so it stays far below Knight durability.
-- Bolt 4,800 (Knight 2,500, Horse Archer 8,000), sling 300, javelin 1,800.
+**Projectiles (0.8.26).** Native rows (arrow / bolt / sling / javelin, table RVAs `0x322990` / `0x322C70` / `0x322B00` / `0x322DE0`), with the number of hits to kill in brackets:
+
+| Unit | Arrow | Bolt | Sling | Javelin |
+|---|---|---|---|---|
+| Maceman | 1,000 (15) | 5,000 (3) | 500 | 2,000 |
+| Arabian Swordsman | 300 (67) | 8,000 (3) | 200 | 300 |
+| **Hobilar** | **400 (40)** | **8,000 (2)** | **300** | **400** |
+
+- **Arrows.** Arrow damage taken is below the Maceman's and a little above the Arabian Swordsman's, as asked. The Hobilar takes 40 arrows to kill, versus Archer 5, Horse Archer 8 and Knight 134.
+- **Conflict in the request.** "About the same weakness to crossbows as arabian swordsmen" (8,000) contradicts "more resistant to ... crossbows ... than macemen" (Maceman 5,000): the Arabian Swordsman is *weaker* to bolts than the Maceman. The build follows the Arabian Swordsman figure, which the coordinator's spec named. Setting `IncomingBoltDamage` to 4,000-5,000 would satisfy the other reading. With its lower HP, the Hobilar dies to 2 bolts where both references need 3.
+
+**Ranger arrows against the Hobilar:**
+
+| Shooter | Per arrow | Arrows to kill |
+|---|---:|---:|
+| Archer | 400 | 40 |
+| Ranger, heavy bonus excluded (default) | 600 (1.5x) | 27 |
+| Ranger with heavy 2.0x (`HeavyArmourExcludesHobilar=false`) | 800 | 20 |
 
 ## Melee duel table
 
@@ -77,14 +97,60 @@ Method, the same as the BAL-02 duel: each unit applies its native per-update mel
 | Camel Lancer | 80 | 150 | 100 | 160 | **Narrow Hobilar win** (7% margin) |
 | Heavy Camel | 80 | 138 | 50 | 320 | Clear Hobilar win (2.3x); no bonus needed |
 
+### Hobilar vs Ranger (melee, same method)
+
+- The Ranger hits the Hobilar for its Swordsman row against the Camel Lancer column: 100 x 1.25 x 0.83 = 104, times option B's 0.36 where it applies.
+- The Hobilar hits the Ranger for its Knight row against the Archer: 80 x the Ranger's melee damage-taken multiplier.
+- The 3.1x rows assume 31,000 HP. Options A, B and C are the three pending BAL-02 fixes for "must not beat a Maceman". C (Ranger HP 1.12x) is this document's reading of the third option.
+
+| Ranger values | Hobilar hits for | Hobilar kills in | Ranger hits for | Ranger kills in | Result |
+|---|---:|---:|---:|---:|---|
+| 0.8.18 on dev (2.5x HP, melee taken 0.35) | 28 | 893 | 104 | 154 | Ranger wins |
+| 3.1x HP, damage taken 1.0 (user's BAL-02 spec) | 80 | 388 | 104 | 154 | Ranger wins |
+| A: 3.1x HP, melee taken 2.8 | 224 | 139 | 104 | 154 | **Hobilar wins narrowly (1.11)** |
+| B: 3.1x HP, Ranger melee dealt 0.36 | 80 | 388 | 37 | 433 | **Hobilar wins narrowly (1.12)** |
+| C: 1.12x HP (11,200), damage taken 1.0 | 80 | 140 | 104 | 154 | **Hobilar wins narrowly (1.10)** |
+
+- Under A, B and C this is the closest Hobilar matchup against a ranged unit: 1.10-1.12, versus Arabian Archer 4.27, Horse Archer 5.12 and Archer 9.85.
+- The target cannot hold at 0.8.18 or at plain 3.1x without also breaking the Maceman rule. Under those values the Ranger beats a Maceman, and the Hobilar is tuned to lose closely to a Maceman.
+
 Duel notes:
 - **Arabian Swordsman bonus.** The Arabian Swordsman has more HP (20,000 vs 15,000) and more damage (100 vs 75) than the Maceman. No single damage or armour row makes both of those losses close, so the Arabian Swordsman needs its own `MeleeDefenderMultipliers` entry. Set it to 1.0 to make that loss clear rather than close.
 - **Camel Lancer comparison.** Against the Camel Lancer, the Hobilar has 16,000 HP versus 12,000, the same 80 damage against light units, and takes 1.25x the Lancer's damage. Its effective melee durability is 12,800 versus 12,000, slightly better overall.
-- **Closing under fire.** Against archers, the extra margin comes from the 22-arrow durability plus 0.90 steps per update. Archer rate of fire was not measured.
+- **Closing under fire.** Against archers, the extra margin comes from the 40-arrow durability plus 0.90 steps per update. Archer rate of fire was not measured.
+
+## Gold cost suggestion (not implemented; 15 gold stays until the author decides)
+
+Native defaults, from the installed `CrusaderDETweaker_Units.toml` `# Default` values:
+
+| Unit | Gold | Goods |
+|---|---:|---|
+| Spearman | 8 | spear |
+| Archer | 12 | bow |
+| Maceman | 20 | mace + leather armour |
+| Knight | 40 | sword + metal armour + horse |
+| Ranger | 40 | bow + sword |
+| Camel Lancer | 50 | none (mercenary) |
+| Horse Archer | 80 | none (mercenary) |
+| Arabian Swordsman | 80 | none (mercenary) |
+| Heavy Camel | 100 | none (mercenary) |
+
+Default market prices (table RVA `0x310EB0`, buy / sell; lot size not verified):
+
+| Good | Buy | Sell |
+|---|---:|---:|
+| Spear | 100 | 50 |
+| Leather armour | 125 | 60 |
+| Bow | 155 | 75 |
+| Sword, mace or metal armour | 290 | 150 |
+
+**Suggestion: 30 gold** plus spear and leather.
+- The Hobilar is slightly stronger than the 50-gold Camel Lancer, and it is faster and better against archers. Its goods (spear + leather, buy 225) cost about half a Maceman's (mace + leather, buy 415).
+- 30 gold + goods sits above the Camel Lancer's all-in value, below the 80-gold Horse Archer and Arabian Swordsman it counters or loses to, and under the Ranger (40 + bow + sword).
 
 ## Interactions and limits
 
-- Ranger arrows that hit a Hobilar are still multiplied by BAL-02's heavy-armour 2.0x, because the Hobilar's carrier type is Knight. BAL-02 is parked, so this was not changed; flagged for the author.
+- Ranger arrows exclude Hobilars from the heavy-armour set by default (`[Balance] HeavyArmourExcludesHobilar = true`, 0.8.26), because they wear leather. This is the coordinator's recommendation pending the author's answer.
 - The Hobilar's projectile rule scales native's final Knight damage by the live table ratio (as-row / Knight row), so the owner modifier and Tweaker's ranged multiplier still apply once.
 - Melee is resolved in the single managed melee dispatcher before SE's Pre event. Tweaker's melee multiplier applies once.
 - Hobilars saved before 0.8.25 have no balance record, so they get the 80% HP on their first tick after load.

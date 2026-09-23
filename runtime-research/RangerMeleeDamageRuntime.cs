@@ -166,7 +166,11 @@ namespace RangerPrototype
                                 double factor = 1.0;
                                 if (hobilarAttacker)
                                     factor *= HobilarCombatSettings.MeleeDamageMultiplier * HobilarCombatSettings.DefenderMultiplier(defenderAs);
-                                if (hobilarVictim) factor *= HobilarCombatSettings.IncomingMeleeMultiplier;
+                                if (hobilarVictim)
+                                {
+                                    factor *= HobilarCombatSettings.IncomingMeleeMultiplier;
+                                    if (exactRanger) factor *= HobilarCombatSettings.IncomingMeleeMultiplierFromRanger;
+                                }
                                 else if (isRanger(victimId)) factor *= RangerBalancePolicy.IncomingMeleeMultiplier; // keep BAL-02 once
                                 resolved = RangerRangedDamageRuntime.Scale(basis, factor);
                                 HobilarMeleeHits++;
