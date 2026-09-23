@@ -10,6 +10,9 @@ For a later stationary-attack GUI pose, use its raw neutral color/mask pair
 
     py -3.13 scripts/build-hobilar-barracks-icon-candidate.py --source <raw-color.png> --mask <raw-mask.png> --out-dir output/sh2-hobilar/gui-icon-candidate-<fresh-name> --label attack-quarter
 
+Pass --runtime-art to also emit the six neutral/mask PNGs required by the
+Noesis team-palette route. This is an art candidate; visual QA remains required.
+
 The mask option makes an approximate static red-team preview from neutral RGB;
 omit it when the source is already a rendered red-team beauty. A source with a
 horizontal lance may still be too wide to read in one 34px Barracks niche.
@@ -157,6 +160,74 @@ def icon_pair(source: Image.Image, gamma: float = 1.0,
     }
 
 
+def runtime_team_mask(source_mask: Image.Image, source_color: Image.Image,
+                      normal: Image.Image, measure: dict) -> Image.Image:
+    """Apply exactly the icon's crop/scale/position to the R selection channel.
+
+    Raw Blender masks are straight-alpha: R remains 255 at antialiased edge
+    pixels, so no alpha unassociation is needed. The warm-dark outline and the
+    transparent canvas have no team selection. The output alpha is copied from
+    the fully composited neutral icon, including its outline, byte for byte.
+    """
+    color = np.asarray(source_color.convert("RGBA"), dtype=np.uint8)
+    mask = np.asarray(source_mask.convert("RGBA"), dtype=np.uint8)
+    if color.shape != mask.shape or not np.array_equal(color[:, :, 3], mask[:, :, 3]):
+        raise ValueError("Portrait neutral/team-mask dimensions or alpha differ")
+    if np.any(mask[:, :, 2]):
+        raise ValueError("Portrait team mask B must be zero")
+    if not np.any((mask[:, :, 0] > 0) & (color[:, :, 3] > 0)):
+        raise ValueError("Portrait has no visible team-selected pixels")
+    box = tuple(measure["sourceAlphaBounds"])
+    size = tuple(measure["wholeSilhouetteResize"])
+    pos = tuple(measure["bodyPosition"])
+    selection = Image.fromarray(mask[:, :, 0], "L").crop(box).resize(size, Image.Resampling.LANCZOS)
+    placed = Image.new("L", SIZE, 0)
+    placed.paste(selection, pos)
+    selected = np.array(placed, dtype=np.uint8)
+    # Filtering can spread mask colour into fully transparent source padding.
+    # Keep its R only where the scaled donor figure actually has coverage.
+    body_alpha = Image.fromarray(color[:, :, 3], "L").crop(box).resize(size, Image.Resampling.LANCZOS)
+    coverage = Image.new("L", SIZE, 0)
+    coverage.paste(body_alpha, pos)
+    selected[np.asarray(coverage) == 0] = 0
+    neutral_alpha = np.asarray(normal.getchannel("A"), dtype=np.uint8)
+    selected[neutral_alpha == 0] = 0
+    output = np.zeros((SIZE[1], SIZE[0], 4), dtype=np.uint8)
+    output[:, :, 0] = selected
+    output[:, :, 3] = neutral_alpha
+    return Image.fromarray(output, "RGBA")
+
+
+def emit_runtime_pairs(out: Path, source: Image.Image, source_mask: Image.Image,
+                       normal: Image.Image, hover: Image.Image, measure: dict) -> dict[str, Path]:
+    team_mask = runtime_team_mask(source_mask, source, normal, measure)
+    # The editor's 48x38 viewport uses Stretch.Uniform. Keeping the same full
+    # silhouette as the Barracks lets QA compare the two without a new crop.
+    outputs = {
+        "barracksNeutral": out / "hobilar-barracks-neutral.png",
+        "barracksMask": out / "hobilar-barracks-mask.png",
+        "barracksHoverNeutral": out / "hobilar-barracks-hover-neutral.png",
+        "barracksHoverMask": out / "hobilar-barracks-hover-mask.png",
+        "editorNeutral": out / "hobilar-editor-neutral.png",
+        "editorMask": out / "hobilar-editor-mask.png",
+    }
+    for key, image in (("barracksNeutral", normal), ("barracksMask", team_mask),
+                       ("barracksHoverNeutral", hover), ("barracksHoverMask", team_mask),
+                       ("editorNeutral", normal), ("editorMask", team_mask)):
+        image.save(outputs[key])
+    reference = Image.open(outputs["barracksNeutral"]).getchannel("A").tobytes()
+    for key, path in outputs.items():
+        decoded = Image.open(path).convert("RGBA")
+        if decoded.getchannel("A").tobytes() != reference:
+            raise AssertionError(f"Runtime icon alpha differs: {key}")
+        if key.endswith("Mask"):
+            pixels = np.asarray(decoded)
+            if np.any(pixels[:, :, 1:3]) or not np.any((pixels[:, :, 0] > 0) &
+                                                     (pixels[:, :, 3] > 0)):
+                raise AssertionError(f"Runtime icon mask is not visible R-only: {key}")
+    return outputs
+
+
 def checkerboard(size: tuple[int, int], cell: int = 18) -> Image.Image:
     image = Image.new("RGB", size, (184, 178, 161))
     draw = ImageDraw.Draw(image)
@@ -224,6 +295,8 @@ def main() -> None:
                         help="Icon-only midtone lift, 1.0 leaves render unchanged; 0.82 is an offline A/B")
     parser.add_argument("--unsharp-percent", type=int, default=0,
                         help="Icon-only opaque-detail sharpening; 0 leaves render unchanged")
+    parser.add_argument("--runtime-art", action="store_true",
+                        help="Also emit six neutral/mask Barracks/editor pairs for runtime team tint")
     opt = parser.parse_args()
     if not 0.65 <= opt.tone_gamma <= 1.1 or not 0 <= opt.unsharp_percent <= 100:
         parser.error("--tone-gamma must be 0.65..1.1 and --unsharp-percent 0..100")
@@ -231,6 +304,8 @@ def main() -> None:
         parser.error("--mask requires --source")
     if opt.source is not None and opt.out_dir is None:
         parser.error("--source requires a fresh --out-dir")
+    if opt.runtime_art and (opt.source is None or opt.mask is None):
+        parser.error("--runtime-art requires --source and --mask")
     out = opt.out_dir.resolve() if opt.out_dir else DEFAULT_OUT
     allowed = (ROOT / "output/sh2-hobilar").resolve()
     if not out.is_relative_to(allowed) or not out.name.startswith("gui-icon-candidate-"):
@@ -243,20 +318,28 @@ def main() -> None:
     measurements = {}
     sources = {}
     team_preview = None
+    runtime_input = None
     if opt.source is not None:
         label = opt.label.strip().lower().replace(" ", "-")
         if not label or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in label):
             parser.error("--label must contain lowercase letters, digits, or hyphens")
         path = opt.source.resolve()
         source = Image.open(path).convert("RGBA")
+        neutral_source = source.copy()
         sources[label] = {"path": str(path), "sha256": sha256(path)}
         if opt.mask is not None:
             mask_path = opt.mask.resolve()
-            source, team_preview = simulate_red_team(source, Image.open(mask_path).convert("RGBA"))
+            source_mask = Image.open(mask_path).convert("RGBA")
+            source, team_preview = simulate_red_team(source, source_mask)
             sources[label]["pairedMask"] = {"path": str(mask_path), "sha256": sha256(mask_path)}
         normal, hover, measurements[label] = icon_pair(source, opt.tone_gamma,
                                                        opt.unsharp_percent)
         prepared[label] = (normal, hover)
+        if opt.runtime_art:
+            runtime_normal, runtime_hover, runtime_measure = icon_pair(
+                neutral_source, opt.tone_gamma, opt.unsharp_percent)
+            runtime_input = (neutral_source, source_mask, runtime_normal,
+                             runtime_hover, runtime_measure)
     else:
         for name, (path, digest) in SOURCES.items():
             source = pinned_image(path, digest)
@@ -277,6 +360,10 @@ def main() -> None:
         a = Image.open(output_paths[f"{name}Normal"]).getchannel("A").tobytes()
         b = Image.open(output_paths[f"{name}Hover"]).getchannel("A").tobytes()
         assert a == b, f"Hover silhouette differs for {name}"
+    runtime_paths = {}
+    if runtime_input is not None:
+        runtime_paths = emit_runtime_pairs(out, *runtime_input)
+        output_paths.update(runtime_paths)
     make_reviews({"knight": refs["knight"], "ranger": refs["ranger"],
                   **{name: pair[0] for name, pair in prepared.items()}},
                  list(prepared), out,
@@ -299,6 +386,8 @@ def main() -> None:
         "outputs": {name: {"path": str(path), "sha256": sha256(path)}
                     for name, path in output_paths.items()},
         "installed": False,
+        "runtimeTeamPairs": bool(runtime_paths),
+        "runtimeTeamPairContract": "six neutral/R-only mask PNGs, identical alpha including outline; editor uses same complete silhouette",
         "limitation": "At the 34px-wide card, a horizontal lance constrains the whole mounted figure to a short silhouette. Try a dedicated front-quarter 30–45° stationary-attack pose with the spear raised; never crop the weapon tip to fake fit.",
     }
     (out / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf8")
