@@ -260,6 +260,31 @@ hobilarReceipt.GoldAfter = 69;
 Check(!hobilarReceipt.GoldAndStockpilePaidExactly, "incorrect gold charge fails receipt");
 Console.WriteLine("PASS: Hobilar Knight cost restoration, exact transition gate and stockpile receipt.");
 
+var stableSlots = new[] {
+    new HorseSlotObservation(55, 550), new HorseSlotObservation(801, 900),
+    new HorseSlotObservation(0, 0), new HorseSlotObservation(0, 0)
+};
+var stable = new StableHorseObservation(42, 420, 2, 1, stableSlots);
+var inconsistentStable = new StableHorseObservation(42, 420, 4, 4, new[] {
+    new HorseSlotObservation(1, 101), new HorseSlotObservation(2, 102),
+    new HorseSlotObservation(3, 103), new HorseSlotObservation(77, 0)
+});
+Check(!HobilarHorseAuditLogic.HasCandidateHorse(1, Array.Empty<StableHorseObservation>()) &&
+    !HobilarHorseAuditLogic.HasCandidateHorse(0, new[] { stable }) &&
+    !HobilarHorseAuditLogic.HasCandidateHorse(1, new[] { inconsistentStable }) &&
+    HobilarHorseAuditLogic.HasCandidateHorse(1, new[] { stable }),
+    "headless audit skips no stable/no free horse and accepts a real free slot");
+Check(HobilarHorseAuditLogic.TryExactBidirectionalLink(new[] { stable }, 801, 900, 42, 420,
+    out int matchedSlot) && matchedSlot == 1,
+    "horse proof requires exact unit and stable global links");
+Check(!HobilarHorseAuditLogic.TryExactBidirectionalLink(new[] { stable }, 801, 901, 42, 420, out _) &&
+    !HobilarHorseAuditLogic.TryExactBidirectionalLink(new[] { stable }, 801, 900, 42, 421, out _) &&
+    !HobilarHorseAuditLogic.TryExactBidirectionalLink(new[] { stable }, 802, 900, 42, 420, out _),
+    "recycled unit, stable or slot ID cannot satisfy horse proof");
+Expect<ArgumentException>(() => new StableHorseObservation(42, 420, 2, 1,
+    new[] { new HorseSlotObservation(0, 0) }), "stable observation requires all four native slots");
+Console.WriteLine("PASS: no-stable guard and exact bidirectional stable-slot evidence.");
+
 static byte[] Raw(Action<BinaryWriter> write)
 {
     using var stream = new MemoryStream();
