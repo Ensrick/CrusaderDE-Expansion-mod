@@ -1,9 +1,9 @@
-"""Offline, bounded Hobilar idle-lance proof against the installed v2 raw frames.
+"""Offline Hobilar idle-lance proofs against the frozen v2 raw frames.
 
-Six exact target poses are the maximum: directions 6/7 at phases 0, 1/2,
-and 11/12. Only the rigid spear is pitched about its actual grip; rider,
-horse, shield, camera, light and world scale remain byte-for-byte sourced
-from the frozen v2 job. No atlas or game files are written.
+The bounded proof has six poses; ReviewGrid has 30. Only the rigid spear
+and pennant are changed. Rider, horse, shield, camera, light and world scale
+come from the frozen v2 job. The optional full overlay is pinned to the
+installed 0.8.13 pennant recipe; no game files are written here.
 """
 
 from __future__ import annotations
@@ -42,6 +42,8 @@ TIP_LOCAL = Vector((0, 0, 286.79254))
 FLAG_EDGE_LOWER = 0
 FLAG_EDGE_UPPER = 4
 EDGE_ANCHOR_Z = 200.0
+SHAFT_EDGES = {"baseline": (17, 4), "opposite-surface": (15, 6),
+               "opposite-silhouette": (15, 6)}
 
 
 def arguments() -> argparse.Namespace:
@@ -63,6 +65,10 @@ def arguments() -> argparse.Namespace:
                         help="Bend only free fabric toward vertical, 0..1; root edge stays pinned")
     parser.add_argument("--flag-roll-degrees", type=float, default=0.0,
                         help="Additional roll about attached shaft edge, -45..45 degrees")
+    parser.add_argument("--flag-side", choices=tuple(SHAFT_EDGES), default="baseline",
+                        help="Bounded proof only: baseline, opposite wood surface, or opposite visible cloth")
+    parser.add_argument("--silhouette-roll-degrees", type=float, default=0.0,
+                        help="Bounded opposite-silhouette proof: extra shaft-axis roll after gravity bias")
     return parser.parse_args(argv)
 
 
@@ -115,32 +121,36 @@ def flag_root_edge(registration: FlagRegistration) -> tuple[Vector, Vector]:
         obj.to_mesh_clear()
 
 
-def shaft_edge_anchor(lance: list[bpy.types.Object]) -> Vector:
+def shaft_edge_anchor(lance: list[bpy.types.Object], side: str = "baseline") -> Vector:
     """Use a measured spear surface strip, not a floating centerline point."""
     mesh = next(obj for obj in lance if obj.type == "MESH")
-    lower, upper = (mesh.data.vertices[index].co for index in (17, 4))
+    lower, upper = (mesh.data.vertices[index].co for index in SHAFT_EDGES[side])
     t = (EDGE_ANCHOR_Z - lower.z) / (upper.z - lower.z)
     if not 0 <= t <= 1:
         raise RuntimeError("Rear shaft edge does not span the flag tie position")
     surface = lower.lerp(upper, t)
-    if not (7.0 <= surface.x <= 8.5 and 3.5 <= surface.y <= 5.5):
+    expected_y = (3.5, 5.5) if side == "baseline" else (-5.0, -2.0)
+    if not (7.0 <= surface.x <= 8.5 and expected_y[0] <= surface.y <= expected_y[1]):
         raise RuntimeError(f"Unexpected rear-shaft surface: {list(surface)}")
     return surface
 
 
-def shaft_surface_strip(registration: FlagRegistration) -> tuple[Vector, Vector, Vector]:
-    """Actual rendered wood-shaft edge between donor spear vertices 17 and 4."""
+def shaft_surface_strip(registration: FlagRegistration,
+                        side: str = "baseline") -> tuple[Vector, Vector, Vector]:
+    """Actual rendered wood-shaft edge on the chosen side of the donor spear."""
     mesh = registration.lance_mesh
-    if not any(set(edge.vertices) == {17, 4} for edge in mesh.data.edges):
-        raise RuntimeError("Donor 17→4 points no longer form a real wood-shaft mesh edge")
-    lower, upper = (mesh.matrix_world @ mesh.data.vertices[index].co for index in (17, 4))
+    edge_indices = SHAFT_EDGES[side]
+    if not any(set(edge.vertices) == set(edge_indices) for edge in mesh.data.edges):
+        raise RuntimeError(f"Donor {edge_indices} points no longer form a real wood-shaft mesh edge")
+    lower, upper = (mesh.matrix_world @ mesh.data.vertices[index].co for index in edge_indices)
     strip = upper - lower
     if strip.length < 300:
-        raise RuntimeError("Donor 17→4 wood-shaft surface strip changed")
+        raise RuntimeError(f"Donor {edge_indices} wood-shaft surface strip changed")
     return lower, upper, strip.normalized()
 
 
-def align_flag_edge(registration: FlagRegistration, flag: list[bpy.types.Object]) -> dict:
+def align_flag_edge(registration: FlagRegistration, flag: list[bpy.types.Object],
+                    side: str = "baseline") -> dict:
     """Pin both ends of the fabric's 0→4 edge along the tilted spear shaft.
 
     FlagRegistration first translates its edge midpoint to the measured rear
@@ -151,7 +161,7 @@ def align_flag_edge(registration: FlagRegistration, flag: list[bpy.types.Object]
     lower, upper = flag_root_edge(registration)
     midpoint = (lower + upper) / 2
     edge = upper - lower
-    _, _, shaft_axis = shaft_surface_strip(registration)
+    _, _, shaft_axis = shaft_surface_strip(registration, side)
     rotation = edge.normalized().rotation_difference(shaft_axis)
     delta = Matrix.Translation(midpoint) @ rotation.to_matrix().to_4x4() @ Matrix.Translation(-midpoint)
     for obj in flag:
@@ -174,9 +184,10 @@ def align_flag_edge(registration: FlagRegistration, flag: list[bpy.types.Object]
             "anchorLocal": list(registration.anchor_local)}
 
 
-def edge_contact_after_scale(registration: FlagRegistration, require_wood_span: bool = True) -> dict:
+def edge_contact_after_scale(registration: FlagRegistration, require_wood_span: bool = True,
+                             side: str = "baseline") -> dict:
     lower, upper = flag_root_edge(registration)
-    strip_lower, strip_upper, axis = shaft_surface_strip(registration)
+    strip_lower, strip_upper, axis = shaft_surface_strip(registration, side)
     target = registration.lance_mesh.matrix_world @ registration.anchor_local
     length = (upper - lower).length
     shaft_lower, shaft_upper = target - axis * length / 2, target + axis * length / 2
@@ -193,10 +204,11 @@ def edge_contact_after_scale(registration: FlagRegistration, require_wood_span: 
 
 
 def roll_flag_gravity(registration: FlagRegistration, flag: list[bpy.types.Object],
-                      blend: float, extra_degrees: float) -> dict:
+                      blend: float, extra_degrees: float,
+                      side: str = "baseline", silhouette_roll_degrees: float = 0.0) -> dict:
     """Bias fabric toward gravity by rolling around the shaft, never peeling off its edge."""
     root, tip = registration._flag_root_tip()
-    _, _, axis = shaft_surface_strip(registration)
+    _, _, axis = shaft_surface_strip(registration, side)
     trailing = tip - root
     radial = trailing - axis * trailing.dot(axis)
     gravity = Vector((0, 0, -1))
@@ -208,17 +220,21 @@ def roll_flag_gravity(registration: FlagRegistration, flag: list[bpy.types.Objec
     desired = (radial * (1 - blend) + gravity_radial * blend).normalized()
     angle = math.atan2(axis.dot(radial.cross(desired)), radial.dot(desired))
     angle += math.radians(extra_degrees)
+    if side == "opposite-silhouette":
+        angle += math.radians(silhouette_roll_degrees)
     delta = Matrix.Translation(root) @ Matrix.Rotation(angle, 4, axis) @ Matrix.Translation(-root)
     for obj in flag:
         obj.matrix_world = delta @ obj.matrix_world
     bpy.context.view_layer.update()
-    contact = edge_contact_after_scale(registration, require_wood_span=False)
+    contact = edge_contact_after_scale(registration, require_wood_span=False, side=side)
     return {"gravityBlend": blend, "extraDegrees": extra_degrees,
+            "oppositeSilhouetteRollDegrees": silhouette_roll_degrees if side == "opposite-silhouette" else 0,
             "rollDegrees": math.degrees(angle),
             "endpointErrors": contact["endpointErrors"]}
 
 
-def bake_draped_flag(registration: FlagRegistration, amount: float) -> tuple[bpy.types.Object, dict]:
+def bake_draped_flag(registration: FlagRegistration, amount: float,
+                     side: str = "baseline") -> tuple[bpy.types.Object, dict]:
     """Bake donor skinned flutter, then bend only the free cloth toward gravity.
 
     Donor mesh columns at rest Y≈4,48,89,129 give a reliable longitudinal
@@ -282,7 +298,7 @@ def bake_draped_flag(registration: FlagRegistration, amount: float) -> tuple[bpy
             edge_ratios.append(new_length / old_length)
     pinned_error = max((after[index] - before[index]).length for index in fixed)
     duplicate_error = max((after[a] - after[b]).length for a, b in ((0, 20), (4, 19)))
-    contact = edge_contact_after_scale(registration)
+    contact = edge_contact_after_scale(registration, side=side)
     shaft_error = max((after[index] - Vector(contact[target])).length
                       for index, target in ((0, "shaftLower"), (20, "shaftLower"),
                                             (4, "shaftUpper"), (19, "shaftUpper")))
@@ -303,6 +319,31 @@ def bake_draped_flag(registration: FlagRegistration, amount: float) -> tuple[bpy
                    "edgeLengthRatioRange": [min(edge_ratios), max(edge_ratios)],
                    "vertices": len(mesh.vertices), "faces": len(mesh.polygons),
                    "uvLoopCount": len(mesh.uv_layers.active.data)}
+
+
+def flag_outward_side_metric(registration: FlagRegistration, baked_flag: bpy.types.Object,
+                             side: str) -> dict:
+    """Measure hanging cloth against the chosen actual wood face, not camera pixels."""
+    opposite = "baseline" if side != "baseline" else "opposite-surface"
+    current_local = shaft_edge_anchor([registration.lance_mesh], side)
+    opposite_local = shaft_edge_anchor([registration.lance_mesh], opposite)
+    current = registration.lance_mesh.matrix_world @ current_local
+    other = registration.lance_mesh.matrix_world @ opposite_local
+    shaft_center = (current + other) / 2
+    outward = (current - shaft_center).normalized()
+    _, _, axis = shaft_surface_strip(registration, side)
+    root = sum((baked_flag.matrix_world @ baked_flag.data.vertices[i].co
+                for i in (0, 4)), Vector()) / 2
+    tip = sum((baked_flag.matrix_world @ baked_flag.data.vertices[i].co
+               for i in (1, 3)), Vector()) / 2
+    free = tip - root
+    radial = free - axis * free.dot(axis)
+    signed = radial.dot(outward)
+    if side == "opposite-surface" and signed <= 0.5:
+        raise RuntimeError(f"Cloth does not hang outward from {side} wood face: {signed}")
+    return {"shaftCenterWorld": list(shaft_center), "outwardWorld": list(outward),
+            "freeClothWorld": list(free), "radialOutwardDot": signed,
+            "radialOutwardNormalized": signed / max(radial.length, 1e-7)}
 
 
 def verify_sources() -> tuple[dict, dict, dict]:
@@ -556,7 +597,15 @@ def main() -> None:
         raise ValueError("Free-cloth drape must be 0..1 and requires edge attachment")
     if not -45 <= opt.flag_roll_degrees <= 45:
         raise ValueError("Additional flag roll must stay within -45..45 degrees")
-    if opt.all_idle and (opt.angle != 62 or opt.samples != job["settings"]["cyclesSamples"] or
+    if opt.flag_side != "baseline" and not opt.edge_attached:
+        raise ValueError("Opposite-side proof requires an attached real wood-shaft edge")
+    if not -180 <= opt.silhouette_roll_degrees <= 180 or (opt.flag_side != "opposite-silhouette" and
+                                                          opt.silhouette_roll_degrees != 0):
+        raise ValueError("Silhouette roll is only for bounded opposite-silhouette proofs")
+    if opt.all_idle and (opt.flag_side not in ("baseline", "opposite-surface") or
+                         opt.silhouette_roll_degrees != 0 or
+                         opt.angle != 62 or
+                         opt.samples != job["settings"]["cyclesSamples"] or
                          not opt.edge_attached or opt.flag_gravity_blend != 0.7 or
                          opt.cloth_drape != 0.55 or opt.flag_roll_degrees != 20):
         raise ValueError("Full idle overlay is pinned to edge attachment, 62 degrees, "
@@ -604,7 +653,7 @@ def main() -> None:
     hobilar_mount.mount(rig, shield, "Bip01 L Forearm", "X", log=lambda _: None)
     mount_lance_forward(rig, lance)
     lance_bases = {obj.name: obj.matrix_basis.copy() for obj in lance if obj.type == "MESH"}
-    edge_anchor = shaft_edge_anchor(lance) if opt.edge_attached else None
+    edge_anchor = shaft_edge_anchor(lance, opt.flag_side) if opt.edge_attached else None
     registration = FlagRegistration(
         flag, lance, anchor_local=edge_anchor if opt.edge_attached else
         Vector(job["settings"]["flagAnchorLanceLocal"]))
@@ -629,7 +678,7 @@ def main() -> None:
         for obj in [camera] + lights:
             obj.matrix_world = orbit @ bases[obj.name]
         bpy.context.view_layer.update()
-        selected_phases = phases if opt.all_idle or (opt.review_grid and direction in DIRECTIONS) \
+        selected_phases = phases if opt.all_idle or direction in DIRECTIONS \
             else (Fraction(0),)
         for fraction in selected_phases:
             if base.game_running():
@@ -651,9 +700,10 @@ def main() -> None:
             pennant = registration.align_current_frame(rotate_trailing=False)
             if pennant["rootError"] > 0.05:
                 raise RuntimeError(f"Detached pennant: d{direction} {fraction}")
-            edge_alignment = align_flag_edge(registration, flag) if opt.edge_attached else None
+            edge_alignment = align_flag_edge(registration, flag, opt.flag_side) if opt.edge_attached else None
             hang = (roll_flag_gravity(registration, flag, opt.flag_gravity_blend,
-                                     opt.flag_roll_degrees)
+                                     opt.flag_roll_degrees, opt.flag_side,
+                                     opt.silhouette_roll_degrees)
                     if opt.edge_attached else
                     art.hang_flag(registration, flag, job["settings"]["flagGravityBlend"]))
             root = registration.lance_mesh.matrix_world @ registration.anchor_local
@@ -665,9 +715,11 @@ def main() -> None:
             root_error = (placed_root - root).length
             if root_error > 0.05:
                 raise RuntimeError(f"Scaled pennant detached: d{direction} {fraction}")
-            edge_contact = edge_contact_after_scale(registration) if opt.edge_attached else None
-            baked_flag, drape = (bake_draped_flag(registration, opt.cloth_drape)
+            edge_contact = edge_contact_after_scale(registration, side=opt.flag_side) if opt.edge_attached else None
+            baked_flag, drape = (bake_draped_flag(registration, opt.cloth_drape, opt.flag_side)
                                  if opt.cloth_drape > 0 else (None, None))
+            side_metric = (flag_outward_side_metric(registration, baked_flag, opt.flag_side)
+                           if baked_flag and opt.edge_attached else None)
             pivot = world_to_camera_view(scene, camera, Vector(record["groundAnchorWorld"]))
             expected = record["groundPivotBottomOriginNormalized"]
             if abs(pivot.x - expected[0]) > 1e-5 or abs(pivot.y - expected[1]) > 1e-5:
@@ -744,6 +796,7 @@ def main() -> None:
                          "flagHang": hang, "flagEdgeAlignment": edge_alignment,
                          "flagEdgeContact": edge_contact,
                          "freeClothDrape": drape,
+                         "flagOutwardSide": side_metric,
                          "flagProjectedBoundsPixels": flag_bounds_pixels,
                          "flagContactPixels": flag_contact_pixels}
             rows.append(row)
@@ -767,6 +820,7 @@ def main() -> None:
                             "spear": pitch, "pennantRootError": root_error,
                             "flagEdgeContact": edge_contact,
                             "freeClothDrape": drape,
+                            "flagOutwardSide": side_metric,
                             "flagMinWorldZ": flag_min_z, "projectedBounds": limits,
                             "frozenRawMetaSha256": target.sha256(raw / "meta" / f"{key}.json"),
                             "outputs": {
@@ -798,6 +852,8 @@ def main() -> None:
                 "frozenJob": str(JOB), "frozenJobSha256": FROZEN_JOB_SHA256,
                 "angleDegrees": opt.angle, "samples": opt.samples,
                 "edgeAttached": opt.edge_attached,
+                "flagSide": opt.flag_side,
+                "silhouetteRollDegrees": opt.silhouette_roll_degrees,
                 "flagGravityBlend": opt.flag_gravity_blend if opt.edge_attached else
                 job["settings"]["flagGravityBlend"],
                 "clothDrape": opt.cloth_drape,

@@ -7,7 +7,9 @@ param(
     [switch]$EdgeAttached,
     [ValidateRange(0, 1)][double]$FlagGravityBlend = 0.2,
     [ValidateRange(0, 1)][double]$ClothDrape = 0,
-    [ValidateRange(-45, 45)][double]$FlagRollDegrees = 0
+    [ValidateRange(-45, 45)][double]$FlagRollDegrees = 0,
+    [ValidateSet('baseline', 'opposite-surface', 'opposite-silhouette')][string]$FlagSide = 'baseline',
+    [ValidateRange(-180, 180)][double]$SilhouetteRollDegrees = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,7 +28,8 @@ if ($AllIdle -and $ReviewGrid) { throw 'Choose -AllIdle or -ReviewGrid, not both
 $prefix = if ($AllIdle) { 'idle-spear-overlay-' } elseif ($ReviewGrid) {
     'idle-spear-grid-'
 } else { 'idle-spear-proof-' }
-if ($AllIdle -and ($Angle -ne 62 -or $Samples -ne 64 -or -not $EdgeAttached -or
+if ($AllIdle -and ($FlagSide -notin @('baseline', 'opposite-surface') -or $SilhouetteRollDegrees -ne 0 -or
+                   $Angle -ne 62 -or $Samples -ne 64 -or -not $EdgeAttached -or
                    $FlagGravityBlend -ne 0.7 -or $ClothDrape -ne 0.55 -or
                    $FlagRollDegrees -ne 20)) {
     throw 'Full idle overlay requires -Angle 62 -Samples 64 -EdgeAttached -FlagGravityBlend 0.7 -ClothDrape 0.55 -FlagRollDegrees 20.'
@@ -48,7 +51,8 @@ $renderArgs = @('--background', '--factory-startup', '--threads', '2', '--python
     '--python', 'scripts\render-hobilar-idle-spear-proof.py', '--',
     '--out', (Quote-Arg $out), '--angle', ([string]$Angle), '--samples', ([string]$Samples),
     '--flag-gravity-blend', ([string]$FlagGravityBlend), '--cloth-drape', ([string]$ClothDrape),
-    '--flag-roll-degrees', ([string]$FlagRollDegrees))
+    '--flag-roll-degrees', ([string]$FlagRollDegrees), '--flag-side', $FlagSide,
+    '--silhouette-roll-degrees', ([string]$SilhouetteRollDegrees))
 if ($AllIdle) { $renderArgs += '--all-idle' }
 if ($ReviewGrid) { $renderArgs += '--review-grid' }
 if ($EdgeAttached) { $renderArgs += '--edge-attached' }
