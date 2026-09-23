@@ -19,21 +19,22 @@ team-cross flank drape on the existing light-cavalry horse rather than a full Kn
 No SH2 `Cavalry_*` speech is routed yet; keep speech and later horse sound work separate from the
 animation fix. See `ISSUES.md` UNIT-05a/b/d/e and `HOBILAR_STATUS.md`.
 
-**Latest priority:** the user reports that both world sprites are too small, especially the
-Hobilar's horse, and wants one change per visible QA pass. `UNIT-05h` is first: a new PPU70
-Hobilar-only atlas candidate is ready offline in
-`output/sh2-hobilar/candidates/hobilar-knight-atlas-v2-ppu70-20260923`; review
-`output/sh2-hobilar/scale-review-ppu70-20260923.png`. It enlarges 17.1% while preserving the
-beauty pixels, team R selection, alpha, action mapping and ground pivots; the G terrain-cutaway
-channel was regenerated. **It is not installed.** `ART-12` tracks the Ranger scale separately
-(initial PPU74 target). After the scale passes, correct the idle upright spear and attack lance
-motion in their own QA changes; the user explicitly reaffirmed both.
-When the game is closed, pass **both** `-HobilarAtlasDirectory` for this candidate and
-`-AtlasDirectory output/ranger-atlas-approved-0.8.4` to `scripts/install.ps1`: its historical
-default Ranger atlas is a different hash and would unintentionally replace approved Ranger art.
-The installer refuses to run while the game is open; do not stop or disturb the user's process.
-`HOBILAR_BALANCE_CANDIDATE.md` captures the later stats/economy proposal and its untested
-assumptions; keep that separate from the scale, animation and portrait QA builds.
+**Latest priority:** the user compared the native Horse Archer and confirmed the installed Hobilar
+size is **perfect**; Ranger size also remains unchanged. `UNIT-05h` and `ART-12` are closed with
+**no scale install**. A PPU70 candidate exists offline only and must not be substituted for the
+installed PPU82 atlas. The next single-change build is `UNIT-05a`: upright idle spear only.
+`UNIT-05j` is the separate later attack-lance correction. The user reaffirmed both, but wants
+one issue per install and visible QA pass. The game is currently under the user's control; do
+not stop it or render/launch while it runs. For any eventual atlas install, explicitly pass
+`-AtlasDirectory output/ranger-atlas-approved-0.8.4`; the installer's historical default Ranger
+atlas has a different hash and would unintentionally replace approved Ranger art.
+
+The balance design also changed after this handoff began: **15 gold, one spear, one leather
+armour; no Stable requirement or horse slot/payment.** The light-cavalry Hobilar spawns mounted.
+Target health is a little **above Maceman**, with melee damage only a little **above Spearman**.
+This supersedes the earlier Camel-Lancer-damage and narrow-Maceman-win proposal. The installed
+0.8.12 recruiter still consumes a Stable horse and charges 30 gold; `UNIT-05f` will change it
+in its own later QA build. `HOBILAR_BALANCE_CANDIDATE.md` must be revised to these latest targets.
 
 ## Exact stop point, 2026-09-23
 
@@ -46,8 +47,9 @@ The stopped pre-v2 bake is historical and must never be resumed or substituted.
 The installed GUI has one 14-slot European Barracks row: seven native units, Ranger, Hobilar and
 five planned entries. The small editor popup is 124×65 with side-by-side 56×57 Ranger and Hobilar
 buttons and appears only on the European Units tab. Team art is composed from neutral images and
-owner-aware R-selection masks. These routes and files are installed, but the user has not yet
-visually accepted any Hobilar GUI or world-sprite result.
+owner-aware R-selection masks. These routes and files are installed. The user accepted the
+Hobilar's current **world scale** after comparison with native Horse Archer; other GUI art and
+world motions remain under visual QA.
 
 `output/headless-tests/20260923-033459-result.json` is **PASS** for scope
 `hobilar-native-horse-recruitment`. Its accompanying log proves one request:
@@ -108,25 +110,25 @@ Hobilar save/load.
 Keep one evidence goal per build and preserve the installed atlas, GUI art, Ranger atlas and Ranger
 audio unless the active issue specifically changes one of them.
 
-1. Add a focused **purchased-unit** save/load gate for exact `sh2:hobilar` identity and the
-   unit↔stable slot-0 link. Require a result stamp that actually reaches post-load before claiming
-   purchase persistence. The editor map pass does not cover this gate.
-2. Prove live ordinary-Knight **recruitment** isolation: buy both types, then show only the exact
-   Hobilar global ID receives private art/identity while the ordinary Knight keeps native art,
-   classification and tables. Editor placement isolation is already proved.
-3. Hand the installed build to the user for visible QA now. Record the
-   user's exact verdict before changing art or calling a surface verified.
-4. Tune exact-ID balance only after visual/recruitment QA. AI hiring and mount/dismount remain later
-   issues and must not be folded into this candidate.
+1. `UNIT-05a`: preview and render an upright **idle spear only** at the accepted PPU82 world scale.
+   Repack a new atlas with all non-idle images/masks byte-for-byte equivalent after decode,
+   validate all 96 unique idle poses and 384 aliases, then install one issue/build for user QA.
+2. `UNIT-05j`: compare donor attack actions and correct rider-lance motion in a separate later
+   atlas/build. The pennant, portrait, voice and final balance also have separate rows in `ISSUES.md`.
+3. Preserve a focused **purchased-unit** save/load gate for exact `sh2:hobilar` identity and the
+   current unit↔stable link until `UNIT-05f` removes that link; also prove ordinary-Knight live
+   recruitment isolation. The editor map pass does not cover purchased-unit persistence.
+4. When `UNIT-05f` is active, implement 15 gold + spear + leather without a Stable or horse slot,
+   health slightly above Maceman and damage slightly above Spearman. Test Tweaker's Knight-carrier
+   Stable auto-link and ordinary Knights. AI hiring and mount/dismount remain later issues.
 
 Use only `scripts/test-headless.ps1` for automated game tests, only when no SHCDE process is running.
 Do not take desktop control, start the ordinary game, or touch the user's running session.
 
 ## Next check for the user
 
-In a normal singleplayer match where Knights are available, inspect one recruited Hobilar and one
-ordinary Knight side by side. Check the Hobilar Barracks portrait/hover requirements, the exact
-30-gold + spear + leather + horse purchase, team colours, private world art and five mapped motions,
-while confirming the ordinary Knight still looks and behaves normally. Then check the small editor
-popup, its Hobilar placement ghost pixels and an actual placed Hobilar on the European Units tab.
-This is the first visible acceptance pass; the headless results do not predict the visual verdict.
+After the isolated idle-spear build, check one Hobilar standing still from multiple facings. The
+spear should point up throughout the idle/guard loop and should not detach from the hand or leave
+the pennant floating. Watch idle→walk and idle→attack transitions for a snap. Its accepted world
+scale, attack motion, GUI, sounds and current provisional recruitment/balance should stay
+unchanged in this pass. Later visible passes will cover each separate issue.
