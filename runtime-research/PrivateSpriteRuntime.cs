@@ -57,10 +57,9 @@ namespace RangerPrototype
         // EDITOR-01. The map editor's placement ghost is not a unit: GameMap draw-record case 5
         // paints a pooled "simpleSprite" cursor through the same SpriteMapping.SetBodySprite this
         // class already hooks, but with no unit id, no global id and colour 0. So it never reaches
-        // the per-unit binding dictionary and the native Archer art stands. These few fields let
-        // the ghost be repainted by renderer identity instead, and only while Ranger placement is
-        // armed - the carrier is shared, so keying on mapper 270 alone would repaint the ordinary
-        // Archer's ghost too.
+        // the per-unit binding dictionary and the native carrier art stands. These few fields let
+        // the ghost be repainted by renderer identity instead, and only while the corresponding
+        // typed placement is armed. Keying on the carrier alone would repaint ordinary ghosts.
         private static readonly FieldInfo CursorGameObjectField =
             typeof(GameMap).GetField("mouseCursorGO", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo SecondCursorGameObjectField =
@@ -70,6 +69,7 @@ namespace RangerPrototype
         private Material ghostNativeMaterial;
         private bool ghostOwned;
         private bool loggedGhost;
+        private bool loggedHobilarGhost;
 
         public PrivateSpriteRuntime(ManualLogSource log, Func<int, bool> isRanger)
             : this(log, isRanger, null)
@@ -102,6 +102,14 @@ namespace RangerPrototype
         /// Left null, the ghost behaves exactly as it always has.
         /// </summary>
         public Func<bool> EditorGhostArmed { get; set; }
+
+        /// <summary>
+        /// Optional typed Hobilar editor placement key. The future HUD adapter must return true
+        /// only while Hobilar placement is armed on the editor Units tab. File 44 by itself cannot
+        /// identify a Hobilar because the pooled cursor has no live unit/global ID.
+        /// Left null, Knight placement ghosts retain native art.
+        /// </summary>
+        public Func<bool> HobilarEditorGhostArmed { get; set; }
 
         /// <summary>
         /// ART-11. Donor strides shown per native 16-step gait cycle. 2.0 is the old behaviour;
@@ -405,9 +413,18 @@ namespace RangerPrototype
         {
             original(renderer, file, image, colour, alt, chopFeet, transparency);
             if (renderer == null) return;
+            if (ghostOwned && ReferenceEquals(ghostRenderer, renderer))
+            {
+                // Native has just repainted the pooled cursor. Discard the prior ghost ownership
+                // without restoring an older native frame; a new overlay captures this draw below.
+                ForgetEditorGhostOwnership();
+            }
             if (file == (int)SHCDESE.Interop.GM.GM_BODY_KNIGHT && hobilar != null)
             {
-                PaintHobilar(renderer, file, image, colour, alt, chopFeet, transparency);
+                if (bindings.ContainsKey(renderer))
+                    PaintHobilar(renderer, file, image, colour, alt, chopFeet, transparency);
+                else
+                    PaintHobilarEditorGhost(renderer, image, alt, chopFeet);
                 return;
             }
             if (file != (int)SHCDESE.Interop.GM.GM_BODY_ARCHER) return;
@@ -567,26 +584,12 @@ namespace RangerPrototype
             if (armed == null) return;
             try
             {
-                if (!armed())
-                {
-                    // Ownership has ended. `original` has already repainted this renderer with the
-                    // game's own art, so releasing here is just bookkeeping - but do it, so a
-                    // pooled cursor is never left recorded as ours.
-                    if (ghostOwned && ReferenceEquals(ghostRenderer, renderer)) ReleaseEditorGhost();
-                    return;
-                }
+                if (!armed()) return;
                 if (!IsEditorCursorRenderer(renderer)) return;
                 int index = image - 1;
                 if (!normal.TryGetValue(index, out Sprite replacement) &&
                     !normal.TryGetValue(0, out replacement)) return;
-                if (!ghostOwned || !ReferenceEquals(ghostRenderer, renderer))
-                {
-                    // Captured after `original`, so these are the game's own values for this frame.
-                    ghostRenderer = renderer;
-                    ghostNativeSprite = renderer.sprite;
-                    ghostNativeMaterial = renderer.sharedMaterial;
-                    ghostOwned = true;
-                }
+                CaptureEditorGhostNative(renderer);
                 renderer.sprite = replacement;
                 renderer.sharedMaterial = materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
                 if (!loggedGhost)
@@ -596,6 +599,47 @@ namespace RangerPrototype
                 }
             }
             catch (Exception ex) { LogFailure(ex); }
+        }
+
+        private void PaintHobilarEditorGhost(SpriteRenderer renderer, int image, bool alt, int chopFeet)
+        {
+            Func<bool> armed = HobilarEditorGhostArmed;
+            if (armed == null) return;
+            try
+            {
+                if (!armed() || !IsEditorCursorRenderer(renderer)) return;
+                int index = image - 1;
+                Sprite replacement = null;
+                if (alt) hobilar.Alternate.TryGetValue(index, out replacement);
+                if (replacement == null) hobilar.Normal.TryGetValue(index, out replacement);
+                if (replacement == null) return;
+                CaptureEditorGhostNative(renderer);
+                renderer.sprite = replacement;
+                renderer.sharedMaterial = hobilar.Materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
+                if (!loggedHobilarGhost)
+                {
+                    loggedHobilarGhost = true;
+                    log.LogInfo($"Hobilar editor placement ghost repainted from Knight frame {index}.");
+                }
+            }
+            catch (Exception ex) { LogFailure(ex); }
+        }
+
+        private void CaptureEditorGhostNative(SpriteRenderer renderer)
+        {
+            // Called only after the game's original paint, so these are its current native values.
+            ghostRenderer = renderer;
+            ghostNativeSprite = renderer.sprite;
+            ghostNativeMaterial = renderer.sharedMaterial;
+            ghostOwned = true;
+        }
+
+        private void ForgetEditorGhostOwnership()
+        {
+            ghostOwned = false;
+            ghostRenderer = null;
+            ghostNativeSprite = null;
+            ghostNativeMaterial = null;
         }
 
         private bool IsEditorCursorRenderer(SpriteRenderer renderer)
@@ -613,25 +657,24 @@ namespace RangerPrototype
         /// EDITOR-01. Restore the cursor renderer exactly as the game last painted it. The HUD
         /// adapter calls this when it disarms, because native draw data may stop arriving before
         /// the next <see cref="SetBodySprite"/> would notice - and the cursor object is pooled, so
-        /// a stale Ranger sprite left on it could surface somewhere else entirely.
+        /// a stale Ranger or Hobilar sprite left on it could surface somewhere else entirely.
         /// </summary>
         public void ReleaseEditorGhost()
         {
             if (!ghostOwned) return;
-            ghostOwned = false;
             SpriteRenderer renderer = ghostRenderer;
-            ghostRenderer = null;
+            Sprite nativeSprite = ghostNativeSprite;
+            Material nativeMaterial = ghostNativeMaterial;
+            ForgetEditorGhostOwnership();
             try
             {
                 if (!ReferenceEquals(renderer, null) && renderer != null)
                 {
-                    renderer.sprite = ghostNativeSprite;
-                    if (ghostNativeMaterial != null) renderer.sharedMaterial = ghostNativeMaterial;
+                    renderer.sprite = nativeSprite;
+                    renderer.sharedMaterial = nativeMaterial;
                 }
             }
             catch (Exception ex) { LogFailure(ex); }
-            ghostNativeSprite = null;
-            ghostNativeMaterial = null;
         }
 
         private unsafe bool TryReadContext(int unitId, out uint globalId, out int direction, out int state)
@@ -935,6 +978,7 @@ namespace RangerPrototype
         /// <summary>Call when the map unloads. Loaded textures and hooks remain available for the next map.</summary>
         public void ClearBindings()
         {
+            ReleaseEditorGhost();
             bindings.Clear();
             tracedFrames.Clear();
         }
@@ -943,6 +987,7 @@ namespace RangerPrototype
         {
             if (disposed) return;
             disposed = true;
+            ReleaseEditorGhost();
             frameTrace?.Dispose();
             frameTrace = null;
             foreach (IDisposable subscription in subscriptions) subscription.Dispose();
