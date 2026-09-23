@@ -323,7 +323,11 @@ namespace RangerPrototype
             };
             // Editor-only content does not consume native building or troop slots.
             var catalog = _editorCatalog = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4) };
-            _unitButton = MakeCatalogButton("Ranger", _rangerIcon);
+            // GUI-09. Use the Barracks card portrait here, not the small flat `ranger-icon.png`.
+            // That portrait is the full-body render that already carries the player's team colour,
+            // so the editor placement button matches the unit it places instead of showing a
+            // neutral icon. Falls back to the old icon if the portrait is unavailable.
+            _unitButton = MakeCatalogButton("Ranger", _rangerBarracksIcon ?? _rangerIcon);
             _unitButton.Click += PlaceRangerClicked;
             catalog.Children.Add(_unitButton);
             _customPanel.Children.Add(catalog);

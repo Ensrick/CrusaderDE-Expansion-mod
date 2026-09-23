@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RECOVERY = ROOT / 'output/stab-recovery-review/recovery-visual-plan.json'
 ANIMS = ROOT / 'output/ranger-animations.json'
 MOTION = ROOT / 'output/idle-motion-samples.json'
+MOTION_02 = ROOT / 'output/idle02-motion.json'
 OUT = ROOT / 'output/idle-loop-plan.json'
 
 DISPLAYED_SLOTS = 15     # native shows sprite frames 1..15 -> indices 689..703
@@ -82,8 +83,44 @@ def main():
     }
 
     plan = json.loads(RECOVERY.read_text())
-    tracks = [t for t in plan.get('tracks', []) if t.get('key') != 'idle_native']
+    tracks = [t for t in plan.get('tracks', []) if t.get('key') not in ('idle_native', 'rest_feedback')]
     tracks.append(idle_track)
+
+    # ART-08. The second idle - the head-turn one the author reported - is the `rest_feedback`
+    # track, sourceClip idle_02, on native indices 704-719. It never got the ART-06 treatment and
+    # has the same defect for the same reason: measured 25.7x motion spread under even-time
+    # sampling against 1.57x when paced by motion.
+    #
+    # ASSUMPTION, stated because it is not proven: idle_01's block has 16 entries of which the
+    # first (688) is never displayed, established from a live frame trace. No such trace exists
+    # for 704. This mirrors that structure - sample 0 duplicates sample 1 - because the blocks are
+    # identical in shape and because the failure modes are asymmetric: if 704 IS displayed the
+    # cost is one repeated frame at the loop point, whereas the opposite error would leave a gap.
+    # If the head-turn idle shows a double-frame hitch in game, drop the duplicate.
+    if MOTION_02.exists():
+        second = json.loads(MOTION_02.read_text())
+        if not second['clipIsTrueLoop']:
+            raise SystemExit('idle_02 no longer closes on its own start; re-measure before rendering')
+        seconds2 = second['seconds']
+        assert seconds2 == sorted(seconds2), 'idle_02 sample times must ascend'
+        samples2 = [{'seconds': seconds2[0], 'arrow': False, 'sampleIndex': 0}]
+        for i, t in enumerate(seconds2):
+            samples2.append({'seconds': t, 'arrow': False, 'sampleIndex': FIRST_SHOWN_SAMPLE + i})
+        tracks.append({
+            'key': 'rest_feedback', 'sourceClip': 'idle_02', 'directions': [0], 'samples': samples2,
+            'note': (f'ART-08: {len(seconds2)} slots spaced by motion, not clock. Worst/best motion '
+                     f'per displayed frame {second["worstStepRatio"]}x against '
+                     f'{second["worstStepRatioEvenTime"]}x for even time. Native indices 704-719; '
+                     'sample 0 duplicates sample 1, mirroring idle_native, which is an assumption '
+                     'rather than trace evidence - see scripts/build-idle-loop-plan.py.'),
+            'motionPacing': {k: second[k] for k in
+                             ('timeWeight', 'totalArc', 'loopClosureArc', 'worstStepRatio',
+                              'worstStepRatioEvenTime')},
+        })
+        print(f'idle_02 -> {len(seconds2)} motion-paced slots, spread {second["worstStepRatio"]}x '
+              f'(even time was {second["worstStepRatioEvenTime"]}x)')
+    else:
+        print('WARNING: no idle02-motion.json; the head-turn idle keeps its even-time sampling')
     plan['tracks'] = tracks
     plan.setdefault('timingNotes', []).append(
         'ART-06: idle sampled by measured motion rather than by clock, so the cross and the '

@@ -34,7 +34,11 @@ from pathlib import Path
 import argparse, json, math, os, sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, os.environ.get('UNITYPY_DEPS') or str(ROOT / '.deps'))
+# Only prepend a deps dir when one is explicitly configured: the bundled .deps is built for
+# the CPython 3.12 ABI and shadowing the working 3.13 site-packages breaks PIL's _imaging.
+_deps = os.environ.get('UNITYPY_DEPS')
+if _deps:
+    sys.path.insert(0, _deps)
 import numpy as np
 from PIL import Image, ImageDraw
 

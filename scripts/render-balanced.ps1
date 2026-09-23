@@ -56,7 +56,13 @@ $runDirectory = Join-Path $candidateAbsolute 'logs'
 $mapping = 'output/color-detail-review/ranger-smooth-visual-mapping.json'
 $extraPlan = if ($ExtraPlan) { $ExtraPlan } else { 'output/stab-recovery-review/recovery-visual-plan.json' }
 $geometry = 'output/ranger-final-raw/frames.json'
-$cloth = 'output/team-color-audit/proposals/ranger-neutral-cloth-512-shoulder20-cool.png'
+# ART-10. Was ranger-neutral-cloth-512-shoulder20-cool.png, whose team region measured
+# (204.80, 204.70, 211.29) and cool - tinting to Value 58.1% against the native Archer's 41.4%,
+# which reads as salmon rather than red. This one is that texture with the measured correction
+# applied (linear x0.5043/0.5038/0.4670, so blue comes down further and the cool bias goes) and
+# its team alpha driven to 0 so maskR reaches 1.0 instead of ceilinging at 0.875.
+# See scripts/deepen-cloth-texture.py for the measurements and the assertions.
+$cloth = 'output/team-color-audit/proposals/ranger-cloth-512-archer-matched.png'
 $inputs = @(
     $blenderPath, 'output/ranger-sword-actions.blend',
     'output/ranger-death-expanded-frames/frames.json', $mapping, $extraPlan,
