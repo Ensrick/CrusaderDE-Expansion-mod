@@ -4,8 +4,10 @@ using SHCDESE.API;
 using SHCDESE.Interop;
 using SHCDESE.Interop.Enums;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using MonoMod.RuntimeDetour;
 
 namespace RangerPrototype
 {
@@ -16,6 +18,8 @@ namespace RangerPrototype
     /// </summary>
     internal sealed unsafe class HeadlessHobilarFreebuildFixture : IDisposable
     {
+        private delegate void SetGameStateDelegate(GameData data, EngineInterface.PlayState state);
+
         private const float SetupBudgetSeconds = 240;
         private const float AuditBudgetSeconds = 200;
         private readonly ManualLogSource log;
@@ -27,9 +31,12 @@ namespace RangerPrototype
         private float deadline = float.MaxValue, nextStep, nextDiagnostic;
         private int stage, barracksId, stableId;
         private uint barracksGlobal, stableGlobal;
-        private byte[] missionPermissions;
-        private byte originalKnightPermission;
-        private bool done;
+        private readonly Dictionary<byte[], byte> originalKnightPermissions = new Dictionary<byte[], byte>();
+        private SetGameStateDelegate setGameStateCallback, setGameStateOriginal;
+        private Hook gameStateHook;
+        private int permissionReassertions;
+        private string permissionFailure;
+        private bool done, loggedPreflight;
 
         internal HeadlessHobilarFreebuildFixture(ManualLogSource log,
             NativeHobilarRecruitment recruitment, VariantIdentities identities,
@@ -60,6 +67,14 @@ namespace RangerPrototype
             if (done) return;
             try
             {
+                if (stage >= 8)
+                {
+                    lock (engineLock)
+                    {
+                        Require(permissionFailure == null, "Knight permission scope failed: " + permissionFailure);
+                        ReassertCurrentKnightPermission("fixture-update");
+                    }
+                }
                 audit.Poll();
                 if (done) return;
                 float now = UnityEngine.Time.realtimeSinceStartup;
@@ -139,6 +154,17 @@ namespace RangerPrototype
                             TryFindOwnedBuilding(eStructs.STRUCT_STABLES, stableGlobal,
                             out stableId, out _),
                             "Barracks or Stables disappeared while awaiting an actual horse.");
+                        // The native state snapshot can change between stage 7 and the horse spawn.
+                        lock (engineLock)
+                        {
+                            ReassertCurrentKnightPermission("before-audit");
+                            if (!loggedPreflight)
+                            {
+                                loggedPreflight = true;
+                                log.LogInfo("HOBILAR_FIXTURE Knight permission before audit=1 arrays=" +
+                                    originalKnightPermissions.Count + " reassertions=" + permissionReassertions);
+                            }
+                        }
                         if (!audit.TryStart(barracksId, 1, out string diagnostic))
                         {
                             // Stable may report an unused horse before a free slot becomes visible.
@@ -209,27 +235,78 @@ namespace RangerPrototype
         {
             lock (engineLock)
             {
-                byte[] available = GameData.Instance?.lastGameState?.troop_types_available;
-                Require(available != null && available.Length > 6,
-                    "Native freebuild has no managed Knight mission permission to scope.");
-                Require(missionPermissions == null, "Knight mission permission was already scoped.");
-                missionPermissions = available;
-                originalKnightPermission = available[6];
-                available[6] = 1;
-                log.LogInfo("HOBILAR_FIXTURE Knight mission permission " +
-                    originalKnightPermission + "->" + available[6] + " for batch fixture.");
+                Require(gameStateHook == null, "Knight mission permission was already scoped.");
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                MethodInfo method = typeof(GameData).GetMethod("setGameState", flags, null,
+                    new[] { typeof(EngineInterface.PlayState) }, null)
+                    ?? throw new MissingMethodException("GameData.setGameState(EngineInterface.PlayState)");
+                setGameStateCallback = OnSetGameState;
+                gameStateHook = new Hook(method, setGameStateCallback);
+                setGameStateOriginal = gameStateHook.GenerateTrampoline<SetGameStateDelegate>();
+                ReassertCurrentKnightPermission("stage-7");
+                log.LogInfo("HOBILAR_FIXTURE Knight permission scope active on managed game-state refresh.");
             }
+        }
+
+        private void OnSetGameState(GameData data, EngineInterface.PlayState state)
+        {
+            lock (engineLock)
+            {
+                if (!done && stage >= 7 && permissionFailure == null)
+                {
+                    try { ReassertKnightPermission(state?.troop_types_available, "state-refresh"); }
+                    catch (Exception error)
+                    {
+                        permissionFailure = error.Message;
+                        log.LogError("HOBILAR_FIXTURE Knight permission refresh failed: " + error);
+                    }
+                }
+            }
+            // Publish the incoming snapshot only after its permission is scoped.
+            setGameStateOriginal(data, state);
+        }
+
+        private void ReassertCurrentKnightPermission(string source) => ReassertKnightPermission(
+            GameData.Instance?.lastGameState?.troop_types_available, source);
+
+        private void ReassertKnightPermission(byte[] available, string source)
+        {
+            Require(available != null && available.Length > 6,
+                "Native freebuild has no managed Knight mission permission to scope (" + source + ").");
+            if (!originalKnightPermissions.ContainsKey(available))
+            {
+                originalKnightPermissions.Add(available, available[6]);
+                if (originalKnightPermissions.Count <= 3)
+                    log.LogInfo("HOBILAR_FIXTURE captured Knight permission array=" +
+                        originalKnightPermissions.Count + " original=" + available[6] + " source=" + source);
+            }
+            if (available[6] == 1) return;
+            byte before = available[6];
+            available[6] = 1;
+            permissionReassertions++;
+            if (permissionReassertions <= 3)
+                log.LogInfo("HOBILAR_FIXTURE reasserted Knight permission " + before +
+                    "->1 source=" + source + ".");
         }
 
         private void RestoreKnightPermission()
         {
             lock (engineLock)
             {
-                if (missionPermissions == null) return;
-                missionPermissions[6] = originalKnightPermission;
-                log.LogInfo("HOBILAR_FIXTURE Knight mission permission restored to " +
-                    originalKnightPermission + ".");
-                missionPermissions = null;
+                try
+                {
+                    gameStateHook?.Dispose();
+                    gameStateHook = null;
+                }
+                finally
+                {
+                    foreach (var item in originalKnightPermissions)
+                        item.Key[6] = item.Value;
+                    if (originalKnightPermissions.Count > 0)
+                        log.LogInfo("HOBILAR_FIXTURE restored Knight permission arrays=" +
+                            originalKnightPermissions.Count + " reassertions=" + permissionReassertions + ".");
+                    originalKnightPermissions.Clear();
+                }
             }
         }
 
@@ -259,13 +336,19 @@ namespace RangerPrototype
         {
             if (now < nextDiagnostic) return;
             string counters = "resources unavailable";
+            int permissionArrays, reassertions;
             lock (engineLock)
+            {
                 if (GamePlayerManagerAPI.Instance.TryGetPlayerResourcesById(1, out GamePlayerResources* resources) &&
                     resources != null)
                     counters = "readyPeasants=" + resources->r_ReadyPeasants +
                         " unusedHorses=" + resources->r_UnusedHorsesTotal;
+                permissionArrays = originalKnightPermissions.Count;
+                reassertions = permissionReassertions;
+            }
             log.LogInfo("HOBILAR_FIXTURE waiting for a native ready peasant and stable horse: " +
-                counters + "; " + Describe());
+                counters + "; permissionArrays=" + permissionArrays +
+                " reassertions=" + reassertions + "; " + Describe());
             nextDiagnostic = now + 10;
             nextStep = now + 1;
         }
