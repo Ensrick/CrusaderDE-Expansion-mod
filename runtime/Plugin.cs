@@ -43,6 +43,7 @@ namespace RangerPrototype
         private RangerMeleeRecoveryRuntime meleeRecovery;
         private VariantDoubleClickRuntime doubleClick;
         private VariantSelectionBar selectionBar;
+        private bool hobilarSelectionArtConfigured;
         private HeadlessVoiceAudit voiceAudit;
         private HeadlessCombatAudioAudit combatAudit;
         private HeadlessVisualMotionAudit visualAudit;
@@ -269,12 +270,17 @@ namespace RangerPrototype
                 shieldNormalPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-normal.png"),
                 shieldHoverPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-hover.png"));
             string uiAssets = Path.Combine(Path.GetDirectoryName(Info.Location), "Assets");
-            string hobilarDetail = Path.Combine(uiAssets, "hobilar-detail.png");
-            string hobilarTroopNormal = Path.Combine(uiAssets, "hobilar-troop-normal.png");
-            string hobilarTroopHover = Path.Combine(uiAssets, "hobilar-troop-hover.png");
-            if (sprites?.HasHobilarAtlas == true && File.Exists(hobilarDetail))
+            string hobilarDetailNeutral = Path.Combine(uiAssets, "hobilar-detail-neutral.png");
+            string hobilarDetailMask = Path.Combine(uiAssets, "hobilar-detail-mask.png");
+            string hobilarTroopNormalNeutral = Path.Combine(uiAssets, "hobilar-troop-normal-neutral.png");
+            string hobilarTroopNormalMask = Path.Combine(uiAssets, "hobilar-troop-normal-mask.png");
+            string hobilarTroopHoverNeutral = Path.Combine(uiAssets, "hobilar-troop-hover-neutral.png");
+            string hobilarTroopHoverMask = Path.Combine(uiAssets, "hobilar-troop-hover-mask.png");
+            if (sprites?.HasHobilarAtlas == true && File.Exists(hobilarDetailNeutral) &&
+                File.Exists(hobilarDetailMask))
                 hobilarSelectedPortrait = new VariantSelectedUnitDetailPortrait(Logger, IsHobilar,
-                    () => CanInteract() || CanEdit(), eChimps.CHIMP_TYPE_KNIGHT, hobilarDetail);
+                    () => CanInteract() || CanEdit(), eChimps.CHIMP_TYPE_KNIGHT,
+                    hobilarDetailNeutral, hobilarDetailMask);
             // UNIT_FRAMEWORK.md: the Ranger is the first registered variant. Surfaces built from here
             // on read the registry rather than naming the Ranger or the Archer.
             if (UnitVariants.All.Count == 0)
@@ -296,8 +302,13 @@ namespace RangerPrototype
                             Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-normal.png"),
                             Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-hover.png"));
                     else if (variant.Key == VariantIdentities.HobilarKey &&
-                        File.Exists(hobilarTroopNormal) && File.Exists(hobilarTroopHover))
-                        selectionBar.SetArt(variant, hobilarTroopNormal, hobilarTroopHover);
+                        File.Exists(hobilarTroopNormalNeutral) && File.Exists(hobilarTroopNormalMask) &&
+                        File.Exists(hobilarTroopHoverNeutral) && File.Exists(hobilarTroopHoverMask))
+                    {
+                        selectionBar.SetTeamArt(variant, hobilarTroopNormalNeutral, hobilarTroopNormalMask,
+                            hobilarTroopHoverNeutral, hobilarTroopHoverMask);
+                        hobilarSelectionArtConfigured = true;
+                    }
                 selectedPortrait.ManageTroopButton = false;
             }
             catch (Exception error) { Logger.LogError("Variant selection bar unavailable; native bar retained: " + error); selectionBar?.Dispose(); selectionBar = null; }
@@ -423,7 +434,8 @@ namespace RangerPrototype
             {
                 IsRuntimeReady = () => initialized && sprites?.HasHobilarAtlas == true &&
                     hobilarRecruitment != null && hobilarSelectedPortrait != null &&
-                    selectionBar?.Active == true && (CanInteract() || CanEdit()),
+                    hobilarSelectionArtConfigured && selectionBar?.Active == true &&
+                    (CanInteract() || CanEdit()),
                 GetGoldCost = () => hobilarGoldCost,
                 CanRecruit = id => hobilarRecruitment != null && hobilarRecruitment.CanRecruit(id),
                 CanEdit = () => CanEdit() && sprites?.HasHobilarAtlas == true,
@@ -510,6 +522,7 @@ namespace RangerPrototype
             if (initialized) hud?.Update();
             if (initialized) selectedPortrait?.Update();
             if (initialized) hobilarSelectedPortrait?.Update();
+            if (initialized) selectionBar?.RefreshTeamArt();
             if (initialized && (inMap || CanEdit())) sprites?.Refresh();
             if (headlessSmoke && headlessHobilarRecruitment && initialized)
             {
