@@ -231,6 +231,13 @@ Work on later units (SH2 Hobilar, Spearman) is groundwork and must not enter a r
 | API-01 | Shared compatibility | Provide an extensible registry with stable unit and building IDs, exact purchase context, shared HUD dispatch, and versioned, shareable Tweaker profiles and trail integration. Evaluate an APIShared adapter and Script Extender version compatibility; do not silently upgrade. Separate ranged-damage and incoming-damage matrices remain future configuration work. |
 | NET-01 | Later gate | Prove multiplayer determinism and replication before enabling multiplayer support. The current prototype remains singleplayer. |
 
+**UNIT-02 current evidence (2026-09-23):** The reproducible offline 3D proof scripts are staged in
+`342789a`; the 22-file local texture pack and revised brief are in `61422fb`. Static clip and
+socket audits pass, but the guarded Blender preview refused to run because the author has SHCDE
+open. No Men-at-Arms build is installed. Before sprite production, review spear and sword motion,
+shield clearance, sheath fit, draw-to-attack grip, and spear stow/rearm continuity. The current
+draw diagnostic starts after spear release; it does not solve a direct spear-to-sword change.
+
 ## Evidence links
 
 - [Detailed roster and decisions](EXPANSION_ROADMAP.md)

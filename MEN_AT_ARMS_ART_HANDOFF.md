@@ -57,6 +57,14 @@ run a later `-Quality full` proof in a new output folder for the body, cross and
 Omit `-Actions` to cover every sequence including idle, walk, throw and sword-held variants.
 Neither command launches SHCDE or installs the unit.
 
+Current evidence as of 2026-09-23: the model has 23 bones and its animation donor has 33;
+the shared names needed by the proof match. The generic stab begins 95.447 donor units from
+native idle at the right prop socket and 73.006 at the left, so a 0.45 s blend is staged.
+The alternate native attack joins idle with zero socket-position gap, but may read as a swing
+until rendered. The SC2 Lord arm supplies candidate sword draw/sheath clips; their transfer
+grip, shield clearance and draw-to-attack continuity remain unapproved. The first guarded
+Blender attempt did not launch because SHCDE was running. No visible preview exists yet.
+
 **Offline clip audit for the first test:** the donor's 23-bone Men-at-Arms mesh has `Bip01
 Prop1` adjacent to the right hand and `Bip01 Prop2` coincident with the left hand across
 sampled idle, melee and throw clips. Attach the spear to Prop1/right hand and the shield
