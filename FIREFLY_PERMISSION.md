@@ -98,7 +98,7 @@ declined or granted with conditions (for example, sprites yes, audio no).
 | **pr@fireflyworlds.com** | Firefly's own press sheet for Crusader DE (fireflyworlds.com/press) | Primary: the email draft below |
 | Official Stronghold Discord, discord.gg/strongholdofficial | fireflyworlds.com/contact | Follow-up if no reply in ~2 weeks; Firefly staff are present |
 | X @fireflyworlds | Content Creator Policy names it for policy questions | Nudge |
-| firefly-studios.helpshift.com | fireflyworlds.com/contact | Support ticket as a last resort; it is a support queue, not a licensing one |
+| **firefly-studios.helpshift.com/hc/en/3-firefly-studios/contact-us/** | "Nick - Firefly Studios" on the official Discord, 2022-08-04 (below) | **Firefly's own stated route for mod-permission requests**; support forwards them to production |
 
 ## The request AS SENT (2026-09-22 18:46 UTC, from Gmail to pr@fireflyworlds.com)
 
@@ -193,6 +193,7 @@ bringing units, buildings and AI lords ..." (unsent; source text for the reply).
 | 2026-09-22 | Policy located and quoted; Gmail draft created to pr@fireflyworlds.com; `LEGAL-01` opened as the public-release gate. Not sent yet. |
 | 2026-09-22 | Author widened the scope: units, buildings (economic and military), AI lords, environmental art; donors now SC2, SH2, SH3, Warlords and Stronghold: DE. Draft reconciled (usage section, ask, subject, GitHub link de-mangled). Reconciled draft left unsent. |
 | 2026-09-22 | **SENT 18:46 UTC** from Gmail with a ~16 MB in-game clip attached. The author sent his own edit (scope widened, usage section not widened); see the clarifications list above. Next: wait ~2 weeks, then nudge on the official Discord. |
+| 2026-09-23 | Found Firefly's stated permission route (helpshift contact-us, per Nick on Discord 2022-08-04). Ticket not yet filed. |
 
 ## 2026-09-23: Help Center FAQ found (weighs against, scope differs)
 
@@ -205,3 +206,25 @@ address cross-game ports into SHCDE - but it is the only public written statemen
 and it points the other way. The author recalls a Firefly email saying assets may be used and
 modified within Firefly's own games; not yet located. If found, archive it here verbatim with
 date, sender and link.
+
+## 2026-09-23: official Discord and web search
+
+**Firefly's stated channel for permission requests.** Official Stronghold Discord, 2022-08-04. A
+volunteer asked "@Nick - Firefly Studios" for permission to release a fan Japanese localisation of
+Stronghold Legends. His reply, verbatim:
+
+> "That's cool! Could you write into support about this with full details? They'll discuss it
+> internally/with production and get back to you
+> https://firefly-studios.helpshift.com/hc/en/3-firefly-studios/contact-us/"
+
+**pr@fireflyworlds.com is live.** It is still the "Press / Business Contact" on fireflyworlds.com/press
+and on the 2026 Stronghold 4 press sheet. No legal@, licensing@ or modding@ address exists.
+
+**No Firefly grant for cross-game ports was found.** On the official Discord, 2026-02-02, Suschi (who
+made the Crusader 2 Lords port, Nexus #29) wrote "I assume that FF has no issues using assets which belong
+to any of FFs games" and called it a "guesstimation". Other messages that day refer to "Tasha" having
+explained why custom-lord assets were barred from the Workshop; her own message has not been seen yet.
+Firefly's 2026-02-10 Steam announcement ("[FIREFLY] Sophie") allows custom lord video/voice lines to be
+shared via "external sharing sites - for example, Nexus Mods", without saying whose media. Crusader DE
+Nexus mods #29, #73, #171, #265 and #266 port lords or media from other Firefly games; none cite
+permission.
