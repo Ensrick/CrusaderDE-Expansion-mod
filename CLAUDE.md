@@ -1,12 +1,17 @@
 # CrusaderDE-Expansion-mod - operating manual
 
-> **Now:** `installed.json` is the authority; at this documentation pass it records **0.8.13
+> **Now:** `installed.json` is the authority; at this documentation pass it records **0.8.14
 > GuiOnly**, the installed Hobilar dev-QA candidate. Its validated private atlas, twelve GUI files,
 > typed Knight-carrier route, ordinary-Barracks card and Units-tab editor entry are installed.
-> The 0.8.13 atlas changes only the Hobilar's upright idle spear and shaft-attached pennant:
-> 96 idle sources/384 aliases were rebuilt, while 1,696 non-idle aliases remain pixel-identical.
-> Hidden editor `20260923-130830` and recruitment `20260923-130948` passed; the author's visible
-> `UNIT-05a` verdict is pending.
+> `UNIT-05a` now puts the pennant on the **back/6 o'clock side** of the upright idle spear's
+> wooden shaft below the tip, at the accepted PPU82 size. Offline atlas validation passed for
+> 96 idle sources/384 aliases and preserved 1,696 non-idle aliases pixel-identically. Hidden
+> editor `20260923-134734` passed (`hobilar-editor-identity-save-load`); recruitment
+> `20260923-134915` passed (`hobilar-native-horse-recruitment`). The author's visible
+> pennant/idle-loop verdict is pending. Installation and headless passes do not establish
+> visible acceptance.
+> The prior 0.8.13 editor `20260923-130830` and recruitment `20260923-130948` passed for that
+> earlier atlas. They remain historical evidence, not a 0.8.14 recruitment result.
 > Headless `20260923-033459` proves one exact native purchase, equipment/horse payment, stable link,
 > transformation, typed identity and private-sprite binding. Editor `20260923-034631` proves the
 > two-card Units popup, typed ghost arming/isolation and Ranger combat/audio regressions. Isolated

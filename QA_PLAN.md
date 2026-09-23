@@ -1,23 +1,36 @@
 # Ranger and Hobilar GUI QA plan
 
-**Current one-issue QA:** installed `0.8.13 GuiOnly` changes only `UNIT-05a`, the Hobilar's
-upright idle spear and shaft-attached pennant. Inspect a stationary Hobilar from several
-directions, especially side views: the pennant's top edge should stay tied to the wooden shaft
-below the tip, its tails should hang and flutter without a loop snap, and the spear should stay
-in the rider's hand. Compare another action to confirm it is unchanged. The user confirmed the
-existing Ranger and Hobilar PPU82 sizes; the offline PPU70 candidate must remain uninstalled.
-Rider-lance attacks are the later, separate `UNIT-05j` check.
+**Current one-issue QA:** installed `0.8.14 GuiOnly` changes `UNIT-05a` again: the Hobilar's
+idle pennant now attaches on the **back/6 o'clock side** of the upright spear's wooden shaft,
+below the tip. Inspect a stationary Hobilar from several directions, especially side views:
+the cloth should read behind the shaft, stay attached as it hangs and flutters, and loop without
+a snap. The 62° spear should stay in the rider's hand. Compare another action to confirm it is
+unchanged. The user confirmed the existing Ranger and Hobilar PPU82 sizes; the offline PPU70
+candidate must remain uninstalled. Rider-lance attacks are the later, separate `UNIT-05j` check.
 
-## Installed Hobilar 0.8.13 dev candidate
+## Installed Hobilar 0.8.14 dev candidate
 
-`installed.json` records the idle-only atlas overlay. The packed validation checked 96 new
-idle sources and 384 aliases while keeping 848 non-idle sources and 1,696 aliases pixel-identical,
-including their masks and pivots. Hidden `-HobilarEditor` run **`20260923-130830` PASS** preserved
+`installed.json` records the 0.8.14 GuiOnly install. The current pack validation is
+`output/sh2-hobilar/candidates/hobilar-knight-idle-opposite-back-flagonly-v1/validation.json`.
+Offline packing **PASS** checked 96 idle sources and 384 aliases while preserving 848 non-idle
+sources and 1,696 aliases pixel-identical, including masks and pivots. Hidden
+`-HobilarEditor` run **`20260923-134734` PASS** preserved
 Hobilar/Knight identity and private sprite binding through editor map save/reload. Hidden
-`-HobilarRecruitment` run **`20260923-130948` PASS** proved one native purchase and private sprite
-binding. Neither batch run can judge the visible pennant, idle loop, or exact DE palette. The
-user's displayed-game verdict is required before marking `UNIT-05a` verified. Voice, attack,
-portrait and final balance remain separate issues.
+`-HobilarRecruitment` run **`20260923-134915` PASS** confirmed the native horse receipt for
+this install. Offline validation, installation and both headless passes cannot judge the visible
+pennant, idle loop or exact DE palette. The user's displayed-game verdict is required before
+marking `UNIT-05a` verified. Voice, attack, portrait and final balance remain separate issues.
+
+## Historical Hobilar 0.8.13 dev candidate
+
+The 0.8.13 manifest recorded the earlier idle-only atlas overlay, with the pennant attached
+along the shaft's 12 o'clock side. Its packed validation checked 96 new idle sources and 384
+aliases while keeping 848 non-idle sources and 1,696 aliases pixel-identical, including masks
+and pivots. Hidden `-HobilarEditor` run **`20260923-130830` PASS** preserved Hobilar/Knight
+identity and private sprite binding through editor map save/reload. Hidden
+`-HobilarRecruitment` run **`20260923-130948` PASS** proved one native purchase and private
+sprite binding. The user requested the subsequent back/6 o'clock attachment; this prior
+candidate was superseded before visible `UNIT-05a` approval.
 
 ## Historical Hobilar 0.8.12 dev candidate
 

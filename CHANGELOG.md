@@ -16,6 +16,16 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.14 - 2026-09-23 - Attach Hobilar idle pennant to back of spear (UNIT-05a)
+
+The pennant root moves from the spear's 12 o'clock wood edge to its actual opposite 6 o'clock
+wood edge below the tip. Its approved 62° idle spear, downward hang, flutter, team mask and
+PPU82 scale remain. A flag-only composition preserves every approved 0.8.13 color and mask pixel
+outside the old/new pennant area in all 96 idle sources; all 1,696 non-idle aliases also remain
+pixel-identical. The separate attack motion, audio, GUI, recruitment and balance do not change.
+Offline validation and hidden editor `20260923-134734`/recruitment `20260923-134915`
+checks passed; visible in-game QA is pending.
+
 ## 0.8.13 - 2026-09-23 - Raise Hobilar idle spear and attach its pennant (UNIT-05a)
 
 The Hobilar holds its lance at 62° while idle. Its pennant's two-sided cloth root is attached

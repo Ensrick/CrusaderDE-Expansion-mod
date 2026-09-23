@@ -1,18 +1,22 @@
 # Claude handoff — installed Ranger and Hobilar dev candidate
 
 Updated 2026-09-23. Read `AGENTS.md`, `CLAUDE.md`, `installed.json`, `QA_PLAN.md` and
-`ISSUES.md`. `installed.json` is authoritative and currently records **RangerPrototype 0.8.13
+`ISSUES.md`. `installed.json` is authoritative and currently records **RangerPrototype 0.8.14
 GuiOnly**. This is an installed development candidate, not a public release or visible-acceptance
 claim.
 
 ## Current result
 
-`UNIT-05a` is the current single-change build: Hobilar's idle spear points 62° up and its
-pennant is attached along the verified wooden shaft edge below the tip. Only 96 idle sources
-and 384 aliases changed at PPU82; all 1,696 non-idle aliases keep identical decoded pixels,
-masks and pivots. Hidden editor `20260923-130830` and native recruitment `20260923-130948`
-passed. The user's visible pennant/idle-loop verdict is pending; attack and other art issues
-remain separate. See `HOBILAR_IDLE_SPEAR_PROOF.md` and `QA_PLAN.md`.
+`UNIT-05a` is the current single-change build: Hobilar's idle pennant attaches on the
+**back/6 o'clock side** of the 62° upright spear's wooden shaft below the tip. Offline
+atlas validation **PASS** checked 96 idle sources and 384 aliases at PPU82; all 1,696
+non-idle aliases keep identical decoded pixels, masks and pivots. The install is recorded in
+`installed.json`. Hidden editor `20260923-134734` **PASS** preserved placed Hobilar/Knight
+identity through map save/reload. Hidden recruitment `20260923-134915` **PASS** confirmed
+the native horse receipt. The user's visible pennant/idle-loop verdict is pending; attack
+and other art issues remain separate. The 0.8.13 editor and recruitment PASS results belong
+to the previous pennant placement. See
+`HOBILAR_IDLE_SPEAR_PROOF.md` for the upright-spear history and `QA_PLAN.md` for current checks.
 
 The ordinary European Stone Barracks has **fourteen slots in one row**: seven stock units, Ranger,
 the typed Hobilar candidate and five disabled future units. Champion remains the final slot. There
@@ -39,7 +43,9 @@ combat audit. Neither fixture inspects visible pixels; that user check remains p
 ## Evidence and pending acceptance
 
 The completed Hobilar v2 bake contains 944 direct poses mapped to 2,080 Knight names; both full
-validators and the strict offline atlas pack passed. Headless run **`20260923-033459` PASS** proves
+validators and the strict offline atlas pack passed. The 0.8.14 idle overlay passed offline
+validation and its atlas hashes match the installed receipt. Headless run
+**`20260923-033459` PASS** proves
 the isolated native purchase receipt, exact gold/spear/leather/horse payment, bidirectional stable
 link, peasant-to-Knight transformation, exact Hobilar identity and private-sprite binding. It does
 not prove purchased-Hobilar save/load, stable-link recovery after load, visible facing, cadence,
