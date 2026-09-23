@@ -191,7 +191,7 @@ def blend_pose(rig, from_bases, to_bases, weight):
     apply_bases(rig, result)
 
 
-def setup_scene(quality, view, ortho_scale):
+def setup_scene(quality, view, ortho_scale, focus):
     scene = bpy.context.scene
     # Blender 5.2 exposes EEVEE as BLENDER_EEVEE (NEXT was the 4.x identifier).
     scene.render.engine = "BLENDER_EEVEE" if quality == "full" else "BLENDER_WORKBENCH"
@@ -209,16 +209,22 @@ def setup_scene(quality, view, ortho_scale):
     scene.render.film_transparent = True
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.exposure = 1.0 if quality == "full" else 0.0
-    target = Vector((0, 0, 108))
+    body_target = Vector((0, 0, 108))
+    target = {
+        "body": body_target,
+        "left_forearm": Vector((40, -12, 128)),
+        "left_hip": Vector((25, 4, 112)),
+    }[focus]
     camera_data = bpy.data.cameras.new("MAA_ProofCamera")
     camera = bpy.data.objects.new("MAA_ProofCamera", camera_data)
     bpy.context.collection.objects.link(camera)
-    camera.location = {
+    camera.location = Vector({
         "three_quarter": (300, -550, 315),
         "front": (0, -625, 270),
         "side": (625, 0, 270),
         "back": (0, 625, 270),
-    }[view]
+        "rear_three_quarter": (300, 540, 270),
+    }[view]) + target - body_target
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera_data.type = "ORTHO"
     camera_data.ortho_scale = ortho_scale
@@ -246,9 +252,11 @@ def setup_scene(quality, view, ortho_scale):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quality", choices=("draft", "full"), default="draft")
-    parser.add_argument("--view", choices=("three_quarter", "front", "side", "back"),
+    parser.add_argument("--view", choices=("three_quarter", "front", "side", "back", "rear_three_quarter"),
                         default="three_quarter", help="Offline fit-review camera, not DE calibration")
     parser.add_argument("--ortho-scale", type=float, default=350.0)
+    parser.add_argument("--focus", choices=("body", "left_forearm", "left_hip"), default="body",
+                        help="Diagnostic camera target; does not change model or prop placement")
     parser.add_argument("--hide-shield", action="store_true",
                         help="Diagnostic equipment fit view only; shield remains attached for audit")
     parser.add_argument("--team", choices=tuple(TEAM_PREVIEW), default="red",
@@ -261,8 +269,8 @@ def main():
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     if args.frames < 5 or args.frames > 60:
         parser.error("--frames must be between 5 and 60")
-    if args.ortho_scale < 250 or args.ortho_scale > 700:
-        parser.error("--ortho-scale must be between 250 and 700")
+    if args.ortho_scale < 100 or args.ortho_scale > 700:
+        parser.error("--ortho-scale must be between 100 and 700")
     if args.output.exists():
         parser.error("Output already exists; choose a new versioned output folder")
     for p in (MODEL, ANIMATION, DIFFUSE, TEAM_MASK):
@@ -280,7 +288,7 @@ def main():
             raise ValueError("Missing donor clip " + clip_name)
     if "soldier.spearman.spear_throw_end" not in animation["clips"]:
         raise ValueError("Missing native spear throw recovery")
-    scene = setup_scene(args.quality, args.view, args.ortho_scale)
+    scene = setup_scene(args.quality, args.view, args.ortho_scale, args.focus)
     body, rig = setup_body(model, TEAM_PREVIEW[args.team])
     # The donor mesh includes a small disconnected hip scabbard. The authored
     # full arming-sword sheath replaces it in this in-memory review scene.
@@ -311,6 +319,7 @@ def main():
         "quality": args.quality, "baseFrameCountPerDonor": args.frames,
         "previewTeam": args.team,
         "previewView": args.view, "previewOrthoScale": args.ortho_scale,
+        "previewFocus": args.focus,
         "hideShieldForDiagnostic": args.hide_shield,
         "shieldPolicy": "Attached in every action; visual visibility and clearance require review",
         "limitations": ["Native donor poses with rigid attached props are unapproved candidates.",

@@ -1,8 +1,9 @@
 param(
     [ValidateSet('draft', 'full')][string]$Quality = 'draft',
     [ValidateSet('red', 'blue')][string]$Team = 'red',
-    [ValidateSet('three_quarter', 'front', 'side', 'back')][string]$View = 'three_quarter',
-    [ValidateRange(250, 700)][double]$OrthoScale = 350,
+    [ValidateSet('three_quarter', 'front', 'side', 'back', 'rear_three_quarter')][string]$View = 'three_quarter',
+    [ValidateRange(100, 700)][double]$OrthoScale = 350,
+    [ValidateSet('body', 'left_forearm', 'left_hip')][string]$Focus = 'body',
     [switch]$HideShield,
     [ValidateRange(5, 60)][int]$Frames = 12,
     [string]$Actions = '',
@@ -44,7 +45,7 @@ $blenderArgs = @(
     '--background', '--factory-startup', '--threads', '2', '--python-exit-code', '42',
     '--python', (Join-Path $repo 'scripts/maa_actions_render.py'), '--',
     '--quality', $Quality, '--team', $Team, '--view', $View,
-    '--ortho-scale', [string]$OrthoScale, '--frames', $Frames
+    '--ortho-scale', [string]$OrthoScale, '--focus', $Focus, '--frames', $Frames
 )
 $selectedActions = @($Actions -split ',' | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
 if ($selectedActions.Count -gt 0) {

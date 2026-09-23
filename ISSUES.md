@@ -241,17 +241,18 @@ spear release. Carrier candidate Bedouin Skirmisher ID 82 is unverified; UI, edi
 atlas, combat, audio and installer work remain. See `MEN_AT_ARMS_RUNTIME_AUDIT.md` before any
 in-game QA build.
 
-**UNIT-02 equipment revision (2026-09-23):** An offline candidate now uses the author's
-approximately 2.25x shield size, adds forearm cuffs/bridges, constrains the shield to an
-upright pose through sampled spear and sword attacks, and measures fist clearance per frame.
-The arming sword is 15% longer; its neutral-steel, dark-leather sheath is angled and moved
-to the right hip so it can be seen beside the shield. Guard/mouth and blade-tip clearances
-are recorded in `equipment-revision-v3/manifest.json` under ignored local `output/`.
-The shield spans nearly shoulder to ankle. **Author approved this 2.25x shield size on
-2026-09-23: “That's perfect size!”** Keep that scale in subsequent art revisions. This
-approval covers size only; forearm fit, animation and the remaining equipment details still
-need their own verdicts. No installed build or final atlas. Details:
-`MEN_AT_ARMS_ART_HANDOFF.md`.
+**UNIT-02 equipment revision (2026-09-23):** **Author approved the 2.25x shield size:
+“That's perfect size!”** Lock that scale. The author then reported that the fist did not
+grip the original shield loops, the sheath floated in front instead of resting on the left
+hip, and a short section of blade showed above its mouth. The new offline candidate removes
+the misaligned original shield-back leather islands (shell/front unchanged), adds a grip
+through the animated fist and a separate fitted forearm cuff, and keeps the shield upright
+through sampled idle, walk, spear, throw and sword attacks. The dark-leather/neutral-steel
+sheath now hangs from the left belt at hip height with a collar over the exposed blade stem.
+`equipment-review-v8/manifest.json` records per-frame clearance under ignored local
+`output/`; close rear/side views are in `equipment-loop-detail-v8/` and
+`equipment-arm-side-v8/`. **Author fit verdict pending.** No installed build or final
+atlas. Details: `MEN_AT_ARMS_ART_HANDOFF.md`.
 
 ## Evidence links
 

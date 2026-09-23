@@ -76,30 +76,46 @@ are still unsolved. The red/blue previews are illustrative, not a DE palette val
 The author found the first shield too small, detached from the forearm and
 clipping the fist; the gold-trimmed vertical sheath also crowded the sword
 guard. `scripts/maa_props_setup.py` now scales the shield 2.25x from that first
-proof (75.23 wide by 188.87 high in 221-unit body space). Its center follows
-the left elbow-to-hand segment, while a near-vertical -12-degree pitch avoids
-the donor spear attack turning the shield into a horizontal shelf. Two simple
-dark-leather cuffs and bridges connect forearm to shield back. Per-frame
-`shieldFit` in the render manifest samples forearm and fist clearance. Across
-the tested idle, spear-thrust and sword-swing frames, the fist center stays at
-least 7 units behind the shield back, leaving 2 units under the present
-5-unit fist-radius estimate. This is a geometric candidate, not final collision
-or visible-game proof. **The author approved the 2.25x shield size on 2026-09-23:
-“That's perfect size!”** Lock this scale for further attachment and animation
-work; that approval does not establish final forearm fit or action quality.
+proof (75.23 wide by 188.87 high in 221-unit body space). **The author approved
+this size on 2026-09-23: “That's perfect size!”** Keep `SHIELD_SCALE=18` locked.
+The near-vertical -12-degree pitch prevents the donor spear attack from
+turning the shield into a horizontal shelf. Its original shield-back leather
+islands were sideways and above the fist; an exact 10-component topology check
+removes only the five leather/backing islands, retaining all five shell/rim
+components and the front texture/UVs.
 
-The arming sword is 15% longer than the prior proof. Its authored sheath is
-dark leather with neutral steel fittings on the right hip, slanted 18 degrees
-inward. Blade and guard bounds determine a 79.14-unit cavity, 5 units of tip
-space and 3 units of guard clearance above its mouth. The sheathed hilt is
-visible beside the upright spear in the front idle preview; inspect their
-possible overlap as animation work continues. Reproduce the focused full-color
-proof with `scripts/run-men-at-arms-offline-proof.ps1 -Quality full -Frames 5
--Actions idle,spear_thrust,sword_swing -View three_quarter -OrthoScale 450
--Output <new-versioned-output>` only when the game and Blender are closed.
-Current local evidence is the ignored `output/shc2-men-at-arms/equipment-revision-v3/`
-contact sheet and front frames, plus `equipment-side-v3/` and
-`equipment-back-v3/` fit views. No Men-at-Arms build was installed.
+The revised shield has exactly two pose-following attachments: a leather grip
+loop through the closed fist and a separate cuff around the left forearm. The
+actual fist center is `Bip01 L Hand` bone-local `(8.15, 2.42, 2.65)`, not the
+Prop2 socket at the wrist; that point follows skinned hand vertices across
+sampled clips. The forearm cuff centers at `Bip01 L Forearm` bone-local
+`(11.9, 2.5, -0.8)`, radius 10.2. The shield stays upright while its position,
+grip and cuff update each proof frame. Per-frame `shieldFit` samples the actual
+fist, forearm and forward safety shift. In the focused offline idle, walk,
+spear-thrust, spear-throw and sword-swing samples, the fist center remains at
+least 7 units behind the shield back, leaving 2 units beyond the current
+5-unit fist-radius estimate. This is a geometric/visual candidate, not final
+collision or in-game proof; forearm contact and action quality still await the
+author's verdict.
+
+The arming sword is 15% longer than the first proof. Its authored sheath is
+dark leather with neutral steel fittings, now suspended by two belt hangers on
+the anatomical **left hip** at `(23, 4, 113)` instead of floating in front of
+the body. Its 5-degree outward/10-degree rearward lean keeps it near the thigh.
+Blade and guard bounds determine a 79.14-unit cavity, 5 units of tip space and
+3 units of guard clearance above its mouth; narrow leather tongues cover the
+7.23-unit exposed blade stem while leaving the hilt and crossguard visible.
+
+Reproduce the focused full-color proof with
+`scripts/run-men-at-arms-offline-proof.ps1 -Quality full -Frames 5 -Actions
+idle,walk,spear_thrust,spear_throw,sword_swing -View three_quarter -OrthoScale
+350 -Output <new-versioned-output>` only when the game and Blender are closed.
+For the grip use `-View rear_three_quarter -Focus left_forearm -OrthoScale 120`;
+for a sheath-only diagnostic add `-HideShield -Focus left_hip -OrthoScale 150`.
+Current ignored evidence is `output/shc2-men-at-arms/equipment-review-v8/`
+with close grip views in `equipment-loop-detail-v8/` and
+`equipment-arm-side-v8/`, plus the sheath detail in `equipment-sheath-detail-v7/`.
+No Men-at-Arms build was installed.
 
 **Offline clip audit for the first test:** the donor's 23-bone Men-at-Arms mesh has `Bip01
 Prop1` adjacent to the right hand and `Bip01 Prop2` coincident with the left hand across

@@ -1,7 +1,7 @@
 """Attach Men-at-Arms proof props to the SC2 23-bone character rig.
 
-For offline Blender background renders only. The shield is continuously strapped
-to the left forearm near Prop2 (left hand). The native spear and drawn arming sword use Prop1 (right
+For offline Blender background renders only. The shield has one cuff on the
+left forearm and a separate leather grip loop crossing Prop2 (left fist). The native spear and drawn arming sword use Prop1 (right
 hand); a second sword copy is visible inside an authored hip scabbard when the
 weapon is not drawn. The source models remain local under ignored output/.
 
@@ -37,8 +37,9 @@ SWORD_TEXTURES = SOURCE / "sword-source-v1/textures"
 # ~189 high and ~75 wide. The arming sword grows 15% from the 87-unit proof.
 SHIELD_SCALE = 8.0 * 2.25
 SWORD_LENGTH = 87.0 * 1.15
-SHEATH_TOP_Z = 135.0
-SHEATH_ANGLE_DEGREES = 18.0
+SHEATH_TOP_Z = 113.0
+SHEATH_ANGLE_DEGREES = 5.0
+SHEATH_BACKWARD_ANGLE_DEGREES = 10.0
 SHIELD_ARM_BACK_CLEARANCE = 12.0
 SHIELD_ARM_ATTACH_LOCAL_Z = 32.0
 # The donor actions are not shield-authored. Following the forearm's full
@@ -46,6 +47,11 @@ SHIELD_ARM_ATTACH_LOCAL_Z = 32.0
 # its long axis nearly vertical while its upper back follows the forearm.
 SHIELD_PITCH_DEGREES = -12.0
 SHIELD_MIN_ARM_BACK_CLEARANCE = 7.0  # ~5-unit fist radius, plus 2 units air
+SHIELD_FOREARM_CUFF_RADIUS = 10.2
+SHIELD_FOREARM_CUFF_BONE_LOCAL = Vector((11.9, 2.5, -0.8))
+SHIELD_HAND_GRIP_HALF_WIDTH = 8.5
+SHIELD_HAND_GRIP_FIST_OFFSET = 1.25  # grip bar enters the front of the closed fist
+SHIELD_GRIP_HAND_LOCAL = Vector((8.15, 2.42, 2.65))
 SWORD_GUARD_MOUTH_CLEARANCE = 3.0
 TEAM_RED = (0.80, 0.10, 0.18, 1.0)
 
@@ -155,6 +161,7 @@ def _import_shield(team_color=TEAM_RED):
         for vert in baked.vertices:
             x, y, z = vert.co
             vert.co = Vector((x, -(z - center_z), y - center_y)) * SHIELD_SCALE
+        _remove_misaligned_native_shield_straps(baked)
         baked.materials.clear()
         baked.materials.append(mat)
         for poly in baked.polygons:
@@ -165,6 +172,57 @@ def _import_shield(team_color=TEAM_RED):
     for source in imported:
         bpy.data.objects.remove(source, do_unlink=True)
     return results
+
+
+def _remove_misaligned_native_shield_straps(mesh):
+    """Keep the five shield shell/rim islands; discard five molded strap islands.
+
+    The source OBJ has ten disconnected components. Four 88-vertex leather
+    bands and one 55-vertex backing patch sit horizontally above the actor's
+    fist. They cannot be repositioned as a pair onto his near-vertical arm.
+    Guard the exact component signature before touching geometry so a changed
+    donor cannot silently lose shield wood or the team-color cross UVs.
+    """
+    if len(mesh.vertices) != 767 or len(mesh.polygons) != 1172:
+        raise RuntimeError("Unexpected kite shield source topology; refusing strap removal")
+    parent = list(range(len(mesh.vertices)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def union(a, b):
+        a, b = root(a), root(b)
+        if a != b:
+            parent[b] = a
+
+    for poly in mesh.polygons:
+        indices = list(poly.vertices)
+        for vertex in indices[1:]:
+            union(indices[0], vertex)
+    components = {}
+    for index in range(len(mesh.vertices)):
+        components.setdefault(root(index), []).append(index)
+    signature = sorted(len(indices) for indices in components.values())
+    if signature != [40, 55, 80, 80, 80, 80, 88, 88, 88, 88]:
+        raise RuntimeError(f"Kite shield component signature changed: {signature}")
+    remove = [index for indices in components.values() if len(indices) in (55, 88)
+              for index in indices]
+    if len(remove) != 407:
+        raise RuntimeError(f"Expected 407 native strap vertices, got {len(remove)}")
+    import bmesh  # type: ignore
+
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[index] for index in remove], context="VERTS")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    if len(mesh.vertices) != 360 or len(mesh.polygons) != 396:
+        raise RuntimeError("Kite shield shell/rim changed while removing native straps")
 
 
 def _repair_fbx_image_paths():
@@ -302,7 +360,7 @@ def _frustum(name, z0, z1, radius0, radius1, mat, *, x0=0, x1=0,
     return obj
 
 
-def _make_sheath(cavity_length: float):
+def _make_sheath(cavity_length: float, collar_top_z: float):
     leather = _principled("MAA_Sheath_DarkLeather", (0.075, 0.039, 0.022, 1), 0.0, 0.72)
     metal = _principled("MAA_Sheath_NeutralSteel", (0.25, 0.27, 0.29, 1), 0.72, 0.42)
     # Local origin = scabbard throat. Size the cavity from the actual normalized
@@ -320,7 +378,39 @@ def _make_sheath(cavity_length: float):
     chape = _frustum("MAA_Sheath_Chape", -cavity_length - 1, -cavity_length + 6,
                      1.1, 1.5, metal,
                      sides=12, depth_ratio=0.70)
-    return [main, mouth, upper_band, chape]
+    # The blade's base otherwise pokes above the steel mouth while the guard
+    # is correctly held clear of it. Two narrow leather tongues enclose that
+    # exposed stem from front/back; their ±2 Y offset leaves the guard's
+    # ±1.25 Y geometry untouched and their ±3.3 X width stays inside its arms.
+    tongues = []
+    for label, y in (("Front", -2.0), ("Back", 2.0)):
+        vertices, faces = [], []
+        _append_strap_segment(vertices, faces,
+                              Vector((0, y, 1.3)), Vector((0, y, collar_top_z)),
+                              Vector((1, 0, 0)), 6.6, 0.6)
+        mesh = bpy.data.meshes.new(f"MAA_Sheath_{label}TongueMesh")
+        mesh.from_pydata(vertices, [], faces)
+        mesh.materials.append(leather)
+        mesh.update()
+        tongue = bpy.data.objects.new(f"MAA_Sheath_{label}Tongue", mesh)
+        bpy.context.collection.objects.link(tongue)
+        tongues.append(tongue)
+    # Two unobtrusive suspension straps run from under the waist belt to the
+    # scabbard's upper band. The whole group follows the pelvis socket.
+    hangers = []
+    for label, y in (("Front", -2.4), ("Back", 2.4)):
+        vertices, faces = [], []
+        _append_strap_segment(vertices, faces,
+                              Vector((-7.5, y, 10.0)), Vector((-0.7, y, -5.0)),
+                              Vector((0, 1, 0)), 2.6, 0.9)
+        mesh = bpy.data.meshes.new(f"MAA_Sheath_{label}HangerMesh")
+        mesh.from_pydata(vertices, [], faces)
+        mesh.materials.append(leather)
+        mesh.update()
+        hanger = bpy.data.objects.new(f"MAA_Sheath_{label}Hanger", mesh)
+        bpy.context.collection.objects.link(hanger)
+        hangers.append(hanger)
+    return [main, mouth, upper_band, chape, *tongues, *hangers]
 
 
 def _socket(rig, name: str) -> Matrix:
@@ -328,6 +418,16 @@ def _socket(rig, name: str) -> Matrix:
     if bone is None:
         raise KeyError(f"Missing SC2 prop socket {name}")
     return rig.matrix_world @ bone.matrix
+
+
+def _fist_world(rig) -> Vector:
+    """Use the actual hand bone: Prop2's rotation differs during attacks."""
+    return _socket(rig, "Bip01 L Hand") @ SHIELD_GRIP_HAND_LOCAL
+
+
+def _forearm_cuff_world(rig) -> Vector:
+    """Skinned sleeve center measured in the left forearm bone's own axes."""
+    return _socket(rig, "Bip01 L Forearm") @ SHIELD_FOREARM_CUFF_BONE_LOCAL
 
 
 def _group(name: str, objs):
@@ -348,23 +448,24 @@ def _position(root, desired_world: Matrix, rig, bone: str, offsets: dict):
 def _shield_world(rig, shield_back_y: float):
     """Keep the kite shield upright, with an arm-fitted back in every pose.
 
-    Its back strap follows a point on the elbow-to-hand segment. The donor
+    Its back strap follows a point on the elbow-to-wrist segment. The donor
     forearm may swing nearly horizontal, but the shield must remain vertical
     enough to cover the body instead of becoming a shelf across the torso.
     The small forward safety shift keeps the fist behind the shield's back.
     """
     elbow = rig.matrix_world @ rig.pose.bones["Bip01 L Forearm"].head
-    hand = _socket(rig, "Bip01 Prop2").translation
+    wrist = _socket(rig, "Bip01 Prop2").translation
+    fist = _fist_world(rig)
     rotation = (rig.matrix_world.to_quaternion().to_matrix()
                 @ Matrix.Rotation(math.radians(SHIELD_PITCH_DEGREES), 3, "X"))
     strap_point = Vector((0, shield_back_y + SHIELD_ARM_BACK_CLEARANCE,
                           SHIELD_ARM_ATTACH_LOCAL_Z))
-    forearm_strap_target = elbow.lerp(hand, 0.55)
+    forearm_strap_target = _forearm_cuff_world(rig)
     center = forearm_strap_target - rotation @ strap_point
     world = Matrix.Translation(center) @ rotation.to_4x4()
     inverse = world.inverted()
     current_clearance = min((inverse @ point).y - shield_back_y
-                            for point in (elbow, hand))
+                            for point in (elbow, wrist, fist))
     forward_shift = max(0.0, SHIELD_MIN_ARM_BACK_CLEARANCE - current_clearance)
     if forward_shift:
         center -= rotation @ Vector((0, forward_shift, 0))
@@ -372,14 +473,46 @@ def _shield_world(rig, shield_back_y: float):
     return world, forward_shift
 
 
+def _append_strap_segment(verts, faces, start: Vector, end: Vector,
+                          width_direction: Vector, width: float, thickness: float):
+    """Add a small solid leather band between two live attachment points."""
+    along = (end - start).normalized()
+    across = width_direction - along * width_direction.dot(along)
+    if across.length < 1e-5:
+        across = Vector((0, 0, 1)) - along * along.z
+    across.normalize()
+    normal = along.cross(across).normalized()
+    first = len(verts)
+    for center in (start, end):
+        for cross_sign, depth_sign in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            verts.append(tuple(center + across * (cross_sign * width / 2)
+                               + normal * (depth_sign * thickness / 2)))
+    faces.extend((tuple(first + i for i in (3, 2, 1, 0)),
+                  tuple(first + i for i in (4, 5, 6, 7)),
+                  tuple(first + i for i in (0, 1, 5, 4)),
+                  tuple(first + i for i in (1, 2, 6, 5)),
+                  tuple(first + i for i in (2, 3, 7, 6)),
+                  tuple(first + i for i in (3, 0, 4, 7))))
+
+
 def _forearm_strap_vertices(rig, shield_world: Matrix, shield_back_y: float):
-    """Two small leather cuffs and back bridges in shield-local coordinates."""
+    """One arm cuff plus a distinct hand-gripped U-loop, both pose-following.
+
+    The forearm slides through the upper cuff. The lower leather loop is fixed
+    to the shield back at both ends and its crossbar enters the closed fist
+    located from the animated left-hand bone; the hand does not merely float
+    behind the shield. Donor fingers are
+    not independently rigged, so the bar intersects the palm by design.
+    """
     inverse = shield_world.inverted()
-    elbow = inverse @ (rig.matrix_world @ rig.pose.bones["Bip01 L Forearm"].head)
-    hand = inverse @ _socket(rig, "Bip01 Prop2").translation
-    along = (hand - elbow).normalized()
+    forearm_socket = _socket(rig, "Bip01 L Forearm")
+    fist = inverse @ _fist_world(rig)
+    along_world = forearm_socket.to_quaternion() @ Vector((1, 0, 0))
+    along = (inverse.to_quaternion() @ along_world).normalized()
     side = Vector((1, 0, 0))
     side -= along * side.dot(along)
+    if side.length < 1e-5:
+        side = Vector((0, 0, 1)) - along * along.z
     side.normalize()
     toward_shield = along.cross(side).normalized()
     if toward_shield.y > 0:
@@ -387,43 +520,81 @@ def _forearm_strap_vertices(rig, shield_world: Matrix, shield_back_y: float):
     verts = []
     faces = []
     segments = 12
-    cuff_radius = 6.0
-    cuff_width = 4.0
-    for fraction in (0.35, 0.70):
-        center = elbow.lerp(hand, fraction)
-        start = len(verts)
-        for axial in (-0.5, 0.5):
-            for index in range(segments):
-                theta = 2 * math.pi * index / segments
-                point = (center + along * (axial * cuff_width)
-                         + side * (math.cos(theta) * cuff_radius)
-                         + toward_shield * (math.sin(theta) * cuff_radius))
-                verts.append(tuple(point))
+    cuff_radius = SHIELD_FOREARM_CUFF_RADIUS
+    cuff_width = 7.0
+    center = inverse @ _forearm_cuff_world(rig)
+    start = len(verts)
+    for axial in (-0.5, 0.5):
         for index in range(segments):
-            faces.append((start + index, start + (index + 1) % segments,
-                          start + segments + (index + 1) % segments,
-                          start + segments + index))
-        # A narrow leather bridge ties the forearm cuff to the wood back. It
-        # is recalculated for every donor pose, rather than floating in idle.
-        on_cuff = center + toward_shield * cuff_radius
-        on_shield = Vector((center.x, shield_back_y - 0.6, center.z))
-        bridge_start = len(verts)
-        for point in (on_cuff - along * 2, on_cuff + along * 2,
-                      on_shield + along * 2, on_shield - along * 2):
+            theta = 2 * math.pi * index / segments
+            point = (center + along * (axial * cuff_width)
+                     + side * (math.cos(theta) * cuff_radius)
+                     + toward_shield * (math.sin(theta) * cuff_radius))
             verts.append(tuple(point))
-        faces.append(tuple(range(bridge_start, bridge_start + 4)))
+    for index in range(segments):
+        faces.append((start + index, start + (index + 1) % segments,
+                      start + segments + (index + 1) % segments,
+                      start + segments + index))
+    # One short, broad leather bridge fixes the cuff to the wood backing.
+    on_cuff = center + toward_shield * cuff_radius
+    on_shield = Vector((center.x, shield_back_y + 0.55, center.z))
+    _append_strap_segment(verts, faces, on_cuff, on_shield, along, 8.0, 1.5)
+
+    # The second attachment is a real hand loop, not another arm cuff. Its
+    # transverse bar passes through the fist/palm and both ends return to two
+    # separate anchor points on the shield back. It tracks the hand every frame.
+    grip_center = fist.copy()
+    grip_center.y -= SHIELD_HAND_GRIP_FIST_OFFSET
+    grip_left = grip_center - side * SHIELD_HAND_GRIP_HALF_WIDTH
+    grip_right = grip_center + side * SHIELD_HAND_GRIP_HALF_WIDTH
+    anchor_left = Vector((grip_left.x, shield_back_y + 0.55, grip_left.z))
+    anchor_right = Vector((grip_right.x, shield_back_y + 0.55, grip_right.z))
+
+    def curved_return(anchor, grip, outward):
+        # A rounded leather U is easier to see and reads like the source
+        # shield's broad molded loops, without their unusable high placement.
+        points = [anchor.lerp(grip, step / 5)
+                  + outward * (1.3 * math.sin(math.pi * step / 5))
+                  for step in range(6)]
+        for first, second in zip(points, points[1:]):
+            _append_strap_segment(verts, faces, first, second,
+                                  Vector((0, 0, 1)), 5.5, 1.6)
+
+    curved_return(anchor_left, grip_left, -side)
+    _append_strap_segment(verts, faces, grip_left, grip_right,
+                          Vector((0, 0, 1)), 6.2, 2.0)
+    curved_return(grip_right, anchor_right, side)
     return verts, faces
 
 
 def _make_forearm_straps(rig, shield_world: Matrix, shield_back_y: float):
     vertices, faces = _forearm_strap_vertices(rig, shield_world, shield_back_y)
-    mesh = bpy.data.meshes.new("MAA_Shield_ForearmStrapsMesh")
+    mesh = bpy.data.meshes.new("MAA_Shield_ArmCuffAndHandGripMesh")
     mesh.from_pydata(vertices, [], faces)
-    mesh.materials.append(_principled("MAA_Shield_DarkLeatherStraps",
-                                      (0.105, 0.055, 0.035, 1), 0.0, 0.72))
+    leather = _principled("MAA_Shield_TexturedBrownLeatherLoops",
+                          (0.10, 0.055, 0.031, 1), 0.0, 0.75)
+    noise = leather.node_tree.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 38
+    noise.inputs["Detail"].default_value = 3
+    ramp = leather.node_tree.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.055, 0.028, 0.016, 1)
+    ramp.color_ramp.elements[1].color = (0.13, 0.075, 0.043, 1)
+    leather.node_tree.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    leather.node_tree.links.new(ramp.outputs["Color"],
+                                leather.node_tree.nodes.get("Principled BSDF").inputs["Base Color"])
+    mesh.materials.append(leather)
+    for polygon in list(mesh.polygons)[:12]:
+        polygon.use_smooth = True
     mesh.update()
-    obj = bpy.data.objects.new("MAA_Shield_ForearmStraps", mesh)
+    obj = bpy.data.objects.new("MAA_Shield_ArmCuffAndHandGrip", mesh)
     bpy.context.collection.objects.link(obj)
+    # Soften the proof leather's rectangular edges without baking or changing
+    # the pose-updated source mesh. All edges are beveled consistently: an
+    # angle threshold could switch topology as donor actions flex the loops.
+    bevel = obj.modifiers.new("MAA_LeatherLoopSoftEdges", "BEVEL")
+    bevel.width = 0.55
+    bevel.segments = 2
+    bevel.limit_method = "NONE"
     obj.matrix_world = shield_world
     return obj
 
@@ -464,6 +635,10 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
         key=lambda item: item[1]["max"][0] - item[1]["min"][0],
     )
     guard_high_z = guard_bounds["max"][2]
+    blade_name, blade_bounds = max(
+        sword_audit["partBounds"].items(),
+        key=lambda item: item[1]["max"][2] - item[1]["min"][2],
+    )
     mouth_high_z = 1.5
     hilt_lift = max(7.0, guard_high_z + mouth_high_z + SWORD_GUARD_MOUTH_CLEARANCE)
     blade_tip_z = sword_audit["normalizedBounds"]["max"][2]
@@ -471,7 +646,9 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     if inserted_length < 50:
         raise RuntimeError(f"Arming sword grip/guard fit is implausible: {sword_audit['partBounds']}")
     cavity_length = max(78.0, inserted_length + 5.0)
-    sheath = _group("MAA_Sheath", _make_sheath(cavity_length))
+    blade_base_z = hilt_lift - blade_bounds["min"][2]
+    collar_top_z = blade_base_z + 0.5
+    sheath = _group("MAA_Sheath", _make_sheath(cavity_length, collar_top_z))
     bpy.context.view_layer.update()
 
     right = _socket(rig, "Bip01 Prop1").translation
@@ -490,11 +667,14 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     shield_world, shield_forward_shift = _shield_world(rig, shield_back_y)
     shield.matrix_world = shield_world
     shield_straps = _make_forearm_straps(rig, shield_world, shield_back_y)
-    # The trial scabbard at X=+27 sat behind the enlarged left-arm shield.
-    # Wear this new authored scabbard on the right hip near the sword hand
-    # (Prop1 idle X≈-36), with its lower tip slanting inward for a draw.
-    hip = Vector((-27, -14, SHEATH_TOP_Z))
-    sheath_world = Matrix.Translation(hip) @ Matrix.Rotation(math.radians(-SHEATH_ANGLE_DEGREES), 4, "Y")
+    # Wear the scabbard on the character's anatomical left (+X). The native
+    # bind mesh left flank is X≈20..30 and Y≈-2.4..+5.5 at this height; the
+    # mouth touches it at (+23,+4); a little outward slant and a backward
+    # rake keep the long tip alongside the left thigh instead of floating.
+    hip = Vector((23, 4, SHEATH_TOP_Z))
+    sheath_world = (Matrix.Translation(hip)
+                    @ Matrix.Rotation(math.radians(SHEATH_BACKWARD_ANGLE_DEGREES), 4, "X")
+                    @ Matrix.Rotation(math.radians(-SHEATH_ANGLE_DEGREES), 4, "Y"))
     _position(sheath, sheath_world, rig, "Bip01 Pelvis", offsets)
     # Source blade points +Z. Raise the hilt until the widest guard geometry
     # clears the top fitting, then turn the blade down the angled cavity.
@@ -516,6 +696,7 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
         "_shield_last_forward_shift": shield_forward_shift,
         "_audit": {"sword": sword_audit,
                    "sheathFit": {"guardPart": guard_name,
+                                 "bladePart": blade_name,
                                  "guardHighZ": guard_high_z,
                                  "mouthHighZ": mouth_high_z,
                                  "hiltLift": hilt_lift,
@@ -524,7 +705,14 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                                  "bladeInsertedLength": inserted_length,
                                  "cavityLength": cavity_length,
                                  "tipClearanceInsideCavity": cavity_length - inserted_length,
+                                 "bladeBaseAboveMouth": blade_base_z - mouth_high_z,
+                                 "collarTopZ": collar_top_z,
+                                 "collarCoversBladeBaseBy": collar_top_z - blade_base_z,
+                                 "collarHalfWidth": 3.3,
+                                 "collarPanelsY": [-2.0, 2.0],
                                  "hipAngleDegrees": -SHEATH_ANGLE_DEGREES,
+                                 "backwardAngleDegrees": SHEATH_BACKWARD_ANGLE_DEGREES,
+                                 "beltHangerCount": 2,
                                  "hipWorld": list(hip)},
                    "sourceFiles": {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                                    for path in (SPEAR_JSON, SHIELD_OBJ, SHIELD_BASE, SHIELD_MASK, SWORD_FBX)},
@@ -536,7 +724,13 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                                        "armBackClearanceAtStrap": SHIELD_ARM_BACK_CLEARANCE,
                                        "minimumArmBackClearance": SHIELD_MIN_ARM_BACK_CLEARANCE,
                                        "strapLocalZ": SHIELD_ARM_ATTACH_LOCAL_Z,
-                                       "leatherCuffCount": 2},
+                                       "leatherCuffCount": 1,
+                                       "handGripLoopCount": 1,
+                                       "handGripHalfWidth": SHIELD_HAND_GRIP_HALF_WIDTH,
+                                       "handGripBarCenterToFist": SHIELD_HAND_GRIP_FIST_OFFSET,
+                                       "gripHandBoneLocal": list(SHIELD_GRIP_HAND_LOCAL),
+                                       "forearmCuffRadius": SHIELD_FOREARM_CUFF_RADIUS,
+                                       "forearmCuffBoneLocal": list(SHIELD_FOREARM_CUFF_BONE_LOCAL)},
                    "rightSocket": list(right), "leftSocket": list(left), "pelvisSocket": list(pelvis)},
     }
     props["_audit"]["shieldFitIdle"] = audit_shield_fit(props, rig)
@@ -587,10 +781,11 @@ def audit_shield_fit(props, rig):
     back_y = bounds["max"][1]
     inverse = root.matrix_world.inverted()
     elbow = rig.matrix_world @ rig.pose.bones["Bip01 L Forearm"].head
-    hand = _socket(rig, "Bip01 Prop2").translation
+    wrist = _socket(rig, "Bip01 Prop2").translation
+    fist_local = inverse @ _fist_world(rig)
     samples = []
     for fraction in (0.0, 0.25, 0.5, 0.75, 1.0):
-        point = elbow.lerp(hand, fraction)
+        point = elbow.lerp(wrist, fraction)
         local = inverse @ point
         samples.append({"armFractionElbowToHand": fraction,
                         "shieldLocal": [round(float(v), 4) for v in local],
@@ -604,8 +799,10 @@ def audit_shield_fit(props, rig):
             "backPlaneLocalY": back_y,
             "forearm": samples,
             "minimumForearmCenterlineBehindBack": min(s["centerlineBehindBack"] for s in samples),
+            "fistCenterShieldLocal": [round(float(v), 4) for v in fist_local],
+            "fistCenterlineBehindBack": float(fist_local.y - back_y),
             "fistRadiusAllowance": 5.0,
-            "fistClearanceBehindBack": samples[-1]["centerlineBehindBack"] - 5.0,
+            "fistClearanceBehindBack": float(fist_local.y - back_y - 5.0),
             "forwardSafetyShift": props["_shield_last_forward_shift"],
             "worldHeight": {"min": min(world_z), "max": max(world_z)},
             "sourceScale": SHIELD_SCALE}
