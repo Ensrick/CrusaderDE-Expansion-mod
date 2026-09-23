@@ -1,0 +1,58 @@
+{
+  "schema": "hobilar-semantic-bake-evidence-v1",
+  "scope": "First-pass donor sprite smoke only; does not approve native Knight atlas packing or game install",
+  "planSha256": "7C81528B274CC4384716933D91C011A972ED7B8A70901338240EBBA616059198",
+  "sourceActionCount": 13,
+  "plannedFrameCount": 1960,
+  "artSettings": {
+    "cameraElevationDegrees": 30,
+    "pixelsPerUnit": 82,
+    "look": "Medium High Contrast",
+    "pennantScale": 1.0,
+    "cyclesSamples": 64,
+    "flagRegistration": "translation-only",
+    "shadowGroups": ["rider", "horse", "shield"]
+  },
+  "gates": {
+    "approvedWhiteFrontCrossSource": true,
+    "thirteenDonorActionsPaired": true,
+    "boundedFlagAndShieldProofReviewed": true,
+    "boundedTeamMaskAndCompactShadowPassed": true,
+    "firstPassScaleLightingPennantSelected": true
+  },
+  "evidence": {
+    "motionProof": {
+      "path": "output/sh2-hobilar/motion-proof-20260922-222322/motion-proof.json",
+      "sha256": "8B2A344C5A63F8C9DC13A3CB440861CE32222D148EA2B5B63D032C1FC4387F7C"
+    },
+    "batchSample": {
+      "path": "output/sh2-hobilar/batch-sample-20260922-224537/sample-manifest.json",
+      "sha256": "648AB8026AD11373A6EB9A38FB9F3200F17E637C09C3FDAF2BE988F67397E3BA"
+    },
+    "rawMaskValidation": {
+      "path": "output/sh2-hobilar/color-mask-proof-20260922-225743/validation.json",
+      "sha256": "7F6BEA375894A9CE0474E440671D42B8A5669E1231BCFF24475629FAD19F9D27"
+    },
+    "finishedShadowValidation": {
+      "path": "output/sh2-hobilar/finished-proof-compact-20260922-225743/validation.json",
+      "sha256": "692E07EDD2A261FFF03CF239E4386F9E334062E7F6F0FEB07AA291041935EAD6"
+    },
+    "nativeScaleAudit": {
+      "path": "output/sh2-hobilar/native-scale-audit-20260922/measurements.json",
+      "sha256": "2B922BFE5E526537A0C098CAF6EAB989E364776CAF84503EC185370DC5FD1ABE"
+    },
+    "lightingLookAudit": {
+      "path": "output/sh2-hobilar/lighting-ab-20260922/metrics.json",
+      "sha256": "73E363B922D38B0CB4B0AFC1E2749607AD41034924233B2456A23EE969724FA8"
+    },
+    "pennantSizeAudit": {
+      "path": "output/sh2-hobilar/flag-size-ab-20260922/manifest.json",
+      "sha256": "6FE3B0CDC8105615876AD54E6ECA2593930D0BA8FE26D1B6577C1765D93E2D08"
+    }
+  },
+  "remainingSeparateGates": [
+    "native Knight 2080-slot target map and directional parity",
+    "atlas packing and identity/recruitment route",
+    "user game QA"
+  ]
+}

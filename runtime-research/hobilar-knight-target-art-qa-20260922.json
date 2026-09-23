@@ -1,0 +1,66 @@
+{
+  "schema": "hobilar-knight-target-art-qa-v1",
+  "status": "reviewed first-pass offline bake settings; no atlas, game install, or in-game approval",
+  "targetPlanSha256": "540F8618E6C9EFB053AE0F157AC3B5E2EE557132CCF368D31A2BDB3350D2C074",
+  "gates": {
+    "shieldTeamMaterialValidated": true,
+    "nativeDirectionsReviewed": true,
+    "guardAttackBoundaryReviewed": true,
+    "coOrbitLightingReviewed": true,
+    "deathAttackSampleReviewed": true
+  },
+  "firstPassSettings": {
+    "candidatePixelsPerUnit": 82,
+    "cameraElevationDegrees": 30,
+    "cyclesSamples": 64,
+    "pennantScale": 1.0,
+    "look": "Medium High Contrast",
+    "shieldMaterialPolicy": "face-neutral-uvmask-v1",
+    "shadowGeometry": ["rider", "horse", "shield"]
+  },
+  "evidence": {
+    "shieldArtManifest": {
+      "path": "output/sh2-hobilar/shield-team-candidate-20260922/manifest.json",
+      "sha256": "08052ACA7CCA1AA4CA93595076192F53C44CB2F5A0B272278B3257E61A6181AE"
+    },
+    "shieldRedBlueProofManifest": {
+      "path": "output/sh2-hobilar/shield-team-render-proof-20260922-v2/manifest.json",
+      "sha256": "73A3DA58226320DD2ED9D9C14C630FE962A8D4093269EC31822790142CADC803"
+    },
+    "eightFacingManifest": {
+      "path": "output/sh2-hobilar/knight-direction-proof-20260922-corrected/manifest.json",
+      "sha256": "C4A5E4F060B841B34B4928355E1EFA84D1B2100623A6CFC27BCFC8E791DC168A"
+    },
+    "eightFacingSheet": {
+      "path": "output/sh2-hobilar/knight-direction-proof-20260922-corrected/native-direction-comparison-ppu64.png",
+      "sha256": "AC40A671C485FEC0F7CD2C63BB92E56981C88F9D394DE3AD65F97D0F7228CDB6"
+    },
+    "correctedTwoSlotShieldSmoke": {
+      "path": "output/sh2-hobilar/candidates/hobilar-knight-target-corrected-shield-smoke-20260922/target-smoke-validation.json",
+      "sha256": "90FA3B6BD32BBA49BC5FCF7152FAD8FDDABE0970A17091B9702F0FD349034370"
+    },
+    "state3BoundaryManifest": {
+      "path": "output/sh2-hobilar/knight-boundary-proof-20260922-corrected/manifest.json",
+      "sha256": "607EA66E7A803E5B64DDC538A8468F184FA9979BE7D55E33C1761A54F8C3D9C7"
+    },
+    "state3BoundarySheet": {
+      "path": "output/sh2-hobilar/knight-boundary-proof-20260922-corrected/state3-guard-attack-boundary-ppu64.png",
+      "sha256": "FFB3732BD473F42185740719850BCDC4148C8FC170B1770C5E5000778E4E1049"
+    },
+    "exactPhaseActionManifest": {
+      "path": "output/sh2-hobilar/knight-action-strip-20260922-corrected/manifest.json",
+      "sha256": "D93EEE21E8CDDF28AB4635168B1347AC8B24FC371A4FEFA6F68E79E15B1C2378"
+    },
+    "exactPhaseActionSheet": {
+      "path": "output/sh2-hobilar/knight-action-strip-20260922-corrected/death-attack-exact-phase-strip-ppu64.png",
+      "sha256": "A47B30A706F28ACAC63B1F778745F6252A97FAEC35579ED78F5EF36D11490BE6"
+    }
+  },
+  "review": {
+    "directions": "All eight native Knight facing-0..7 silhouettes align with corrected production donor directions 5,6,7,0,1,2,3,4 at equal world scale. Camera, key and fill are co-orbited; this preserves the fixed-camera/fixed-light material relation of a rotating subject.",
+    "shield": "Neutral shield-face diffuse and shield-only UV team mask preserve rim, boss and specular detail; bounded red/blue proofs and corrected two-slot target smoke validate the material path. The two target smoke frames have identical beauty/mask alpha and validated pivots/shadows.",
+    "deathAndAttack": "The 15-pose exact-rational strip covers two death facings through final collapse and a flank stationary-attack wind-up, hit and recovery. Final death poses at phases 22/23 are visually stable. Pennant root error is at most 0.00002 and shield remains attached to rider's left arm in these samples.",
+    "state3Boundary": "Reviewed and diagnosed, not fixed: native state3 requests +1 atlas index throughout its 96 continuation frames. For a Hobilar carrier, route requests 481..576 and 1201..1296 to index-1 in PrivateSpriteRuntime. The published atlas should retain authored Knight slots; the shared 576/1296 edge cannot be repaired by static sprite replacement alone. Preserve stock Knight routing.",
+    "limit": "This authorizes a first-pass offline 944-pose donor bake only. Atlas packing, installation, runtime state3 remap and user in-game QA remain separate gates."
+  }
+}

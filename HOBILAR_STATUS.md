@@ -1,6 +1,6 @@
 # SH2 Hobilar: where it actually stands
 
-Written 2026-09-22, overnight. Read this before believing any screenshot. The short version:
+Updated 2026-09-22 after the mounted motion and DE-style mask proofs. Read this before believing any screenshot. The short version:
 **the donor pipeline is proven, the unit is not built.** Nothing Hobilar is installed, and nothing
 here belongs in a Ranger release - the author's decision is Ranger-only for 1.0, one unit per
 release.
@@ -18,24 +18,47 @@ release.
 4. **Eight facings render consistently** - `output/sh2-hobilar/hobilar-eight-facings.png`, rendered
    at 45 degree steps from the same rider, horse and idle frame. This is the facing layout a DE
    atlas needs, and it is the first evidence the donor turntable holds up all the way round.
+5. **The actual mounted assembly and action-specific pennant work in bounded motion.** The lance
+   points horse-forward, the shield mounts on the left forearm, and the moving 18-face pennant
+   is translated onto the spear every frame. Thirteen rider and pennant actions and seven horse
+   actions import; a provisional 16 fps plan contains 1,960 semantic frames. See
+   `HOBILAR_FLAG_ATTACHMENT.md`, `HOBILAR_MOTION_PROOF.md` and `HOBILAR_BATCH_RENDER.md`.
+6. **A three-frame finished mask/shadow proof passes.** Canter attack, stationary attack and
+   final death at one facing have byte-matched beauty/mask alpha, selected front cross and cloth
+   pennant, native-style cutaway G, B=0, compact black shadow, and preserved pivot. It is at
+   `output/sh2-hobilar/finished-proof-compact-20260922-225743/`; the validator reports PASS.
+7. **A real two-facing hidden production smoke passes.** At provisional PPU82 and 64 samples,
+   d00 front and d02 flank idle frames were rendered through the resumable path; the independent
+   `smoke-validation.json` reports PASS for both. See
+   `output/sh2-hobilar/candidates/hobilar-first-pass-smoke-20260922-v2/`. The driver rejects a
+   full 1,960-frame semantic bake while the exact 2,080-slot Knight route is built.
+8. **The exact Knight phase path passes a two-pose smoke.** `body_knight-0` and its halfway
+   `body_knight-0x` rendered as distinct walk poses at rational phases 0 and 1/32; four native
+   names alias those two exact renders across parity families. The independent validator reports
+   PASS at `output/sh2-hobilar/candidates/hobilar-knight-target-smoke-20260922/`. A partial alias
+   manifest is deliberately un-packable; no game atlas exists.
 
 That is a real result: it says this process can reach a game that never had a remaster.
 
 ## What it is NOT
 
-The eight facings are **eight stills of one frozen pose** (idle frame 12). They are not a sprite
-set and must not be installed. For scale, the Ranger's atlas is **1,232 posed frames** across walk,
-run, idle, draw, release, melee and death, in eight directions.
+The original eight-facing sheet is **eight stills of one frozen pose** (idle frame 12). Later
+motion and finished proofs are also bounded samples. None is a complete sprite set or installed
+unit. The 1,960-frame semantic Hobilar set has not been rendered; the 2,080-slot Knight mapping
+and its **944-unique-pose** direct target plan are offline candidates. The first target two-pose
+smoke passed, but atlas packing, recruitment, editor placement and in-game QA remain open.
 
-## Known issue in the current renders
+## Lighting and scale in the current candidate
 
-The rider's head reads as a bright white blob in several facings. **Measured, not guessed:** the
-face region of the texture (texels 8,8-64,92) is byte-identical between the original SH2 file and
-both retextures - mean RGB (165,129,130), 1% white pixels in all three. So the texture is innocent.
-The cause is the preview lighting: `preview-hobilar.py` re-aims the fill and uses a Medium High
-Contrast look, which its own documentation states is **not** the approved `balanced-v6` rig. The
-steel helmet blows out under it. Rendering through the production rig should resolve it; if it does
-not, the helmet material needs its own look.
+The early preview made the steel helmet appear nearly white in several facings. Its face-region
+texture is byte-identical to the original SH2 file, so this is a lighting/material issue rather
+than a retexture error. The later bounded render uses a 30° orthographic camera, a +45° mounted
+flank proof, compact shadows and PPU 82. `output/sh2-hobilar/native-scale-audit-20260922/` compares
+it at equal displayed PPU 64 with native Horse Archer and Knight; it reads as light cavalry rather
+than Knight-sized. `output/sh2-hobilar/lighting-ab-20260922/` compares Medium High Contrast with
+Look None. The brown donor horse is naturally darker than the native gray and white cavalry, so
+an absolute brightness match would flatten its material. The current higher-contrast look keeps
+more metal/white detail; final game-scale visual QA is still needed.
 
 ## Hand attachment: measured, 2026-09-22
 
@@ -61,44 +84,56 @@ So the mount is a parent plus a rest transform, not a solve: seat the lance's or
 (`Bip01 L Forearm` head `(36.86, -6.76, 245.72)` / `Bip01 L Hand` head `(35.39, -30.49, 229.02)`).
 Raw numbers in `output/sh2-hobilar/attachment-probe.json`.
 
-**Still unproven and not to be assumed:** the exact roll of the lance about its own axis, which
-end reads as the tip once mounted, whether the shield faces outward, and whether either clips the
-horse through the full clip set. Those need a render, not a measurement.
+**Later result:** `hobilar_flag_mount.py` fixes the spearhead direction, and `hobilar_mount.py`
+straps the shield to the left forearm. The 15-frame broadside attack/death sample shows a
+continuous attached pennant when registered by translation only; forced pennant rotation had
+caused a visible spike. Full-clip and eight-facing clipping checks remain for the batch bake.
 
 ## What remains before this is a unit
 
 Roughly in order, each a real stage rather than a tweak:
 
-1. **Timed animation.** Import the donor action set (`lc_walk`, `lc_canter`, `lc_idle_1`,
-   `lc_stationary_attack`, `lc_death`, ...) and sample poses per clip, as
-   `prepare_native_expansion.py` does for the Ranger. Rider and horse animate separately and must
-   be synchronised - that is not established yet.
-2. **Hand attachment.** The lance and shield import, but their donor origins are detached from the
-   rider's hands, so the preview hides them. They need mounting to hand bones before any bake.
-3. **Production lighting and camera.** Move off the preview rig onto `balanced-v6`, 30 degree
-   camera, 192/366 render density, and pick a PPU by comparing against a native mounted unit at
-   game-relative scale - the Ranger's 82 was chosen that way and is not automatically right here.
-4. **Shadow and mask reconstruction.** Projected ground shadow at the measured native opacity, and
-   mask R for team tint plus mask G for the wall/feet cutaway gradient. The cross must sit at the
-   never-tinted end so it stays white under every player colour.
-5. **Native mapping and atlas packing.** A mounted unit has no Archer-shaped carrier: the native
-   animation block to ride on has to be chosen and its index layout mapped explicitly. Guessing
-   indices is banned.
-6. **Runtime integration.** Identity by global unit ID, recruitment and cost, balance, voice,
-   HUD/Barracks presence, save/load. This is the bulk of the Ranger's plugin code.
-7. **Mount/dismount rules** the author specified: needs a stable with horses, mounting costs a
-   horse, dismounting returns it, the horse adds no health and cannot die, stats as foot but
-   faster - slower than a Knight.
+1. **Timed animation — sampled, full bake open.** All 13 rider/pennant actions and seven horse
+   clips import. A 1,960-frame semantic plan and bounded motion sheet exist. Idle rider repeats
+   twice over the longer flag cycle provisionally; the horse idle is stretched. Render and inspect
+   every source action and eight facings before treating the timing as settled.
+2. **Hand attachment — bounded proof done.** The lance, shield and moving pennant are mounted in
+   the diagnostic scenes. Verify all frames in the full candidate for intersection and drifting.
+3. **Production lighting and camera — candidate selected.** Start at 30° elevation, 45° flank,
+   PPU 82, Medium High Contrast and 64 Cycles samples; compare the result at native game scale.
+4. **Shadow and mask reconstruction — three-frame proof done.** Shadow projects rider, horse and
+   shield only. Mask R selects the **front cross and team-colored pennant fabric**; back cloth,
+   horse, shaft, metal and shadow stay R=0. Mask G follows the native cutaway gradient, B=0 and
+   A exactly matches beauty. Extend the validated rules over the full batch.
+5. **Native mapping and atlas packing — candidate only.** Knight is the mounted carrier candidate.
+   Its sparse 1,568 normal plus 512 `x` frame inventory and native request ranges are recorded in
+   `HOBILAR_RUNTIME_ROUTE.md`. `runtime-research/hobilar-knight-atlas-candidate.json` expands to
+   all 2,080 names, including both parity-selected weapon families. The direct-evaluation plan
+   from `scripts/plan-hobilar-knight-target.py` needs 944 unique `(clip, exact fraction, facing)`
+   renders; identical slots can reuse those rendered images. Direction sign and several action
+   assignments remain provisional. The 16 fps/1,960-frame semantic plan cannot be used as a
+   direct nearest-frame atlas source: native 18/24-phase actions and `x` movement midpoints need
+   fresh target-time poses or a sufficiently higher-rate source.
+6. **Runtime integration — open.** Hobilar identity by global unit ID, spear + horse + leather
+   recruitment, balance, sound, Barracks and editor controls, selection and save/load still need
+   their own dev build; the user performs visible in-game QA.
+7. **Mount/dismount design — open.** If a Hobilar dismount mechanic is part of the final roster,
+   specify horse return, equipment and health behavior before implementation. Do not inherit the
+   Templar/Champion rules by accident.
 
-## Reproducing tonight's work
+## Reproducing the current proof
 
 ```powershell
-py -3.13 scripts\build-hobilar-white-teamcross-v2.py
-# then, per facing i in 0..7 at rotation i*45:
-#   blender --background --factory-startup --threads 4 --python scripts\preview-hobilar.py -- `
-#     --name hobilar-facing-dNN --team neutral --rotation <deg> --exposure 0
-py -3.13 scripts\compose-hobilar-facings.py
+.\scripts\run-hobilar-team-proof.ps1 -Name hobilar-new-proof -Team red -Rotation 45
+py -3.13 scripts\validate-hobilar-finished-proof.py `
+  output\sh2-hobilar\finished-proof-compact-20260922-225743
+py -3.13 scripts\prepare-hobilar-production.py `
+  --plan output\sh2-hobilar\batch-plan-20260922-v3.json `
+  --candidate output\sh2-hobilar\candidates\hobilar-new-candidate
 ```
 
-Prerequisites, all local and ignored: Stronghold 2 installed, Blender 5.2, and the pinned GR2
-importer clone. A fresh clone has none of them; see `ASSETS.md`.
+The final command is a **dry run** and does not bake frames. `HOBILAR_BATCH_RENDER.md` lists the
+production gates and per-action wrapper. Prerequisites, all local and ignored: Stronghold 2
+installed, Blender 5.2, and the pinned GR2 importer clone. A fresh clone has none of them; see
+`ASSETS.md`. All Blender wrappers use hidden `--background --factory-startup --threads 2` at
+BelowNormal priority; none starts the game.

@@ -1,0 +1,65 @@
+{
+  "schema": "hobilar-knight-atlas-candidate-v1",
+  "status": "offline candidate; turntable sign corrected by silhouette QA, gameplay assignment still requires headless QA",
+  "carrier": {
+    "chimpType": 28,
+    "bodyFile": 44,
+    "spritePrefix": "body_knight-",
+    "nativeDllSha256": "FBCB93195FC7EFCA9BDAC5204852EFDD76F9818F59A6711750D77C9CEF2831E2",
+    "resourcesAssetsSha256": "9567EBDCE10EF16BAF12CF49A9CBDFA064D6B159CDBF3B2D180EA6D04C79730A",
+    "normalRanges": [[0, 255], [384, 975], [1104, 1823]],
+    "alternateRanges": [[0, 255], [720, 975]],
+    "nativeFacingToDonorDirection": [5, 6, 7, 0, 1, 2, 3, 4],
+    "directionStatus": "offline silhouette match for the production camera-orbit renderer; in-game facing term still needs QA"
+  },
+  "samplingRules": {
+    "loop_start": "fraction = phase / phaseCount; omit duplicate endpoint",
+    "loop_midpoint": "fraction = (phase + 0.5) / phaseCount; x frame between normal phases",
+    "nonloop_endpoints": "fraction = phase / (phaseCount - 1); include final pose"
+  },
+  "renderContract": {
+    "evaluateDonorRigAtEveryTargetFraction": true,
+    "doNotNearestSample16FpsPngs": true,
+    "renderXAsBetweenPhasePose": true,
+    "semanticBatchPlanRole": "art and timing QA only; 1960 planned 16-fps frames are not a complete 2080-frame Knight atlas source",
+    "reason": "Knight death uses 24 target phases but the 16-fps donor death plan has only 22 frames per facing; nearest reuse would duplicate poses and may stutter. Attack and x midpoint timing also differ from that plan."
+  },
+  "donorClips": [
+    {"name": "lc_idle_1", "usage": "mapped; both parity families, idle and guard-state approximation"},
+    {"name": "lc_walk", "usage": "mapped; both parity families, movement gait A"},
+    {"name": "lc_canter", "usage": "mapped; both parity families, movement gait B"},
+    {"name": "lc_canter_lower_lance", "usage": "unmapped; no corresponding native Knight transition established"},
+    {"name": "lc_canter_lance_down", "usage": "unmapped; native fast-gait/charge condition needs trace"},
+    {"name": "lc_canter_raise_lance", "usage": "unmapped; no corresponding native Knight transition established"},
+    {"name": "lc_canter_attack", "usage": "unmapped; native moving-attack state not established"},
+    {"name": "lc_stationary_attack", "usage": "mapped; both parity attack families"},
+    {"name": "lc_stationary_attack_left", "usage": "unmapped; optional private variation after combat QA"},
+    {"name": "lc_stationary_attack_right", "usage": "unmapped; optional private variation after combat QA"},
+    {"name": "lc_walk_attack", "usage": "unmapped; native moving-attack state not established"},
+    {"name": "lc_rear_up", "usage": "unmapped; native guard/idle block does not rear the horse"},
+    {"name": "lc_death", "usage": "mapped; both native death families provisionally share donor fall"}
+  ],
+  "blocks": [
+    {"name": "move_a_even", "first": 0, "last": 127, "suffix": "", "phaseCount": 16, "parity": "even", "nativeVisual": "sword-family movement A", "donorClip": "lc_walk", "sampling": "loop_start", "assignmentConfidence": "medium"},
+    {"name": "move_b_even", "first": 128, "last": 255, "suffix": "", "phaseCount": 16, "parity": "even", "nativeVisual": "sword-family movement B", "donorClip": "lc_canter", "sampling": "loop_start", "assignmentConfidence": "medium"},
+    {"name": "idle_even", "first": 384, "last": 479, "suffix": "", "phaseCount": 12, "parity": "even", "nativeVisual": "sword-family low idle", "donorClip": "lc_idle_1", "sampling": "loop_start", "assignmentConfidence": "medium"},
+    {"name": "guard_even", "first": 480, "last": 575, "suffix": "", "phaseCount": 12, "parity": "even", "nativeVisual": "sword-family raised guard flourish", "donorClip": "lc_idle_1", "sampling": "loop_start", "assignmentConfidence": "low", "note": "No SH2 stationary lance-raise clip; idle is a deliberate first-atlas fallback. Native state 3 requests 481–576, not 480–575."},
+    {"name": "attack_even", "first": 576, "last": 719, "suffix": "", "phaseCount": 18, "parity": "even", "nativeVisual": "sword-family mounted attack", "donorClip": "lc_stationary_attack", "sampling": "nonloop_endpoints", "assignmentConfidence": "medium"},
+    {"name": "move_a_odd", "first": 720, "last": 847, "suffix": "", "phaseCount": 16, "parity": "odd", "nativeVisual": "banner-family movement A", "donorClip": "lc_walk", "sampling": "loop_start", "assignmentConfidence": "medium"},
+    {"name": "move_b_odd", "first": 848, "last": 975, "suffix": "", "phaseCount": 16, "parity": "odd", "nativeVisual": "banner-family movement B", "donorClip": "lc_canter", "sampling": "loop_start", "assignmentConfidence": "medium"},
+    {"name": "idle_odd", "first": 1104, "last": 1199, "suffix": "", "phaseCount": 12, "parity": "odd", "nativeVisual": "banner-family low idle", "donorClip": "lc_idle_1", "sampling": "loop_start", "assignmentConfidence": "medium", "note": "Native state 1 also requests 1200–1207 as its thirteenth phase."},
+    {"name": "guard_odd", "first": 1200, "last": 1295, "suffix": "", "phaseCount": 12, "parity": "odd", "nativeVisual": "banner-family raised guard flourish", "donorClip": "lc_idle_1", "sampling": "loop_start", "assignmentConfidence": "low", "note": "Same deliberate idle fallback as even family; native state 3 requests 1201–1296."},
+    {"name": "attack_odd", "first": 1296, "last": 1439, "suffix": "", "phaseCount": 18, "parity": "odd", "nativeVisual": "banner-family mounted attack", "donorClip": "lc_stationary_attack", "sampling": "nonloop_endpoints", "assignmentConfidence": "medium"},
+    {"name": "death_a", "first": 1440, "last": 1631, "suffix": "", "phaseCount": 24, "parity": "both", "nativeVisual": "mounted fall/corpse A", "donorClip": "lc_death", "sampling": "nonloop_endpoints", "assignmentConfidence": "medium"},
+    {"name": "death_b", "first": 1632, "last": 1823, "suffix": "", "phaseCount": 24, "parity": "both", "nativeVisual": "mounted fall/corpse B", "donorClip": "lc_death", "sampling": "nonloop_endpoints", "assignmentConfidence": "low", "note": "Cause-of-death distinction unverified; first candidate repeats the same donor fall."},
+    {"name": "move_a_even_x", "first": 0, "last": 127, "suffix": "x", "phaseCount": 16, "parity": "even", "nativeVisual": "movement interpolation A", "donorClip": "lc_walk", "sampling": "loop_midpoint", "assignmentConfidence": "medium"},
+    {"name": "move_b_even_x", "first": 128, "last": 255, "suffix": "x", "phaseCount": 16, "parity": "even", "nativeVisual": "movement interpolation B", "donorClip": "lc_canter", "sampling": "loop_midpoint", "assignmentConfidence": "medium"},
+    {"name": "move_a_odd_x", "first": 720, "last": 847, "suffix": "x", "phaseCount": 16, "parity": "odd", "nativeVisual": "movement interpolation A", "donorClip": "lc_walk", "sampling": "loop_midpoint", "assignmentConfidence": "medium"},
+    {"name": "move_b_odd_x", "first": 848, "last": 975, "suffix": "x", "phaseCount": 16, "parity": "odd", "nativeVisual": "movement interpolation B", "donorClip": "lc_canter", "sampling": "loop_midpoint", "assignmentConfidence": "medium"}
+  ],
+  "nativeBoundaryExceptions": [
+    {"state": 3, "parity": "even", "requested": [481, 576], "visuallyAligned": [480, 575], "sharedIndex": 576, "requiresQa": true},
+    {"state": 3, "parity": "odd", "requested": [1201, 1296], "visuallyAligned": [1200, 1295], "sharedIndex": 1296, "requiresQa": true},
+    {"state": 1, "parity": "odd", "requested": [1104, 1207], "visuallyAligned": [1104, 1199], "overlap": [1200, 1207], "requiresQa": true}
+  ]
+}

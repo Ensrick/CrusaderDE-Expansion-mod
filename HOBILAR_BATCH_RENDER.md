@@ -116,14 +116,112 @@ and pennant** while retaining rider, horse and nearby shield. **Rider + horse + 
 the selected Hobilar shadow candidate; the full-weapon shadow is rejected.** This is a
 native-reference art choice; the finished look remains a candidate until user visual QA.
 
-## Remaining production work
+## First-pass semantic smoke: two real frames validated
 
-The full 1,960-frame render is **not enabled** by the sample script. Build a production
-renderer that retains this timing and anchor plan, uses the approved neutral diffuse and
-front-only cross mask, selects all 18 pennant fabric faces for team mask R, keeps horse,
-spear shaft and shield mask R=0, and emits matching beauty/mask/shadow images at every
-required action/facing frame. Match DE mask G/cutaway and alpha as described in
-`WORLD_GRAPHICS_PIPELINE.md`. Compare the mounted sprite at equal in-game scale with a native
-Knight, settle PPU and ground anchor, verify no mid-animation canvas clipping, and map the
-native mounted carrier's required action slots before atlas packing. The author handles
-visible game QA; `scripts/test-headless.ps1` is the only permitted game launch route.
+`scripts/run-hobilar-production.ps1` freezes the 13-action donor plan, 48 art/donor
+source hashes and pipeline code. Without `-Execute`, it prints the intended settings
+and creates no output. The donor plan contains **1,960 semantic frames**, but the
+driver currently allows only the bounded **two-facing idle smoke**:
+
+```powershell
+.\scripts\run-hobilar-production.ps1 `
+  -Plan output\sh2-hobilar\batch-plan-20260922-v3.json `
+  -Candidate output\sh2-hobilar\candidates\hobilar-first-pass-smoke-NEW `
+  -Smoke -Execute
+```
+
+The selected first-pass settings are **30° elevation, PPU82, 64 Cycles samples,
+Medium High Contrast, native-size pennant 1.0, translation-only flag registration,
+and compact rider+horse+shield shadow**. `runtime-research/hobilar-semantic-first-pass-evidence.json`
+records these settings and hashes the 13-action motion proof, attachment sample,
+mask/shadow validations, native cavalry scale comparison, and light/pennant A/Bs.
+`scripts/prepare-hobilar-production.py` checks every referenced file hash before it
+creates a job. It does not claim that the native Knight slot map or game QA is done;
+those are gates for the later atlas and install, not for a donor-sprite smoke.
+
+`-Resume` accepts only the same plan, art/code hashes, sample count, pennant scale,
+PPU and evidence hash. Raw and finished frames have individual SHA-checked JSON
+checkpoints, so an interrupted smoke resumes at its first incomplete frame. The
+driver accepts output only under `output/sh2-hobilar/candidates/<name>/` and never
+writes Downloads, packs an atlas, installs a mod, or starts the game. It refuses a
+full 1,960-frame run while the exact **2,080-slot native Knight target plan** is being
+prepared; the semantic count is not atlas slot coverage.
+
+The driver checks for an existing SHCDE process before starting and during rendering. It
+checks every five seconds while a worker runs and stops **only its own** hidden Blender
+or Python worker if the user starts the game. Blender uses `--background
+--factory-startup --threads 2 --python-exit-code 1`, `-WindowStyle Hidden`, and BelowNormal priority. The
+renderer checks the game process again before Blender setup. Partial `.part` files are
+not checkpoints; an interrupted frame rerenders on resume.
+
+The verified first-pass smoke is at
+`output/sh2-hobilar/candidates/hobilar-first-pass-smoke-20260922-v2/`.
+It rendered `lc_idle_1_d00_f010` and `lc_idle_1_d02_f010` from the real donor GR2s,
+each with 64-sample neutral color, a Raw front-cross+pennant mask, and the posed
+compact shadow. `smoke-validation.json` reports **PASS: 2 checked, 1,958 deliberately
+missing**. Both finished color/mask pairs have identical alpha, B=0, measured cutaway
+G, untinted shadow, selected team fabric, and preserved ground pivots. The first failed
+smoke candidate (`.../hobilar-first-pass-smoke-20260922/`) exposed an unevaluated
+camera-matrix cache; no raw PNG was written there. The renderer now updates Blender's
+view layer before caching camera/light matrices and verifies the pivot per frame.
+
+The smoke candidate layout is deliberately semantic rather than a native DE atlas:
+
+```text
+output/sh2-hobilar/candidates/<name>/
+  job.json                    # exact plan/art/code hashes and render settings
+  raw/color/<key>.png          # neutral donor beauty, 512 px canvas
+  raw/mask/<key>_m.png         # Raw red team selection; G=B=0
+  raw/shadow/<key>.json        # compact posed rider+horse+shield triangles
+  raw/meta/<key>.json          # source frames, projected pivot, output hashes
+  finished/color/<key>.png     # cropped beauty with native-style shadow
+  finished/mask/<key>_m.png    # identical alpha, native G cutaway, B=0
+  finished/meta/<key>.json     # exact crop, translated pivot, checks, hashes
+  smoke-validation.json        # independent partial audit, 2 real frames
+```
+
+The per-frame finisher validates raw/finished color-mask alpha, raw G/B zero, exact
+native-style cutaway G and B=0, team selection, shadow-only pixels with R=0, compact
+shadow groups, non-clipped canvas, and a pivot inside the preserved crop. Opaque donor
+pixels are not regraded. The shadow excludes lance and pennant in accordance with the
+native Knight reference described above. The smoke has two validated semantic frame
+metadata files; it is **not** a declaration that native Knight slots are filled.
+
+### Facings and lighting equivalence gate
+
+The bounded Workbench proof moved only the camera, which was sufficient for attachment
+diagnosis but changed the light relation. The production renderer keeps the donor rider,
+horse, shield, spear and registered pennant in donor world space. For facing `d`, it
+rotates the camera **and both key/fill lights** about world Z by `d × 45°`, and rotates the
+projected ground-shadow vector by the same amount. This is a rigid change of world
+coordinates, equivalent to rotating the assembled unit by `-d × 45°` with camera,
+lights and shadow vector held fixed. The shared ground anchor `(0,0,0)` and 30° camera
+elevation are unchanged. The runtime direction index is still provisional.
+
+Before a target-specific atlas batch, compare **two** bounded color/mask frames,
+one at d00 and one broadside d02, by both methods at the same pose. For the fixed-camera
+reference, register the pennant first, then rotate all rider/horse/lance/shield/flag
+objects together around `(0,0,0)` without changing their relative transforms; use the
+same material and light settings. Composite both images on the same gray background and
+compare coat highlights, horse-side shading, spear glint, ground shadow and projected
+pivot. The images should agree within anti-aliasing/noise variation; a different bright
+side, shifted pivot or detached flag needs a camera/light correction. The real smoke
+checks two facings under the co-orbit recipe; it does not itself establish byte-level
+equivalence to the fixed-camera construction.
+
+### Native Knight atlas mapping is separate
+
+The runtime audit found **2,080 authored Knight names** (1,568 normal plus 512 `x`),
+while the current donor plan has 1,960 semantic samples. These counts are not intended
+to match. The native target needs its own phase times, including 18-phase attacks,
+24-phase deaths and 512 `x` movement midpoints; duplicating or dropping 16 fps donor
+samples would make animation choppy. Native Knight sword/banner-lance family choice
+depends on unit-array index
+parity, so Hobilar may ask for either family, including offsets `384–719` and
+`1104–1439`. Both families need appropriate Hobilar spear/pennant art rather than
+labeling one as a sword family. State 3 can request cross-block ranges `481–576` and
+`1201–1296`; a mapper must reproduce those exact lookups and timings. Do not infer or
+invent absent target slots from the 1,960 semantic samples. Resolve native Knight scale,
+direction mapping, pivot, action/impact times and complete slot coverage before packing
+or installing any atlas. The author handles visible game QA; `scripts/test-headless.ps1`
+is the only permitted game launch route.
