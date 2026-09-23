@@ -1144,7 +1144,8 @@ namespace RangerPrototype
                 if (!entry.Implemented)
                 {
                     Require(entry.GoldCost == -1 && entry.EquipmentRequirementCount == -1 &&
-                        entry.ProvisionalOrder == (entry.Kind == BarracksEntryKind.Planned),
+                        entry.ProvisionalOrder == (entry.Kind == BarracksEntryKind.Planned ||
+                            entry.Kind == BarracksEntryKind.Hobilar),
                         "Future card presents a fictional price or omits provisional status: " + entry.Key);
                     continue;
                 }
@@ -1218,7 +1219,7 @@ namespace RangerPrototype
                 "Provisional Conscript position differs from the agreed roster.");
             Require(positions["planned:men-at-arms"] == positions["native:pikeman"] + 1 &&
                 positions["planned:sergeant-at-arms"] == positions["native:swordsman"] + 1 &&
-                positions["planned:hobilar"] == positions["native:knight"] - 1 &&
+                positions[EuropeanBarracksCatalog.HobilarKey] == positions["native:knight"] - 1 &&
                 positions["planned:templar"] == positions["native:knight"] + 1 &&
                 positions["planned:champion"] == state.Entries.Count - 1 &&
                 state.Entries[state.Entries.Count - 1].Name == "Champion",

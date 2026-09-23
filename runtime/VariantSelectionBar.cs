@@ -41,7 +41,11 @@ namespace RangerPrototype
         /// <summary>Carrier-profile data: the native bar button for each carrier type, and the
         /// plural word native's tooltip uses for it.</summary>
         private static readonly Dictionary<eChimps, (string Button, string NativePlural)> CarrierButtons =
-            new Dictionary<eChimps, (string, string)> { [eChimps.CHIMP_TYPE_ARCHER] = ("ArchersSelected", "Archers") };
+            new Dictionary<eChimps, (string, string)>
+            {
+                [eChimps.CHIMP_TYPE_ARCHER] = ("ArchersSelected", "Archers"),
+                [eChimps.CHIMP_TYPE_KNIGHT] = ("KnightsSelected", "Knights")
+            };
 
         private static readonly DependencyProperty[] SpriteProperties = {
             PropEx.Sprite1Property, PropEx.Sprite2Property, PropEx.Sprite3Property };

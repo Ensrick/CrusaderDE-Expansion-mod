@@ -16,6 +16,8 @@
     <Compile Remove="RangerAiAddon.cs" Condition="'$(RangerBuildScope)' == 'GuiOnly'" />
     <Compile Include="..\ui-research\RangerHudAdapter.cs" Condition="Exists('..\ui-research\RangerHudAdapter.cs')" />
     <Compile Include="..\ui-research\EuropeanBarracksCatalog.cs" />
+    <Compile Include="..\ui-research\EuropeanBarracksCatalogModel.cs" />
+    <Compile Include="..\ui-research\HobilarUiPolicy.cs" />
     <Compile Include="..\ui-research\HeadlessEditorTest.cs" />
     <Compile Include="..\ui-research\HeadlessRecruitmentTest.cs" />
     <Compile Include="..\ui-research\RangerBalancePolicy.cs" />
@@ -23,6 +25,7 @@
     <Compile Include="..\runtime-research\NativeRangerRecruitment.cs" />
     <Compile Include="..\runtime-research\NativeRangerPlacement.cs" />
     <Compile Include="..\runtime-research\RangerSelectedUnitPortrait.cs" />
+    <Compile Include="..\runtime-research\VariantSelectedUnitDetailPortrait.cs" />
     <Compile Include="..\runtime-research\HeadlessNativeUnitTrace.cs" />
     <Compile Include="..\runtime-research\RangerUnitBalanceRuntime.cs" />
     <Compile Include="..\runtime-research\RangerMeleeDamageRuntime.cs" />
