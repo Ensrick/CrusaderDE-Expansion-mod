@@ -59,6 +59,9 @@ world-sprite and GUI-art recipes. `HOBILAR_PREVIEW.md` preserves the early SH2 G
 proofs. `HOBILAR_STATUS.md` and `HOBILAR_CLAUDE_HANDOFF.md` own the installed Hobilar candidate's
 changing automated and visible QA state. `CLAUDE_HANDOFF.md` is a concise installed-state handoff;
 always verify it against `installed.json`.
+For `UNIT-02` Men-at-Arms source art, UVs and optional shield/sword candidates, read
+`MEN_AT_ARMS_ART_HANDOFF.md`; `THIRD_PARTY_ASSET_CREDITS.md` records the external asset
+licenses and release-credit text. These are offline art candidates, not an installed unit.
 Everything else at root (`WORK_LOG_*`, `WORK_TRACKER`, `MORNING_REVIEW`, `FOLLOWUP_REVIEW`, `*_NOTES`,
 `*_RESEARCH`, `RUNTIME_FINDINGS`, `ASSET_PROGRESS`, `README`) is historical research: read when an issue
 points at it, never treat its "current state" lines as current.

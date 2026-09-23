@@ -1,0 +1,148 @@
+# Men-at-Arms art and asset handoff
+
+Updated 2026-09-23 for `UNIT-02`. The author assigned Codex/Astra source 2D art, textures,
+masks and icon finishing; Claude handles 3D fitting, rig/action changes, renders/atlas and all
+gameplay/audio logic. This is **offline preparation**, not an installed Men-at-Arms build.
+Use `installed.json` for the current installed game state. Keep source models/textures local and
+ignored per `ASSETS.md`; do not commit the downloaded FBX or donor DDS files.
+
+## Locked visual brief
+
+- Use the actual Stronghold Crusader 2 `MAN_AT_ARMS` body. It is a distinct `man_of_arms`
+  model, not the SC2 `spearman` body mentioned in an older roadmap note.
+- Keep the torso visibly shaded white. Add a **team-coloured cross** on its front, plus
+  team-coloured sleeves/arms and trouser legs in a darker shade that retains the cloth and
+  mail detail. Preserve skin, leather straps, gloves, boots, metal and the white field.
+- Carry one spear for throw and one-handed melee stabs. The short/arming sword is **sheathed
+  visual backup only**, not drawn in the accepted design and not a purchased good. Claude
+  handles any actual spear throw/stab animation and metallic melee sound timing.
+- Explore a kite shield with a white face and its own team-coloured cross. It is an option
+  until Claude proves the held shield fits the throwing, stabbing, idle and movement poses.
+  The shield should be a real attached prop before sprite rendering, not painted onto frames.
+
+## Verified donor source
+
+`source-assets/sc2-data/assets/definitions/models.xml` maps `MAN_AT_ARMS` to
+`meshes/characters/man_of_arms/man_of_arms.high.model`, its medium/low LODs, and
+`ManAtArms.*`, `Pikeman.*`, `Spearman.*`, `Soldier.*` animation families. `actors.xml` maps
+`Manatarms` to that model. The high mesh has 1,616 vertices, 1,693 triangles and a 23-bone
+rig with the same bone names/order as the Ranger, including `Bip01 Prop1/Prop2/Prop3`.
+The installed `assets.v` archive contains the high model and
+`animations/characters/soldier_master.anim`; the latter has 14 native Men-at-Arms clips
+(six melee attacks, two defend, two movement, four idle) and the shared Spearman throw/end
+pair. This is source availability, not a tested final action mapping.
+
+The ultrahigh diffuse `textures/characters/man_of_arms/man_of_arms.colour.dds` is 1024×1024
+RGBA; the model's `texture` surface has a `team` shader override and also reads a normal map.
+The diffuse **already has a white torso**, leather straps and dark mail. Its alpha varies
+across 247 values and has not been mapped to exact material semantics; preserve it during
+2D edits. Crusader DE ultimately needs the chosen team regions in the rendered atlas mask's
+**R channel**; mask G is terrain cutaway and unrelated to cloth tint.
+
+Codex's reproducible offline extraction is `scripts/prepare-men-at-arms-2d-sources.py`.
+The ignored candidate `output/shc2-men-at-arms/2d-sources-v1/` contains the untouched
+diffuse and normal DDS files, `man_of_arms-unaltered-decode.png`, a labeled RGB/alpha contact
+sheet and `manifest.json`. SHA-256 of the 1024×1024 RGBA decode:
+`52962EFFB346CB31636AD28D50171BE6F3F90560B203762352A39F878724B4DA`.
+The source DDS and contact hashes are in that manifest. None of these are a finished
+white-cross or team-mask asset.
+
+SC2 shield candidates in `assets.v` are `meshes/props/weapons/shield.high.MODEL` (roughly
+82×117 native units, tapered bottom, but its declared `weapon_shield.colour.dds` is missing
+from all texture PAKs) and
+`meshes/props/weapons/crusader_swordsman_shield.high.model` (roughly 63×100, tapered,
+with an available texture). The second is a practical **fallback 3D candidate** if the
+author's downloaded kite shield does not fit the rig or sprite scale.
+SC2 has no separately named scabbard/sheath source. Its `assassin_sword.high.model` is a
+smaller sidearm alternative (about 94 native units overall versus 130 for the Swordsman
+sword and 74 for its dagger) if the user's arming sword proves too prominent.
+
+The author also supplied `Kite_Shield_FBX.fbx`, `Kite_Shield_OBJ.obj` and
+`PBR_Textures_kite.zip` in Downloads. The OBJ has **767 vertices and 1,172 triangles**, an
+exact match for the Kite variant on bucklerowe's
+[“Wankel Coffin Kite medieval shields” listing](https://www.cgtrader.com/free-3d-models/military/armor/wankel-coffin-kite-medieval-shields).
+Codex staged untouched FBX/OBJ and the 1K base-colour, normal, metallic, roughness and
+height maps in ignored `output/shc2-men-at-arms/shield-source-v1/`; its `manifest.json`
+records all source and staged SHA-256 hashes. The base-colour UV already depicts a **white
+shield with a weathered red cross**, so it is a particularly good source for a neutral
+white face plus team-cross mask. This is still optional until Claude proves the held pose.
+
+The first **offline shield texture candidate** is
+`output/shc2-men-at-arms/2d-candidates/shield-team-cross-v1/`. Run
+`scripts/build-men-at-arms-shield-team-candidate.py` against the staged 1K BaseColor to
+recreate it in a new versioned output directory. `kite-shield-neutral-basecolor.png`
+neutralizes the large cross and two small motifs; `kite-shield-cross-team-mask.png` contains
+their separate 8-bit team selection. The red/blue previews and contact sheet show the
+intended result. The script selects three seeded red-pigment components, preserves wood,
+straps, backing and unrelated stains, and checks that pixels outside the selection remain
+unchanged. Its `manifest.json` pins the source and output hashes. The cross mask is an
+**input to the eventual team-color render**, not a ready DE atlas mask; Claude must validate
+UV edge seams, fitted pose, production lighting and owner palettes on the real shield.
+
+## Author-supplied arming sword
+
+The user's `C:/Users/danjo/Downloads/arming-sword-241012.zip` (SHA-256
+`10FEBB70B21540EFD0C604011F790689E1D0576847EF5A59A24CDD4A75A333B8`) contains
+one FBX (five meshes, about 39,000 source vertices) and seven 4K PBR JPGs. It has no
+license or attribution file and no separately named sheath. Codex staged its untouched
+contents and exact per-file hashes in ignored
+`output/shc2-men-at-arms/sword-source-v1/manifest.json` using
+`scripts/prepare-men-at-arms-sword-source.py`. Claude may simplify and scale it as a
+sheathed visual prop; any sheath itself still needs fitting/authoring.
+
+The [source model page](https://sketchfab.com/3d-models/arming-sword-241012-662316616b8045ba8157146acfc217cb)
+identifies **“Arming Sword 241012” by leeeck** and lists **CC Attribution**. The
+[model's Sketchfab API license record](https://api.sketchfab.com/v3/models/662316616b8045ba8157146acfc217cb)
+resolves that to [CC BY 4.0 terms](https://creativecommons.org/licenses/by/4.0/), which allow adaptation with
+credit, a license link and an indication of changes. Preserve that attribution with any
+published render or mod that uses this model. Draft credit in the local sword manifest;
+update its change description after Claude fits or modifies the asset.
+
+The user-supplied shield's listing names **bucklerowe** and **Royalty Free License (no AI)**,
+which is **not** the sword's CC BY license. The
+[CGTrader terms](https://www.cgtrader.com/pages/terms-and-conditions) permit use in an
+incorporated game product, prohibit sharing the raw model as a standalone asset, and its
+No AI clause excludes machine-learning/training use. Keep the shield FBX and PBR maps local;
+prepare its cross mask with deterministic UV/pixel edits, not image generation. Record
+voluntary credit to bucklerowe with a link to the source listing in the mod's credits if
+the shield is selected. Both entries and draft credit lines are in
+`THIRD_PARTY_ASSET_CREDITS.md`.
+
+## Current 2D candidate and remaining 3D proof
+
+The deterministic build is `py -3.13 scripts/build-men-at-arms-2d-art.py` (NumPy and Pillow
+required). On a clean local output directory it extracts the actual high model and original
+1024px donor diffuse, parses the mesh, audits semantic UV islands and writes an immutable
+guide and team-art candidate. On this machine, `--verify` validates existing files/hashes
+without replacing them. It does not use Blender, the game, AI image generation or desktop UI.
+
+`output/shc2-men-at-arms/uv-guide-v1/semantic-uv-guide.json` keys model face IDs to exact
+source-resolution masks for front/back tunic, both sleeves and trouser legs, boots, gloves,
+skin, cap, coif and the existing hip prop. Its contact sheet is
+`semantic-uv-contact.png`. The high model is front-facing toward **negative Y**. The front
+tunic has a distinct texture area from the back; the cross can be painted front-only.
+The candidate's geometric cross spans model X +/-3.5, Z 140-170 vertically and X +/-16,
+Z 153-160 horizontally, projecting around texture X 276-389, Y 692-830. The central dark
+chest laces intersect that area and remain visible.
+
+The first immutable review candidate is
+`output/shc2-men-at-arms/2d-candidates/maa-team-source-v1/`:
+
+| File | Purpose | SHA-256 |
+| --- | --- | --- |
+| `maa-neutral-diffuse.png` | White tunic retained; sleeves and trousers moved to neutral, detail-preserving cloth tones; original alpha unchanged | `12b81303a48cb5c5c6b272e8177cd4b59bad813aba71a2f6270156fb7f717717` |
+| `maa-team-uvmask.png` | Front cross, both sleeves and trouser legs for owner color; no back cross | `8ffefe2402646725d8dbb7d6d3c550150a08a7d2c36389da9d77cc9c2f3eaa61` |
+| `maa-team-review-contact.png` | Unlit front/back bind-pose UV projections for original, red and blue | `aed3489b0b5bcd9d0eedb8025b0725fabc6cef1c0a9c7b1fe153f278a4196206` |
+
+The `manifest.json` records checks and remaining limits. Pixel audit found unchanged source
+alpha, white tunic RGB, belt, boots, gloves, head and hip prop; the team mask excludes back
+tunic. Red/blue are illustrative multipliers, **not proof of DE palette behavior**. The
+chest laces visibly interrupt the cross's vertical bar, which might merit a later art
+revision after a real lighting/pose preview.
+
+Claude should now fit the source model and props, make a hidden front/back render under the
+established DE camera/light/PPU82 recipe, and inspect the normal-map response, cross readability,
+spear throw/stab poses, all eight facings and sprite scale. Test the optional shield attached
+to the rig before using its texture candidate. Only then should these source masks feed a
+production atlas and one user-QA build. Keep that 3D/render work and gameplay separate from
+this offline 2D review.
