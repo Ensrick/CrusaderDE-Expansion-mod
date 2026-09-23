@@ -3,7 +3,11 @@ param(
     [Parameter(Mandatory = $true)][string]$Candidate,
     [ValidateRange(0, 17)][int]$Phase = 4,
     [ValidateRange(0, 359)][double]$Yaw = 330,
+    [ValidateRange(10, 40)][double]$Elevation = 30,
     [ValidateRange(0, 0.6)][double]$ForwardLean = 0.2,
+    [ValidateRange(0.5, 1.0)][double]$LanceLength = 1.0,
+    [ValidateRange(-180, 180)][double]$FlagTurnDegrees = 0,
+    [ValidateSet('job', 'shaft-back')][string]$FlagAnchor = 'job',
     [switch]$FlagTrailing
 )
 
@@ -33,7 +37,8 @@ if ((Test-Path -LiteralPath $stdout) -or (Test-Path -LiteralPath $stderr)) {
 }
 $renderArgs = @('--background', '--factory-startup', '--threads', '2',
     '--python', 'scripts\render-hobilar-v2-portrait-pose.py', '--',
-    '--candidate', $candidatePath, '--out', $out, '--phase', "$Phase", '--yaw', "$Yaw", '--forward-lean', "$ForwardLean")
+    '--candidate', $candidatePath, '--out', $out, '--phase', "$Phase", '--yaw', "$Yaw", '--forward-lean', "$ForwardLean", '--lance-length', "$LanceLength")
+$renderArgs += @('--elevation', "$Elevation", '--flag-turn-degrees', "$FlagTurnDegrees", '--flag-anchor', $FlagAnchor)
 if ($FlagTrailing) { $renderArgs += '--flag-trailing' }
 $worker = Start-Process -FilePath $blender -ArgumentList $renderArgs -WorkingDirectory $repo `
     -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
