@@ -61,8 +61,14 @@ namespace RangerPrototype
         private bool headlessEditor;
         private HeadlessEditorTest editorTest;
         private bool headlessRecruitment;
+        private bool headlessHobilarRecruitment;
         private bool headlessNativeControl;
         private HeadlessRecruitmentTest recruitmentTest;
+        private HeadlessHobilarFreebuildFixture hobilarRecruitmentTest;
+        private readonly object hobilarHeadlessResultLock = new object();
+        private bool hobilarHeadlessResultReady;
+        private bool hobilarHeadlessResultPass;
+        private string hobilarHeadlessResultDetails;
 
         private void Awake()
         {
@@ -74,7 +80,10 @@ namespace RangerPrototype
             var args = Environment.GetCommandLineArgs();
             headlessEditor = Array.IndexOf(args, "-ranger-editor-test") >= 0;
             headlessRecruitment = Array.IndexOf(args, "-ranger-recruitment-test") >= 0;
+            headlessHobilarRecruitment = headlessSmoke && Array.IndexOf(args, "-hobilar-recruitment-test") >= 0;
             headlessNativeControl = headlessSmoke && Array.IndexOf(args, "-ranger-native-control") >= 0;
+            if (headlessHobilarRecruitment && (headlessRecruitment || headlessEditor || headlessNativeControl))
+                throw new InvalidOperationException("Hobilar horse receipt audit must run without another headless fixture.");
             int resultArg = Array.IndexOf(args, "-ranger-smoke-result");
             smokeResult = resultArg >= 0 && resultArg + 1 < args.Length ? args[resultArg + 1] : null;
             var runtimeObject = new UnityEngine.GameObject("RangerPrototype.Runtime");
@@ -502,6 +511,38 @@ namespace RangerPrototype
             if (initialized) selectedPortrait?.Update();
             if (initialized) hobilarSelectedPortrait?.Update();
             if (initialized && (inMap || CanEdit())) sprites?.Refresh();
+            if (headlessSmoke && headlessHobilarRecruitment && initialized)
+            {
+                if (hobilarRecruitmentTest == null)
+                {
+                    try
+                    {
+                        if (hobilarRecruitment == null || sprites?.HasHobilarAtlas != true)
+                            throw new InvalidOperationException("Validated Hobilar atlas and native recruitment are required.");
+                        if (string.IsNullOrWhiteSpace(smokeResult))
+                            throw new InvalidOperationException("Hobilar headless result path is missing.");
+                        hobilarRecruitmentTest = new HeadlessHobilarFreebuildFixture(Logger,
+                            hobilarRecruitment, identities, RecordHobilarHeadlessResult,
+                            Path.Combine(Path.GetDirectoryName(smokeResult), "maps"));
+                    }
+                    catch (Exception error)
+                    {
+                        FinishHobilarRecruitmentTest(false, "Hobilar fixture setup failed: " + error);
+                        return;
+                    }
+                }
+                hobilarRecruitmentTest.Tick();
+                bool completed, passed;
+                string details;
+                lock (hobilarHeadlessResultLock)
+                {
+                    completed = hobilarHeadlessResultReady;
+                    passed = hobilarHeadlessResultPass;
+                    details = hobilarHeadlessResultDetails;
+                }
+                if (completed) FinishHobilarRecruitmentTest(passed, details);
+                return;
+            }
             if (headlessSmoke && headlessRecruitment && initialized)
             {
                 if (visualAudit != null) { visualAudit.Tick(); return; }
@@ -591,6 +632,27 @@ namespace RangerPrototype
                 scope = headlessNativeControl ? "native-recruitment-control" : "gameplay-recruitment-audio-motion", details }));
             UnityEngine.Application.Quit();
         }
+        private void FinishHobilarRecruitmentTest(bool success, string details)
+        {
+            headlessSmoke = false;
+            headlessHobilarRecruitment = false;
+            Logger.LogInfo("HOBILAR_HEADLESS_" + (success ? "PASS: " : "FAIL: ") + details);
+            WriteHeadlessResult(System.Text.Json.JsonSerializer.Serialize(new
+            { pass = success, batchMode = UnityEngine.Application.isBatchMode,
+                scope = "hobilar-native-horse-recruitment", details }));
+            UnityEngine.Application.Quit();
+        }
+        private void RecordHobilarHeadlessResult(bool success, string details)
+        {
+            // The native tick may finish the horse audit on its simulation thread. Publish
+            // the JSON and quit Unity only when the plugin's main-thread Update observes it.
+            lock (hobilarHeadlessResultLock)
+            {
+                hobilarHeadlessResultPass = success;
+                hobilarHeadlessResultDetails = details;
+                hobilarHeadlessResultReady = true;
+            }
+        }
         private void FinishEditorTest(bool success, string details)
         {
             headlessSmoke = false;
@@ -616,6 +678,7 @@ namespace RangerPrototype
             doubleClick?.Dispose();
             selectionBar?.Dispose();
             nativeTrace?.Dispose();
+            hobilarRecruitmentTest?.Dispose();
             combatAudit?.Dispose();
             visualAudit?.Dispose();
             voices?.Dispose();
