@@ -194,6 +194,7 @@ bringing units, buildings and AI lords ..." (unsent; source text for the reply).
 | 2026-09-22 | Author widened the scope: units, buildings (economic and military), AI lords, environmental art; donors now SC2, SH2, SH3, Warlords and Stronghold: DE. Draft reconciled (usage section, ask, subject, GitHub link de-mangled). Reconciled draft left unsent. |
 | 2026-09-22 | **SENT 18:46 UTC** from Gmail with a ~16 MB in-game clip attached. The author sent his own edit (scope widened, usage section not widened); see the clarifications list above. Next: wait ~2 weeks, then nudge on the official Discord. |
 | 2026-09-23 | Found Firefly's stated permission route (helpshift contact-us, per Nick on Discord 2022-08-04). Ticket not yet filed. |
+| 2026-09-23 | New full request drafted in Gmail (unsent, no recipient) for the helpshift ticket: sent text + all five clarifications + asks (a) sprites, (b) audio, (c) adapted SH:DE art. |
 
 ## 2026-09-23: Help Center FAQ found (weighs against, scope differs)
 
