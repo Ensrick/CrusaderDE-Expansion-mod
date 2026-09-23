@@ -34,4 +34,27 @@ Check(migrated.IsUnit(700) && migrated.IsBuilding(100) && migrated.GetOrigin(700
 loaded.RemoveUnit(700); Check(loaded.GetOrigin(700) == 0, "unit removal clears recruitment origin");
 loaded.Clear(); Check(loaded.UnitCount == 0 && loaded.BuildingCount == 0 && loaded.GetOrigin(700) == 0, "map unload clears identities");
 Console.WriteLine("PASS: identity/origin persistence, legacy maps, slot isolation, disband, invalid saves and map unload.");
+foreach (int start in new[] { 481, 1201 })
+    for (int offset = 0; offset < 96; offset++)
+        Check(HobilarSpriteSelection.AtlasIndex(3, start + offset) == start + offset - 1,
+            "Hobilar state-3 guard remap across both parity families");
+Check(HobilarSpriteSelection.AtlasIndex(1, 1200) == 1200 &&
+    HobilarSpriteSelection.AtlasIndex(1, 1201) == 1201,
+    "Knight state-1 odd overlap remains unchanged");
+Check(HobilarSpriteSelection.AtlasIndex(106, 576) == 576 &&
+    HobilarSpriteSelection.AtlasIndex(107, 1296) == 1296,
+    "Knight attack overlap remains unchanged");
+Check(HobilarSpriteSelection.AtlasIndex(3, 480) == 480 &&
+    HobilarSpriteSelection.AtlasIndex(3, 1297) == 1297,
+    "Hobilar guard remap is bounded");
+Check(HobilarSpriteSelection.NeedsRepaint(true, true, 100, 100, 3, 106, 575, 576),
+    "same native image repaints on guard-to-attack state transition");
+Check(!HobilarSpriteSelection.NeedsRepaint(true, true, 100, 100, 106, 106, 576, 576),
+    "unchanged Hobilar pose does not force repaint");
+Check(HobilarSpriteSelection.NeedsRepaint(true, true, 100, 101, 3, 3, 575, 576),
+    "recycled native slot repaints when global unit ID changes");
+Check(HobilarSpriteSelection.NeedsRepaint(false, true, 0, 100, 3, 3, -1, 576) &&
+    HobilarSpriteSelection.NeedsRepaint(true, false, 100, 0, 3, 3, 575, 576),
+    "variant identity changes repaint both ways");
+Console.WriteLine("PASS: Hobilar guard ranges, shared attack/state-1 IDs, and state-change repaint.");
 static void Check(bool condition, string name) { if (!condition) throw new Exception("FAIL: " + name); }
