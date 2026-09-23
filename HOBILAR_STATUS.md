@@ -32,7 +32,7 @@ guide were copied to `C:/Users/danjo/Downloads/Hobilar_Pennant_Edit_20260923/` f
 The user also rejected inherited Knight combat stats. Their latest target is
 **15 gold + one spear + one leather armour**, with **no Stable or Stables horse/slot consumption**;
 the Hobilar spawns
-mounted as light cavalry and Stables remain for Knights. Keep Knight movement speed, set health
+mounted as light cavalry and Stables remain for Knights. Movement is now slightly faster than a Knight (UNIT-05o, 0.8.20, superseding "Knight movement speed"); set health
 just above a Maceman and melee damage only a little above a Spearman. The earlier Camel-Lancer
 damage and narrow-Maceman-win targets are superseded. Quantify the revised combat rules against
 the current local Tweaker tables before changing exact-ID stats. A movement-based charge bonus
@@ -57,6 +57,7 @@ the rider-lance attack is a later, separate `UNIT-05j` build.
 | Ranger preservation | The 0.8.14 install changed only DLL/info and the three Hobilar atlas files. The approved Ranger atlas and Ranger audio pack remained unchanged. | Continue preserving those assets byte-for-byte unless the user opens a Ranger-specific issue. |
 | Hobilar audio | No separate Hobilar speech route is installed. The SH2 install has 52 `Cavalry_*.mp3` clips indexed by 23 `FXT_CAVALRY_*` events; this is the likely light-cavalry voice bank. | Build a local WAV/DAT pack and add exact-ID routing to the existing speech hook. Keep horse and combat effects as later, separate checks. |
 | Stable-free cost (UNIT-05f, 0.8.17) | **Built, not installed** (game running). Goods slot four is `STORED_NULL`, so native RVA `0x190CA0` no longer checks or links a Stables horse; price is cfg `[Hobilar] RecruitGoldCost` default 15 + spear + leather. `HobilarStableLinkGuard` removes Tweaker's Knight-carrier auto-link from Hobilars bought/placed this session. Offline runtime/UI tests pass. The installed 0.8.14 still needs a Stables horse, which is why the card was unavailable without one. | Install, then run `-HobilarRecruitment` (now stable-free: no Stable, asserts 15 gold, no horse, no link). User check: recruit with no Stable, then with a Stable present (horse count unchanged). Hobilars bought on 0.8.12-0.8.14 keep their native horse link. |
+| Speed (UNIT-05o, 0.8.20) | **Built, not installed.** User wants the Hobilar "just a bit faster" than the Knight. The Knight's mounted speed is its FSM `0x1493E0` run bonus +916 = 2 (`0x1496BA`) on top of tier 1: 3 steps per 4 updates. `HobilarSpeedRuntime` shortens exact-Hobilar active speed +9A2 by one update on a credit share of steps; cfg `[Hobilar] SpeedPercentOfKnight` default 112 = 1.12x Knight on flat. Ordinary Knights untouched. | Install; user compares a Hobilar and a Knight moving together; cite a `HOBILAR_SPEED measuredVsKnight` log line. Possible small lerp catch-up on shortened steps is [unverified]. |
 | Balance and later systems | Knight combat is still inherited. The user specifies health just above Maceman and damage just above Spearman. | `UNIT-05f` HP and melee/ranged remapping is a separate later build. AI hiring and mount/dismount remain later work. |
 
 The recruitment PASS establishes a narrow fact: one native paid recruitment used the selected Barracks,

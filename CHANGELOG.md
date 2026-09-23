@@ -16,6 +16,24 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.20 - 2026-09-23 - Hobilar moves 12% faster than a Knight (UNIT-05o)
+
+User: "Let's make his speed bonus from being mounted more than the knight if we can, just a bit
+faster." Supersedes UNIT-05f's "Knight movement speed". Built only; not installed (the game was
+running).
+
+- From the installed DLL: a unit steps when its clock passes active speed (+9A2) + run bonus
+  (+916) + path delay (+74C) (unit loop `0x182B00`), and each attempt advances +916 + 1 sub-tile
+  steps (`0x1855A0`). The Knight's mounted speed is not only its tier-1 table value: its FSM
+  `0x1493E0` writes run bonus **2** at `0x1496BA` (Archer: 1 at `0x13FD0A`), so a Knight moves
+  3 steps per 4 updates. Tier 0 would be 3 per 3, **+33%**, too coarse.
+- New `HobilarSpeedRuntime`: for exact Hobilar IDs only, it shortens the active-speed delay +9A2
+  by one update on a share of steps (credit = interval x (1 - 100/percent)); native `0x19B260`
+  restores +9A2 after every step. Default `[Hobilar] SpeedPercentOfKnight = 112`: on flat ground
+  3 steps per 3.57 updates on average, **1.12x a Knight**. Range 100-133. Ordinary Knights, the
+  Knight type tables and the run bonus are untouched; singleplayer only. `HOBILAR_SPEED` log lines
+  report measured native/observed update ratio.
+
 ## 0.8.19 - 2026-09-23 - Native name/cost hover popup for the Ranger and Hobilar cards (GUI-11)
 
 User: "The cost and name doesn't popup in the GUI like it does for other units, same for the

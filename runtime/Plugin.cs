@@ -40,6 +40,7 @@ namespace RangerPrototype
         private NativeRangerPlacement placement;
         private HeadlessNativeUnitTrace nativeTrace;
         private RangerUnitBalanceRuntime balance;
+        private HobilarSpeedRuntime hobilarSpeed;
         private RangerAudioRuntime voices;
         private RangerCombatAudioRuntime combatAudio;
         private RangerMeleeRecoveryRuntime meleeRecovery;
@@ -58,6 +59,7 @@ namespace RangerPrototype
         private string assetDirectory;
         private string hobilarAtlasDirectory;
         private int hobilarGoldCost;
+        private int hobilarSpeedPercent;
         private bool headlessSmoke;
         private float startedAt;
         private string smokeResult;
@@ -107,6 +109,10 @@ namespace RangerPrototype
             // UNIT-05f: new key so an existing cfg holding the old 30-gold "GoldCost" is not reused.
             hobilarGoldCost = Config.Bind("Hobilar", "RecruitGoldCost", HobilarRecruitmentContract.GoldCost,
                 "Hobilar gold cost (UNIT-05f default 15); also one spear and one leather armour. No Stable or horse is required or used.").Value;
+            // UNIT-05o: exact-ID Hobilar movement as a percentage of an ordinary Knight (lever in HobilarSpeedRuntime).
+            hobilarSpeedPercent = Config.Bind("Hobilar", "SpeedPercentOfKnight", HobilarSpeedRuntime.DefaultPercent,
+                "Hobilar movement speed as a percent of an ordinary mounted Knight (UNIT-05o default 112 = 12% faster). " +
+                "Range 100-133; 133 is the most one update per native step can give on flat ground. Ordinary Knights are unchanged.").Value;
             // SE 2.8.0 passes a load context instead of (handle, image). Its Memory is the load-time
             // snapshot of CrusaderDE.dll - the same "original mapped image" every hook fingerprint
             // in this plugin is checked against - so nothing downstream changes.
@@ -128,7 +134,7 @@ namespace RangerPrototype
                 context => { var data = identities.Save(); Logger.LogInfo($"Saving Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); return data; },
                 (data, context) => { identities.Load(data); transitionCleanup.Reset(); Logger.LogInfo($"Loaded Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); },
                 () => {
-                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); hobilarRecruitment?.ClearPending(); hobilarStableGuard?.Reset(); placement?.ClearPending(); meleeRecovery?.Reset();
+                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); hobilarRecruitment?.ClearPending(); hobilarStableGuard?.Reset(); hobilarSpeed?.Reset(); placement?.ClearPending(); meleeRecovery?.Reset();
 #if !RANGER_GUI_QA
                     aiAddon?.ResetSession();
 #endif
@@ -407,6 +413,7 @@ namespace RangerPrototype
                 }
             }
             balance = new RangerUnitBalanceRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), Id + ".balance");
+            hobilarSpeed = new HobilarSpeedRuntime(Logger, IsHobilar, CanInteract, hobilarSpeedPercent);
             if (recruitment != null)
             {
 #if !RANGER_GUI_QA
@@ -779,6 +786,7 @@ namespace RangerPrototype
             combatAudio?.Dispose();
             meleeRecovery?.Dispose();
             balance?.Dispose();
+            hobilarSpeed?.Dispose();
 #if !RANGER_GUI_QA
             aiAddon?.Dispose();
 #endif
