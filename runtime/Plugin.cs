@@ -113,6 +113,8 @@ namespace RangerPrototype
             hobilarSpeedPercent = Config.Bind("Hobilar", "SpeedPercentOfKnight", HobilarSpeedRuntime.DefaultPercent,
                 "Hobilar movement speed as a percent of an ordinary mounted Knight (UNIT-05o default 112 = 12% faster). " +
                 "Range 100-133; 133 is the most one update per native step can give on flat ground. Ordinary Knights are unchanged.").Value;
+            // UNIT-05m/p: coat + pennant rolled once per exact Hobilar global ID, saved with its identity.
+            HobilarAppearanceConfig.Bind(Config, identities, Logger);
             // SE 2.8.0 passes a load context instead of (handle, image). Its Memory is the load-time
             // snapshot of CrusaderDE.dll - the same "original mapped image" every hook fingerprint
             // in this plugin is checked against - so nothing downstream changes.
@@ -211,6 +213,7 @@ namespace RangerPrototype
                 }
             }));
             sprites = new PrivateSpriteRuntime(Logger, IsRanger, IsHobilar);
+            sprites.HobilarAppearance = identities.TryGetHobilarAppearance;
             // BAL-01. Movement on the game's own 0-6 scale, lower is faster. Tunable without a rebuild.
             RangerModdedUnitSettings.OverrideSpeed(Config.Bind("Balance", "Speed", 2,
                 "Ranger movement on the game's own speed scale, 0-6, LOWER IS FASTER. The fastest real " +

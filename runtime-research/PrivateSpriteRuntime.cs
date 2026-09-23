@@ -22,6 +22,9 @@ namespace RangerPrototype
     /// on the Unity thread.
     /// The owning runtime must keep this object rooted for the process lifetime.
     /// </summary>
+    /// <summary>UNIT-05m/p appearance lookup by exact global unit ID.</summary>
+    public delegate bool HobilarAppearanceLookup(int globalId, out byte appearance);
+
     public sealed class PrivateSpriteRuntime : IDisposable
     {
         private delegate void SetBodySpriteDelegate(SpriteRenderer renderer, int file, int image,
@@ -41,6 +44,7 @@ namespace RangerPrototype
         private readonly HashSet<int> missingHobilarFrames = new HashSet<int>();
         private readonly Material[] materials = new Material[7];
         private HobilarAtlas hobilar;
+        private HobilarVariantAtlases hobilarVariants;
         private Hook hook;
         private SetBodySpriteDelegate original;
         private bool initialized;
@@ -110,6 +114,17 @@ namespace RangerPrototype
         /// Left null, Knight placement ghosts retain native art.
         /// </summary>
         public Func<bool> HobilarEditorGhostArmed { get; set; }
+
+        /// <summary>
+        /// UNIT-05m/p. Returns the stored coat/pennant byte of an exact Hobilar global ID
+        /// (<see cref="RangerPrototype.HobilarAppearance"/>). Null, false, or a missing variant
+        /// atlas all fall back to the single base Hobilar atlas, so a build without variant art
+        /// behaves exactly as before.
+        /// </summary>
+        public HobilarAppearanceLookup HobilarAppearance { get; set; }
+
+        /// <summary>Variant colour atlases found next to the base atlas (0 = base atlas only).</summary>
+        public int HobilarVariantFileCount => hobilarVariants?.FileCount ?? 0;
 
         /// <summary>
         /// ART-11. Donor strides shown per native 16-step gait cycle. 2.0 is the old behaviour;
@@ -203,7 +218,12 @@ namespace RangerPrototype
                 }
 
                 if (hobilarAtlasDirectory != null)
+                {
                     hobilar = LoadHobilarAtlas(hobilarAtlasDirectory, shader);
+                    hobilarVariants = HobilarVariantAtlases.Discover(Path.Combine(hobilarAtlasDirectory, "variants"), shader);
+                    if (hobilarVariants != null)
+                        log.LogInfo($"Hobilar variant atlases found: {hobilarVariants.FileCount} of {HobilarAppearanceCount}; each loads on first use, missing ones use the base atlas.");
+                }
 
                 MethodInfo method = typeof(SpriteMapping).GetMethod(nameof(SpriteMapping.SetBodySprite),
                     BindingFlags.Public | BindingFlags.Static, null,
@@ -226,10 +246,11 @@ namespace RangerPrototype
             }
         }
 
-        private Texture2D LoadTexture(string path, string assetPrefix = "RangerPrototype_")
+        private Texture2D LoadTexture(string path, string assetPrefix = "RangerPrototype_", bool markNonReadable = false)
         {
             Texture2D texture = Own(new Texture2D(2, 2, TextureFormat.RGBA32, false));
-            if (!texture.LoadImage(File.ReadAllBytes(path)))
+            // Variant atlases pass markNonReadable: Unity then frees the CPU copy after upload.
+            if (!texture.LoadImage(File.ReadAllBytes(path), markNonReadable))
                 throw new InvalidDataException("Cannot decode private sprite texture: " + path);
             texture.name = assetPrefix + Path.GetFileName(path);
             texture.filterMode = FilterMode.Point;
@@ -242,6 +263,90 @@ namespace RangerPrototype
             internal readonly Dictionary<int, Sprite> Normal = new Dictionary<int, Sprite>();
             internal readonly Dictionary<int, Sprite> Alternate = new Dictionary<int, Sprite>();
             internal readonly Material[] Materials = new Material[7];
+        }
+
+        private const int HobilarAppearanceCount = RangerPrototype.HobilarAppearance.Count;
+
+        /// <summary>
+        /// UNIT-05m/p variant layout under HobilarAtlas/variants/: one shared geometry file
+        /// atlas.json (identical rects/pivots for all eight), two team masks mask-pennant.png and
+        /// mask-plain.png, and colour atlases named HobilarAppearance.Name, e.g. grey-plain.png.
+        /// Only file existence is checked at start-up; each colour atlas is decoded when the first
+        /// Hobilar with that appearance is painted.
+        /// </summary>
+        private sealed class HobilarVariantAtlases
+        {
+            internal string Directory;
+            internal Shader Shader;
+            internal readonly bool[] Present = new bool[HobilarAppearanceCount];
+            internal readonly HobilarAtlas[] Loaded = new HobilarAtlas[HobilarAppearanceCount];
+            internal readonly bool[] Failed = new bool[HobilarAppearanceCount];
+            internal readonly Texture2D[] Masks = new Texture2D[2];
+            internal int FileCount;
+
+            internal static HobilarVariantAtlases Discover(string directory, Shader shader)
+            {
+                if (!System.IO.Directory.Exists(directory) || !File.Exists(Path.Combine(directory, "atlas.json")))
+                    return null;
+                var set = new HobilarVariantAtlases { Directory = directory, Shader = shader };
+                for (byte value = 0; value < HobilarAppearanceCount; value++)
+                {
+                    bool pennant = RangerPrototype.HobilarAppearance.HasPennant(value);
+                    set.Present[value] = File.Exists(set.ColourPath(value)) && File.Exists(set.MaskPath(pennant));
+                    if (set.Present[value]) set.FileCount++;
+                }
+                return set.FileCount == 0 ? null : set;
+            }
+
+            internal string ColourPath(byte value) => Path.Combine(Directory, RangerPrototype.HobilarAppearance.Name(value) + ".png");
+            internal string MaskPath(bool pennant) => Path.Combine(Directory, pennant ? "mask-pennant.png" : "mask-plain.png");
+        }
+
+        /// <summary>
+        /// The atlas for one exact Hobilar: its coat/pennant variant when that art is installed and
+        /// valid, otherwise the base atlas. A variant that fails to load is logged once and never retried.
+        /// </summary>
+        private HobilarAtlas ResolveHobilarAtlas(uint globalId)
+        {
+            HobilarVariantAtlases set = hobilarVariants;
+            HobilarAppearanceLookup lookup = HobilarAppearance;
+            if (set == null || lookup == null || globalId == 0 || globalId > int.MaxValue) return hobilar;
+            if (!lookup((int)globalId, out byte value) || !RangerPrototype.HobilarAppearance.IsValid(value) ||
+                !set.Present[value] || set.Failed[value]) return hobilar;
+            if (set.Loaded[value] != null) return set.Loaded[value];
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            string name = RangerPrototype.HobilarAppearance.Name(value);
+            try
+            {
+                bool pennant = RangerPrototype.HobilarAppearance.HasPennant(value);
+                int maskSlot = pennant ? 1 : 0;
+                Texture2D colour = LoadTexture(set.ColourPath(value), "HobilarPrototype_", markNonReadable: true);
+                Texture2D mask = set.Masks[maskSlot] ?? (set.Masks[maskSlot] =
+                    LoadTexture(set.MaskPath(pennant), "HobilarPrototype_", markNonReadable: true));
+                if (mask.width != colour.width || mask.height != colour.height)
+                    throw new InvalidDataException("Hobilar variant colour and team-mask dimensions differ.");
+                var atlas = new HobilarAtlas();
+                ReadHobilarFrames(Path.Combine(set.Directory, "atlas.json"), colour, atlas);
+                if (atlas.Normal.Count != 1568 || atlas.Alternate.Count != 512)
+                    throw new InvalidDataException($"Incomplete Hobilar variant atlas: {atlas.Normal.Count} normal, {atlas.Alternate.Count} alternate; expected 1568/512.");
+                for (int index = 0; index < atlas.Materials.Length; index++)
+                {
+                    Material material = Own(new Material(set.Shader));
+                    material.name = "HobilarPrototype_" + name + "_Chop" + index;
+                    material.SetTexture("_TeamMask", mask);
+                    material.SetFloat("_SpriteCutoff", index == 0 ? 0f : (index + 4f) / 20f);
+                    atlas.Materials[index] = material;
+                }
+                set.Loaded[value] = atlas;
+                log.LogInfo($"Hobilar variant atlas {name} loaded for global {globalId} in {clock.ElapsedMilliseconds} ms.");
+                return atlas;
+            }
+            catch (Exception ex)
+            {
+                set.Failed[value] = true;
+                log.LogError($"Hobilar variant atlas {name} rejected; base atlas used: {ex}");
+                return hobilar;
+            }
         }
 
         private HobilarAtlas LoadHobilarAtlas(string directory, Shader shader)
@@ -544,9 +649,10 @@ namespace RangerPrototype
                 }
                 int nativeIndex = image - 1;
                 int atlasIndex = HobilarSpriteSelection.AtlasIndex(state, nativeIndex);
+                HobilarAtlas atlas = ResolveHobilarAtlas(globalId);
                 Sprite replacement = null;
-                if (alt) hobilar.Alternate.TryGetValue(atlasIndex, out replacement);
-                if (replacement == null) hobilar.Normal.TryGetValue(atlasIndex, out replacement);
+                if (alt) atlas.Alternate.TryGetValue(atlasIndex, out replacement);
+                if (replacement == null) atlas.Normal.TryGetValue(atlasIndex, out replacement);
                 if (replacement == null)
                 {
                     if (missingHobilarFrames.Add(atlasIndex))
@@ -554,7 +660,7 @@ namespace RangerPrototype
                     return;
                 }
                 renderer.sprite = replacement;
-                renderer.sharedMaterial = hobilar.Materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
+                renderer.sharedMaterial = atlas.Materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
                 // The original call supplied owner colour, transparency and sort order.
                 binding.Replaced = true;
                 binding.LastAppliedIndex = atlasIndex;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -12,7 +13,7 @@ source.AddBuilding(100);
 source.AddUnit(700, 100);
 source.AddUnit(900, VariantIdentities.HobilarKey, 300);
 var saved = source.Save();
-Check(BitConverter.ToInt32(saved, 4) == 3, "save format is v3");
+Check(BitConverter.ToInt32(saved, 4) == 4, "save format is v4");
 
 var loaded = new VariantIdentities();
 loaded.Load(saved);
@@ -31,7 +32,7 @@ alternate.AddUnit(900, VariantIdentities.HobilarKey, 300);
 alternate.AddBuilding(100);
 alternate.AddUnit(100);
 alternate.AddUnit(700, 100);
-Check(saved.SequenceEqual(alternate.Save()), "deterministic sorted v3 save");
+Check(saved.SequenceEqual(alternate.Save()), "deterministic sorted v4 save");
 alternate.AddUnit(900, VariantIdentities.HobilarKey);
 Check(alternate.GetOrigin(900) == 300, "origin-less observation preserves origin");
 Expect<InvalidOperationException>(() => alternate.AddUnit(900), "conflicting Ranger tag refused");
@@ -56,13 +57,13 @@ var migratedV2 = new VariantIdentities();
 migratedV2.Load(legacyV2);
 Check(migratedV2.IsUnit(700) && migratedV2.GetVariantKey(700) == VariantIdentities.RangerKey &&
     migratedV2.GetOrigin(700) == 100, "v2 identity and origin migrate to Ranger");
-Check(migratedV2.Save().SequenceEqual(V3(writer =>
+Check(migratedV2.Save().SequenceEqual(V4(writer =>
 {
     writer.Write(2);
-    WriteUnit(writer, 100, VariantIdentities.RangerKey, 0);
-    WriteUnit(writer, 700, VariantIdentities.RangerKey, 100);
+    WriteUnit4(writer, 100, VariantIdentities.RangerKey, 0, 0xFF);
+    WriteUnit4(writer, 700, VariantIdentities.RangerKey, 100, 0xFF);
     writer.Write(1); writer.Write(100);
-})), "migrated v2 data saves deterministically as v3");
+})), "migrated v2 data saves deterministically as v4 with no appearance");
 
 byte[] duplicateV3 = V3(writer =>
 {
@@ -115,7 +116,17 @@ byte[] zeroV3Unit = V3(writer =>
 });
 byte[] unsupportedVersion = Raw(writer =>
 {
-    writer.Write(Magic); writer.Write(4);
+    writer.Write(Magic); writer.Write(5);
+});
+byte[] appearanceOutOfRange = V4(writer =>
+{
+    writer.Write(1); WriteUnit4(writer, 900, VariantIdentities.HobilarKey, 0, 8);
+    writer.Write(0);
+});
+byte[] rangerWithAppearance = V4(writer =>
+{
+    writer.Write(1); WriteUnit4(writer, 700, VariantIdentities.RangerKey, 0, 3);
+    writer.Write(0);
 });
 
 foreach (byte[] bad in new[]
@@ -124,6 +135,7 @@ foreach (byte[] bad in new[]
     saved.Concat(new byte[] { 1 }).ToArray(), new byte[16],
     duplicateV3, duplicateBuilding, negativeOrigin, overlongKey, invalidUtf8, invalidKey,
     duplicateLegacyOrigin, duplicateLegacyUnit, zeroV3Unit, unsupportedVersion,
+    appearanceOutOfRange, rangerWithAppearance,
 })
 {
     Expect<InvalidDataException>(() => loaded.Load(bad), "malformed or duplicate save rejected");
@@ -137,7 +149,100 @@ Check(loaded.GetVariantKey(900) == null && loaded.GetOrigin(900) == 0 && loaded.
 loaded.Clear();
 Check(loaded.UnitCount == 0 && loaded.BuildingCount == 0 && loaded.GetOrigin(700) == 0,
     "map unload clears all identities");
-Console.WriteLine("PASS: v3 typed identities, Ranger v1/v2 migration, deterministic saves, malformed input and map unload.");
+Console.WriteLine("PASS: v4 typed identities, v1/v2/v3 migration, deterministic saves, malformed input and map unload.");
+
+// UNIT-05m/p: one coat + pennant roll per exact Hobilar global ID, persisted in v4.
+var odds = new HobilarAppearancePolicy(0.6, new double[] { 25, 25, 25, 25 }, new Random(12345));
+int rolls = 0;
+var rolled = new VariantIdentities { HobilarAppearanceRoller = () => { rolls++; return odds.Roll(); } };
+rolled.AddUnit(700);
+rolled.AddUnit(900, VariantIdentities.HobilarKey, 300);
+rolled.AddUnit(900, VariantIdentities.HobilarKey);
+Check(rolls == 1, "appearance rolled exactly once per Hobilar global ID; Rangers never roll");
+Check(!rolled.TryGetHobilarAppearance(700, out _) && !rolled.TryGetHobilarAppearance(901, out _),
+    "Ranger and unknown IDs have no Hobilar appearance");
+Check(rolled.TryGetHobilarAppearance(900, out byte first) && HobilarAppearance.IsValid(first),
+    "rolled Hobilar has a valid appearance");
+for (int frame = 0; frame < 100; frame++)
+    Check(rolled.TryGetHobilarAppearance(900, out byte again) && again == first, "appearance stable across frames");
+var reloaded = new VariantIdentities { HobilarAppearanceRoller = () => throw new Exception("load must not re-roll"),
+    HobilarLegacyAppearance = _ => throw new Exception("v4 value must not use the legacy path") };
+reloaded.Load(rolled.Save());
+Check(reloaded.TryGetHobilarAppearance(900, out byte afterLoad) && afterLoad == first &&
+    reloaded.GetOrigin(900) == 300, "appearance and origin survive v4 save/load");
+Check(reloaded.Save().SequenceEqual(rolled.Save()), "v4 appearance save is deterministic");
+foreach (byte forced in new byte[] { 0, 3, 4, 7 })
+{
+    var fixedRoll = new VariantIdentities { HobilarAppearanceRoller = () => forced };
+    fixedRoll.AddUnit(950, VariantIdentities.HobilarKey);
+    var copy = new VariantIdentities();
+    copy.Load(fixedRoll.Save());
+    Check(copy.TryGetHobilarAppearance(950, out byte value) && value == forced, "every coat/pennant byte round-trips");
+}
+var noPolicy = new VariantIdentities();
+noPolicy.AddUnit(960, VariantIdentities.HobilarKey);
+Check(!noPolicy.TryGetHobilarAppearance(960, out _), "no configured policy leaves the base-atlas fallback");
+Expect<InvalidOperationException>(() => new VariantIdentities { HobilarAppearanceRoller = () => 8 }
+    .AddUnit(961, VariantIdentities.HobilarKey), "invalid rolled appearance refused");
+
+byte[] legacyHobilarV3 = V3(writer =>
+{
+    writer.Write(1); WriteUnit(writer, 900, VariantIdentities.HobilarKey, 300);
+    writer.Write(0);
+});
+byte legacyFirst = 0, legacySecond = 0;
+foreach (int pass in new[] { 0, 1 })
+{
+    var legacy = new VariantIdentities { HobilarLegacyAppearance = odds.ForLegacy };
+    legacy.Load(legacyHobilarV3);
+    Check(legacy.TryGetHobilarAppearance(900, out byte value), "pre-v4 Hobilar receives an appearance");
+    if (pass == 0) legacyFirst = value; else legacySecond = value;
+    var resaved = new VariantIdentities();
+    resaved.Load(legacy.Save());
+    Check(resaved.TryGetHobilarAppearance(900, out byte stored) && stored == value,
+        "pre-v4 Hobilar appearance is stored on the next save");
+}
+Check(legacyFirst == legacySecond, "reloading the same pre-v4 save gives the same appearance");
+
+const int Samples = 200000;
+int pennants = 0;
+var coats = new int[4];
+var counted = new HashSet<byte>();
+for (int i = 0; i < Samples; i++)
+{
+    byte value = odds.Roll();
+    counted.Add(value);
+    if (HobilarAppearance.HasPennant(value)) pennants++;
+    coats[(int)HobilarAppearance.Coat(value)]++;
+}
+Check(Math.Abs(pennants / (double)Samples - 0.6) < 0.01, "pennant rolled 60% of the time");
+foreach (int count in coats)
+    Check(Math.Abs(count / (double)Samples - 0.25) < 0.01, "each coat rolled 25% of the time");
+Check(counted.Count == 8, "all eight coat/pennant variants occur");
+int legacyPennants = 0;
+for (int id = 1; id <= Samples; id++) if (HobilarAppearance.HasPennant(odds.ForLegacy(id))) legacyPennants++;
+Check(Math.Abs(legacyPennants / (double)Samples - 0.6) < 0.01, "legacy deterministic choice keeps the 60% odds");
+var greyOnly = new HobilarAppearancePolicy(0, new double[] { 0, 1, 0, 0 }, new Random(1));
+for (int i = 0; i < 1000; i++)
+{
+    byte value = greyOnly.Roll();
+    Check(HobilarAppearance.Coat(value) == HobilarCoat.Grey && !HobilarAppearance.HasPennant(value),
+        "zero weights and a 0 pennant chance are respected");
+}
+Check(HobilarAppearance.Name(HobilarAppearance.Make(HobilarCoat.Grey, false)) == "grey-plain" &&
+    HobilarAppearance.Name(HobilarAppearance.Make(HobilarCoat.Black, true)) == "black-pennant",
+    "variant atlas file names");
+HobilarAppearancePolicy.ParseCoatWeights("25, 25,25,25", out bool parsedDefault);
+Check(!parsedDefault, "config weights with spaces parse");
+foreach (string bad in new[] { "", "1,2,3", "1,2,3,x", "0,0,0,0", "-1,1,1,1", "NaN,1,1,1" })
+{
+    double[] weights = HobilarAppearancePolicy.ParseCoatWeights(bad, out bool fallback);
+    Check(fallback && weights.All(weight => weight == 25), "malformed coat weights fall back to equal odds");
+}
+Check(HobilarAppearancePolicy.ClampChance(1.5, out bool clampedHigh) == 1 && clampedHigh &&
+    HobilarAppearancePolicy.ClampChance(0.6, out bool clampedOk) == 0.6 && !clampedOk,
+    "pennant chance clamps to 0-1");
+Console.WriteLine("PASS: UNIT-05m/p Hobilar appearance roll-once, v4 persistence, legacy stability and 60%/25% odds.");
 
 const int Peasant = 1, Archer = 22, Spearman = 24, Knight = 28;
 var transitionIds = new VariantIdentities();
@@ -315,6 +420,14 @@ static byte[] V3(Action<BinaryWriter> write) => Raw(writer =>
 {
     writer.Write(Magic); writer.Write(3); write(writer);
 });
+static byte[] V4(Action<BinaryWriter> write) => Raw(writer =>
+{
+    writer.Write(Magic); writer.Write(4); write(writer);
+});
+static void WriteUnit4(BinaryWriter writer, int id, string key, int origin, byte appearance)
+{
+    WriteUnit(writer, id, key, origin); writer.Write(appearance);
+}
 static void WriteUnit(BinaryWriter writer, int id, string key, int origin)
 {
     byte[] bytes = Encoding.UTF8.GetBytes(key);

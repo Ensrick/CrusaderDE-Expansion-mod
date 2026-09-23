@@ -10,3 +10,11 @@ No Claude requests have been filed yet. The author has already specified the lat
 team-color work as `UNIT-05m`/`UNIT-05n` in `ISSUES.md`; Codex may research and preview those
 offline while Claude works on `UNIT-05l`. Integration still requires an exact delivered asset
 and a separate QA build.
+
+## Integration note: ART-HOB-004 (UNIT-05m/p, 2026-09-23)
+
+Claude verified all four `unit-05m-black-tail-v2/` coat hashes against the delivery card
+(brown `275115BA...`, grey `C85EBFE8...`, white `5FA7BDFB...`, black `E8F1E284...`) and pinned
+them in `scripts/hobilar_variants.py`, which re-textures only the horse and refuses a changed
+hash. They are used for the eight-variant real-model preview now and for the full variant bake
+after the UNIT-05l pose is approved. No revision requested at this point.

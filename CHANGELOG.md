@@ -16,6 +16,35 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.21 - 2026-09-23 - Random Hobilar horse coat and pennant, chosen once per unit (UNIT-05m, UNIT-05p)
+
+User: "Like the Arabian Horse Archer, he needs to have random horse colors when spawned. ...
+make it 60/40 whether each of these variants has a pennant or not." Confirmed odds: 60% pennant,
+each coat 25%, independent. Built only; not installed. **Nothing visible changes yet**: no
+variant atlases exist until the 8-variant bake on the approved UNIT-05l pose, and without them
+every Hobilar keeps using the single installed atlas.
+
+- Each new Hobilar (Barracks recruit or editor placement) rolls a coat (brown, grey, white,
+  black: the four `ART-HOB-004` textures with black tails) and pennant yes/no once, when its
+  exact global ID is tagged. Config `[Hobilar] CoatWeights` = `25,25,25,25` and
+  `[Hobilar] PennantChance` = `0.6`. Ordinary Knights never get a roll.
+- The choice is saved in the mod save data: identity format **v4** adds one byte per unit
+  (bits 0-1 coat, bit 2 pennant). v1-v3 saves still load; a Hobilar from an older save gets a
+  deterministic per-global-ID choice, so reloading that save shows the same horse. Rolling back
+  to 0.8.20 or earlier cannot read a v4 save's identities.
+- The sprite route looks for `HobilarAtlas/variants/` (`atlas.json`, `mask-pennant.png`,
+  `mask-plain.png`, `<coat>-<pennant|plain>.png`) and loads each colour atlas only when the first
+  Hobilar with that look appears, non-readable to save memory. Missing or invalid variant files
+  fall back to the base atlas, with one log line.
+- Native reference (read-only disassembly of the installed CrusaderDE.dll): the Horse Archer
+  (chimp 74, update RVA `0x16E440`) sets `unit+0x0C` to `slot & 7` every tick
+  (`0x16E4EE`-`0x16E506`), which `GetGMMaterial` turns into a `knightColours` tint for GM 199.
+  Native Knights have no coat variation. The Hobilar keeps the "one fixed coat per unit" rule but
+  keys it to the global ID, because slots are recycled and the odds are the user's.
+- Offline: `runtime-tests` pass (roll-once, v4 round trip, legacy stability, 60%/25% over
+  200,000 rolls); build 0 warnings. Bake tools: `scripts/hobilar_variants.py`,
+  `scripts/render-hobilar-variant-preview.py`, `scripts/pack-hobilar-variant-atlases.py`.
+
 ## 0.8.20 - 2026-09-23 - Hobilar moves 12% faster than a Knight (UNIT-05o)
 
 User: "Let's make his speed bonus from being mounted more than the knight if we can, just a bit

@@ -13,7 +13,8 @@ namespace RangerPrototype
         public const string HobilarKey = "sh2:hobilar";
 
         private const int Magic = 0x524E4752;
-        private const int Version = 3;
+        private const int Version = 4;
+        private const byte NoAppearance = 0xFF;
         private const int MaxUnits = 100000;
         private const int MaxBuildings = 4000;
         private const int MaxVariantKeyBytes = 128;
@@ -26,12 +27,52 @@ namespace RangerPrototype
         {
             public readonly string VariantKey;
             public int OriginBuildingGlobalId;
+            // UNIT-05m/p: Hobilar coat + pennant byte (HobilarAppearance), NoAppearance otherwise.
+            public byte Appearance = NoAppearance;
 
             public UnitIdentity(string variantKey, int originBuildingGlobalId)
             {
                 VariantKey = variantKey;
                 OriginBuildingGlobalId = originBuildingGlobalId;
             }
+        }
+
+        /// <summary>
+        /// UNIT-05m/p. Rolls a Hobilar's coat and pennant once, when its identity is first added
+        /// (recruitment receipt and editor placement both call AddUnit). Null leaves new Hobilars
+        /// without a stored appearance; readers then fall back to the single base atlas.
+        /// </summary>
+        public Func<byte> HobilarAppearanceRoller { get; set; }
+
+        /// <summary>Deterministic appearance for a Hobilar loaded from a pre-v4 save.</summary>
+        public Func<int, byte> HobilarLegacyAppearance { get; set; }
+
+        /// <summary>
+        /// The stored appearance of an exact Hobilar global ID, assigning it once if missing.
+        /// False for any other unit or when no policy is configured.
+        /// </summary>
+        public bool TryGetHobilarAppearance(int globalId, out byte appearance)
+        {
+            appearance = NoAppearance;
+            lock (gate)
+            {
+                if (!units.TryGetValue(globalId, out UnitIdentity unit) || unit.VariantKey != HobilarKey) return false;
+                if (unit.Appearance == NoAppearance)
+                {
+                    Func<int, byte> legacy = HobilarLegacyAppearance;
+                    if (legacy == null) return false;
+                    unit.Appearance = Checked(legacy(globalId));
+                }
+                appearance = unit.Appearance;
+                return true;
+            }
+        }
+
+        private static byte Checked(byte appearance)
+        {
+            if (!HobilarAppearance.IsValid(appearance))
+                throw new InvalidOperationException("Invalid Hobilar appearance " + appearance + ".");
+            return appearance;
         }
 
         // The one-argument APIs remain Ranger-specific for existing Plugin call sites.
@@ -68,7 +109,13 @@ namespace RangerPrototype
                     // As in v2, an origin-less observation must not erase a recruitment origin.
                     if (originBuildingGlobalId > 0) existing.OriginBuildingGlobalId = originBuildingGlobalId;
                 }
-                else units.Add(id, new UnitIdentity(variantKey, originBuildingGlobalId));
+                else
+                {
+                    var identity = new UnitIdentity(variantKey, originBuildingGlobalId);
+                    Func<byte> roll = HobilarAppearanceRoller;
+                    if (variantKey == HobilarKey && roll != null) identity.Appearance = Checked(roll());
+                    units.Add(id, identity);
+                }
             }
         }
         public void AddBuilding(int id) { if (id <= 0) throw new ArgumentOutOfRangeException(nameof(id)); lock (gate) buildings.Add(id); }
@@ -84,8 +131,8 @@ namespace RangerPrototype
             using (var stream = new MemoryStream())
             using (var writer = new BinaryWriter(stream))
             {
-                // v3: magic, version, count, sorted (global ID, UTF-8 key, origin) entries,
-                // then sorted building global IDs. v1/v2 are read only.
+                // v4: magic, version, count, sorted (global ID, UTF-8 key, origin, appearance
+                // byte; 0xFF = none) entries, then sorted building global IDs. v1-v3 are read only.
                 writer.Write(Magic); writer.Write(Version);
                 writer.Write(units.Count);
                 foreach (var pair in units.OrderBy(pair => pair.Key))
@@ -95,6 +142,7 @@ namespace RangerPrototype
                     writer.Write(key.Length);
                     writer.Write(key);
                     writer.Write(pair.Value.OriginBuildingGlobalId);
+                    writer.Write(pair.Value.Appearance);
                 }
                 WriteIds(writer, buildings);
                 return stream.ToArray();
@@ -135,7 +183,7 @@ namespace RangerPrototype
                             }
                         }
                     }
-                    else if (version == Version)
+                    else if (version == 3 || version == Version)
                     {
                         int count = reader.ReadInt32();
                         if (count < 0 || count > MaxUnits)
@@ -155,7 +203,16 @@ namespace RangerPrototype
                             if (!IsValidVariantKey(variantKey)) throw new InvalidDataException("Invalid variant key.");
                             int origin = reader.ReadInt32();
                             if (origin < 0) throw new InvalidDataException("Invalid variant recruitment origin.");
-                            newUnits.Add(id, new UnitIdentity(variantKey, origin));
+                            var identity = new UnitIdentity(variantKey, origin);
+                            if (version >= 4)
+                            {
+                                byte appearance = reader.ReadByte();
+                                if (appearance != NoAppearance &&
+                                    (variantKey != HobilarKey || !HobilarAppearance.IsValid(appearance)))
+                                    throw new InvalidDataException("Invalid Hobilar appearance.");
+                                identity.Appearance = appearance;
+                            }
+                            newUnits.Add(id, identity);
                         }
                         newBuildings = ReadIds(reader, MaxBuildings);
                     }
