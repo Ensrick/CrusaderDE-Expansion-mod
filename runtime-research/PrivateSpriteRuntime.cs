@@ -118,7 +118,7 @@ namespace RangerPrototype
             string directory = Path.GetDirectoryName(Path.GetFullPath(csvPath));
             Directory.CreateDirectory(directory);
             frameTrace = new StreamWriter(csvPath, false) { AutoFlush = true };
-            frameTrace.WriteLine("unitId,globalId,isRanger,file,image,atlasIndex,alternate,direction,attackFacing,aiState,animationFrame,spriteAnimationFrame,animationTimer,aliveState,linkedProductionBuildingId,workerTargetGlobalId");
+            frameTrace.WriteLine("unitId,globalId,isRanger,file,image,atlasIndex,alternate,direction,movementDirection,aiState,animationFrame,spriteAnimationFrame,animationTimer,aliveState,linkedProductionBuildingId,workerTargetGlobalId");
             log.LogInfo("Ranger frame trace enabled: " + Path.GetFullPath(csvPath));
         }
 
@@ -598,7 +598,9 @@ namespace RangerPrototype
             if (!tracedFrames.Add(key)) return;
             frameTrace.WriteLine(string.Join(",", new object[] {
                 unitId, unit->r_GlobalId, ranger ? 1 : 0, file, image, image - 1, alt ? 1 : 0,
-                (int)unit->r_Direction, (int)unit->r_AttackTargetFacing, unit->r_AIState,
+                // SE 2.8.0 dropped r_AttackTargetFacing from GameUnit; the column now carries
+                // r_MovementDirection and is renamed to say so. Diagnostic only.
+                (int)unit->r_Direction, (int)unit->r_MovementDirection, unit->r_AIState,
                 unit->r_AnimationFrame, unit->r_CurrentSpriteAnimationFrame, unit->r_AnimationTimer,
                 (int)unit->r_AliveState, unit->r_LinkedProductionBuildingId, unit->r_WorkerTargetContextEntityGlobalId
             }));

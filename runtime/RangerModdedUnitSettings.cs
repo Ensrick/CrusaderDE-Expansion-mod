@@ -25,7 +25,15 @@ namespace RangerPrototype
         /// percentage (MovementPercent, 90) that could not express the scale players know, and could
         /// not express "faster than the carrier" at all.
         /// </summary>
-        public static int Speed { get; private set; } = 1;
+        public static int Speed { get; private set; } = 2;
+
+        /// <summary>
+        /// BAL-01. Local override from BepInEx config, applied at startup. The logged speed table
+        /// (RANGER_SPEED_TABLE, 2026-09-22) shows the fastest real ground tier is 1 - Archer,
+        /// Spearman, Maceman, Knight - and 0 holds only the CHIMP_NUM_TYPES sentinel. So the author's
+        /// rule "one below the max speed" is 2: Crossbowman/Pikeman tier, ~67% of an Archer.
+        /// </summary>
+        internal static void OverrideSpeed(int value) => Speed = Math.Max(0, Math.Min(6, value));
         public static eChimps MeleeSource { get; private set; } = eChimps.CHIMP_TYPE_SWORDSMAN;
         public static UnitGoodCosts Goods { get; private set; } = new UnitGoodCosts(
             eGoods32.STORED_BOWS, eGoods32.STORED_SWORDS, eGoods32.STORED_NULL, eGoods32.STORED_NULL);
@@ -48,7 +56,7 @@ namespace RangerPrototype
                 var defaults = new Dictionary<string, object>
                 {
                     ["Enabled"] = true, ["GoldCost"] = 24, ["HealthMultiplier"] = 1.5d,
-                    ["Speed"] = 1, ["MeleeSource"] = "CHIMP_TYPE_SWORDSMAN",
+                    ["Speed"] = 2, ["MeleeSource"] = "CHIMP_TYPE_SWORDSMAN",
                     ["RecruitmentGoods"] = new[] { "STORED_BOWS", "STORED_SWORDS" }
                 };
                 MethodInfo register = api.GetMethod("TryRegisterUnit", BindingFlags.Public | BindingFlags.Static);
@@ -78,7 +86,7 @@ namespace RangerPrototype
             bool enabled = Convert.ToBoolean(values["Enabled"], CultureInfo.InvariantCulture);
             int gold = ExactInt(values["GoldCost"], 0, 1000000, "GoldCost");
             // An older Tweaker registry may still hold the retired MovementPercent key; it is ignored.
-            int speed = values.ContainsKey("Speed") ? ExactInt(values["Speed"], 0, 6, "Speed") : 1;
+            int speed = values.ContainsKey("Speed") ? ExactInt(values["Speed"], 0, 6, "Speed") : 2;
             double health = Convert.ToDouble(values["HealthMultiplier"], CultureInfo.InvariantCulture);
             if (double.IsNaN(health) || double.IsInfinity(health) || health < .001 || health > 1000)
                 throw new InvalidOperationException("HealthMultiplier must be between0.001and1000.");

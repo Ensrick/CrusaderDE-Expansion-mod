@@ -91,7 +91,7 @@ def map_action(rig: bpy.types.Object, mode: str) -> dict:
     data.action = None
     track = data.nla_tracks.new()
     track.name = "Hobilar proof normalized phase"
-    strip = track.strips.new(action.name, 1.0, action)
+    strip = track.strips.new(action.name, 1, action)
     if mode == "freeze":
         # Inspect a quiet horse pose for the attack actions; this is provisional.
         strip.action_frame_start = min(start + 11.0, end - 1.0)
@@ -221,8 +221,8 @@ def remove_import(objects: list[bpy.types.Object]) -> None:
 def main() -> None:
     args = arguments()
     out = args.out.resolve()
-    if out.exists() and any(out.iterdir()):
-        raise FileExistsError(f"Motion proof directory is nonempty: {out}")
+    if out.exists() and ((out / "motion-proof.json").exists() or list(out.glob("*.png"))):
+        raise FileExistsError(f"Motion proof assets already exist: {out}")
     if not ADDON.is_dir():
         raise FileNotFoundError(f"Missing local GR2 importer: {ADDON}")
     out.mkdir(parents=True, exist_ok=True)
@@ -254,10 +254,12 @@ def main() -> None:
         distances = [r["nearestFlagVertexToPropSocket"] for r in sample_rows]
         if any(d is None for d in distances):
             gaps.append("flag geometry/socket missing")
-        elif max(distances) > 35:
-            gaps.append("flag mesh remains far from rider prop socket in at least one sampled phase")
+        elif max(distances) - min(distances) > 45:
+            gaps.append("flag-to-rider distance changes substantially; pennant needs attachment review")
         action = {"riderClip": rider_name, "horseClip": horse_name, "flagClip": flag_name,
-                  "source": source, "samples": sample_rows, "gaps": gaps}
+                  "source": source, "samples": sample_rows,
+                  "flagSocketDistances": distances,
+                  "gaps": gaps}
         report["actions"].append(action)
         for issue in gaps:
             report["warnings"].append(f"{rider_name}: {issue}")

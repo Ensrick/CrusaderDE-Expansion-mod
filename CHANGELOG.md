@@ -16,6 +16,52 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.3 - 2026-09-22 - Headless harness: recruitment budget starts after the game loads
+
+Test harness only; no gameplay change. Under SE 2.8.0 the recruitment gate failed - and so did native
+control, which installs **none** of the mod's hooks, so the cause was not the mod. Both runs show the
+same native rate (`nativeHz=85`); what changed is that the test's single 180s budget was armed in its
+constructor, before the ~46s stock-sprite load, which now consumed a quarter of it. The budget is now
+armed at stage 0 once stock sprites are ready; the load keeps its own 600s hang limit.
+
+## 0.8.2 - 2026-09-22 - Ranger speed 2: one below the fastest real tier
+
+BAL-01, settled by the logged table rather than by recollection. `RANGER_SPEED_TABLE` (headless
+`20260922-224713`) shows the game's own 0-6 scale, lower is faster:
+
+| speed | units |
+|---|---|
+| 0 | none - only `CHIMP_NUM_TYPES`, an enum sentinel |
+| 1 | Archer, Spearman, Maceman, Knight, Ladderman, Engineer, peasants, most Arab/Bedouin troops |
+| 2 | Crossbowman, Pikeman, Monk, Lord |
+| 4 | Swordsman |
+
+The Archer is already at the fastest real tier, so the author's rule "one below the max speed" is
+**2** - Crossbowman/Pikeman speed, about 67% of an Archer (0.7.0 ran him at 90%). 0.8.0/0.8.1 had 1,
+on the earlier assumption that 0 was a real tier. Exposed in `BepInEx/config/RangerPrototype.cfg` as
+`[Balance] Speed`, so it is one number to change if "Archer speed" (1) was meant.
+
+## 0.8.1 - 2026-09-22 - Ported to SHCDE-SE 2.8.0
+
+The author upgraded SHCDE-SE 1.44 -> 2.8.0 deliberately ("We must always be on the latest version!");
+the old 1.44 pin in `CLAUDE.md` is retracted. Four API changes, no behaviour change:
+
+- `NativePointer<>` moved from Zhuqiaomon to `RedBird.Core.Memory` (SE's new hooking library); the
+  project now references `RedBird.Core.dll`.
+- `CrusaderLibrary.LibraryLoaded` now passes a `CrusaderLibraryLoadContext`. Its `Memory` is still the
+  load-time snapshot of CrusaderDE.dll, so every hook fingerprint checks against the same bytes.
+- `GameUnit.r_AttackTargetFacing` is gone; the frame-trace diagnostic column now records
+  `r_MovementDirection` and is renamed to say so.
+- `GameBuilding.r_TilePositionXEnd/YEnd` are gone; the editor test's tile search uses a bounded window
+  checked against the native tile map, which is exact.
+
+Headless harness: the stock-sprite wait was 45s. Under 2.8.0 the batch-mode stock load measured
+**45.7s** - just past the limit, so healthy runs failed twice. (An earlier note here claimed it ran ten
+times slower, read off the loader's progress figure of 13% at 45s; that figure is not linear - the load
+finished moments later - so the claim was wrong and is withdrawn.) The limit is now 600s, still a hang
+detector, and the real load time is logged as `RANGER_STOCK_SPRITES_READY`. Editor gate PASS
+`20260922-224713`.
+
 ## 0.8.0 - 2026-09-22 - Rangers stop being Archers: own selection group, double-click, speed, recruit tic
 
 The author's 0.7.0 verdict was "Perfect", and the ask was the non-render features for a feature-complete
@@ -38,7 +84,7 @@ the Ranger or the Archer, so the Hobilar gets them by registering.
   hired, from the MakeTroop handler the Ranger's direct native purchase bypasses. Now raised on the
   recruitment event, through the game's UI sound path so it respects the "UI sounds" setting.
 - **BAL-01, speed on the game's own scale.** `Speed` replaces `MovementPercent`: 0-6, lower is faster,
-  documented in the Tweaker's SE reference. Default **1**, one below the fastest. Applied as a signed
+  documented in the Tweaker's SE reference. Default **1** here, later corrected to 2 in 0.8.2. Applied as a signed
   per-step offset from the Archer's default, so faster-than-Archer is now expressible. Every unit's real
   default is logged once as `RANGER_SPEED_TABLE`, so "which is the fastest ground unit" is a fact in the
   log rather than a recollection. The movement code's own measurement puts the Archer at 1, which would

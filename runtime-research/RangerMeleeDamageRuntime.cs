@@ -5,7 +5,7 @@ using SHCDESE.Interop;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using Zhuqiaomon.Memory;
+using RedBird.Core.Memory; // SE 2.8.0: NativePointer<> moved here from Zhuqiaomon.Memory
 
 namespace RangerPrototype
 {

@@ -16,7 +16,7 @@ by **global unit ID**. Two layers of data, and code that reads them instead of c
 | Layer | One per | Holds | Example |
 |---|---|---|---|
 | **Carrier profile** | native unit type the mod rides | Everything true of *every* unit on that carrier: `eChimps` type, body sprite file and frame-name prefix, animation index blocks and their AI states, the editor mapper, the selected-unit button name, speech file prefix, state-machine RVAs, rally/formation globals, the Barracks availability slot | Archer: `CHIMP_TYPE_ARCHER`, `GM_BODY_ARCHER`, `body_archer-`, idle 688-703, death 1176-1367, mapper 270, `ArchersSelected`, `Arch_`, state RVA `0x13F540`, rally `0xBED20` |
-| **Unit definition** | mod unit | Everything true of *this* unit: key (`shc2:ranger`), carrier, display name, costs (goods, gold, **horse**), balance (HP multiplier, native speed 0-6, melee source), atlas + mask, voice pack, hire line, icons and portraits, private animation tracks and their index ranges, which carrier behaviours it overrides (death-sound carrier swap, melee recovery) | Ranger: bows + swords, 24 gold, HP x1.5, speed 1, Swordsman melee, `RangerAtlas`, `RangerVoices.dat`, `Ranger_S6` |
+| **Unit definition** | mod unit | Everything true of *this* unit: key (`shc2:ranger`), carrier, display name, costs (goods, gold, **horse**), balance (HP multiplier, native speed 0-6, melee source), atlas + mask, voice pack, hire line, icons and portraits, private animation tracks and their index ranges, which carrier behaviours it overrides (death-sound carrier swap, melee recovery) | Ranger: bows + swords, 24 gold, HP x1.5, speed 2, Swordsman melee, `RangerAtlas`, `RangerVoices.dat`, `Ranger_S6` |
 
 The rule that makes it work: **no service may name a carrier or a unit.** A service receives a
 definition (and through it a carrier profile) and asks it. `IsRanger(id)` becomes
@@ -31,7 +31,7 @@ Per `CLAUDE.md`, new carrier profiles are Fable-tier work.
 A unit is feature complete when **every row below is satisfied and checked**. This is the definition
 the author's word "feature complete" maps to, and it is also the Ranger's remaining-work list.
 
-Status is for the **Ranger** as of 0.7.0. `Carrier` means the surface needs carrier-profile data;
+Status is for the **Ranger** as of 0.8.3. `Carrier` means the surface needs carrier-profile data;
 `Unit` means it needs definition data.
 
 ### Identity and persistence
@@ -51,7 +51,7 @@ Status is for the **Ranger** as of 0.7.0. `Carrier` means the surface needs carr
 | Mission availability | Carrier | Done | Respects the carrier's `troop_types_available` slot |
 | Barracks card, hover name + cost | Unit | Done | Name and cost shown on hover like native cards |
 | **Own rally point** | Carrier | **Not done - RALLY-01** | Setting the unit's rally never moves the carrier's |
-| **Recruit "tic"** | Carrier | **Not done - AUDIO-02** | Same recruit sound as every native unit |
+| **Recruit "tic"** | Carrier | **Installed 0.8.x, QA pending - AUDIO-02** | Same recruit sound as every native unit |
 | Hire voice line | Unit | Done | Plays once per batch, never cuts off other speech |
 
 ### HUD and selection
@@ -59,9 +59,9 @@ Status is for the **Ranger** as of 0.7.0. `Carrier` means the surface needs carr
 | Surface | Needs | Ranger | Acceptance |
 |---|---|---|---|
 | Selected-unit portrait + shield | Both | Done (single-type selection) | Own portrait on the carrier's plate |
-| **Selection-bar group** | Both | **Not done - HUD-01** | Shows as its own group, not merged with the carrier |
-| **Selection-bar tooltip** | Unit | **Not done - HUD-02** | "Select/Deselect Rangers", not "... Archers" |
-| **Double-click selects own kind** | Carrier | **Not done - HUD-01** | Double-click a Ranger selects Rangers only, and an Archer selects Archers only |
+| **Selection-bar group** | Both | **Installed 0.8.x, QA pending - HUD-01** | Shows as its own group, not merged with the carrier |
+| **Selection-bar tooltip** | Unit | **Installed 0.8.x, QA pending - HUD-02** | "Select/Deselect Rangers", not "... Archers" |
+| **Double-click selects own kind** | Carrier | **Installed 0.8.x, QA pending - HUD-01** | Double-click a Ranger selects Rangers only, and an Archer selects Archers only |
 | **Icons carry team colour** | Unit | **Not done - GUI-10** | Barracks/HUD icon tints with the player colour |
 | Editor button + placement ghost | Both | Done | Ghost shows the unit; carrier's ghost untouched |
 
@@ -80,7 +80,7 @@ Status is for the **Ranger** as of 0.7.0. `Carrier` means the surface needs carr
 | Surface | Needs | Ranger | Acceptance |
 |---|---|---|---|
 | HP, melee source | Unit | Done | Per-instance, never edits the carrier's tables |
-| **Speed on the native 0-6 scale** | Unit | **Done in code, 0.8.0 - BAL-01** | Configured value, logged against every unit's default |
+| **Speed on the native 0-6 scale** | Unit | **Done, 0.8.2 - BAL-01** (speed 2) | Configured value, logged against every unit's default |
 | Death sound of its victims | Unit | Done (carrier swap) | Victims die with the right sound; optional per unit |
 | Combat audio (swish, clash) | Carrier | Done | Matches the carrier's timing |
 

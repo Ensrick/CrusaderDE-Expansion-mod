@@ -30,7 +30,7 @@ def args() -> argparse.Namespace:
     p.add_argument("--name", default="hobilar-white-cross-preview")
     p.add_argument("--angle", type=float, default=30.0)
     p.add_argument("--rotation", type=float, default=20.0)
-    p.add_argument("--team", choices=("neutral", "red", "blue"), default="red")
+    p.add_argument("--team", choices=("neutral", "red", "blue", "yellow"), default="red")
     p.add_argument("--texture", type=Path, default=TEXTURE)
     p.add_argument("--mask", type=Path, default=MASK)
     p.add_argument("--frame", type=int, default=12)
@@ -42,6 +42,8 @@ def args() -> argparse.Namespace:
     p.add_argument("--rider-only", action="store_true")
     p.add_argument("--include-equipment", action="store_true", help="Equipment is not mounted to hand bones yet")
     p.add_argument("--back-crossless-preview", action="store_true", help="Use a separate back-torso material that neutralizes red paint")
+    p.add_argument("--front-team-only", action="store_true", help="Apply the UV team mask only to front torso faces")
+    p.add_argument("--render-team-mask", action="store_true", help="Also render a Raw DE team-selection proof image")
     return p.parse_args(argv)
 
 
@@ -67,10 +69,10 @@ def local_bounds(objects: list[bpy.types.Object]) -> tuple[Vector, Vector]:
     return (Vector(tuple(min(v[i] for v in corners) for i in range(3))), Vector(tuple(max(v[i] for v in corners) for i in range(3))))
 
 
-def make_team_texture(texture: Path, mask: Path, team: str) -> Path:
+def make_team_texture(texture: Path, mask: Path, team: str, render_mask: bool = False) -> Path:
     if not texture.is_file():
         raise FileNotFoundError(f"Recoloured candidate texture has not been authored: {texture}")
-    if team != "neutral" and not mask.is_file():
+    if (team != "neutral" or render_mask) and not mask.is_file():
         raise FileNotFoundError(f"Cross mask has not been authored: {mask}")
     return texture
 
@@ -124,7 +126,68 @@ def back_crossless_material(image: bpy.types.Image) -> bpy.types.Material:
     return material
 
 
-def override_rider_texture(objects: list[bpy.types.Object], path: Path, mask_path: Path, team: str, back_crossless: bool = False) -> list[str]:
+def plain_rider_material(image: bpy.types.Image) -> bpy.types.Material:
+    material = bpy.data.materials.new("HobilarPlainBackTorsoPreview")
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    color = nodes.new("ShaderNodeTexImage")
+    color.image = image
+    material.node_tree.links.new(color.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+    return material
+
+
+def emission_mask_material(name: str, mask_image: bpy.types.Image | None = None) -> bpy.types.Material:
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    nodes.clear()
+    links = material.node_tree.links
+    emission = nodes.new("ShaderNodeEmission")
+    emission.inputs["Color"].default_value = (0, 0, 0, 1)
+    if mask_image is not None:
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = mask_image
+        combined = nodes.new("ShaderNodeCombineColor")
+        combined.mode = "RGB"
+        links.new(tex.outputs["Color"], combined.inputs["Red"])
+        links.new(combined.outputs["Color"], emission.inputs["Color"])
+    output = nodes.new("ShaderNodeOutputMaterial")
+    links.new(emission.outputs[0], output.inputs["Surface"])
+    return material
+
+
+def assign_team_mask_materials(rider: list[bpy.types.Object], others: list[bpy.types.Object], mask_path: Path) -> None:
+    image = bpy.data.images.load(str(mask_path), check_existing=True)
+    image.alpha_mode = "CHANNEL_PACKED"
+    image.colorspace_settings.name = "Non-Color"
+    black = emission_mask_material("HobilarMaskZero")
+    cross = emission_mask_material("HobilarMaskFrontCross", image)
+    for obj in rider:
+        if obj.type != "MESH":
+            continue
+        uv = obj.data.uv_layers.active
+        if uv is None:
+            raise RuntimeError(f"No UV layer on rider {obj.name}")
+        obj.data.materials.clear()
+        obj.data.materials.append(black)
+        obj.data.materials.append(cross)
+        selected_faces = 0
+        for polygon in obj.data.polygons:
+            u = sum(uv.data[i].uv.x for i in polygon.loop_indices) / len(polygon.loop_indices)
+            v = sum(uv.data[i].uv.y for i in polygon.loop_indices) / len(polygon.loop_indices)
+            front_torso = polygon.normal.y <= 0.05 and u > 0.49 and v > 0.41
+            polygon.material_index = int(front_torso)
+            selected_faces += int(front_torso)
+        print("HOBILAR_MASK_FRONT_FACES=" + json.dumps({"mesh": obj.name, "count": selected_faces}))
+    for obj in others:
+        if obj.type == "MESH":
+            obj.data.materials.clear()
+            obj.data.materials.append(black)
+            for polygon in obj.data.polygons:
+                polygon.material_index = 0
+
+
+def override_rider_texture(objects: list[bpy.types.Object], path: Path, mask_path: Path, team: str, back_crossless: bool = False, front_team_only: bool = False) -> list[str]:
     image = bpy.data.images.load(str(path), check_existing=True)
     # The SH2 diffuse alpha is packed specular data, not opacity. Blender must
     # not premultiply RGB by it (white coat has alpha=0). Team tint is separate.
@@ -133,6 +196,7 @@ def override_rider_texture(objects: list[bpy.types.Object], path: Path, mask_pat
     if mask_image is not None:
         mask_image.alpha_mode = "CHANNEL_PACKED"
     back_material = back_crossless_material(image) if back_crossless else None
+    plain_material = plain_rider_material(image) if front_team_only else None
     changed = []
     for obj in objects:
         if obj.type != "MESH":
@@ -153,7 +217,12 @@ def override_rider_texture(objects: list[bpy.types.Object], path: Path, mask_pat
             tint = nodes.new("ShaderNodeMixRGB")
             tint.blend_type = "MIX"
             tint.inputs[1].default_value = (1, 1, 1, 1)
-            tint.inputs[2].default_value = (0.800, 0.109, 0.219, 1) if team == "red" else (0.058, 0.572, 0.831, 1)
+            palette = {
+                "red": (0.800, 0.109, 0.219, 1),
+                "blue": (0.058, 0.572, 0.831, 1),
+                "yellow": (0.93, 0.72, 0.11, 1),
+            }
+            tint.inputs[2].default_value = palette[team]
             multiply = nodes.new("ShaderNodeMixRGB")
             multiply.blend_type = "MULTIPLY"
             multiply.inputs[0].default_value = 1.0
@@ -163,9 +232,24 @@ def override_rider_texture(objects: list[bpy.types.Object], path: Path, mask_pat
             links.new(multiply.outputs["Color"], bsdf.inputs["Base Color"])
         if obj.data.materials:
             for index in range(len(obj.data.materials)):
-                obj.data.materials[index] = material
+                obj.data.materials[index] = plain_material or material
         else:
+            obj.data.materials.append(plain_material or material)
+        if front_team_only:
+            uv = obj.data.uv_layers.active
+            if uv is None:
+                raise RuntimeError(f"No rider UV layer on {obj.name}")
+            front_index = len(obj.data.materials)
             obj.data.materials.append(material)
+            count = 0
+            for polygon in obj.data.polygons:
+                u = sum(uv.data[i].uv.x for i in polygon.loop_indices) / len(polygon.loop_indices)
+                v = sum(uv.data[i].uv.y for i in polygon.loop_indices) / len(polygon.loop_indices)
+                front_torso = polygon.normal.y <= 0.05 and u > 0.49 and v > 0.41
+                if front_torso:
+                    polygon.material_index = front_index
+                    count += 1
+            print("HOBILAR_FRONT_TEAM_FACES=" + json.dumps({"mesh": obj.name, "count": count}))
         if back_material is not None:
             uv = obj.data.uv_layers.active
             if uv is None:
@@ -211,6 +295,8 @@ def main() -> None:
     opt = args()
     if opt.back_crossless_preview and opt.team != "neutral":
         raise ValueError("--back-crossless-preview currently requires --team neutral")
+    if opt.front_team_only and (opt.team == "neutral" or opt.back_crossless_preview):
+        raise ValueError("--front-team-only requires a palette team and no back-crossless preview")
     if not opt.name or not all(c.isalnum() or c in "-_" for c in opt.name):
         raise ValueError("--name must contain only letters, numbers, hyphens and underscores")
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
@@ -235,8 +321,8 @@ def main() -> None:
     for obj in rider:
         if obj.type == "MESH":
             print("HOBILAR_RIDER_MATERIALS_BEFORE=" + json.dumps({"name": obj.name, "slots": [material.name if material else None for material in obj.data.materials], "counts": {str(index): sum(p.material_index == index for p in obj.data.polygons) for index in range(len(obj.data.materials))}}))
-    texture_path = make_team_texture(opt.texture.resolve(), opt.mask.resolve(), opt.team)
-    changed = override_rider_texture(rider, texture_path, opt.mask.resolve(), opt.team, opt.back_crossless_preview)
+    texture_path = make_team_texture(opt.texture.resolve(), opt.mask.resolve(), opt.team, opt.render_team_mask)
+    changed = override_rider_texture(rider, texture_path, opt.mask.resolve(), opt.team, opt.back_crossless_preview, opt.front_team_only)
     assign_basic_texture(horse, animals / "horse_light_cavalry.dds", "HobilarHorseNativeTexture")
     assign_basic_texture(lance + shield, models / "light_cavalry.dds", "HobilarEquipmentNativeTexture")
     for group in ((horse,) if opt.rider_only else ()) + ((lance, shield) if not opt.include_equipment else ()):
@@ -324,6 +410,12 @@ def main() -> None:
     scene.render.image_settings.compression = 15
     print("HOBILAR_PREVIEW=" + json.dumps({"output": str(out), "texture": str(texture_path), "mask": str(opt.mask.resolve()), "team": opt.team, "rotation": opt.rotation, "exposure": opt.exposure, "materials_replaced": changed, "bounds": bounds}))
     bpy.ops.render.render(write_still=True)
+    if opt.render_team_mask:
+        assign_team_mask_materials(rider, horse + lance + shield, opt.mask.resolve())
+        scene.view_settings.look = "None"
+        scene.view_settings.view_transform = "Raw"
+        scene.render.filepath = str(out.with_name(out.stem + "_m.png"))
+        bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":

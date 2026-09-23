@@ -38,7 +38,8 @@
     <Reference Include="MonoMod.Utils"><HintPath>$(GameDir)\BepInEx\core\MonoMod.Utils.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="SHCDESE"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\SHCDESE.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="R3"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\R3.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Zhuqiaomon"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\Zhuqiaomon.dll</HintPath><Private>false</Private></Reference>
+    <!-- SE 2.8.0 replaced Zhuqiaomon with RedBird; NativePointer<> now lives in RedBird.Core.Memory. -->
+    <Reference Include="RedBird.Core"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\RedBird.Core.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="PolyHook2.NET"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\PolyHook2.NET.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="System.Memory"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\System.Memory.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="System.Text.Json"><HintPath>$(GameDir)\BepInEx\plugins\000shcdese\System.Text.Json.dll</HintPath><Private>false</Private></Reference>

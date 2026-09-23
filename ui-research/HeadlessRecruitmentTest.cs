@@ -18,6 +18,7 @@ namespace RangerPrototype
     {
         private readonly ManualLogSource log;
         private readonly HeadlessStockSpriteReadiness stockSprites;
+        private const float TestBudgetSeconds = 180;
         private readonly RangerHudAdapter hud;
         private readonly Func<int, bool> isRanger, isRangerBarracks;
         private readonly Func<int, bool> requestRanger;
@@ -36,7 +37,7 @@ namespace RangerPrototype
         private readonly string gameplaySavePath;
         private readonly Dictionary<uint, RallyRoute> rallyRoutes = new Dictionary<uint, RallyRoute>();
         private readonly Dictionary<uint, int> prePurchaseDissolveTicks = new Dictionary<uint, int>();
-        private readonly float deadline;
+        private float deadline; // armed at stage 0 once stock sprites are ready
         private readonly Dictionary<eGoods, int> goodsCost = new Dictionary<eGoods, int>();
         private readonly Dictionary<eGoods, int> rangerGoodsCost = new Dictionary<eGoods, int>();
         private UnitGoodCosts ordinaryArcherGoods;
@@ -99,7 +100,11 @@ namespace RangerPrototype
                 ? Path.Combine(UnityEngine.Application.streamingAssetsPath, "Maps", "Small Barren Desert.map")
                 : Path.Combine(Path.GetFullPath(testOutputDirectory), "ranger-recruitment-" + Guid.NewGuid().ToString("N") + ".map");
             gameplaySavePath = Path.Combine(Path.GetFullPath(testOutputDirectory), "ranger-gameplay-" + Guid.NewGuid().ToString("N") + ".sav");
-            deadline = UnityEngine.Time.realtimeSinceStartup + 180;
+            // The 180s budget covers the TEST, not the game's own startup: it is armed once stock
+            // sprites are ready (stage 0). Under SE 2.8.0 that load alone takes ~46s, and counting it
+            // here failed healthy runs - including native control, with none of the mod's hooks. The
+            // load has its own 600s hang limit in HeadlessStockSpriteReadiness.
+            deadline = float.MaxValue;
             this.recruitment = nativeControl ? null : recruitment;
             if (this.recruitment != null) this.recruitment.RallyDestinationSelected += OnRallySelected;
             log.LogInfo("RANGER_RECRUIT_TEST fixture mode=" + (nativeControl ? "native-control (no custom HUD or custom entities)" : "additive-ranger"));
@@ -121,6 +126,7 @@ namespace RangerPrototype
                             vm.HUDBuildingPanel == null || Director.instance == null || EditorDirector.instance == null || GameMap.instance == null) return;
                         // Retain normal Intro until native body sprites and materials finish.
                         if (!stockSprites.Ready()) return;
+                        if (deadline == float.MaxValue) deadline = now + TestBudgetSeconds;
                         Require(!Director.instance.SimRunning, "Refusing to replace an existing map.");
                         if (stockNativeControl)
                         {

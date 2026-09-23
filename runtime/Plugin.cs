@@ -78,7 +78,10 @@ namespace RangerPrototype
             driver.Tick = Tick;
             UnityEngine.Application.quitting += DisposeRuntime;
             assetDirectory = Path.Combine(Path.GetDirectoryName(Info.Location), "RangerAtlas");
-            CrusaderLibrary.Instance.LibraryLoaded += Initialize;
+            // SE 2.8.0 passes a load context instead of (handle, image). Its Memory is the load-time
+            // snapshot of CrusaderDE.dll - the same "original mapped image" every hook fingerprint
+            // in this plugin is checked against - so nothing downstream changes.
+            CrusaderLibrary.Instance.LibraryLoaded += context => Initialize(context.ModuleHandle, context.Memory);
             Logger.LogInfo("Ranger prototype loaded. Separate identities; experimental singleplayer integration.");
         }
         private void Initialize(IntPtr handle, ReadOnlySpan<byte> image)
@@ -157,6 +160,11 @@ namespace RangerPrototype
                 }
             }));
             sprites = new PrivateSpriteRuntime(Logger, IsRanger);
+            // BAL-01. Movement on the game's own 0-6 scale, lower is faster. Tunable without a rebuild.
+            RangerModdedUnitSettings.OverrideSpeed(Config.Bind("Balance", "Speed", 2,
+                "Ranger movement on the game's own speed scale, 0-6, LOWER IS FASTER. The fastest real " +
+                "ground units (Archer, Spearman, Maceman, Knight) are 1; Crossbowman and Pikeman are 2; " +
+                "Swordsman is 4. Default 2 = one below the fastest.").Value);
             // ART-11. The one visual constant worth tuning in game: donor strides per native gait
             // cycle. 2.0 was the old fixed cadence; the author found the feet too fast. Lives in
             // BepInEx/config/RangerPrototype.cfg, read at startup.

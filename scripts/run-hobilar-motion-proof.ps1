@@ -27,6 +27,9 @@ $process.WaitForExit()
 if ($process.ExitCode -ne 0) {
     throw "Headless Hobilar motion proof failed ($($process.ExitCode)): $absoluteOutput"
 }
+if (-not (Test-Path -LiteralPath (Join-Path $absoluteOutput 'motion-proof.json') -PathType Leaf)) {
+    throw "Blender did not write the Hobilar manifest; inspect blender.err: $absoluteOutput"
+}
 py -3.13 (Join-Path $repository 'scripts\compose-hobilar-motion-proof.py') $absoluteOutput
 if ($LASTEXITCODE -ne 0) { throw "Could not compose proof sheet: $absoluteOutput" }
 Write-Output $absoluteOutput

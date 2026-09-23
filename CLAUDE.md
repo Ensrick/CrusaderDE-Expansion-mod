@@ -108,7 +108,10 @@ audit already enforces it (see below).
   throughput.
 - **Never recursive-delete** anything. Rename to `.bak.v<old>` or leave it; the installer never deletes.
 - **Singleplayer only** until NET-01 proves replication. Keep the singleplayer gate in every new path.
-- **SE 1.44 is pinned.** APIShared 0.3.7 needs SE 2.3+; do not upgrade SE or adopt APIShared silently.
+- **Always target the latest SHCDE-SE** (author's rule, 2026-09-22: "We must always be on the latest
+  version!"). The old 1.44 pin is retracted; the game runs SE 2.8.0. When SE changes under the mod,
+  port the mod forward using `vendor/runtime-research/SHCDESE-<version>` sources - never roll SE back.
+  APIShared (needs SE 2.3+) is now usable where it helps.
 - **All original units and buildings stay available.** Ranger identity is by global unit ID; never
   infer identity from proximity, native type ID, or "the next Archer spawned".
 - **Don't invent internals.** RVAs, Noesis element names, native enum values and event phases come

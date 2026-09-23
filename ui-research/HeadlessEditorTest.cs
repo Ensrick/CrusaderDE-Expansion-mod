@@ -365,8 +365,12 @@ namespace RangerPrototype
                     "Additional custom barracks changed before its deletion test.");
                 int hitX = -1, hitY = -1;
                 var tiles = GameTileManagerAPI.Instance;
-                for (int y = building->r_TilePositionYBegin; y <= building->r_TilePositionYEnd && hitX < 0; y++)
-                    for (int x = building->r_TilePositionXBegin; x <= building->r_TilePositionXEnd; x++)
+                // SE 2.8.0 dropped r_TilePositionXEnd/YEnd from GameBuilding. The search only needs
+                // SOME tile the native map attributes to this building, and every tile is still
+                // checked against the map itself, so a bounded window from the origin is exact.
+                const int FootprintWindow = 16;
+                for (int y = building->r_TilePositionYBegin; y < building->r_TilePositionYBegin + FootprintWindow && hitX < 0; y++)
+                    for (int x = building->r_TilePositionXBegin; x < building->r_TilePositionXBegin + FootprintWindow; x++)
                         if (tiles.IsTileInsideMapBounds(x, y) && tiles.GetTileBuildingId(tiles.GetTileId(x, y)) == id)
                         { hitX = x; hitY = y; break; }
                 Require(hitX >= 0, "No native tile refers to the exact additional barracks to bulldoze.");
@@ -444,8 +448,9 @@ namespace RangerPrototype
     {
         private readonly ManualLogSource log;
         private readonly string context;
+        private const float LoadLimitSeconds = 600;
         private float started = -1, nextLog;
-        private bool ready;
+        private bool ready, loggedLoadTime;
         internal HeadlessStockSpriteReadiness(ManualLogSource log, string context)
         { this.log = log; this.context = context; }
 
@@ -457,8 +462,11 @@ namespace RangerPrototype
             var loader = spriteLoader.instance;
             if (loader == null || !loader.spritesLoaded)
             {
-                if (now - started > 45)
-                    throw new TimeoutException("Stock sprite loader did not finish normal Intro startup within45seconds; context=" + context +
+                // The limit exists to catch a hang, not to measure speed. It was 45s; under SE 2.8.0
+                // the batch-mode stock load measured 45.7s, so healthy runs failed. 600s still catches
+                // a real stall, and the actual load time is logged when it completes.
+                if (now - started > LoadLimitSeconds)
+                    throw new TimeoutException("Stock sprite loader did not finish normal Intro startup within " + LoadLimitSeconds + " seconds; context=" + context +
                         ", introVisible=" + (MainViewModel.Instance != null && MainViewModel.Instance.Show_IntroSequence) +
                         ", loadingProgress=" + IntroSequence.loadingProgress + ", loaderExists=" + (loader != null));
                 if (now >= nextLog)
@@ -468,6 +476,12 @@ namespace RangerPrototype
                     nextLog = now + 5;
                 }
                 return false;
+            }
+            if (!loggedLoadTime)
+            {
+                loggedLoadTime = true;
+                log.LogInfo("RANGER_STOCK_SPRITES_READY: context=" + context + ", stock load took " +
+                    (now - started).ToString("F1") + "s after the wait began.");
             }
             var first = loader.GetGMSprite(global::Enums.GM.GM_BODY_ARCHER, 0);
             var death = loader.GetGMSprite(global::Enums.GM.GM_BODY_ARCHER, 1368);
