@@ -1,139 +1,19 @@
-# SH2 Hobilar: where it actually stands
+# SH2 Hobilar: verified state
 
-Updated 2026-09-22 after the mounted motion and DE-style mask proofs. Read this before believing any screenshot. The short version:
-**the donor pipeline is proven, the unit is not built.** Nothing Hobilar is installed, and nothing
-here belongs in a Ranger release - the author's decision is Ranger-only for 1.0, one unit per
-release.
+Updated 2026-09-23. `installed.json` currently records Ranger **0.8.4**; **Hobilar is not installed**. The user has approved the white-tabard, front-only team cross direction and has asked for a small white spear pennant with a team-coloured cross, smoother geometry and boots about 15% smaller. This file separates offline proofs from a playable unit. `HOBILAR_CLAUDE_HANDOFF.md` gives the next steps; `HOBILAR_KNIGHT_TARGET_RENDER.md` is the exact sprite recipe. Ranger remains the first public release; Hobilar is a later dev/user-QA build.
 
-## What is genuinely proven
+| Area | Evidence and current state | Remaining gate |
+| --- | --- | --- |
+| SH2 donor import | Pinned local Python `blendergranny` importer loads rider, horse, lance, shield, 13 rider/flag action pairings and seven horse actions. The SH2 textures are ordinary DXT3; the user's torso paint becomes neutral shaded beauty plus a separate UV-selection mask. | Original donor files/importer stay local and ignored. Confirm each new action before extending beyond Knight's five mapped clips. |
+| Native target | Corrected camera-orbit plan covers 1,568 normal + 512 `x` Knight names with 944 unique direct renders; plan SHA-256 `540F8618E6C9EFB053AE0F157AC3B5E2EE557132CCF368D31A2BDB3350D2C074`. Eight facings use `[5,6,7,0,1,2,3,4]`. | Live direction parity and cadence await in-game QA. The separate 1,960-frame/16 fps motion batch is not an atlas source. |
+| V2 geometry/art | `output/sh2-hobilar/v2-art-proof-20260923-c/validation.json` and `v2-art-continuity-20260923-c/validation.json` pass bounded neutral/mask and attack reviews; `v2-death-final-tip60-20260923/` is the final death-only Z60 continuity proof. Actual SH2 donor rig, smaller white cross pennant, front-only tabard cross, team-selectable neutral shield face, 15% foot/toe taper and slight mesh smoothing are present. An exact five-clip/118-phase/944-key ground sweep passes with pennant minimum Z +3.1228 and attachment-root error ≤0.00007 after death-only Z60. | The recipe and source/code hashes are frozen in the new v2 job; finish the bake and compare final 1x art with native Knight. |
+| Atlas | The earlier `hobilar-knight-target-full-corrected-20260922` full bake was **intentionally stopped** after the v2 art request. Fresh v2 job: `output/sh2-hobilar/candidates/hobilar-knight-target-v2-20260923/job.json`, SHA-256 `59B3065B72016EF3E30CCA91484535C5575577BF7598AE4F22E657F9BA8DE8F8`. Its two-key raw smoke passed and hidden 944-pose bake is running. | **Never resume or pack the old job.** Finish the v2 bake; independently validate all 2,080 aliases and v2 art; strict-pack and inspect. No Hobilar atlas has been installed. |
+| Runtime | `hobilar-integration-dev` isolated worktree contains typed `sh2:hobilar` global-ID identity, private file-44 sprite routing, Hobilar-only state-3 boundary correction, native Knight-carrier purchase with spear + leather + horse, editor placement/ghost, and a headless horse receipt fixture. | Merge with current `dev`, rebuild/test, install a versioned candidate with a complete validated atlas, then run the headless fixture. None of this is in the installed 0.8.4 build. |
+| GUI | The one-row 14-slot Barracks already reserves Hobilar. Isolated integration has a live card and small editor Units-tab popup plus owner-aware Barracks/editor/detail/troop portraits. The offline-approved real 3D v2 yaw-300° upright-spear portrait is `output/sh2-hobilar/portrait-pose-v2-upright-y300-p4/`; Barracks contact `output/sh2-hobilar/gui-icon-candidate-v2-upright-y300-p4/icon-contact-sheet.png` measures 32.47×54.2 logical pixels against native Knight 34×56, no crop. Selected-panel contact is in the integration worktree at `output/sh2-hobilar/selected-art-v2-upright-y300-p4/`. All twelve neutral/mask PNGs are copied to `ui-research/Assets`. | Recheck at 1× game size against finished atlas and install only with validated v2 pack. The old low-flag yaw-300 icon was width-constrained and too small; windowed UI QA by the user is pending. |
+| Balance and AI | 30 gold is a provisional purchase-plumbing value; the first carrier route still inherits Knight combat health, damage, armour and speed. | Make exact-ID Hobilar tuning after the art/recruitment QA; do not change ordinary Knight tables. AI hiring, mount/dismount and extra donor motion are later work. |
 
-1. **Granny GR2 import works.** This was the blocker that made SH2 look impossible: every SH2 mesh
-   is `.GR2` and the SC2/SH3 Vision reader cannot open one. Solved with a pinned clone of
-   `blendergranny` in ignored `output/hobilar-gr2-importer/`. Rider, horse, lance, shield and idle
-   clips all import.
-2. **Textures were never the problem.** `light_cavalry.dds`, `spearman.dds` and
-   `horse_light_cavalry.dds` are ordinary 256x256 DXT3 and decode directly.
-3. **The white tabard with a team-coloured cross works**, via a separate UV mask rather than the
-   diffuse alpha, with red and blue proofs.
-4. **Eight facings render consistently** - `output/sh2-hobilar/hobilar-eight-facings.png`, rendered
-   at 45 degree steps from the same rider, horse and idle frame. This is the facing layout a DE
-   atlas needs, and it is the first evidence the donor turntable holds up all the way round.
-5. **The actual mounted assembly and action-specific pennant work in bounded motion.** The lance
-   points horse-forward, the shield mounts on the left forearm, and the moving 18-face pennant
-   is translated onto the spear every frame. Thirteen rider and pennant actions and seven horse
-   actions import; a provisional 16 fps plan contains 1,960 semantic frames. See
-   `HOBILAR_FLAG_ATTACHMENT.md`, `HOBILAR_MOTION_PROOF.md` and `HOBILAR_BATCH_RENDER.md`.
-6. **A three-frame finished mask/shadow proof passes.** Canter attack, stationary attack and
-   final death at one facing have byte-matched beauty/mask alpha, selected front cross and cloth
-   pennant, native-style cutaway G, B=0, compact black shadow, and preserved pivot. It is at
-   `output/sh2-hobilar/finished-proof-compact-20260922-225743/`; the validator reports PASS.
-7. **A real two-facing hidden production smoke passes.** At provisional PPU82 and 64 samples,
-   d00 front and d02 flank idle frames were rendered through the resumable path; the independent
-   `smoke-validation.json` reports PASS for both. See
-   `output/sh2-hobilar/candidates/hobilar-first-pass-smoke-20260922-v2/`. The driver rejects a
-   full 1,960-frame semantic bake while the exact 2,080-slot Knight route is built.
-8. **The exact Knight phase path passes a two-pose smoke.** `body_knight-0` and its halfway
-   `body_knight-0x` rendered as distinct walk poses at rational phases 0 and 1/32; four native
-   names alias those two exact renders across parity families. The independent validator reports
-   PASS at `output/sh2-hobilar/candidates/hobilar-knight-target-smoke-20260922/`. A partial alias
-   manifest is deliberately un-packable; no game atlas exists.
+The five clips in the exact Knight atlas are `lc_walk`, `lc_canter`, `lc_idle_1`, `lc_stationary_attack`, and `lc_death`. Their complete exact-phase **geometry/attachment** sweep is `output/sh2-hobilar/v2-knight-exact-coverage-deathtip60-20260923.json` (PASS); it does not replace a completed beauty/mask render or native in-game motion check. Eight other imported rider/flag action pairings are outside this first Knight mapping. A wider diagnostic found ground dips in seven of those; it is future-action work, not evidence that the five-clip atlas failed. The v2 attack and death image strips cover seven phases each and do not prove all 18 attack or 24 death images in every facing. A baked sprite can show physically plausible donor cloth movement but has no live cloth simulation.
 
-That is a real result: it says this process can reach a game that never had a remaster.
+The team mask contract is explicit: R selects the **front tabard cross, pennant cross on both sides, and shield painted face**. R=0 on the back tabard, white cloth, horse, lance, shield metal and shadow. G follows native cutaway height, B=0, and alpha matches the finished colour sprite. The preview's palette colours are diagnostics; the game will apply the owner's palette through the private world-sprite and owner-aware Noesis routes. Validate red and blue owners, mixed selections, editor ghost and selected-unit panels after install.
 
-## What it is NOT
-
-The original eight-facing sheet is **eight stills of one frozen pose** (idle frame 12). Later
-motion and finished proofs are also bounded samples. None is a complete sprite set or installed
-unit. The 1,960-frame semantic Hobilar set has not been rendered; the 2,080-slot Knight mapping
-and its **944-unique-pose** direct target plan are offline candidates. The first target two-pose
-smoke passed, but atlas packing, recruitment, editor placement and in-game QA remain open.
-
-## Lighting and scale in the current candidate
-
-The early preview made the steel helmet appear nearly white in several facings. Its face-region
-texture is byte-identical to the original SH2 file, so this is a lighting/material issue rather
-than a retexture error. The later bounded render uses a 30° orthographic camera, a +45° mounted
-flank proof, compact shadows and PPU 82. `output/sh2-hobilar/native-scale-audit-20260922/` compares
-it at equal displayed PPU 64 with native Horse Archer and Knight; it reads as light cavalry rather
-than Knight-sized. `output/sh2-hobilar/lighting-ab-20260922/` compares Medium High Contrast with
-Look None. The brown donor horse is naturally darker than the native gray and white cavalry, so
-an absolute brightness match would flatten its material. The current higher-contrast look keeps
-more metal/white detail; final game-scale visual QA is still needed.
-
-## Hand attachment: measured, 2026-09-22
-
-Stage 2 below was the stated blocker - "the lance and shield import, but their donor origins are
-detached from the rider's hands". `scripts/probe-hobilar-attachment.py` measures why, and the
-answer is better than feared: **nothing is broken, the props are simply authored in their own
-local space and expect to be parented to bones.**
-
-* The rider's armature is `Bip01`, 30 bones, 213.2 units tall, and it carries a dedicated prop
-  socket: **`Bip01 Prop1`**, head `(-33.99, -34.14, 222.41)`, tail `(-33.87, -30.15, 222.34)`.
-  It sits on the **right** side, beside `Bip01 R Hand` at `(-38.62, -27.50, 230.29)`, and points
-  along **+Y** (forward). That is the lance socket, named as such by the donor rig.
-* The **lance** is one mesh, `LC_lance02`, 28 vertices, spanning **z -153.4 to +286.8** with x and
-  y centred on `(0.21, 0.79)`. So it lies along its **own local Z**, centred on its own origin -
-  which sits 153 units from the butt and 287 from the tip, the natural couched grip. It is not
-  posed into rider space at all, which is why world-space proximity finds nothing nearer than a toe.
-* The **shield** is one mesh, `Object01`, 50 vertices, an 87x87 disc extruded 28.8, with its origin
-  **13 units in from one edge** rather than at the centre - an arm-strap position, not a boss.
-  Nearest bone in world space is ~100 units away, the same local-space story.
-
-So the mount is a parent plus a rest transform, not a solve: seat the lance's origin on
-`Bip01 Prop1` with its local +Z along that bone's axis, and strap the shield to the left arm
-(`Bip01 L Forearm` head `(36.86, -6.76, 245.72)` / `Bip01 L Hand` head `(35.39, -30.49, 229.02)`).
-Raw numbers in `output/sh2-hobilar/attachment-probe.json`.
-
-**Later result:** `hobilar_flag_mount.py` fixes the spearhead direction, and `hobilar_mount.py`
-straps the shield to the left forearm. The 15-frame broadside attack/death sample shows a
-continuous attached pennant when registered by translation only; forced pennant rotation had
-caused a visible spike. Full-clip and eight-facing clipping checks remain for the batch bake.
-
-## What remains before this is a unit
-
-Roughly in order, each a real stage rather than a tweak:
-
-1. **Timed animation — sampled, full bake open.** All 13 rider/pennant actions and seven horse
-   clips import. A 1,960-frame semantic plan and bounded motion sheet exist. Idle rider repeats
-   twice over the longer flag cycle provisionally; the horse idle is stretched. Render and inspect
-   every source action and eight facings before treating the timing as settled.
-2. **Hand attachment — bounded proof done.** The lance, shield and moving pennant are mounted in
-   the diagnostic scenes. Verify all frames in the full candidate for intersection and drifting.
-3. **Production lighting and camera — candidate selected.** Start at 30° elevation, 45° flank,
-   PPU 82, Medium High Contrast and 64 Cycles samples; compare the result at native game scale.
-4. **Shadow and mask reconstruction — three-frame proof done.** Shadow projects rider, horse and
-   shield only. Mask R selects the **front cross and team-colored pennant fabric**; back cloth,
-   horse, shaft, metal and shadow stay R=0. Mask G follows the native cutaway gradient, B=0 and
-   A exactly matches beauty. Extend the validated rules over the full batch.
-5. **Native mapping and atlas packing — candidate only.** Knight is the mounted carrier candidate.
-   Its sparse 1,568 normal plus 512 `x` frame inventory and native request ranges are recorded in
-   `HOBILAR_RUNTIME_ROUTE.md`. `runtime-research/hobilar-knight-atlas-candidate.json` expands to
-   all 2,080 names, including both parity-selected weapon families. The direct-evaluation plan
-   from `scripts/plan-hobilar-knight-target.py` needs 944 unique `(clip, exact fraction, facing)`
-   renders; identical slots can reuse those rendered images. Direction sign and several action
-   assignments remain provisional. The 16 fps/1,960-frame semantic plan cannot be used as a
-   direct nearest-frame atlas source: native 18/24-phase actions and `x` movement midpoints need
-   fresh target-time poses or a sufficiently higher-rate source.
-6. **Runtime integration — open.** Hobilar identity by global unit ID, spear + horse + leather
-   recruitment, balance, sound, Barracks and editor controls, selection and save/load still need
-   their own dev build; the user performs visible in-game QA.
-7. **Mount/dismount design — open.** If a Hobilar dismount mechanic is part of the final roster,
-   specify horse return, equipment and health behavior before implementation. Do not inherit the
-   Templar/Champion rules by accident.
-
-## Reproducing the current proof
-
-```powershell
-.\scripts\run-hobilar-team-proof.ps1 -Name hobilar-new-proof -Team red -Rotation 45
-py -3.13 scripts\validate-hobilar-finished-proof.py `
-  output\sh2-hobilar\finished-proof-compact-20260922-225743
-py -3.13 scripts\prepare-hobilar-production.py `
-  --plan output\sh2-hobilar\batch-plan-20260922-v3.json `
-  --candidate output\sh2-hobilar\candidates\hobilar-new-candidate
-```
-
-The final command is a **dry run** and does not bake frames. `HOBILAR_BATCH_RENDER.md` lists the
-production gates and per-action wrapper. Prerequisites, all local and ignored: Stronghold 2
-installed, Blender 5.2, and the pinned GR2 importer clone. A fresh clone has none of them; see
-`ASSETS.md`. All Blender wrappers use hidden `--background --factory-startup --threads 2` at
-BelowNormal priority; none starts the game.
+For reproducibility, use only hidden Blender through `scripts/run-hobilar-knight-target-v2.ps1` on the frozen v2 job. It runs `--background --factory-startup --threads 2` at BelowNormal priority and stops its own worker if SHCDE starts. The only permitted game launch is `scripts/test-headless.ps1`, which refuses an already running game. No desktop control, visible app launch, or operation on the user's running game. Do not commit extracted SH2 originals. An offline PASS, build PASS, or headless PASS is not visible in-game approval; record the user's verdict in `ISSUES.md` after they test.

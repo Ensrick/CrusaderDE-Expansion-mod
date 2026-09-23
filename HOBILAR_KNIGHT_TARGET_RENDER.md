@@ -1,108 +1,59 @@
-# Hobilar native Knight target render
+# Hobilar exact Knight target render
 
-The SH2 Hobilar donor can now be evaluated at the **exact frame times requested
-by SHCDE's Knight sprite atlas**. This is a headless offline art pipeline. It
-does not launch the game, pack or install an atlas, or change runtime unit
-behavior. See `HOBILAR_KNIGHT_TARGET_PLAN.md` for the plan format and
-`HOBILAR_KNIGHT_ATLAS_PACKING.md` for the later strict packer.
+This is an offline, headless art pipeline for a **candidate**, not an installed unit. The SH2 rider, horse, shield, lance and animated pennant are evaluated at the exact times demanded by SHCDE's Knight atlas. Read `HOBILAR_KNIGHT_TARGET_PLAN.md` for source-to-native timing, `HOBILAR_KNIGHT_ATLAS_PACKING.md` for strict packing, and `HOBILAR_CLAUDE_HANDOFF.md` for runtime/GUI status.
 
-## Why the target plan differs from the early donor batch
+## Target-time and facing contract
 
-The early semantic plan samples 1,960 frames at 16 fps for motion review. The
-native Knight atlas has **2,080 named slots**: 1,568 ordinary and 512 `x`
-midpoint slots. It includes 18-phase stationary attacks and 24-phase deaths.
-For direct native replacement, render each distinct `(donor clip, rational
-phase, facing)` at its exact source-rig time. The corrected target plan has
-**944 unique `renderKey` poses**; 1,136 other native names alias those exact
-same poses. A semantic 16-fps PNG is never substituted for a target phase.
+The native Knight atlas has **2,080 names**: 1,568 normal `body_knight-N` and 512 managed `body_knight-Nx` midpoints. The corrected plan resolves them to **944 distinct `(clip, rational phase, facing)` renders**; 1,136 names alias exact identical results. The five donor clips in this target are `lc_walk`, `lc_canter`, `lc_idle_1`, `lc_stationary_attack`, and `lc_death`. The separate 1,960-frame/16 fps semantic plan is for motion inspection only; nearest sampling from it would duplicate or mistime native `x` frames, 18-phase attacks and 24-phase deaths.
 
-The corrected plan is
-`output/sh2-hobilar/knight-target-plan-20260922-camera-orbit-corrected.json`
-(SHA-256 `540F8618E6C9EFB053AE0F157AC3B5E2EE557132CCF368D31A2BDB3350D2C074`).
-Older `knight-target-plan-20260922.json` variants used reversed headings.
-Production co-orbits the camera, key and fill lights around the fixed donor;
-the native-facing-to-donor map is `[5,6,7,0,1,2,3,4]`. The eight-heading
-equal-world-scale comparison is
-`output/sh2-hobilar/knight-direction-proof-20260922-corrected/native-direction-comparison-ppu64.png`.
+Use `output/sh2-hobilar/knight-target-plan-20260922-camera-orbit-corrected.json` (SHA-256 `540F8618E6C9EFB053AE0F157AC3B5E2EE557132CCF368D31A2BDB3350D2C074`). Camera, key and fill co-orbit the fixed donor; native-facing-to-donor direction is `[5,6,7,0,1,2,3,4]`. The earlier model-turn/reversed production map must not be used. The corrected eight-facing reference is `output/sh2-hobilar/knight-direction-proof-20260922-corrected/native-direction-comparison-ppu64.png`. The source action mapping and live facing parity remain subject to in-game visual QA.
 
-## First-pass art and animation rules
+## Versioned v2 art contract and evidence
 
-- Fixed 30° orthographic elevation, PPU82, 512-pixel canvas, 64 Cycles
-  samples, `Medium High Contrast`, native-size pennant 1.0.
-- Import the real rider, horse, action-specific flag, lance and shield GR2s.
-  Evaluate all three animated rigs at the exact rational target phase. Idle
-  repeats rider twice; stationary attack holds a horse idle pose.
-- The lance spearhead points toward the horse front. The flag's **rig and
-  mesh** both move; translation-only `FlagRegistration.align_current_frame`
-  attaches its root to the lance per pose. Rotating the cloth to trail the
-  lance produced bad attack spikes and was rejected.
-- The rider's neutral diffuse has a front-only cross UV team selection. The
-  pennant's 18 fabric faces contribute to team mask R. The shield uses the
-  audited neutral face diffuse and a UV mask selecting painted face only;
-  rim and boss remain metal. Mask B is zero, G uses measured native cutaway.
-- The finished frame keeps color and mask alpha identical, builds a compact
-  rider+horse+shield shadow (no long lance or flag shadow), and crops while
-  preserving the ground pivot. The finisher validates each pair and its hash.
+The **old** candidate `output/sh2-hobilar/candidates/hobilar-knight-target-full-corrected-20260922/` was intentionally stopped when the user requested a smaller white spear pennant with a team-coloured cross, smoother mesh, and narrower boots. It is a historical comparison only. **Never resume or pack it.** The new v2 job is frozen at `output/sh2-hobilar/candidates/hobilar-knight-target-v2-20260923/job.json` (SHA-256 `59B3065B72016EF3E30CCA91484535C5575577BF7598AE4F22E657F9BA8DE8F8`). Its two-key raw smoke passed (`logs/v2-raw-smoke-blender.log`); the hidden full bake is running and the atlas is not complete at this checkpoint.
 
-The frozen first-pass art review is
-`runtime-research/hobilar-knight-target-art-qa-20260922.json`. It records
-hashes for the shield red/blue proof, corrected two-slot target smoke, the
-eight-facing comparison, and an exact-phase death/attack strip. The corrected
-smoke validation is
-`output/sh2-hobilar/candidates/hobilar-knight-target-corrected-shield-smoke-20260922/target-smoke-validation.json`
-(2 direct renders, 4 native aliases, PASS). The action strip is
-`output/sh2-hobilar/knight-action-strip-20260922-corrected/death-attack-exact-phase-strip-ppu64.png`
-(two death facings, phases 0/8/16/22/23; flank stationary attack phases
-0/4/8/12/17). Its final corpse is stable across phases 22/23. These are
-bounded first-pass reviews, not user in-game approval.
+The bounded v2 C proof is `output/sh2-hobilar/v2-art-proof-20260923-c/` (`validation.json` PASS; `v2-team-review-1x.png` is a synthetic tint diagnostic, not game output). The 7-phase stationary attack continuity strip is in `output/sh2-hobilar/v2-art-continuity-20260923-c/`; the final 7-phase death strip with death-only Z60 is in `output/sh2-hobilar/v2-death-final-tip60-20260923/`. The frozen art QA manifest `runtime-research/hobilar-knight-target-v2-art-qa-20260923.json` pins these proofs and their hashes. They support the visual direction but do not validate all 944 rendered poses. The v2 team pennant UV-mask manifest is `output/sh2-hobilar/v2-pennant-cross-uvmask-20260923-v3/manifest.json` and pins a neutral white beauty texture with an R-only cross selection on both sides of its shared UV island. The rider's white tabard has a front-only team cross; the back stays plain. The shield's painted face is neutral/team-selectable while rim and boss stay metallic.
 
-## Reproduce a safe smoke or resume the full offline job
+The proof's current geometry/settings are:
 
-Use **PowerShell 7 `pwsh`** from the repository root. Windows PowerShell 5
-returned a null worker exit code on this host even after Blender exited,
-interrupting the driver before finishing. The script now rejects PS5 early.
-Every Blender launch is `--background --factory-startup --threads 2`, hidden,
-BelowNormal, and the driver stops its worker if SHCDE starts. Use a fresh
-named directory under `output/sh2-hobilar/candidates/` for a new job.
+| Part | Bounded v2 C proof setting | Purpose |
+| --- | --- | --- |
+| Camera/light | 30° orthographic elevation, co-orbiting fixed key/fill, PPU82, `Medium High Contrast`, 64 Cycles samples for production | Preserve size, facing and native-style directional shading. |
+| Pennant | White, 0.65 of donor size; root on lance-local `(7.6, 0.6, 235)`; cross-only team mask | Attach below the spearhead; avoid a solid team-coloured flag. |
+| Cloth motion | SH2 donor animated flag, per-frame deformation preserved and reoriented, plus gravity-biased blend 0.65, death 0.25 | Bake plausible trailing/falling motion into 2.5D frames. DE runs no live cloth physics on the sprite. |
+| Spear clearance | Target minimum tip world Z 135 in stationary attack, 60 in death, 45 in other mapped actions | Keep the adjusted lance/pennant clear of ground across exact target phases. |
+| Boots | Toe/foot geometry at 85% width, smoothly returning to 100% at local Z12 calf seam | About 15% smaller boots with original topology and skin weights. |
+| Geometry | Topology-aware smooth factor 0.08; retain sharp silhouette/features | Ease visible facets without softening the unit. |
+| Shadow | Compact rider + horse + shield projection, excluding lance/pennant; native pivot retained | Match mounted native shadow size without a long weapon shadow. |
+
+The **exact** five-clip sweep now passes: `output/sh2-hobilar/v2-knight-exact-coverage-deathtip60-20260923.json` (SHA-256 `793F0FB7F2E0CAE80CBD6104C83E0032DB0751AF4F2F644A56353E5C6635C1D7`) covers all **118 distinct target fractions and 944 render keys**. Its worst pennant point is +3.1228 world Z at `lc_death` 14/23; maximum attachment-root error is 0.00007. The first exact sweep had found that death frame at −6.8069 under the general Z45 floor, so the correction is **death-only Z60**; live-action C settings stay as reviewed. Seven other imported action pairings failed an earlier broader 13-action diagnostic but are not used by the 2,080-slot Knight target. Their future motion still needs its own QA. The settings and source/code hashes are now pinned by the frozen v2 job; no complete v2 bake or atlas exists yet.
+
+Every finished frame must preserve exact colour/team-mask alpha; mask R selects only front tabard cross, pennant cross and shield face; G follows measured native height/cutaway; B=0. Horse, back tabard, spear shaft/metal, shield rim/boss and shadow-only pixels have R=0. The finisher crops around the common ground pivot and projects the compact shadow. Validate root-to-lance attachment, positive pennant ground clearance, colour/mask pairs, stable attack recoil and final death/corpse across all eight facings. Two native death families intentionally share the donor `lc_death` fall in this first atlas; do not claim cause-specific death animations.
+
+## Safe reproduction and packing gate
+
+Use PowerShell 7 (`pwsh`) from the repository root. `scripts/run-hobilar-knight-target-v2.ps1` launches Blender only with `--background --factory-startup --threads 2`, hidden and BelowNormal, runs one worker at a time, refuses a changed frozen job on resume, polls for SHCDE every five seconds, and stops **only its own** worker if the game starts. The v2 preparer pins source, plan and code hashes; its full mode requires `runtime-research/hobilar-knight-target-v2-art-qa-20260923.json`, including the five-clip exact geometry gate. Do not run a second driver on this candidate or start another Blender bake concurrently. Never use the regular game launcher or resume the old v1 candidate. The two-key raw smoke has passed and the full bake is running; **only if that bake stops**, resume the frozen v2 job with:
 
 ```powershell
-pwsh -NoProfile -File scripts\run-hobilar-knight-target.ps1 `
-  -Candidate output\sh2-hobilar\candidates\hobilar-target-smoke-NEW `
-  -Plan output\sh2-hobilar\knight-target-plan-20260922-camera-orbit-corrected.json `
-  -Smoke -Execute
+pwsh -NoProfile -File scripts\run-hobilar-knight-target-v2.ps1 `
+  -Candidate output\sh2-hobilar\candidates\hobilar-knight-target-v2-20260923 `
+  -ArtQaFile runtime-research\hobilar-knight-target-v2-art-qa-20260923.json `
+  -Samples 64 -Execute -Resume
 ```
 
-The validated first-pass full job is frozen at
-`output/sh2-hobilar/candidates/hobilar-knight-target-full-corrected-20260922/job.json`
-(SHA-256 `4896168812246CE4383CF44CF61E6DB1F67227D290B331FC9436F32307B84BB7`).
-Resume the same job with:
+After a complete v2 run, require `target-validation.json` **and** `v2-art-validation.json` with `status: "pass"`, `uniqueRendersChecked: 944`, and the target validator's `nativeAliasesChecked: 2080`; require a packable `native-aliases.json`. A partial job has `aliases.partial.json` with `packable:false`; the strict packer must reject it. The packer is offline and never starts the game:
 
 ```powershell
-pwsh -NoProfile -File scripts\run-hobilar-knight-target.ps1 `
-  -Candidate output\sh2-hobilar\candidates\hobilar-knight-target-full-corrected-20260922 `
-  -Plan output\sh2-hobilar\knight-target-plan-20260922-camera-orbit-corrected.json `
-  -ArtQaFile runtime-research\hobilar-knight-target-art-qa-20260922.json `
-  -Samples 64 -PennantScale 1.0 -Full -Execute -Resume
+$hobilarCandidate = 'output\sh2-hobilar\candidates\hobilar-knight-target-v2-20260923'
+$hobilarPack = 'output\sh2-hobilar\candidates\hobilar-knight-v2-packed-NEW'
+py -3.13 scripts\pack-hobilar-knight-atlas.py $hobilarCandidate `
+  --output $hobilarPack --audit-only
+py -3.13 scripts\pack-hobilar-knight-atlas.py $hobilarCandidate `
+  --output $hobilarPack
 ```
 
-Do not run two resumptions concurrently. Each pose writes hashed raw beauty,
-Raw team mask, compact-shadow geometry and metadata, then a hashed finished
-color/mask pair and crop pivot. `scripts/build-hobilar-knight-aliases.py`
-emits `native-aliases.json` **only** when all 944 unique poses have finished;
-it then names all 2,080 native slots with explicit source hash and pivot.
-The independent `scripts/validate-hobilar-knight-target.py` requires exact
-alpha, mask channel, shadow, pivot, source and alias invariants. A partial
-job has `aliases.partial.json` with `packable:false`. The strict packer
-refuses that file.
+The audit and write commands are **conditional on full validation**. Choose a fresh pack directory under `output/sh2-hobilar/candidates/`; the packer refuses an existing output. Inspect the new packer's `validation.json`, atlas dimensions, name count, pair hashes, native-scale contact sheets and selected animations before copying or installing art. The staged installer then accepts `-HobilarAtlasDirectory <validated-pack>` together with twelve final neutral/mask UI PNGs, but only after merging/retesting integration and bumping the dev version. `installed.json`, not the presence of candidate files, decides what the user has in game.
 
-## Runtime issue found at the state-3 boundary
+## Runtime boundary that the atlas cannot solve alone
 
-SHCDE's Knight state 3 requests the next atlas index throughout its 96
-continuation frames, including 481–576 and 1201–1296. At facing 7 the
-request crosses to an authored facing-0 sprite; the bounded proof at
-`output/sh2-hobilar/knight-boundary-proof-20260922-corrected/state3-guard-attack-boundary-ppu64.png`
-shows the resulting turn. A static atlas cannot make shared index 576/1296
-mean both attack-facing0 and guard-facing7. The planned fix is a **Hobilar-only
-runtime remap of state-3 requests to index minus one**, preserving all
-authored atlas slots and stock Knights. The full offline donor bake is valid
-without this hook; packaging and in-game testing are gated on it.
+Knight state 3 asks for atlas `index+1` through its 96 continuation frames, crossing facing boundaries at 576 and 1296. Static sprite aliases cannot make a shared index simultaneously mean continuation-facing 7 and attack-facing 0. The isolated integration worktree contains a **Hobilar-only** remap to `index-1` on this route; ordinary Knights remain native. The bounded offline boundary image is `output/sh2-hobilar/knight-boundary-proof-20260922-corrected/state3-guard-attack-boundary-ppu64.png`. Recheck that patch after merge and in-game: the art plan alone cannot prove live state cadence, direction parity or action timing.
