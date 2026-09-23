@@ -16,6 +16,17 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.16 - 2026-09-23 - Speech-channel stuck watchdog (AUDIO-03)
+
+No behaviour change, and no fix: the silent path could not be proven from source. Native unit
+speech only starts a new line while both of the game's speech channels are idle (GenerateSpeech
+`3BC0` at `4033-405B`, busy flags refreshed each tick by `DLL_RunTick` `86680` from
+`MyAudioManager.isSpeechPlaying`). A channel that stays "busy" without playing would therefore
+silence every unit until restart, which matches the persistent silence the user saw after a mixed
+selection. New `RANGER_VOICE_CHANNEL_STUCK` and `RANGER_VOICE_SPEECH_PAUSED` warnings report that
+state with the channel's mode, clip and pause flag, plus the ring dump. All 0.8.15 diagnostics
+stay. Built with zero warnings; not installed because the game was running.
+
 ## 0.8.15 - 2026-09-23 - Ranger voice diagnostics (AUDIO-03)
 
 No behaviour change. The Ranger voice went silent partway through a map-editor session and the

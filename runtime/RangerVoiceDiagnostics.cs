@@ -68,6 +68,13 @@ namespace RangerPrototype
         private double lastAnomaly = -1e9, lastStats, lastContextCheck = -1e9;
         private VoiceEvent activeLoad;
         private readonly double[] lastConsumeOnChannel = new double[4];
+        // AUDIO-03 (0.8.16): speech-channel busy watchdog, see CheckChannels.
+        private const double StuckAfter = 3.0;
+        private const double PausedAfter = 10.0;
+        private readonly double[] busySince = { -1, -1, -1, -1 };
+        private readonly bool[] stuckReported = new bool[4];
+        private double pausedSince = -1, lastChannelCheck = -1e9;
+        private bool pausedReported;
 
         // MyAudioManager private state, names from the decompiled Assembly-CSharp
         // (vendor/runtime-research/Serpens66/_inspect/.../MyAudioManager.cs lines 34-58).
@@ -308,12 +315,86 @@ namespace RangerPrototype
                         }
                     }
                 }
+                if (now - lastChannelCheck >= 0.5) { lastChannelCheck = now; CheckChannels(now); }
                 if (statsVersion != loggedStatsVersion && now - lastStats >= StatsInterval)
                     LogStats(now);
             }
         }
 
         internal void LogStats() { lock (sync) LogStats(Now); }
+
+        /// <summary>
+        /// AUDIO-03 (0.8.16). Native unit speech is gated on BOTH managed speech channels being idle:
+        /// GenerateSpeech (RVA 0x3BC0, 0x4033-0x405B) skips any line that differs from the last one
+        /// when E170(3) or E170(4) reports busy; E170 (RVA 0xE170) reads flags +0x41A4/+0x41A5, which
+        /// DLL_RunTick (RVA 0x86680, 0x867BD/0x867CB) overwrites every tick from
+        /// MyAudioManager.isSpeechPlaying(1)/(2) = speechMode != 0 (EngineInterface.cs 6783).
+        /// So a speechMode that never returns to 0 silences every unit, persistently. It normally
+        /// clears in MonitorLoadedSounds once the source stops, unless speechPaused is set.
+        /// This logs the first time a channel is busy-but-silent for longer than StuckAfter.
+        /// </summary>
+        private void CheckChannels(double now)
+        {
+            MyAudioManager manager = MyAudioManager.Instance;
+            if (manager == null) return;
+            bool paused = PausedField?.GetValue(manager) is bool p && p;
+            if (paused)
+            {
+                if (pausedSince < 0) pausedSince = now;
+                if (!pausedReported && now - pausedSince >= PausedAfter)
+                {
+                    pausedReported = true;
+                    Count("speechPausedLong");
+                    log.LogWarning($"RANGER_VOICE_SPEECH_PAUSED speechPaused=true for {(now - pausedSince):0.0}s; " +
+                        "MonitorLoadedSounds does not release channels while paused. " + GlobalState() + $" ctx=[{context}]");
+                }
+            }
+            else
+            {
+                if (pausedReported) log.LogInfo($"RANGER_VOICE_SPEECH_PAUSED cleared after {(now - pausedSince):0.0}s");
+                pausedSince = -1; pausedReported = false;
+            }
+            for (int channel = 1; channel <= 2; channel++)
+            {
+                ChannelProbe probe = Probe(channel);
+                object mode = ModeFields[channel - 1]?.GetValue(manager);
+                bool busy = mode is int m && m != 0;
+                if (busy && probe.Known && !probe.Playing)
+                {
+                    if (busySince[channel] < 0) busySince[channel] = now;
+                    if (!stuckReported[channel] && now - busySince[channel] >= StuckAfter)
+                    {
+                        stuckReported[channel] = true;
+                        Count("channelStuck" + channel);
+                        Note($"channel {channel} stuck: {probe.Text}");
+                        log.LogWarning($"RANGER_VOICE_CHANNEL_STUCK channel={channel} busyNotPlayingFor={(now - busySince[channel]):0.0}s " +
+                            $"state=[{probe.Text}] {GlobalState()} ctx=[{context}] - native unit speech is gated off while any channel reports busy.");
+                        if (fullDumps < FullDumps || lastDumpedStage != "channel-stuck")
+                        {
+                            fullDumps++;
+                            lastDumpedStage = "channel-stuck";
+                            LogStats(now);
+                            DumpRing();
+                        }
+                    }
+                }
+                else
+                {
+                    if (stuckReported[channel])
+                        log.LogInfo($"RANGER_VOICE_CHANNEL_STUCK channel={channel} recovered after {(now - busySince[channel]):0.0}s state=[{probe.Text}]");
+                    busySince[channel] = -1; stuckReported[channel] = false;
+                }
+            }
+        }
+
+        private void DumpRing()
+        {
+            int take = Math.Min(RingDumpLines, ringCount);
+            var dump = new StringBuilder("RANGER_VOICE_RING (oldest first, last " + take + " of " + ringCount + "):");
+            for (int i = take; i > 0; i--)
+                dump.Append("\n  ").Append(ring[(ringNext - i + RingSize) % RingSize]);
+            log.LogInfo(dump.ToString());
+        }
 
         private void LogStats(double now)
         {
@@ -383,11 +464,7 @@ namespace RangerPrototype
                 fullDumps++;
                 lastDumpedStage = stage;
                 LogStats(now);
-                var dump = new StringBuilder("RANGER_VOICE_RING (oldest first, last " + Math.Min(RingDumpLines, ringCount) + " of " + ringCount + "):");
-                int take = Math.Min(RingDumpLines, ringCount);
-                for (int i = take; i > 0; i--)
-                    dump.Append("\n  ").Append(ring[(ringNext - i + RingSize) % RingSize]);
-                log.LogInfo(dump.ToString());
+                DumpRing();
             }
         }
 
