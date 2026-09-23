@@ -285,6 +285,37 @@ Expect<ArgumentException>(() => new StableHorseObservation(42, 420, 2, 1,
     new[] { new HorseSlotObservation(0, 0) }), "stable observation requires all four native slots");
 Console.WriteLine("PASS: no-stable guard and exact bidirectional stable-slot evidence.");
 
+Check(HobilarCombatPolicy.HalfHealth(20000) == 10000 &&
+    HobilarCombatPolicy.HalfHealth(100000) == 50000 &&
+    HobilarCombatPolicy.HalfHealth(1) == 1 &&
+    HobilarCombatPolicy.HalfHealth(uint.MaxValue) == 2147483648u,
+    "Hobilar halves the live Knight health, including a fivefold Tweaker multiplier and boundary values");
+Check(HobilarCombatPolicy.PreserveWounds(80000, 100000, 50000) == 40000 &&
+    HobilarCombatPolicy.PreserveWounds(12345, 20000, 10000) == 6172 &&
+    HobilarCombatPolicy.PreserveWounds(120000, 100000, 50000) == 50000,
+    "health conversion retains the native wound fraction without healing or exceeding the new maximum");
+Expect<ArgumentOutOfRangeException>(() => HobilarCombatPolicy.HalfHealth(0),
+    "uninitialized Knight health is rejected");
+const int NativeKnight = 28, NativeArcher = 22, NativeSwordsman = 27,
+    NativeMaceman = 26, NativeArabHorseman = 74;
+var bothHobilar = HobilarCombatPolicy.MeleeRow(NativeKnight, NativeKnight,
+    false, true, true, NativeSwordsman, NativeMaceman, NativeArabHorseman);
+Check(bothHobilar == (NativeMaceman, NativeArabHorseman, true),
+    "Hobilar against Hobilar resolves the live Maceman-to-Arab-Horseman matrix cell");
+Check(HobilarCombatPolicy.MeleeRow(NativeKnight, NativeArcher,
+    false, true, false, NativeSwordsman, NativeMaceman, NativeArabHorseman)
+    == (NativeMaceman, NativeArcher, true),
+    "Hobilar attacker changes its outgoing source only");
+Check(HobilarCombatPolicy.MeleeRow(NativeArcher, NativeKnight,
+    true, false, true, NativeSwordsman, NativeMaceman, NativeArabHorseman)
+    == (NativeSwordsman, NativeArabHorseman, true),
+    "Ranger versus Hobilar combines both exact-variant rules");
+Check(HobilarCombatPolicy.MeleeRow(NativeKnight, NativeKnight,
+    false, false, false, NativeSwordsman, NativeMaceman, NativeArabHorseman)
+    == (NativeKnight, NativeKnight, false),
+    "ordinary Knight against ordinary Knight keeps native matrix coordinates");
+Console.WriteLine("PASS: live Knight HP scaling and exact Ranger/Hobilar melee matrix routing.");
+
 static byte[] Raw(Action<BinaryWriter> write)
 {
     using var stream = new MemoryStream();

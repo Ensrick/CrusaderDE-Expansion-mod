@@ -38,6 +38,7 @@ namespace RangerPrototype
         private NativeRangerPlacement placement;
         private HeadlessNativeUnitTrace nativeTrace;
         private RangerUnitBalanceRuntime balance;
+        private HobilarUnitBalanceRuntime hobilarBalance;
         private RangerAudioRuntime voices;
         private RangerCombatAudioRuntime combatAudio;
         private RangerMeleeRecoveryRuntime meleeRecovery;
@@ -372,7 +373,22 @@ namespace RangerPrototype
                     hobilarRecruitment = null;
                 }
             }
-            balance = new RangerUnitBalanceRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), Id + ".balance");
+            balance = new RangerUnitBalanceRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(),
+                Id + ".balance", id => sprites?.HasHobilarAtlas == true &&
+                    hobilarBalance != null && IsHobilar(id));
+            try
+            {
+                // Keep the save handler registered even if optional art is absent, so
+                // a save made in that state does not drop previous health records.
+                hobilarBalance = new HobilarUnitBalanceRuntime(Logger, IsHobilar,
+                    () => sprites?.HasHobilarAtlas == true && (CanInteract() || CanEdit()),
+                    Id + ".hobilar-balance");
+            }
+            catch (Exception error)
+            {
+                Logger.LogError("Hobilar per-unit health unavailable: " + error);
+                hobilarBalance?.Dispose(); hobilarBalance = null;
+            }
             if (recruitment != null)
             {
 #if !RANGER_GUI_QA
@@ -538,6 +554,7 @@ namespace RangerPrototype
         }
         private void Tick()
         {
+            if (initialized) hobilarBalance?.UpdateFrame();
             if (headlessSmoke)
             {
                 // A one-native-update visual phase can be skipped by a 30 FPS observer.
@@ -726,6 +743,7 @@ namespace RangerPrototype
             voices?.Dispose();
             combatAudio?.Dispose();
             meleeRecovery?.Dispose();
+            hobilarBalance?.Dispose();
             balance?.Dispose();
 #if !RANGER_GUI_QA
             aiAddon?.Dispose();

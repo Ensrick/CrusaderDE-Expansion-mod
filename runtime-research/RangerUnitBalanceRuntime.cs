@@ -33,14 +33,14 @@ namespace RangerPrototype
         private bool disposed;
 
         public RangerUnitBalanceRuntime(ManualLogSource log, Func<int, bool> isRanger,
-            Func<bool> canMutate, string saveKey)
+            Func<bool> canMutate, string saveKey, Func<int, bool> isHobilar = null)
         {
             this.log = log;
             this.isRanger = isRanger;
             this.canMutate = canMutate;
             this.saveKey = saveKey;
             engineLock = typeof(global::EngineInterface).GetField("threadLock", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
-            MeleeDamage = new RangerMeleeDamageRuntime(log, isRanger, canMutate);
+            MeleeDamage = new RangerMeleeDamageRuntime(log, isRanger, canMutate, isHobilar);
             try
             {
                 ModSaveDataAPI.Instance.RegisterModDataHandler(saveKey,

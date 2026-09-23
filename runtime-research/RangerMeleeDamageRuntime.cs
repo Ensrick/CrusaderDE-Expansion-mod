@@ -10,18 +10,21 @@ using RedBird.Core.Memory; // SE 2.8.0: NativePointer<> moved here from Zhuqiaom
 namespace RangerPrototype
 {
     /// <summary>
-    /// Resolves an exact Ranger's default outgoing melee from the live Swordsman
-    /// damage row BEFORE the extender publishes its mutable Pre event. Downstream
-    /// modifiers run once in their existing order; positive explicit damage stays explicit.
+    /// Resolves exact Ranger/Hobilar default melee from live source/defender rows
+    /// BEFORE the extender publishes its mutable Pre event. Downstream modifiers
+    /// run once in their existing order; positive explicit damage stays explicit.
     /// </summary>
     public sealed unsafe class RangerMeleeDamageRuntime : IDisposable
     {
         private readonly ManualLogSource log;
         private readonly Func<int, bool> isRanger;
+        private readonly Func<int, bool> isHobilar;
         private readonly Func<bool> canMutate;
         private readonly object engineLock;
         private readonly bool batchDiagnostics;
         private readonly HashSet<eChimps> warnedNonpositiveTargets = new HashSet<eChimps>();
+        private readonly HashSet<(eChimps, eChimps)> warnedNonpositiveHobilarRows =
+            new HashSet<(eChimps, eChimps)>();
         private readonly DamageDelegate callback;
         private Hook hook;
         private DamageDelegate original;
@@ -31,6 +34,7 @@ namespace RangerPrototype
             int attackingUnitId, int damagedUnitId, int value);
 
         public long RemappedDefaultHits { get; private set; }
+        public long HobilarRemappedDefaultHits { get; private set; }
         public long MeleeStateResolvedHits { get; private set; }
         public long NonpositiveDefaultHits { get; private set; }
         /// <summary>AUDIO-01: completed attacker carrier swaps, swapped and restored.</summary>
@@ -38,10 +42,12 @@ namespace RangerPrototype
         public int LastReferenceDamage { get; private set; }
         public eChimps LastDefenderType { get; private set; }
 
-        public RangerMeleeDamageRuntime(ManualLogSource log, Func<int, bool> isRanger, Func<bool> canMutate)
+        public RangerMeleeDamageRuntime(ManualLogSource log, Func<int, bool> isRanger,
+            Func<bool> canMutate, Func<int, bool> isHobilar = null)
         {
             this.log = log ?? throw new ArgumentNullException(nameof(log));
             this.isRanger = isRanger ?? throw new ArgumentNullException(nameof(isRanger));
+            this.isHobilar = isHobilar ?? (_ => false);
             this.canMutate = canMutate ?? throw new ArgumentNullException(nameof(canMutate));
             batchDiagnostics = UnityEngine.Application.isBatchMode;
             engineLock = typeof(EngineInterface).GetField("threadLock", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null)
@@ -65,6 +71,8 @@ namespace RangerPrototype
             }
             catch { hook?.Dispose(); throw; }
             log.LogInfo("Ranger melee source: live Swordsman row per defender, resolved before SE Pre modifiers; explicit positive damage unchanged; nonpositive reference rows blocked without Archer fallback.");
+            if (isHobilar != null)
+                log.LogInfo("Hobilar melee profile: live Maceman outgoing and Arab Horseman incoming rows for exact global IDs; explicit positive damage unchanged.");
         }
 
         private long ResolveBeforeExtender(NativePointer<GameUnitManager> manager, int attackerId, int victimId, int value)
@@ -73,7 +81,7 @@ namespace RangerPrototype
                 return original(manager, attackerId, victimId, value);
             lock (engineLock)
             {
-                bool exactRanger = false;
+                bool exactRanger = false, exactHobilarAttacker = false, exactHobilarDefender = false;
                 int resolved = value;
                 // AUDIO-01: set when the attacker's carrier type must be swapped for the duration
                 // of the native call. See the comment above that call.
@@ -81,28 +89,40 @@ namespace RangerPrototype
                 try
                 {
                     exactRanger = isRanger(attackerId);
-                    if (exactRanger)
+                    exactHobilarAttacker = isHobilar(attackerId);
+                    exactHobilarDefender = isHobilar(victimId);
+                    if (exactRanger || exactHobilarAttacker || exactHobilarDefender)
                     {
                         var api = GameUnitManagerAPI.Instance;
                         if (!api.TryGetUnitById(attackerId, out GameUnit* attacker) || attacker == null ||
-                            attacker->r_GlobalId == 0 || attacker->r_UnitChimp != eChimps.CHIMP_TYPE_ARCHER ||
-                            !api.TryGetUnitById(victimId, out GameUnit* victim) || victim == null || victim->r_GlobalId == 0)
+                            attacker->r_GlobalId == 0 ||
+                            !api.TryGetUnitById(victimId, out GameUnit* victim) || victim == null || victim->r_GlobalId == 0 ||
+                            (exactRanger && attacker->r_UnitChimp != eChimps.CHIMP_TYPE_ARCHER) ||
+                            (exactHobilarAttacker && attacker->r_UnitChimp != eChimps.CHIMP_TYPE_KNIGHT) ||
+                            (exactHobilarDefender && victim->r_UnitChimp != eChimps.CHIMP_TYPE_KNIGHT))
                             return 0;
-                        eChimps defender = victim->r_UnitChimp;
-                        resolved = api.GetMeleeDamageFromTo(RangerBalancePolicy.MeleeDamageSource, defender);
-                        LastReferenceDamage = resolved;
-                        LastDefenderType = defender;
+                        var row = HobilarCombatPolicy.MeleeRow((int)attacker->r_UnitChimp,
+                            (int)victim->r_UnitChimp, exactRanger, exactHobilarAttacker,
+                            exactHobilarDefender, (int)RangerBalancePolicy.MeleeDamageSource,
+                            (int)eChimps.CHIMP_TYPE_MACEMAN, (int)eChimps.CHIMP_TYPE_ARAB_HORSEMAN);
+                        eChimps source = (eChimps)row.Source, defender = (eChimps)row.Target;
+                        resolved = api.GetMeleeDamageFromTo(source, defender);
+                        if (exactRanger) { LastReferenceDamage = resolved; LastDefenderType = defender; }
                         if (resolved <= 0)
                         {
-                            NonpositiveDefaultHits++;
-                            if (warnedNonpositiveTargets.Add(defender))
-                                log.LogWarning("Ranger default melee blocked for " + defender + ": live Swordsman row=" + resolved +
-                                    ". Native/SE nonpositive damage means carrier-table lookup, so this call produces zero damage without publishing damage events; custom zero-row event/modifier semantics are unsupported.");
+                            if (exactRanger) NonpositiveDefaultHits++;
+                            bool first = exactHobilarAttacker || exactHobilarDefender
+                                ? warnedNonpositiveHobilarRows.Add((source, defender))
+                                : warnedNonpositiveTargets.Add(defender);
+                            if (first)
+                                log.LogWarning("Variant default melee blocked: live row " + source + "->" + defender +
+                                    "=" + resolved + ". Native/SE nonpositive input would fall back to the carrier row; " +
+                                    "custom zero-row event/modifier semantics are unsupported.");
                             return 0;
                         }
-                        RemappedDefaultHits++;
-                        swapGlobalId = attacker->r_GlobalId;
-                        if (attacker->r_AIState == 106 && attacker->r_AttackingUnitId == victimId)
+                        if (exactRanger) { RemappedDefaultHits++; swapGlobalId = attacker->r_GlobalId; }
+                        if (exactHobilarAttacker || exactHobilarDefender) HobilarRemappedDefaultHits++;
+                        if (exactRanger && attacker->r_AIState == 106 && attacker->r_AttackingUnitId == victimId)
                         {
                             MeleeStateResolvedHits++;
                             // This is state/context evidence, not proof of the caller's
@@ -110,7 +130,7 @@ namespace RangerPrototype
                             if (batchDiagnostics && MeleeStateResolvedHits <= 4)
                                 log.LogInfo("RANGER_MELEE_RESOLVED state106: attacker=" + attackerId + "/" + attacker->r_GlobalId +
                                     ", target=" + victimId + "/" + victim->r_GlobalId + ", defender=" + defender +
-                                    ", source=" + RangerBalancePolicy.MeleeDamageSource + ", damage=" + resolved +
+                                    ", source=" + source + ", damage=" + resolved +
                                     ", originalInput=" + value + "; before SE Pre subscribers.");
                         }
                     }
@@ -120,9 +140,9 @@ namespace RangerPrototype
                     if (!warnedResolution)
                     {
                         warnedResolution = true;
-                        log.LogError("Ranger live melee-source resolution failed; exact Ranger defaults are blocked rather than using Archer damage: " + error);
+                        log.LogError("Variant live melee-row resolution failed; exact variant defaults are blocked rather than using carrier damage: " + error);
                     }
-                    if (exactRanger) return 0;
+                    if (exactRanger || exactHobilarAttacker || exactHobilarDefender) return 0;
                 }
                 // AUDIO-01. The victim's death sound is not chosen from the damage: the native
                 // melee routine reads the ATTACKER's own carrier type and switches on it. An
@@ -200,6 +220,7 @@ namespace RangerPrototype
             disposed = true;
             hook?.Dispose();
             warnedNonpositiveTargets.Clear();
+            warnedNonpositiveHobilarRows.Clear();
         }
     }
 }
