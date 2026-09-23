@@ -18,3 +18,6 @@ Claude verified all four `unit-05m-black-tail-v2/` coat hashes against the deliv
 them in `scripts/hobilar_variants.py`, which re-textures only the horse and refuses a changed
 hash. They are used for the eight-variant real-model preview now and for the full variant bake
 after the UNIT-05l pose is approved. No revision requested at this point.
+
+2026-09-23 (`UNIT-05l`): no 2D request. The carry/wind candidate reuses the frozen v2 white
+pennant, cross UV mask and horse/rider textures unchanged; only 3D spear/cloth pose changed.

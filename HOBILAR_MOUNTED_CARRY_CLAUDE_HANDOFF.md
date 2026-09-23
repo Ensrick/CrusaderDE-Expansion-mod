@@ -128,3 +128,61 @@ test other Ranger behavior and controls the desktop; do not start the visible ga
 its process, or run Blender while it is active. Automated game launches use only
 `scripts/test-headless.ps1`, and Blender runs only hidden/background with two threads and
 BelowNormal priority.
+
+## UNIT-05l offline candidate, 2026-09-23 (not installed; awaiting author review)
+
+Lead decision: spear stays **upright in idle, walk and canter** at the idle's 62° carry; only
+the attack clip (`UNIT-05j`, unchanged) lowers it. Pennant trails toward the **horse rear in
+horse-local space** for every facing; root stays on the installed 0.8.14 wood edge 15->6.
+
+Pipeline (all scripts new; frozen v2 job, sources and renderer untouched):
+
+| Step | Command |
+| --- | --- |
+| Hidden render (proof or full; resumable) | `pwsh -NoProfile -File scripts/run-hobilar-mounted-carry.ps1 -Name <n> -Mode full -Samples 64` |
+| Finish (v2 shadow/crop/team/cutaway) | `py -3.13 scripts/finish-hobilar-mounted-carry.py --carry output/sh2-hobilar/mounted-carry-<n>` |
+| Review + transition audit | `py -3.13 scripts/compose-hobilar-carry-review.py --carry output/sh2-hobilar/mounted-carry-<n>` |
+| Pack (audit, then write to a fresh dir) | `py -3.13 scripts/pack-hobilar-carry-overlay.py --overlay <carry> --output <fresh> [--audit-only]` |
+
+Recipe (`scripts/render-hobilar-mounted-carry.py`): the rigid spear is yawed then pitched about
+its measured hand grip to one fixed direction, 62° elevation and the installed idle azimuth
+-1.66654°, for every phase (hand error <= 0.000016). Horse front is measured per frame from the
+horse rig (`Bip01 Head`/`HeadNub` vs `Bip01 Pelvis`); it is exactly model -Y. The cloth edge is
+aligned to the shaft, rolled about the shaft so the free edge aims at the horse rear, scaled
+0.65, then bent toward gravity by **0.3**. The idle's 0.55 bend was tried first and rejected:
+on a forward-leaning spear "rear + down" lies along the shaft's own backward line, so the cloth
+folded onto the shaft and rendered edge-on (`mounted-carry-smoke-v1`); 0.3 and 0.4 were compared
+in `mounted-carry-drape0p3-smoke-v1`/`drape0p4-smoke-v1`, and 0.3 reads as a wind-streamed flag
+with the best mesh integrity (triangle area ratio >= 0.89 vs 0.75). Note the 6-o'clock tie
+face points toward the horse **front** on this spear (see `HOBILAR_FLAG_SIDE_PROOF.md`), so the
+rear-trailing cloth leaves the shaft on the opposite side from its tie strip; at sprite scale
+the shaft covers that crossing. Moving the tie to the 12-o'clock wood edge would be a separate,
+explained change if the author wants it.
+
+Evidence:
+
+- Bounded proof `output/sh2-hobilar/mounted-carry-proof-v1/` (88 keys, 16 samples: all 8
+  facings x idle 0, 1/2, 11/12 and walk/canter 0, 1/32x, 1/2, 31/32x by exact renderKey).
+- Full bake `output/sh2-hobilar/mounted-carry-full-v1/`: 96 idle + 256 walk + 256 canter = 608
+  sources, 64 samples, PPU82. Every source: spear 62.0°, root contact <= 0.0000968 donor units
+  (tolerance 0.05), free cloth rear projection >= 67 donor units (normalized 0.98-1.00; old idle
+  -0.43 to -0.39, i.e. toward the horse front), cloth-to-rider gap >= 58, 1,807 shadow triangles
+  byte-identical to frozen v2, pivots identical.
+- Transition audit `review/transition-audit.json`: spear rotation idle->walk 69.5° -> **0°**,
+  idle->canter 73.3° -> **0°**, walk->canter 7.3° -> 0°. Remaining tip moves come from the donor
+  hand/body gait only (worst idle->walk 11.0 px, idle->canter 17.7 px, walk->canter 8.5 px).
+  Loop seams: walk 1.1 px, canter 3.8 px, idle 0 px (tip); largest adjacent-phase spear/cloth tip
+  move idle 6.5, walk 3.3, canter 3.8 px.
+- Review sheets: `review/carry-old-vs-new-idle-walk-canter.png` (old installed 0.8.14 vs new,
+  every facing) and `review/pennant-direction.png` (measured horse-rear vs cloth arrows).
+- Candidate atlas `output/sh2-hobilar/candidates/hobilar-knight-atlas-carry-upright-rear-v1/`:
+  atlas `e929f7173f98aecb6982c9055391d09d8ffa99681056d7616a6b76e7b347015d`, mask
+  `868cc65dae82d42f661be71da35ebcc97bedc85eddee89f77694b9cd36f3385a`, json
+  `3ea286e80dc45021d62488116ca9685561f5839229267c6e114fd0d223d4cbaa`. 608 sources / 1,408
+  aliases replaced (512 `x` midpoints); 336 attack/death sources / 672 aliases decoded-pixel
+  and pivot identical. Installed 0.8.14 atlas (`cae9b7fb...`) untouched.
+
+Visible caveats for the author: the rider's right arm keeps the donor gait pose with the shaft
+passing through the hand, as in the accepted idle; in d00/d04 the pennant is naturally edge-on.
+Not installed; install needs the author's review, a version bump and
+`-AtlasDirectory output/ranger-atlas-approved-0.8.4`.
