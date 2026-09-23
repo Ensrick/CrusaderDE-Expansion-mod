@@ -29,7 +29,9 @@ namespace RangerPrototype
         private PrivateSpriteRuntime sprites;
         private RangerHudAdapter hud;
         private RangerSelectedUnitPortrait selectedPortrait;
+        private VariantSelectedUnitDetailPortrait hobilarSelectedPortrait;
         private NativeRangerRecruitment recruitment;
+        private NativeHobilarRecruitment hobilarRecruitment;
 #if !RANGER_GUI_QA
         private RangerAiAddon aiAddon;
 #endif
@@ -48,7 +50,10 @@ namespace RangerPrototype
         private bool initializing;
         private bool inMap;
         private int unitPlacementDepth;
+        private int hobilarPlacementDepth;
         private string assetDirectory;
+        private string hobilarAtlasDirectory;
+        private int hobilarGoldCost;
         private bool headlessSmoke;
         private float startedAt;
         private string smokeResult;
@@ -79,6 +84,9 @@ namespace RangerPrototype
             driver.Tick = Tick;
             UnityEngine.Application.quitting += DisposeRuntime;
             assetDirectory = Path.Combine(Path.GetDirectoryName(Info.Location), "RangerAtlas");
+            hobilarAtlasDirectory = Path.Combine(Path.GetDirectoryName(Info.Location), "HobilarAtlas");
+            hobilarGoldCost = Config.Bind("Hobilar", "GoldCost", HobilarRecruitmentContract.ProvisionalGoldCost,
+                "Provisional Hobilar gold cost; requires one spear, one leather armour and one stable horse.").Value;
             // SE 2.8.0 passes a load context instead of (handle, image). Its Memory is the load-time
             // snapshot of CrusaderDE.dll - the same "original mapped image" every hook fingerprint
             // in this plugin is checked against - so nothing downstream changes.
@@ -100,7 +108,7 @@ namespace RangerPrototype
                 context => { var data = identities.Save(); Logger.LogInfo($"Saving Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); return data; },
                 (data, context) => { identities.Load(data); transitionCleanup.Reset(); Logger.LogInfo($"Loaded Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); },
                 () => {
-                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); placement?.ClearPending(); meleeRecovery?.Reset();
+                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); hobilarRecruitment?.ClearPending(); placement?.ClearPending(); meleeRecovery?.Reset();
 #if !RANGER_GUI_QA
                     aiAddon?.ResetSession();
 #endif
@@ -120,12 +128,27 @@ namespace RangerPrototype
             subscriptions.Add(UnitR3EventHooks.OnUnitTransition.Observable.Subscribe(OnTransition));
             subscriptions.Add(UnitR3EventHooks.OnUnitCreate.Observable.Subscribe(args =>
             {
-                if (args.Phase != EventHookPhase.Post || unitPlacementDepth <= 0 || args.ReturnValue <= 0
-                    || args.ReturnValue > int.MaxValue || args.UnitType != eChimps.CHIMP_TYPE_ARCHER) return;
+                if (args.Phase != EventHookPhase.Post || args.ReturnValue <= 0 ||
+                    args.ReturnValue > int.MaxValue) return;
+                bool rangerPlacement = unitPlacementDepth > 0 && args.UnitType == eChimps.CHIMP_TYPE_ARCHER;
+                bool hobilarPlacement = hobilarPlacementDepth > 0 && args.UnitType == eChimps.CHIMP_TYPE_KNIGHT;
+                if (!rangerPlacement && !hobilarPlacement) return;
                 int id = (int)args.ReturnValue;
                 int global = GameUnitManagerAPI.Instance.GetGlobalId(id);
-                if (global > 0) identities.AddUnit(global);
-                Logger.LogInfo($"Ranger editor unit placed id={id} global={global} world={args.WorldTileX},{args.WorldTileY}");
+                if (global <= 0) return;
+                if (hobilarPlacement)
+                {
+                    if (!GameUnitManagerAPI.Instance.TryGetUnitById(id, out GameUnit* unit) ||
+                        unit == null || unit->r_GlobalId != global ||
+                        unit->r_UnitChimp != eChimps.CHIMP_TYPE_KNIGHT) return;
+                    identities.AddUnit(global, VariantIdentities.HobilarKey);
+                    Logger.LogInfo($"Hobilar editor unit placed id={id} global={global} world={args.WorldTileX},{args.WorldTileY}");
+                }
+                else
+                {
+                    identities.AddUnit(global);
+                    Logger.LogInfo($"Ranger editor unit placed id={id} global={global} world={args.WorldTileX},{args.WorldTileY}");
+                }
             }));
             subscriptions.Add(UnitR3EventHooks.OnUnitDelete.Observable.Subscribe(args =>
             {
@@ -160,7 +183,7 @@ namespace RangerPrototype
                         identities.RemoveBuilding(deleted.Value);
                 }
             }));
-            sprites = new PrivateSpriteRuntime(Logger, IsRanger);
+            sprites = new PrivateSpriteRuntime(Logger, IsRanger, IsHobilar);
             // BAL-01. Movement on the game's own 0-6 scale, lower is faster. Tunable without a rebuild.
             RangerModdedUnitSettings.OverrideSpeed(Config.Bind("Balance", "Speed", 2,
                 "Ranger movement on the game's own speed scale, 0-6, LOWER IS FASTER. The fastest real " +
@@ -169,12 +192,26 @@ namespace RangerPrototype
             // ART-11. The one visual constant worth tuning in game: donor strides per native gait
             // cycle. 2.0 was the old fixed cadence; the author found the feet too fast. Lives in
             // BepInEx/config/RangerPrototype.cfg, read at startup.
-            sprites.GaitStridesPerNativeCycle = Config.Bind("Visual", "GaitStridesPerNativeCycle", 1.5,
+            double rangerGaitStrides = Config.Bind("Visual", "GaitStridesPerNativeCycle", 1.5,
                 "Donor walk strides shown per native 16-step gait cycle. 2.0 = the old cadence; lower slows " +
                 "the Ranger's legs without changing how fast he travels. Range 0.25-4.").Value;
+            sprites.GaitStridesPerNativeCycle = rangerGaitStrides;
             if (Directory.Exists(assetDirectory))
             {
-                sprites.Initialize(assetDirectory);
+                if (Directory.Exists(hobilarAtlasDirectory))
+                {
+                    try { sprites.Initialize(assetDirectory, hobilarAtlasDirectory); }
+                    catch (Exception error)
+                    {
+                        // An incomplete experimental Knight atlas must not take down the
+                        // approved Ranger route. Initialize disposes its own partial state.
+                        Logger.LogError("HobilarAtlas rejected; Ranger visuals remain available: " + error);
+                        sprites = new PrivateSpriteRuntime(Logger, IsRanger);
+                        sprites.GaitStridesPerNativeCycle = rangerGaitStrides;
+                        sprites.Initialize(assetDirectory);
+                    }
+                }
+                else sprites.Initialize(assetDirectory);
                 string traceDirectory = headlessSmoke && !string.IsNullOrEmpty(smokeResult)
                     ? Path.GetDirectoryName(smokeResult) : Path.Combine(Path.GetDirectoryName(assetDirectory), "Diagnostics");
                 string traceName = headlessSmoke && !string.IsNullOrEmpty(smokeResult)
@@ -190,7 +227,8 @@ namespace RangerPrototype
             hud = new RangerHudAdapter(Logger, IsRecruitmentBarracks, RunRecruitment, RunPlacement, CanInteract,
                 RunUnitPlacement, () => CanEdit() && RangerModdedUnitSettings.Enabled,
                 canRecruitRanger: id => recruitment != null && RangerModdedUnitSettings.Enabled && recruitment.CanRecruit(id),
-                rangerRecruitmentIconPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"));
+                rangerRecruitmentIconPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"),
+                hobilarRoute: BuildHobilarUiRoute());
             // EDITOR-01. The map editor's placement ghost is a pooled cursor sprite, not a unit,
             // so the sprite runtime cannot recognise it by unit identity the way it does every
             // spawned Ranger. These two lines are the whole contract: the runtime asks the HUD
@@ -200,6 +238,7 @@ namespace RangerPrototype
             if (sprites != null)
             {
                 sprites.EditorGhostArmed = () => hud != null && hud.RangerGhostArmed;
+                sprites.HobilarEditorGhostArmed = () => hud != null && hud.HobilarGhostArmed;
                 hud.ReleaseEditorGhost = sprites.ReleaseEditorGhost;
             }
             hud.PlacementRequested += (mapper, x, y, player) =>
@@ -220,10 +259,23 @@ namespace RangerPrototype
                 fallbackPortraitPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"),
                 shieldNormalPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-normal.png"),
                 shieldHoverPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-hover.png"));
+            string uiAssets = Path.Combine(Path.GetDirectoryName(Info.Location), "Assets");
+            string hobilarDetail = Path.Combine(uiAssets, "hobilar-detail.png");
+            string hobilarTroopNormal = Path.Combine(uiAssets, "hobilar-troop-normal.png");
+            string hobilarTroopHover = Path.Combine(uiAssets, "hobilar-troop-hover.png");
+            if (sprites?.HasHobilarAtlas == true && File.Exists(hobilarDetail))
+                hobilarSelectedPortrait = new VariantSelectedUnitDetailPortrait(Logger, IsHobilar,
+                    () => CanInteract() || CanEdit(), eChimps.CHIMP_TYPE_KNIGHT, hobilarDetail);
             // UNIT_FRAMEWORK.md: the Ranger is the first registered variant. Surfaces built from here
             // on read the registry rather than naming the Ranger or the Archer.
             if (UnitVariants.All.Count == 0)
                 UnitVariants.Register(new UnitVariant(RangerModdedUnitSettings.UnitKey, eChimps.CHIMP_TYPE_ARCHER, IsRanger, "Rangers"));
+            bool hasHobilarVariant = false;
+            foreach (UnitVariant variant in UnitVariants.All)
+                if (variant.Key == VariantIdentities.HobilarKey) hasHobilarVariant = true;
+            if (sprites?.HasHobilarAtlas == true && !hasHobilarVariant)
+                UnitVariants.Register(new UnitVariant(VariantIdentities.HobilarKey,
+                    eChimps.CHIMP_TYPE_KNIGHT, IsHobilar, "Hobilars"));
             // HUD-01/02: own group, tooltip and clicks on the selection bar. When it is active the
             // portrait helper no longer repaints the Archer's button - the Ranger has its own now.
             try
@@ -234,6 +286,9 @@ namespace RangerPrototype
                         selectionBar.SetArt(variant,
                             Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-normal.png"),
                             Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-hover.png"));
+                    else if (variant.Key == VariantIdentities.HobilarKey &&
+                        File.Exists(hobilarTroopNormal) && File.Exists(hobilarTroopHover))
+                        selectionBar.SetArt(variant, hobilarTroopNormal, hobilarTroopHover);
                 selectedPortrait.ManageTroopButton = false;
             }
             catch (Exception error) { Logger.LogError("Variant selection bar unavailable; native bar retained: " + error); selectionBar?.Dispose(); selectionBar = null; }
@@ -254,6 +309,21 @@ namespace RangerPrototype
                 recruitment.Initialize(handle, image);
             }
             catch (Exception error) { Logger.LogError("Native Ranger recruitment unavailable: " + error); recruitment?.Dispose(); recruitment = null; }
+            if (sprites?.HasHobilarAtlas == true)
+            {
+                try
+                {
+                    hobilarRecruitment = new NativeHobilarRecruitment(Logger, identities,
+                        IsRecruitmentBarracks, CanInteract, () => hobilarGoldCost);
+                    hobilarRecruitment.Initialize(handle, image);
+                }
+                catch (Exception error)
+                {
+                    Logger.LogError("Native Hobilar recruitment unavailable: " + error);
+                    hobilarRecruitment?.Dispose();
+                    hobilarRecruitment = null;
+                }
+            }
             balance = new RangerUnitBalanceRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), Id + ".balance");
             if (recruitment != null)
             {
@@ -329,6 +399,46 @@ namespace RangerPrototype
                 && unit->r_UnitChimp == eChimps.CHIMP_TYPE_ARCHER
                 && identities.IsUnit((int)unit->r_GlobalId);
         }
+        private bool IsHobilar(int id)
+        {
+            if (!initialized || id <= 0) return false;
+            return GameUnitManagerAPI.Instance.TryGetUnitById(id, out GameUnit* unit) &&
+                unit != null && unit->r_GlobalId > 0 && unit->r_GlobalId <= int.MaxValue &&
+                unit->r_UnitChimp == eChimps.CHIMP_TYPE_KNIGHT &&
+                identities.IsUnit((int)unit->r_GlobalId, VariantIdentities.HobilarKey);
+        }
+        private HobilarUiRoute BuildHobilarUiRoute()
+        {
+            string assets = Path.Combine(Path.GetDirectoryName(Info.Location), "Assets");
+            return new HobilarUiRoute
+            {
+                IsRuntimeReady = () => initialized && sprites?.HasHobilarAtlas == true &&
+                    hobilarRecruitment != null && hobilarSelectedPortrait != null &&
+                    selectionBar?.Active == true && (CanInteract() || CanEdit()),
+                // Static red candidate PNGs are not team-aware. A future neutral+mask
+                // compositor must replace this false gate before the card can activate.
+                TeamColourIconsReady = () => false,
+                GetGoldCost = () => hobilarGoldCost,
+                CanRecruit = id => hobilarRecruitment != null && hobilarRecruitment.CanRecruit(id),
+                CanEdit = () => CanEdit() && sprites?.HasHobilarAtlas == true,
+                Recruit = id =>
+                {
+                    if (hobilarRecruitment == null || !hobilarRecruitment.RequestRecruitment(id))
+                        Logger.LogWarning("Hobilar recruitment request unavailable; no resources were spent.");
+                },
+                RunEditorPlacement = RunHobilarEditorPlacement,
+                BarracksIconPath = Path.Combine(assets, "hobilar-barracks-normal.png"),
+                BarracksHoverIconPath = Path.Combine(assets, "hobilar-barracks-hover.png"),
+                EditorIconPath = Path.Combine(assets, "hobilar-editor.png")
+            };
+        }
+        private void RunHobilarEditorPlacement(Action nativePlacement)
+        {
+            if (!CanEdit() || sprites?.HasHobilarAtlas != true) return;
+            hobilarPlacementDepth++;
+            try { nativePlacement(); }
+            finally { hobilarPlacementDepth--; }
+        }
         private bool IsRangerBarracks(int id)
         {
             if (!initialized || id <= 0) return false;
@@ -390,6 +500,7 @@ namespace RangerPrototype
             }
             if (initialized) hud?.Update();
             if (initialized) selectedPortrait?.Update();
+            if (initialized) hobilarSelectedPortrait?.Update();
             if (initialized && (inMap || CanEdit())) sprites?.Refresh();
             if (headlessSmoke && headlessRecruitment && initialized)
             {
@@ -515,8 +626,10 @@ namespace RangerPrototype
             aiAddon?.Dispose();
 #endif
             recruitment?.Dispose();
+            hobilarRecruitment?.Dispose();
             placement?.Dispose();
             selectedPortrait?.Dispose();
+            hobilarSelectedPortrait?.Dispose();
             hud?.Dispose();
             sprites?.Dispose();
             foreach (var subscription in subscriptions) subscription.Dispose();
