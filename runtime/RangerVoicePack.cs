@@ -110,11 +110,23 @@ namespace RangerPrototype
         /// Builds - and then caches - the AudioClip for one clip. Unity requires this on the main
         /// thread, which is where every caller already is.
         /// </summary>
-        internal AudioClip GetClip(string name)
+        internal AudioClip GetClip(string name) => GetClip(name, out _);
+
+        /// <summary>
+        /// AUDIO-03. Same as <see cref="GetClip(string)"/>, and reports where the clip came from:
+        /// <c>hit</c> (cached AudioClip reused), <c>built</c> (first build), <c>rebuilt-destroyed</c>
+        /// (a cached clip had been destroyed by Unity and was rebuilt), <c>missing</c>,
+        /// <c>short-payload</c> or <c>disposed</c>. Diagnostics only; behaviour is unchanged.
+        /// </summary>
+        internal AudioClip GetClip(string name, out string cacheState)
         {
+            cacheState = "disposed";
             if (disposed) return null;
-            if (built.TryGetValue(name, out AudioClip cached) && cached != null) return cached;
+            bool hadEntry = built.TryGetValue(name, out AudioClip cached);
+            if (hadEntry && cached != null) { cacheState = "hit"; return cached; }
+            cacheState = "missing";
             if (!entries.TryGetValue(name, out Entry entry)) return null;
+            cacheState = hadEntry && !ReferenceEquals(cached, null) ? "rebuilt-destroyed" : hadEntry ? "rebuilt-null" : "built";
 
             byte[] pcm = new byte[entry.Payload.Length];
             Buffer.BlockCopy(entry.Payload, 0, pcm, 0, pcm.Length);
@@ -138,6 +150,7 @@ namespace RangerPrototype
             int total = entry.Samples * entry.Channels;
             if (pcm.Length < total * 2)
             {
+                cacheState = "short-payload";
                 built[name] = null;
                 return null;
             }

@@ -65,6 +65,11 @@ namespace RangerPrototype
         private bool warnedPackFailure;
         private bool disposed, initialized;
         private long capturedCount, consumedCount, ordinaryCount;
+        // AUDIO-03 diagnostics: bounded, Info-level, see RangerVoiceDiagnostics.
+        private readonly RangerVoiceDiagnostics diag;
+        private readonly ThreadLocal<RangerVoiceDiagnostics.VoiceEvent> speechEvent =
+            new ThreadLocal<RangerVoiceDiagnostics.VoiceEvent>(() => null);
+        private readonly ThreadLocal<int> queueCalls = new ThreadLocal<int>(() => 0);
         public int ClipCount => clips.Count;
         public long CapturedCount => Interlocked.Read(ref capturedCount);
         public long ConsumedCount => Interlocked.Read(ref consumedCount);
@@ -75,7 +80,7 @@ namespace RangerPrototype
         public string LastConsumedClip { get; private set; }
 
         public RangerAudioRuntime(ManualLogSource log, Func<int, bool> isRanger,
-            Func<bool> enabled, string audioDirectory, bool silent = false)
+            Func<bool> enabled, string audioDirectory, bool silent = false, Func<string> context = null)
         {
             this.log = log ?? throw new ArgumentNullException(nameof(log));
             this.isRanger = isRanger ?? throw new ArgumentNullException(nameof(isRanger));
@@ -83,6 +88,15 @@ namespace RangerPrototype
             directory = Path.GetFullPath(audioDirectory);
             // Automated tests resolve/log routes without creating an audible source.
             this.silent = silent || UnityEngine.Application.isBatchMode;
+            diag = new RangerVoiceDiagnostics(log, this.silent, context);
+        }
+
+        /// <summary>AUDIO-03. Main-thread tick: context changes, the playback watchdog, counters.</summary>
+        public void Tick()
+        {
+            if (disposed || !initialized) return;
+            try { diag.Tick(); }
+            catch (Exception error) { log.LogWarning("RANGER_VOICE_DIAG tick failed: " + error.Message); }
         }
 
         public void Initialize(IntPtr libraryHandle, ReadOnlySpan<byte> originalMappedImage)
@@ -256,6 +270,8 @@ namespace RangerPrototype
         {
             int previous = selectionScope.Value;
             selectionScope.Value = unit;
+            try { if (!disposed && unit > 0) diag.OnSelect(unit, player, isRanger(unit)); }
+            catch (Exception error) { log.LogDebug("Ranger selection diagnostics unavailable: " + error.Message); }
             try { selectionHook.Trampoline(manager, player, unit, group); }
             finally { selectionScope.Value = previous; }
         }
@@ -278,33 +294,94 @@ namespace RangerPrototype
             return 0;
         }
 
+        /// <summary>AUDIO-03. One unit's speaker-relevant fields for a decision line.</summary>
+        private string DescribeUnit(int id)
+        {
+            if (id <= 0) return "unit=none";
+            Span<GameUnit> units = GameUnitManagerAPI.Instance.GetUnitsAsSpan();
+            if (id > units.Length) return "unit=" + id + " out-of-range";
+            ref GameUnit unit = ref units[id - 1];
+            return $"unit={id} owner={(unit.r_ControllableForPlayerId | (unit.N00000569 << 8))} alive={(int)unit.r_AliveState} " +
+                $"chimp={unit.r_UnitChimp} selected={(ushort)unit.r_UnitSelected} n19A={(ushort)unit.N0000019A} global={unit.r_GlobalId}";
+        }
+
+        /// <summary>
+        /// AUDIO-03. Every selected alive Archer carrier regardless of owner (first 6), so a
+        /// decision that found no local speaker shows whether ownership was the reason (editor
+        /// player switching, editor-owned units).
+        /// </summary>
+        private string DescribeSelectedArchers()
+        {
+            var parts = new List<string>();
+            int total = 0;
+            Span<GameUnit> units = GameUnitManagerAPI.Instance.GetUnitsAsSpan();
+            for (int index = 0; index < units.Length; index++)
+            {
+                ref GameUnit unit = ref units[index];
+                if ((int)unit.r_AliveState != 2 || unit.r_UnitChimp != eChimps.CHIMP_TYPE_ARCHER || (ushort)unit.r_UnitSelected == 0) continue;
+                if (++total > 6) continue;
+                parts.Add($"{index + 1}/owner={(unit.r_ControllableForPlayerId | (unit.N00000569 << 8))}/n19A={(ushort)unit.N0000019A}/ranger={isRanger(index + 1)}");
+            }
+            return total == 0 ? "none" : string.Join(" ", parts) + (total > 6 ? $" (+{total - 6} more)" : "");
+        }
+
         private void GenerateSpeech(IntPtr manager, int chimpType, int category, int target)
         {
             int previous = speechScope.Value;
+            var previousEvent = speechEvent.Value;
             speechScope.Value = 0;
+            speechEvent.Value = null;
+            bool archer = chimpType == (int)eChimps.CHIMP_TYPE_ARCHER;
+            RangerVoiceDiagnostics.VoiceEvent tracked = null;
             try
             {
-                if (!disposed && enabled() && !GameNetworkAPI.IsMultiplayerGame() && chimpType == (int)eChimps.CHIMP_TYPE_ARCHER)
+                // Same gate and resolution as before AUDIO-03; the reason is only recorded.
+                if (!disposed && archer)
                 {
-                    int speaker = SelectedSpeaker();
-                    if (speaker > 0 && isRanger(speaker)) speechScope.Value = speaker;
+                    bool on = enabled(), multiplayer = GameNetworkAPI.IsMultiplayerGame();
+                    int scope = selectionScope.Value, speaker = 0;
+                    bool ranger = false;
+                    if (on && !multiplayer)
+                    {
+                        speaker = SelectedSpeaker();
+                        ranger = speaker > 0 && isRanger(speaker);
+                        if (ranger) speechScope.Value = speaker;
+                    }
+                    string reason = !on ? "disabled" : multiplayer ? "multiplayer"
+                        : speaker <= 0 ? "no-selected-local-archer" : !ranger ? "speaker-not-ranger" : "ranger";
+                    int localPlayer = -1;
+                    try { localPlayer = GamePlayerManagerAPI.Instance.GetLocalPlayerId(); } catch { }
+                    tracked = diag.OnDecision(category, target, scope, speaker, localPlayer, reason,
+                        DescribeUnit(speaker), ranger ? "-" : DescribeSelectedArchers());
+                    speechEvent.Value = tracked;
                 }
             }
             catch (Exception error) { log.LogWarning("Ranger speech identity unavailable: " + error.Message); }
+            int queuedBefore = queueCalls.Value;
             try { speechHook.Trampoline(manager, chimpType, category, target); }
-            finally { speechScope.Value = previous; }
+            finally
+            {
+                speechScope.Value = previous;
+                speechEvent.Value = previousEvent;
+                try { if (archer && !disposed) diag.OnDecisionReturned(tracked, true, queueCalls.Value != queuedBefore); }
+                catch (Exception error) { log.LogDebug("Ranger speech diagnostics unavailable: " + error.Message); }
+            }
         }
 
         private void QueueSpeech(IntPtr manager, IntPtr filename)
         {
             IntPtr marker = IntPtr.Zero;
+            queueCalls.Value++;
+            var tracked = speechEvent.Value;
             try
             {
                 int speaker = speechScope.Value;
+                if (!disposed && speaker > 0 && filename == IntPtr.Zero) diag.OnQueue(tracked, null, null, "null-filename");
                 if (!disposed && speaker > 0 && filename != IntPtr.Zero)
                 {
                     string source = Marshal.PtrToStringAnsi(filename);
-                    if (TryResolveVoice(source, out string donor))
+                    if (!TryResolveVoice(source, out string donor)) diag.OnQueue(tracked, source, null, "unmapped-source");
+                    else
                     {
                         string queued = Marker + donor;
                         if (queued.Length >= 80) throw new InvalidDataException("Ranger speech marker exceeds the private bound.");
@@ -314,6 +391,7 @@ namespace RangerPrototype
                         LastCapturedUnit = speaker;
                         Interlocked.Increment(ref capturedCount);
                         log.LogDebug($"Ranger speech captured: unit={speaker} source={source} clip={donor}");
+                        diag.OnQueue(tracked, source, donor, "captured");
                     }
                 }
             }
@@ -336,7 +414,9 @@ namespace RangerPrototype
                 string name = RangerVoicePack.NameFromMarker(path);
                 if (name != null && pack != null)
                 {
-                    UnityEngine.AudioClip clip = pack.GetClip(name);
+                    UnityEngine.AudioClip clip = pack.GetClip(name, out string cacheState);
+                    try { diag.OnLoad(name, clip, cacheState); }
+                    catch (Exception error) { log.LogDebug("Ranger load diagnostics unavailable: " + error.Message); }
                     if (clip != null)
                         return System.Threading.Tasks.Task.FromResult(clip);
                     if (warnedPackMiss.Add(name))
@@ -367,8 +447,19 @@ namespace RangerPrototype
                 LastConsumedClip = basename;
                 Interlocked.Increment(ref consumedCount);
                 log.LogDebug($"Ranger speech consumed: channel={channel} clip={basename} silent={silent}");
-                if (!silent)
-                    MyAudioManager.Instance.PlaySpeech(channel, "*", path, true, true, ignoreSpeechMuting, ignorePauseState);
+                RangerVoiceDiagnostics.VoiceEvent tracked = null;
+                try { tracked = diag.OnConsume(channel, basename); }
+                catch (Exception error) { log.LogDebug("Ranger consume diagnostics unavailable: " + error.Message); }
+                Exception failure = null;
+                try
+                {
+                    if (!silent)
+                        MyAudioManager.Instance.PlaySpeech(channel, "*", path, true, true, ignoreSpeechMuting, ignorePauseState);
+                }
+                catch (Exception error) { failure = error; }
+                try { diag.AfterPlay(tracked, silent, failure); }
+                catch (Exception error) { log.LogDebug("Ranger playback diagnostics unavailable: " + error.Message); }
+                if (failure != null) throw failure;
                 return;
             }
             Interlocked.Increment(ref ordinaryCount);
@@ -394,6 +485,7 @@ namespace RangerPrototype
         {
             if (disposed) return;
             disposed = true;
+            try { diag?.LogStats(); } catch { }
             selectionHook?.Dispose();
             speechHook?.Dispose();
             queueHook?.Dispose();

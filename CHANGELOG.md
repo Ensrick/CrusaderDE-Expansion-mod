@@ -16,6 +16,19 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.15 - 2026-09-23 - Ranger voice diagnostics (AUDIO-03)
+
+No behaviour change. The Ranger voice went silent partway through a map-editor session and the
+log could not say why, because every per-line voice message was Debug level. Each stage is now
+recorded in a bounded ring buffer and followed to the end: native speech decision (speaker, owner,
+local player, editor context), capture, consumption, the in-memory clip load (cache state,
+samples, length, load state, peak), and whether MyAudioManager's speech channel is actually
+playing that clip. An event that stops short logs one `RANGER_VOICE_ANOMALY` line with the
+channel state, and the first few also dump the ring. Normal play adds only a few first-seen
+`RANGER_VOICE_DECISION`/`RANGER_VOICE_OK` lines, `RANGER_VOICE_CONTEXT` on change and a
+`RANGER_VOICE_STATS` line at most once a minute. Built with zero warnings; not installed because
+the game was running.
+
 ## 0.8.14 - 2026-09-23 - Attach Hobilar idle pennant to back of spear (UNIT-05a)
 
 The pennant root moves from the spear's 12 o'clock wood edge to its actual opposite 6 o'clock

@@ -401,7 +401,8 @@ namespace RangerPrototype
             try
             {
                 voices = new RangerAudioRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(),
-                    Path.Combine(Path.GetDirectoryName(Info.Location), "RangerAudio"), headlessSmoke);
+                    Path.Combine(Path.GetDirectoryName(Info.Location), "RangerAudio"), headlessSmoke,
+                    VoiceContext);
                 voices.Initialize(handle, image);
                 // GUI-08: DE plays no Archer voice when a troop is hired, so there is no native
                 // call to substitute - the hire line has to be raised by us. Subscribed here,
@@ -439,6 +440,15 @@ namespace RangerPrototype
             {
                 if (!loggedRecruitTic) { loggedRecruitTic = true; Logger.LogWarning("Ranger recruit tic failed: " + error.Message); }
             }
+        }
+        /// <summary>AUDIO-03. Main-thread context for voice diagnostics; logged only on change.</summary>
+        private string VoiceContext()
+        {
+            var view = CrusaderDE.MainViewModel.Instance;
+            int local = -1;
+            try { local = GamePlayerManagerAPI.Instance.GetLocalPlayerId(); } catch { }
+            return $"canInteract={CanInteract()} canEdit={CanEdit()} inMap={inMap} editor={(view != null && view.IsMapEditorMode)} " +
+                $"meMode={(view != null ? view.MEMode.ToString() : "-")} localPlayer={local}";
         }
         private bool CanInteract() => initialized && inMap && !GameNetworkAPI.IsMultiplayerGame();
         private bool CanEdit() => initialized && CrusaderDE.MainViewModel.Instance != null
@@ -557,6 +567,7 @@ namespace RangerPrototype
             if (initialized) selectedPortrait?.Update();
             if (initialized) hobilarSelectedPortrait?.Update();
             if (initialized) selectionBar?.RefreshTeamArt();
+            if (initialized) voices?.Tick();
             if (initialized && (inMap || CanEdit())) sprites?.Refresh();
             if (headlessSmoke && headlessHobilarRecruitment && initialized)
             {

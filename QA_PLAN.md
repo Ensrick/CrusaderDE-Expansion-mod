@@ -8,6 +8,13 @@ a snap. The 62° spear should stay in the rider's hand. Compare another action t
 unchanged. The user confirmed the existing Ranger and Hobilar PPU82 sizes; the offline PPU70
 candidate must remain uninstalled. Rider-lance attacks are the later, separate `UNIT-05j` check.
 
+## AUDIO-03 0.8.15 voice diagnostics (built, install pending)
+
+Diagnostics only; nothing should sound different. Once installed, play the map editor with
+Rangers until they go silent again, then quit and send `BepInEx/LogOutput.log`. Look for
+`RANGER_VOICE_ANOMALY` (the failing stage and full channel state), the `RANGER_VOICE_RING`
+dump after it, and the `RANGER_VOICE_STATS` / `RANGER_VOICE_CONTEXT` lines around that time.
+
 ## Installed Hobilar 0.8.14 dev candidate
 
 `installed.json` records the 0.8.14 GuiOnly install. The current pack validation is
