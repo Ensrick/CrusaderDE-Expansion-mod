@@ -26,6 +26,26 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.25 - 2026-09-23 - Hobilar combat balance and 20% speed (BAL-03)
+
+Hobilar only, by exact global ID; ordinary Knights unchanged; singleplayer only. Cost unchanged
+(15 gold + spear + leather). Numbers and the duel table: `HOBILAR_STATS.md`.
+
+- HP **80% of a Knight** (16,000), once per Hobilar, wounds preserved, saved.
+- Melee dealt: the Knight's live row (80 vs light units, 50 vs Swordsman/Knight), x1.75 against
+  the Arabian Swordsman. Melee taken: as a Camel Lancer x1.25 instead of Knight armour.
+- Arrows/bolts/sling/javelins taken: as a Horse Archer x0.6 (arrow 750: 22 arrows to kill versus
+  Horse Archer 8, Knight 134). Fire/siege stay Knight-native.
+- Speed default **120%** of a Knight (was 112); a cfg still at 112 is migrated. Knight and Horse
+  Archer are both tier 1 with FSM run bonus 2 (0.75 steps/update), so the Hobilar's 0.90 is 20%
+  faster than both.
+- Duel (equal-cadence assumption): wins easily vs Archer/Arabian Archer/Horse Archer, narrowly vs
+  Camel Lancer, clearly vs Heavy Camel; loses closely to Maceman and Arabian Swordsman, easily to
+  Swordsman and Knight.
+- New `[Hobilar]` keys: `HealthPercentOfKnight`, `MeleeDamageMultiplier`, `MeleeDefenderMultipliers`,
+  `IncomingMeleeAs`, `IncomingMeleeMultiplier`, `IncomingMissileAs`, `IncomingMissileMultiplier`.
+- Built with zero warnings; offline runtime tests pass. Not installed; not headless-tested.
+
 ## 0.8.24 - 2026-09-23 - Ranger/Hobilar group clicks select and deselect like native (GUI-13)
 
 User: "when I click the Select/Deselect Rangers it doesn't select them like it does for spearmen.

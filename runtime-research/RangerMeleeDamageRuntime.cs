@@ -36,6 +36,9 @@ namespace RangerPrototype
         public long NonpositiveDefaultHits { get; private set; }
         /// <summary>BAL-02: default melee hits on an exact Ranger scaled by IncomingMeleeMultiplier.</summary>
         public long IncomingMeleeHits { get; private set; }
+        /// <summary>BAL-03: exact-ID Hobilar test (Knight carrier), set by the plugin; null = no Hobilar melee rules.</summary>
+        public Func<int, bool> IsHobilar { get; set; }
+        public long HobilarMeleeHits { get; private set; }
         /// <summary>AUDIO-01: completed attacker carrier swaps, swapped and restored.</summary>
         public long MeleeCarrierSwaps { get; private set; }
         public int LastReferenceDamage { get; private set; }
@@ -139,6 +142,35 @@ namespace RangerPrototype
                         {
                             resolved = RangerRangedDamageRuntime.Scale(basis, incoming);
                             IncomingMeleeHits++;
+                        }
+                    }
+                    // BAL-03. Exact-ID Hobilar melee, both directions. The defender column is the
+                    // Hobilar's IncomingMeleeAs type instead of the Knight carrier's; the attacker row is
+                    // the attacker's own (a Ranger's is its Swordsman source). A Hobilar attacker scales
+                    // that value by MeleeDamageMultiplier and its per-defender multiplier; a Hobilar
+                    // victim by IncomingMeleeMultiplier. Default hits only, resolved before SE Pre.
+                    Func<int, bool> hobilar = IsHobilar;
+                    if (hobilar != null)
+                    {
+                        bool hobilarAttacker = !exactRanger && hobilar(attackerId), hobilarVictim = hobilar(victimId);
+                        var api = GameUnitManagerAPI.Instance;
+                        if ((hobilarAttacker || hobilarVictim) &&
+                            api.TryGetUnitById(attackerId, out GameUnit* hobilarA) && hobilarA != null &&
+                            api.TryGetUnitById(victimId, out GameUnit* hobilarV) && hobilarV != null)
+                        {
+                            eChimps defenderAs = hobilarVictim ? HobilarCombatSettings.IncomingMeleeAs : hobilarV->r_UnitChimp;
+                            eChimps attackerRow = exactRanger ? RangerBalancePolicy.MeleeDamageSource : hobilarA->r_UnitChimp;
+                            int basis = api.GetMeleeDamageFromTo(attackerRow, defenderAs);
+                            if (basis > 0)
+                            {
+                                double factor = 1.0;
+                                if (hobilarAttacker)
+                                    factor *= HobilarCombatSettings.MeleeDamageMultiplier * HobilarCombatSettings.DefenderMultiplier(defenderAs);
+                                if (hobilarVictim) factor *= HobilarCombatSettings.IncomingMeleeMultiplier;
+                                else if (isRanger(victimId)) factor *= RangerBalancePolicy.IncomingMeleeMultiplier; // keep BAL-02 once
+                                resolved = RangerRangedDamageRuntime.Scale(basis, factor);
+                                HobilarMeleeHits++;
+                            }
                         }
                     }
                 }

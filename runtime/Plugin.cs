@@ -41,6 +41,7 @@ namespace RangerPrototype
         private HeadlessNativeUnitTrace nativeTrace;
         private RangerUnitBalanceRuntime balance;
         private HobilarSpeedRuntime hobilarSpeed;
+        private HobilarCombatRuntime hobilarCombat;
         private RangerAudioRuntime voices;
         private RangerCombatAudioRuntime combatAudio;
         private RangerMeleeRecoveryRuntime meleeRecovery;
@@ -110,9 +111,19 @@ namespace RangerPrototype
             hobilarGoldCost = Config.Bind("Hobilar", "RecruitGoldCost", HobilarRecruitmentContract.GoldCost,
                 "Hobilar gold cost (UNIT-05f default 15); also one spear and one leather armour. No Stable or horse is required or used.").Value;
             // UNIT-05o: exact-ID Hobilar movement as a percentage of an ordinary Knight (lever in HobilarSpeedRuntime).
-            hobilarSpeedPercent = Config.Bind("Hobilar", "SpeedPercentOfKnight", HobilarSpeedRuntime.DefaultPercent,
-                "Hobilar movement speed as a percent of an ordinary mounted Knight (UNIT-05o default 112 = 12% faster). " +
-                "Range 100-133; 133 is the most one update per native step can give on flat ground. Ordinary Knights are unchanged.").Value;
+            var hobilarSpeedEntry = Config.Bind("Hobilar", "SpeedPercentOfKnight", HobilarSpeedRuntime.DefaultPercent,
+                "Hobilar movement speed as a percent of an ordinary mounted Knight (BAL-03 default 120 = 20% faster; the Horse " +
+                "Archer moves exactly like a Knight). Range 100-133; 133 is the most one update per native step can give on flat " +
+                "ground. Ordinary Knights are unchanged.");
+            // BAL-03: 112 was the UNIT-05o default; a cfg still holding exactly that is migrated to the new default.
+            if (hobilarSpeedEntry.Value == HobilarSpeedRuntime.PreviousDefaultPercent)
+            {
+                hobilarSpeedEntry.Value = HobilarSpeedRuntime.DefaultPercent;
+                Logger.LogInfo($"Hobilar SpeedPercentOfKnight migrated {HobilarSpeedRuntime.PreviousDefaultPercent} -> {HobilarSpeedRuntime.DefaultPercent} (old default).");
+            }
+            hobilarSpeedPercent = hobilarSpeedEntry.Value;
+            // BAL-03: exact-ID Hobilar HP, melee and missile values.
+            HobilarCombatSettings.Bind(Config, Logger);
             // UNIT-05m/p: coat + pennant rolled once per exact Hobilar global ID, saved with its identity.
             HobilarAppearanceConfig.Bind(Config, identities, Logger);
             // SE 2.8.0 passes a load context instead of (handle, image). Its Memory is the load-time
@@ -136,7 +147,7 @@ namespace RangerPrototype
                 context => { var data = identities.Save(); Logger.LogInfo($"Saving Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); return data; },
                 (data, context) => { identities.Load(data); transitionCleanup.Reset(); Logger.LogInfo($"Loaded Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); },
                 () => {
-                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); hobilarRecruitment?.ClearPending(); hobilarStableGuard?.Reset(); hobilarSpeed?.Reset(); placement?.ClearPending(); meleeRecovery?.Reset();
+                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); hobilarRecruitment?.ClearPending(); hobilarStableGuard?.Reset(); hobilarSpeed?.Reset(); hobilarCombat?.Reset(); placement?.ClearPending(); meleeRecovery?.Reset();
 #if !RANGER_GUI_QA
                     aiAddon?.ResetSession();
 #endif
@@ -417,6 +428,12 @@ namespace RangerPrototype
             }
             balance = new RangerUnitBalanceRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), Id + ".balance");
             hobilarSpeed = new HobilarSpeedRuntime(Logger, IsHobilar, CanInteract, hobilarSpeedPercent);
+            try
+            {
+                hobilarCombat = new HobilarCombatRuntime(Logger, IsHobilar, () => CanInteract() || CanEdit(), Id + ".hobilarbalance");
+                balance.MeleeDamage.IsHobilar = IsHobilar;
+            }
+            catch (Exception error) { Logger.LogError("Hobilar combat balance unavailable; Knight-carrier values remain: " + error); hobilarCombat = null; }
             if (recruitment != null)
             {
 #if !RANGER_GUI_QA
@@ -810,6 +827,7 @@ namespace RangerPrototype
             meleeRecovery?.Dispose();
             balance?.Dispose();
             hobilarSpeed?.Dispose();
+            hobilarCombat?.Dispose();
 #if !RANGER_GUI_QA
             aiAddon?.Dispose();
 #endif

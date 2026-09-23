@@ -28,7 +28,8 @@ namespace RangerPrototype
     /// </summary>
     public sealed unsafe class HobilarSpeedRuntime : IDisposable
     {
-        public const int DefaultPercent = 112;
+        public const int DefaultPercent = 120;          // BAL-03 (author, 2026-09-23: "about 20% faster")
+        public const int PreviousDefaultPercent = 112;  // UNIT-05o
         public const int MinimumPercent = 100, MaximumPercent = 133;
         private readonly ManualLogSource log;
         private readonly Func<int, bool> isHobilar;

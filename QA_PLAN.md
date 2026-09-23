@@ -48,6 +48,13 @@ configured Ranger price (40 after BAL-02) with "1 bow + 1 sword + 1 peasant"; Ho
 match `[Hobilar] RecruitGoldCost` with "1 spear + 1 set of leather armour + 1 peasant" and no
 horse. Moving to a native card must show that card's popup; moving off must hide it.
 
+## BAL-03 0.8.25 Hobilar combat (built, install pending)
+
+Once installed, 1v1 a Hobilar against a Maceman and an Arabian Swordsman (should narrowly lose),
+a Swordsman or Knight (should lose clearly), a Camel Lancer (narrow Hobilar win), a Heavy Camel,
+Archers and Horse Archers (clear wins). Order a Hobilar, a Knight and a Horse Archer together:
+the Hobilar should pull about 20% ahead. Send `LogOutput.log` (`Hobilar combat (BAL-03)` line).
+
 ## BAL-02 0.8.18 Ranger balance (built, install pending)
 
 Once installed: a new Ranger costs **40 gold**; a fresh Ranger shows 2.5x an Archer's HP. In a

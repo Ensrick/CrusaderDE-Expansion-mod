@@ -18,6 +18,11 @@ spear + leather armour with no Stable and no horse; see the "Stable-free cost" r
 reported being unable to recruit Hobilars on 0.8.14; from source, its horse marker made the card
 unavailable whenever no unused Stables horse existed, with no log line.
 
+**0.8.25 (built, not installed): BAL-03 combat balance.** 16,000 HP (80% Knight), Knight-row
+melee (x1.75 vs Arabian Swordsman), melee taken as a Camel Lancer x1.25, missiles taken as a Horse
+Archer x0.6, speed 120% of a Knight (= 120% of a Horse Archer; both 0.75 steps/update natively).
+Duel table and citations in `HOBILAR_STATS.md`. Untested in game and headless.
+
 Earlier visible QA on 2026-09-23 reopened the Hobilar art: the user saw the 0.8.12 idle spear nearly horizontal
 and the rider's attack-lance motion as incorrect. The installed `lc_stationary_attack` render
 rotates the spear up to about 48° in some phases to clear the ground, so its clip and mounting
