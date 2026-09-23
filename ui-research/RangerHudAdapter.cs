@@ -33,6 +33,7 @@ namespace RangerPrototype
         private readonly Func<bool> _canEdit;
         private readonly Func<int, bool> _canRecruitRanger;
         private readonly HobilarUiRoute _hobilarRoute;
+        private readonly HobilarNoesisTeamIcons _hobilarTeamIcons;
         private readonly string _rangerIconPath;
         private readonly string _rangerRecruitmentIconPath;
         private readonly object _engineLock;
@@ -51,7 +52,8 @@ namespace RangerPrototype
         private string _armingVariantKey, _armedVariantKey;
         private ImageSource _rangerIcon, _rangerRecruitmentIcon, _rangerBarracksIcon, _rangerBarracksHoverIcon, _nativeExpandedBackground;
         private ImageSource _hobilarBarracksIcon, _hobilarBarracksHoverIcon, _hobilarEditorIcon;
-        private bool _hobilarLoadWarning, _hobilarQueryWarning;
+        private Image _hobilarEditorImage;
+        private bool _hobilarArtFailed, _hobilarQueryWarning;
         /// <summary>GUI-07: native rally artwork harvested once from a suppressed native control.</summary>
         private ImageSource _cardRallyNormal, _cardRallyHover;
         private Style _cardRallyStyle;
@@ -97,6 +99,7 @@ namespace RangerPrototype
             _canEdit = canEdit ?? (() => false);
             _canRecruitRanger = canRecruitRanger;
             _hobilarRoute = hobilarRoute;
+            _hobilarTeamIcons = new HobilarNoesisTeamIcons(hobilarRoute);
             _rangerIconPath = rangerIconPath ?? Path.Combine(Path.GetDirectoryName(
                 typeof(RangerHudAdapter).Assembly.Location), "Assets", "ranger-icon.png");
             _rangerRecruitmentIconPath = rangerRecruitmentIconPath;
@@ -210,6 +213,7 @@ namespace RangerPrototype
             if (_disposed) return;
             MainViewModel vm = MainViewModel.Instance;
             if (vm == null) return;
+            RefreshHobilarIcons(vm);
             if (_armedMapper != 0)
             {
                 bool editorUnitArmed = _armedVariantKey == EuropeanBarracksCatalog.RangerKey ||
@@ -384,6 +388,7 @@ namespace RangerPrototype
             if (_hobilarRoute?.IsConfigured == true)
             {
                 _hobilarUnitButton = MakeCatalogButton("Hobilar", _hobilarEditorIcon);
+                _hobilarEditorImage = (Image)((StackPanel)_hobilarUnitButton.Content).Children[0];
                 _hobilarUnitButton.Click += delegate { BeginHobilarUnitPlacement(); };
                 _hobilarUnitButton.Visibility = Visibility.Collapsed;
                 catalog.Children.Add(_hobilarUnitButton);
@@ -520,39 +525,41 @@ namespace RangerPrototype
             string barracksHoverPath = Path.Combine(Path.GetDirectoryName(_rangerIconPath), "ranger-barracks-fullbody-hover.png");
             if (_rangerBarracksHoverIcon == null && File.Exists(barracksHoverPath))
                 _rangerBarracksHoverIcon = MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(barracksHoverPath));
-            if (_hobilarRoute?.IsConfigured == true)
-            {
-                if (_hobilarBarracksIcon == null)
-                    _hobilarBarracksIcon = LoadHobilarIcon(_hobilarRoute.BarracksIconPath);
-                if (_hobilarBarracksHoverIcon == null)
-                    _hobilarBarracksHoverIcon = LoadHobilarIcon(_hobilarRoute.BarracksHoverIconPath);
-                if (_hobilarEditorIcon == null)
-                    _hobilarEditorIcon = LoadHobilarIcon(_hobilarRoute.EditorIconPath);
-            }
         }
 
-        private ImageSource LoadHobilarIcon(string path)
+        private void RefreshHobilarIcons(MainViewModel vm)
         {
+            if (_hobilarRoute?.IsConfigured != true) return;
+            bool ready = false;
             try
             {
-                return File.Exists(path) ? MainViewModel.Instance.LoadImageFile(File.ReadAllBytes(path)) : null;
+                if (!_hobilarArtFailed) ready = _hobilarTeamIcons.TryRefresh(vm);
             }
             catch (Exception ex)
             {
-                if (!_hobilarLoadWarning)
-                {
-                    _hobilarLoadWarning = true;
-                    _log.LogWarning("Hobilar UI art failed to load; its route remains disabled: " + ex.Message);
-                }
-                return null;
+                _hobilarArtFailed = true;
+                _hobilarTeamIcons.Invalidate();
+                _log.LogWarning("Hobilar neutral/team-mask art failed validation; its route remains disabled: " + ex.Message);
             }
+            ImageSource barracks = ready ? _hobilarTeamIcons.Barracks : null;
+            ImageSource hover = ready ? _hobilarTeamIcons.Hover : null;
+            ImageSource editor = ready ? _hobilarTeamIcons.Editor : null;
+            bool changed = !ReferenceEquals(_hobilarBarracksIcon, barracks) ||
+                !ReferenceEquals(_hobilarBarracksHoverIcon, hover) ||
+                !ReferenceEquals(_hobilarEditorIcon, editor);
+            _hobilarBarracksIcon = barracks;
+            _hobilarBarracksHoverIcon = hover;
+            _hobilarEditorIcon = editor;
+            if (!changed) return;
+            if (_hobilarEditorImage != null) _hobilarEditorImage.Source = editor;
+            RefreshCardPortrait(EuropeanBarracksCatalog.HobilarKey);
         }
 
         private bool HobilarUiReady
         {
             get
             {
-                if (_disposed || _hobilarRoute?.ServicesReady != true ||
+                if (_disposed || _hobilarRoute?.ServicesReady != true || !_hobilarTeamIcons.Ready ||
                     _hobilarBarracksIcon == null || _hobilarBarracksHoverIcon == null ||
                     _hobilarEditorIcon == null) return false;
                 return true;
@@ -589,7 +596,7 @@ namespace RangerPrototype
             button.Margin = new Thickness(0);
             var row = new StackPanel { Orientation = Orientation.Vertical };
             // Match the native56x57 building-button footprint, keeping the editor icon distinct.
-            if (icon != null) row.Children.Add(new Image { Source = icon, Width = 48, Height = 38, Stretch = Stretch.Uniform });
+            row.Children.Add(new Image { Source = icon, Width = 48, Height = 38, Stretch = Stretch.Uniform });
             row.Children.Add(new TextBlock
             {
                 Text = title, FontSize = 10, Width = 48, TextAlignment = TextAlignment.Center,

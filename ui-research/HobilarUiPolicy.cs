@@ -13,35 +13,40 @@ namespace RangerPrototype
 
     /// <summary>
     /// An opt-in UI contract. The host must supply an exact, typed Knight recruiter and editor
-    /// placement scope; no ordinary Knight command is a fallback. Paths point at approved final
-    /// art, not at a development preview. An omitted or incomplete route leaves Hobilar disabled.
+    /// placement scope; no ordinary Knight command is a fallback. Every neutral icon needs an
+    /// R-channel team mask with identical dimensions and alpha. An omitted or incomplete route
+    /// leaves Hobilar disabled; actual palette composition is checked by the HUD adapter.
     /// </summary>
     public sealed class HobilarUiRoute
     {
         public Func<bool> IsRuntimeReady { get; set; }
-        /// <summary>Must stay false until icon selection/composition tracks the local team.</summary>
-        public Func<bool> TeamColourIconsReady { get; set; }
         public Func<int> GetGoldCost { get; set; }
         public Func<int, bool> CanRecruit { get; set; }
         public Func<bool> CanEdit { get; set; }
         public Action<int> Recruit { get; set; }
         public Action<Action> RunEditorPlacement { get; set; }
-        public string BarracksIconPath { get; set; }
-        public string BarracksHoverIconPath { get; set; }
-        public string EditorIconPath { get; set; }
+        public string BarracksNeutralIconPath { get; set; }
+        public string BarracksTeamMaskPath { get; set; }
+        public string BarracksHoverNeutralIconPath { get; set; }
+        public string BarracksHoverTeamMaskPath { get; set; }
+        public string EditorNeutralIconPath { get; set; }
+        public string EditorTeamMaskPath { get; set; }
 
-        public bool IsConfigured => IsRuntimeReady != null && TeamColourIconsReady != null && GetGoldCost != null &&
+        public bool IsConfigured => IsRuntimeReady != null && GetGoldCost != null &&
             CanRecruit != null && CanEdit != null && Recruit != null && RunEditorPlacement != null &&
-            !string.IsNullOrWhiteSpace(BarracksIconPath) &&
-            !string.IsNullOrWhiteSpace(BarracksHoverIconPath) &&
-            !string.IsNullOrWhiteSpace(EditorIconPath);
+            !string.IsNullOrWhiteSpace(BarracksNeutralIconPath) &&
+            !string.IsNullOrWhiteSpace(BarracksTeamMaskPath) &&
+            !string.IsNullOrWhiteSpace(BarracksHoverNeutralIconPath) &&
+            !string.IsNullOrWhiteSpace(BarracksHoverTeamMaskPath) &&
+            !string.IsNullOrWhiteSpace(EditorNeutralIconPath) &&
+            !string.IsNullOrWhiteSpace(EditorTeamMaskPath);
 
         public bool ServicesReady
         {
             get
             {
                 if (!IsConfigured) return false;
-                try { return IsRuntimeReady() && TeamColourIconsReady() && GetGoldCost() >= 0; }
+                try { return IsRuntimeReady() && GetGoldCost() >= 0; }
                 catch (Exception) { return false; }
             }
         }
