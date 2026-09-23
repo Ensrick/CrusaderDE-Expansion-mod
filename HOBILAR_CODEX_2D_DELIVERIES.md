@@ -29,3 +29,18 @@ claim that `UNIT-05m` is finished.
 
 `UNIT-05n` sleeves/pants remain in source audit. The packed rider UV requires a semantic
 face-ID/UV guide from Claude before a spill-free mask can be delivered.
+
+## ART-HOB-002 — darker red team-cloth look reference (2026-09-23)
+
+**Status: conceptual preview only; never feed this PNG into the sprite bake.** The built-in
+`imagegen` edit tool used the real front rider render
+`output/sh2-hobilar/candidates/hobilar-gemini-front-20260922-neutral.png` as its edit target.
+It produced local ignored `output/sh2-hobilar/2d-candidates/unit-05n-look-reference-v1/
+rider-dark-red-concept.png` (1254×1254 RGB; SHA-256
+`9E18FF35D5BC373B9EFD9477DA68FE2BC6AE63253314A6905EDBBB3D0B0DED84`). The prompt asked
+to recolor **only black fabric sleeves and pants** to muted, dark crimson while preserving
+the real pose, face, white tabard/red cross, brown boots/gloves, lighting and background.
+The result gives a visible color direction, but the image model altered proportions and did
+not preserve pixel geometry exactly. It has no UV mapping or alpha and is **not** a 2D texture,
+mask, render source or approved in-game look. The production deliverable still needs Claude's
+semantic sleeve/pants UV selection, a neutral texture adjustment and the exact team mask.
