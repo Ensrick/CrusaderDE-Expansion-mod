@@ -71,6 +71,35 @@ gap fell from 26.18 to 22.43 model units after a fitted adjustment. The visible 
 an **unapproved motion candidate**, and the spear-to-sword stow/rearm and draw-to-attack grip
 are still unsolved. The red/blue previews are illustrative, not a DE palette validation.
 
+### Equipment fit candidate after the author's 2026-09-23 review
+
+The author found the first shield too small, detached from the forearm and
+clipping the fist; the gold-trimmed vertical sheath also crowded the sword
+guard. `scripts/maa_props_setup.py` now scales the shield 2.25x from that first
+proof (75.23 wide by 188.87 high in 221-unit body space). Its center follows
+the left elbow-to-hand segment, while a near-vertical -12-degree pitch avoids
+the donor spear attack turning the shield into a horizontal shelf. Two simple
+dark-leather cuffs and bridges connect forearm to shield back. Per-frame
+`shieldFit` in the render manifest samples forearm and fist clearance. Across
+the tested idle, spear-thrust and sword-swing frames, the fist center stays at
+least 7 units behind the shield back, leaving 2 units under the present
+5-unit fist-radius estimate. This is a geometric candidate, not final collision
+or visible-game proof; at the requested size the shield spans almost shoulder
+to ankle and needs the author's scale judgment.
+
+The arming sword is 15% longer than the prior proof. Its authored sheath is
+dark leather with neutral steel fittings on the right hip, slanted 18 degrees
+inward. Blade and guard bounds determine a 79.14-unit cavity, 5 units of tip
+space and 3 units of guard clearance above its mouth. The sheathed hilt is
+visible beside the upright spear in the front idle preview; inspect their
+possible overlap as animation work continues. Reproduce the focused full-color
+proof with `scripts/run-men-at-arms-offline-proof.ps1 -Quality full -Frames 5
+-Actions idle,spear_thrust,sword_swing -View three_quarter -OrthoScale 450
+-Output <new-versioned-output>` only when the game and Blender are closed.
+Current local evidence is the ignored `output/shc2-men-at-arms/equipment-revision-v3/`
+contact sheet and front frames, plus `equipment-side-v3/` and
+`equipment-back-v3/` fit views. No Men-at-Arms build was installed.
+
 **Offline clip audit for the first test:** the donor's 23-bone Men-at-Arms mesh has `Bip01
 Prop1` adjacent to the right hand and `Bip01 Prop2` coincident with the left hand across
 sampled idle, melee and throw clips. Attach the spear to Prop1/right hand. The first shield
@@ -206,9 +235,10 @@ tunic. Red/blue are illustrative multipliers, **not proof of DE palette behavior
 chest laces visibly interrupt the cross's vertical bar, which might merit a later art
 revision after a real lighting/pose preview.
 
-Codex should now fit the source model and props, make the animation-first preview above
-under the established DE camera/light/PPU82 recipe, and inspect the normal-map response,
-cross readability and sprite scale. After the author's action verdict, check all eight
-facings. Test the shield attached to the rig before using its texture candidate. Only then
-should these source masks feed a production atlas and one user-QA build. Keep that 3D/render
-work and gameplay separate from this offline art review.
+Next, get the author's verdict on the revised shield size, forearm contact and right-hip
+sheath from the focused offline proof above. Then complete the animation-first gate,
+including throw, sword stab, draw/sheath and continuous transitions; inspect all eight
+facings under the established DE camera/light/PPU82 recipe. Check normal-map response,
+cross readability and sprite scale before these source masks feed a production atlas and
+one user-QA build. Keep that 3D/render work and gameplay separate from this offline art
+review.

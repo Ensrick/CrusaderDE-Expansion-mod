@@ -191,7 +191,7 @@ def blend_pose(rig, from_bases, to_bases, weight):
     apply_bases(rig, result)
 
 
-def setup_scene(quality):
+def setup_scene(quality, view, ortho_scale):
     scene = bpy.context.scene
     # Blender 5.2 exposes EEVEE as BLENDER_EEVEE (NEXT was the 4.x identifier).
     scene.render.engine = "BLENDER_EEVEE" if quality == "full" else "BLENDER_WORKBENCH"
@@ -213,10 +213,15 @@ def setup_scene(quality):
     camera_data = bpy.data.cameras.new("MAA_ProofCamera")
     camera = bpy.data.objects.new("MAA_ProofCamera", camera_data)
     bpy.context.collection.objects.link(camera)
-    camera.location = (300, -550, 315)
+    camera.location = {
+        "three_quarter": (300, -550, 315),
+        "front": (0, -625, 270),
+        "side": (625, 0, 270),
+        "back": (0, 625, 270),
+    }[view]
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera_data.type = "ORTHO"
-    camera_data.ortho_scale = 350
+    camera_data.ortho_scale = ortho_scale
     scene.camera = camera
     if quality == "full":
         scene.world = bpy.data.worlds.new("MAA_ProofAmbient")
@@ -241,6 +246,11 @@ def setup_scene(quality):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quality", choices=("draft", "full"), default="draft")
+    parser.add_argument("--view", choices=("three_quarter", "front", "side", "back"),
+                        default="three_quarter", help="Offline fit-review camera, not DE calibration")
+    parser.add_argument("--ortho-scale", type=float, default=350.0)
+    parser.add_argument("--hide-shield", action="store_true",
+                        help="Diagnostic equipment fit view only; shield remains attached for audit")
     parser.add_argument("--team", choices=tuple(TEAM_PREVIEW), default="red",
                         help="Illustrative preview tint only; not a DE palette validation")
     parser.add_argument("--output", type=Path, default=ROOT / "output/shc2-men-at-arms/action-proofs-v1")
@@ -251,6 +261,8 @@ def main():
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     if args.frames < 5 or args.frames > 60:
         parser.error("--frames must be between 5 and 60")
+    if args.ortho_scale < 250 or args.ortho_scale > 700:
+        parser.error("--ortho-scale must be between 250 and 700")
     if args.output.exists():
         parser.error("Output already exists; choose a new versioned output folder")
     for p in (MODEL, ANIMATION, DIFFUSE, TEAM_MASK):
@@ -268,7 +280,7 @@ def main():
             raise ValueError("Missing donor clip " + clip_name)
     if "soldier.spearman.spear_throw_end" not in animation["clips"]:
         raise ValueError("Missing native spear throw recovery")
-    scene = setup_scene(args.quality)
+    scene = setup_scene(args.quality, args.view, args.ortho_scale)
     body, rig = setup_body(model, TEAM_PREVIEW[args.team])
     # The donor mesh includes a small disconnected hip scabbard. The authored
     # full arming-sword sheath replaces it in this in-memory review scene.
@@ -298,6 +310,8 @@ def main():
         "diffuseSha256": sha256(DIFFUSE), "teamMaskSha256": sha256(TEAM_MASK),
         "quality": args.quality, "baseFrameCountPerDonor": args.frames,
         "previewTeam": args.team,
+        "previewView": args.view, "previewOrthoScale": args.ortho_scale,
+        "hideShieldForDiagnostic": args.hide_shield,
         "shieldPolicy": "Attached in every action; visual visibility and clearance require review",
         "limitations": ["Native donor poses with rigid attached props are unapproved candidates.",
                         "The generic stab has 0.45s blended entry and exit, but needs visual approval.",
@@ -388,12 +402,22 @@ def main():
                            "throw_release" if state["seconds"] < replacement_time else "spear")
                 props_setup.set_loadout(props, loadout)
             props_setup.update_props(props, rig)
+            if args.hide_shield:
+                for shield_part in props["shield"]:
+                    shield_part.hide_render = True
             path = directory / f"frame_{i:03d}.png"
             scene.render.filepath = str(path)
             bpy.ops.render.render(write_still=True)
             record = {"seconds": round(state["seconds"], 6), "phase": state["phase"],
                       "sourceSeconds": round(state.get("sourceSeconds", 0.0), 6),
                       "image": str(path.relative_to(args.output)), "sha256": sha256(path)}
+            shield_fit = props_setup.audit_shield_fit(props, rig)
+            record["shieldFit"] = {
+                "minimumForearmCenterlineBehindBack": shield_fit["minimumForearmCenterlineBehindBack"],
+                "fistClearanceBehindBack": shield_fit["fistClearanceBehindBack"],
+                "forwardSafetyShift": shield_fit["forwardSafetyShift"],
+                "worldHeight": shield_fit["worldHeight"],
+            }
             if transition_details is not None:
                 record["transition"] = transition_details
             frames.append(record)

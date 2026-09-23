@@ -1,6 +1,9 @@
 param(
     [ValidateSet('draft', 'full')][string]$Quality = 'draft',
     [ValidateSet('red', 'blue')][string]$Team = 'red',
+    [ValidateSet('three_quarter', 'front', 'side', 'back')][string]$View = 'three_quarter',
+    [ValidateRange(250, 700)][double]$OrthoScale = 350,
+    [switch]$HideShield,
     [ValidateRange(5, 60)][int]$Frames = 12,
     [string]$Actions = '',
     [string]$Output = 'output/shc2-men-at-arms/action-proofs-v1',
@@ -40,11 +43,15 @@ $stderr = Join-Path $logDir "maa-$stamp-err.log"
 $blenderArgs = @(
     '--background', '--factory-startup', '--threads', '2', '--python-exit-code', '42',
     '--python', (Join-Path $repo 'scripts/maa_actions_render.py'), '--',
-    '--quality', $Quality, '--team', $Team, '--frames', $Frames
+    '--quality', $Quality, '--team', $Team, '--view', $View,
+    '--ortho-scale', [string]$OrthoScale, '--frames', $Frames
 )
 $selectedActions = @($Actions -split ',' | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
 if ($selectedActions.Count -gt 0) {
     $blenderArgs += @('--actions') + $selectedActions
+}
+if ($HideShield) {
+    $blenderArgs += '--hide-shield'
 }
 $blenderArgs += @('--output', $outputPath)
 

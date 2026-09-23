@@ -241,6 +241,15 @@ spear release. Carrier candidate Bedouin Skirmisher ID 82 is unverified; UI, edi
 atlas, combat, audio and installer work remain. See `MEN_AT_ARMS_RUNTIME_AUDIT.md` before any
 in-game QA build.
 
+**UNIT-02 equipment revision (2026-09-23):** An offline candidate now uses the author's
+approximately 2.25x shield size, adds forearm cuffs/bridges, constrains the shield to an
+upright pose through sampled spear and sword attacks, and measures fist clearance per frame.
+The arming sword is 15% longer; its neutral-steel, dark-leather sheath is angled and moved
+to the right hip so it can be seen beside the shield. Guard/mouth and blade-tip clearances
+are recorded in `equipment-revision-v3/manifest.json` under ignored local `output/`.
+The shield spans nearly shoulder to ankle at this requested scale. **Author visual verdict
+pending; no installed build and no final atlas.** Details: `MEN_AT_ARMS_ART_HANDOFF.md`.
+
 ## Evidence links
 
 - [Detailed roster and decisions](EXPANSION_ROADMAP.md)
