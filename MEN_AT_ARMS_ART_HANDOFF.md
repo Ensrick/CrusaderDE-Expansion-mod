@@ -1,8 +1,9 @@
 # Men-at-Arms art and asset handoff
 
-Updated 2026-09-23 for `UNIT-02`. The author assigned Codex/Astra source 2D art, textures,
-masks and icon finishing; Claude handles 3D fitting, rig/action changes, renders/atlas and all
-gameplay/audio logic. This is **offline preparation**, not an installed Men-at-Arms build.
+Updated 2026-09-23 for `UNIT-02`. Codex/Astra owns the current 3D fitting and animation
+preview while Claude is busy; Claude can resume implementation from the reproducible files.
+The author is editing the team-colour cross mask. This is **offline preparation**, not an
+installed Men-at-Arms build.
 Use `installed.json` for the current installed game state. Keep source models/textures local and
 ignored per `ASSETS.md`; do not commit the downloaded FBX or donor DDS files.
 
@@ -13,28 +14,46 @@ ignored per `ASSETS.md`; do not commit the downloaded FBX or donor DDS files.
 - Keep the torso visibly shaded white. Add a **team-coloured cross** on its front, plus
   team-coloured sleeves/arms and trouser legs in a darker shade that retains the cloth and
   mail detail. Preserve skin, leather straps, gloves, boots, metal and the white field.
-- Carry one spear for throw and one-handed melee stabs. The short/arming sword is **sheathed
-  visual backup only**, not drawn in the accepted design and not a purchased good. Claude
-  handles any actual spear throw/stab animation and metallic melee sound timing.
-- Explore a kite shield with a white face and its own team-coloured cross. It is an option
-  until Claude proves the held shield fits the throwing, stabbing, idle and movement poses.
-  The shield should be a real attached prop before sprite rendering, not painted onto frames.
+- Carry one spear for throws and one-handed melee stabs. Fit the short/arming sword in a
+  physical sheath when not in use, then draw it for **both a sword swing and a sword stab**.
+  The sword is not a purchased good. Sound timing and runtime behavior come after art QA.
+- Hold a kite shield with a white face and team-coloured cross in **all animations**,
+  including idle, walk, throw, spear stab and both sword attacks. It must be a real attached
+  prop before sprite rendering, not painted onto frames.
 
 ## Animation-first shield gate (author clarification 2026-09-23)
 
-Show the author the Men-at-Arms **model and animations before committing to the shield or
-a production atlas**. The decisive proof is a continuous, legible **one-handed spear thrust
-while the off hand holds the kite shield**. Include the anticipation, contact and recovery,
-with no detached shield, switched-hand teleport or spear clipping through the shield/body.
-Also show idle, walk and spear throw with the same equipment attachments; the spear must
-return to the correct hand/pose after the throw. A single still image or isolated key pose
-does not establish this. If the rig/action cannot support the held-shield thrust after a
-reasonable animation attempt, **drop the shield for this unit** and continue the Men-at-Arms
-with spear and sheathed sword. The optional shield texture/mask stays local candidate art.
+Show the author the Men-at-Arms **model and animations before a production atlas**. The proof
+must include a continuous, legible **one-handed spear thrust**, **sword swing**, and **sword
+stab**, with the shield held in the off hand throughout. Show anticipation, contact and
+recovery, plus idle, walk and spear throw with continuous equipment attachments. The spear
+must return to the correct hand/pose after the throw; the sword must visibly leave and return
+to its physical sheath without a one-frame teleport. Check shield/body/weapon clipping and
+joint continuity. A single still image or isolated key pose does not establish this. If an
+action fails, iterate on the rig/action and show the limitation explicitly; do not silently
+remove the shield or sword action from the brief.
 
-Claude owns the 3D and action proof. Start with a short, hidden-render animation preview for
-the author's visual verdict, then adapt the remaining actions and eight facings. Do not
-include the shield in an installed QA build until this gate passes.
+Start with a short, hidden-render animation preview for the author's visual verdict, then
+adapt the remaining actions and eight facings. Do not include the unit in an installed QA
+build until this gate passes.
+
+The local texture editing pack is created with
+`powershell -NoProfile -ExecutionPolicy Bypass -File scripts/export-men-at-arms-textures.ps1`.
+It currently lives at `C:/Users/danjo/Downloads/MenAtArms_Textures_2026-09-23`; its
+`body/edit/maa-team-uvmask.png` is the author's working cross mask. The script refuses to
+overwrite an existing folder, and `manifest.json` pins the 22 source files by SHA-256.
+
+For the offline motion proof, first run `py -3.13 scripts/maa_props_extract.py` to stage the
+native spear locally, then run `py -3.13 scripts/maa_actions_audit.py`. When SHCDE and Blender
+are both closed, run `powershell -NoProfile -ExecutionPolicy Bypass -File
+scripts/run-men-at-arms-offline-proof.ps1 -Quality draft -Frames 12 -Output
+output/shc2-men-at-arms/action-proofs-draft-v1`; the wrapper starts only hidden Blender with
+two CPU threads at BelowNormal priority and stops its own worker if the game starts. Compose
+the review with `py -3.13 scripts/maa_actions_review.py --input
+output/shc2-men-at-arms/action-proofs-draft-v1`. The render and review manifests record
+donor clips, source hashes and limitations. The first draft checks geometry and motion;
+run a later `-Quality full` proof in a new output folder for the body, cross and metal look.
+Neither command launches SHCDE or installs the unit.
 
 **Offline clip audit for the first test:** the donor's 23-bone Men-at-Arms mesh has `Bip01
 Prop1` adjacent to the right hand and `Bip01 Prop2` coincident with the left hand across
@@ -117,8 +136,8 @@ one FBX (five meshes, about 39,000 source vertices) and seven 4K PBR JPGs. It ha
 license or attribution file and no separately named sheath. Codex staged its untouched
 contents and exact per-file hashes in ignored
 `output/shc2-men-at-arms/sword-source-v1/manifest.json` using
-`scripts/prepare-men-at-arms-sword-source.py`. Claude may simplify and scale it as a
-sheathed visual prop; any sheath itself still needs fitting/authoring.
+`scripts/prepare-men-at-arms-sword-source.py`. Fit it as a drawn attacking weapon and a
+sheathed sidearm; the sheath itself still needs fitting/authoring.
 
 The [source model page](https://sketchfab.com/3d-models/arming-sword-241012-662316616b8045ba8157146acfc217cb)
 identifies **“Arming Sword 241012” by leeeck** and lists **CC Attribution**. The
@@ -170,9 +189,9 @@ tunic. Red/blue are illustrative multipliers, **not proof of DE palette behavior
 chest laces visibly interrupt the cross's vertical bar, which might merit a later art
 revision after a real lighting/pose preview.
 
-Claude should now fit the source model and props, make the animation-first preview above
+Codex should now fit the source model and props, make the animation-first preview above
 under the established DE camera/light/PPU82 recipe, and inspect the normal-map response,
 cross readability and sprite scale. After the author's action verdict, check all eight
-facings. Test the optional shield attached to the rig before using its texture candidate.
-Only then should these source masks feed a production atlas and one user-QA build. Keep
-that 3D/render work and gameplay separate from this offline 2D review.
+facings. Test the shield attached to the rig before using its texture candidate. Only then
+should these source masks feed a production atlas and one user-QA build. Keep that 3D/render
+work and gameplay separate from this offline art review.
