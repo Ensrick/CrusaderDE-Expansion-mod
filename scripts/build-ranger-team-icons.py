@@ -22,7 +22,8 @@ Method, measured on the icon itself (7,355 opaque pixels):
 
 Produces, next to the originals in `ui-research/Assets` (which stay untouched):
   ranger-barracks-fullbody[-hover]-neutral.png, ranger-barracks-fullbody-team.png
-  ranger-troop-{normal,hover}-neutral.png,      ranger-troop-team.png
+  ranger-troop-normal-neutral.png,              ranger-troop-team.png
+  (the troop hover pair is made from these by build-troop-hover-glow.py - GUI-12)
 The troop-bar shields are the same figure composited on the native plate
 (`build-ranger-troop-shield.py`); that placement is reproduced here and proven byte-exact against the
 installed shields before anything is written.
@@ -164,8 +165,9 @@ def main():
     fig_n, _ = trim(icon_n); fig_h, _ = trim(icon_h)
     s_n, _ = shield(plate_n, fig_n, box); s_h, _ = shield(plate_h, fig_h, box)
     inst_n = Image.open(ASSETS / 'ranger-troop-normal.png').convert('RGBA')
-    inst_h = Image.open(ASSETS / 'ranger-troop-hover.png').convert('RGBA')
-    exact = s_n.tobytes() == inst_n.tobytes() and s_h.tobytes() == inst_h.tobytes()
+    # GUI-12: the troop HOVER shield is no longer this composite. build-troop-hover-glow.py derives
+    # it from the normal shield plus the native hover glow, so only the normal is proven here.
+    exact = s_n.tobytes() == inst_n.tobytes()
     print('shield reproduction from the installed icon:', 'EXACT' if exact else 'DIFFERS')
     if not exact:
         raise SystemExit('The copied shield placement does not rebuild the installed shields; nothing written.')
@@ -198,7 +200,6 @@ def main():
         'ranger-barracks-fullbody-hover-neutral.png': neutral_h,
         'ranger-barracks-fullbody-team.png': team_png(icon_n, m),
         'ranger-troop-normal-neutral.png': tr_n,
-        'ranger-troop-hover-neutral.png': tr_h,
         'ranger-troop-team.png': team_png(tr_n, tr_m),
     }
     for name, image in outputs.items():

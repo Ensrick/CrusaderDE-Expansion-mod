@@ -16,6 +16,30 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.22 - 2026-09-23 - Ranger and Hobilar troop-bar hover glows like native (GUI-12)
+
+User: "When I mouse over the Ranger or the Hobilar on the unit selection bar, it doesn't glow
+outline them like it does for native units, instead I see some weirdly dirty effect behind them."
+Art only, no code change. Built only; not installed (the game was running).
+
+- Native: `HUD_Troops.xaml` binds each `*Selected` button's `PropEx.Sprite2/Sprite3` to
+  `UI-Buttons K<even>` (Archer `K024`, Knight `K028`); style `BTN_Image` just swaps four stacked
+  Images (`SpriteInactive`/`SpriteMouseOver`/...) on `IsMouseOver`/`IsPressed`. No Effect or overlay:
+  the glow is baked into the hover sprite, a ~4 px cream outline (core RGB ~249,235,181) outside
+  the figure, with figure and plate unchanged.
+- Ours: the hover sprite was our figure brightened 1.19x on `plate-hover.png`, a plate recovered
+  from all 34 native hover sprites. Their glows survived that recovery as scattered cream and brown
+  specks around the torso (the "dirty effect"), and our figure had no outline.
+- New `scripts/build-troop-hover-glow.py` makes hover = the normal sprite + the glow profile fitted
+  from seven native normal/hover pairs, drawn only outside the figure silhouette, with the plate
+  residue inpainted in the hover sprite. Figure and team pixels are untouched: the red Ranger stays
+  byte-identical to the approved art, and other team colours tint only the team regions, never the
+  glow. Replaced: `ranger-troop-hover.png`, `ranger-troop-hover-neutral.png`,
+  `hobilar-troop-hover-neutral.png`, `hobilar-troop-hover-mask.png` (R selection = the normal's, alpha
+  = the new hover's, as `HobilarTeamIconComposer` requires). Normal sprites unchanged.
+- Review: `output/gui12-hover-glow/GUI-12-before-after.png` (native pairs; Ranger and Hobilar
+  normal / old hover / new hover / new hover blue) and `GUI-12-crops-old-new.png`.
+
 ## 0.8.21 - 2026-09-23 - Random Hobilar horse coat and pennant, chosen once per unit (UNIT-05m, UNIT-05p)
 
 User: "Like the Arabian Horse Archer, he needs to have random horse colors when spawned. ...

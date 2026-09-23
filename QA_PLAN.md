@@ -8,6 +8,14 @@ a snap. The 62° spear should stay in the rider's hand. Compare another action t
 unchanged. The user confirmed the existing Ranger and Hobilar PPU82 sizes; the offline PPU70
 candidate must remain uninstalled. Rider-lance attacks are the later, separate `UNIT-05j` check.
 
+## GUI-12 0.8.22 troop-bar hover glow (built, install pending)
+
+Once installed: select a few Rangers with some Archers, then a few Hobilars with some Knights. Hover
+each group button on the selection bar. The Ranger and Hobilar shields should light up exactly like
+the Archer and Knight next to them: a thin cream outline hugging the figure, with no speckled
+dirt around the torso. Repeat as a non-red player (editor player switch): the tunic follows the
+team colour, the outline stays cream. Red must look exactly as before when not hovered.
+
 ## GUI-11 0.8.19 Barracks hover name/cost popup (built, install pending)
 
 Once installed: open an ordinary Barracks, expand the catalog and hover the Ranger card, then the

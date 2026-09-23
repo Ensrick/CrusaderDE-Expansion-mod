@@ -102,3 +102,11 @@ literal 45×86 logical pixels. Inspect both the 1× row and the enlarged row.
 Once the corrected pennant render is available, regenerate all six files from
 that pair, then let the user judge the selection group and single-unit detail
 in-game. The baseline proof is not final art approval.
+
+## Troop hover glow (GUI-12)
+
+The builder's `hobilar-troop-hover-*` pair is NOT the installed hover art. After copying the
+normal pair into `ui-research/Assets`, run `py -3 scripts/build-troop-hover-glow.py --write`: it
+makes the hover pair from the normal pair plus the native `K028`-style glow outline (the
+recovered hover plate carries glow residue and must not be used), and gives the hover mask the
+hover alpha that `HobilarTeamIconComposer` requires.

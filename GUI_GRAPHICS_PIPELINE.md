@@ -1,6 +1,6 @@
 # Barracks GUI graphics pipeline
 
-This is the reproducible path for the **14-niche European Barracks frame** and the Ranger's **Barracks normal/hover portrait**. It is for an artist or an AI coding agent working from the repository root. It does not rebuild the world sprite atlas, editor icon, compact recruitment detail, or selected-troop shield (`scripts/build-ranger-troop-shield.py` is a separate pipeline). None of the offline previews is an in-game screenshot.
+This is the reproducible path for the **14-niche European Barracks frame** and the Ranger's **Barracks normal/hover portrait**. It is for an artist or an AI coding agent working from the repository root. It does not rebuild the world sprite atlas, editor icon, compact recruitment detail, or selected-troop shield (`scripts/build-ranger-troop-shield.py` is a separate pipeline; its hover sprite is then replaced by `scripts/build-troop-hover-glow.py`, which adds the native K-sprite glow outline to the normal shield - GUI-12). None of the offline previews is an in-game screenshot.
 
 Read `CLAUDE.md`, `ISSUES.md`, `installed.json`, and `ASSETS.md` first. At this writing `installed.json` says **0.3.1**. Its three relevant hashes still match the art first installed with 0.2.6:
 
