@@ -2,7 +2,9 @@
 
 Read `CLAUDE.md`, `AGENTS.md`, `ISSUES.md` (`UNIT-05a`/`UNIT-05b`/`UNIT-05c`), `installed.json`,
 `HOBILAR_STATUS.md`, `HOBILAR_UI_ROUTE.md`, `HOBILAR_KNIGHT_TARGET_RENDER.md`,
-`HOBILAR_KNIGHT_ATLAS_PACKING.md`, and `HOBILAR_RUNTIME_ROUTE.md`. `installed.json` is the authority:
+`HOBILAR_KNIGHT_ATLAS_PACKING.md`, and `HOBILAR_RUNTIME_ROUTE.md`. For the new ownership split,
+read `HOBILAR_ART_COORDINATION.md` and the immediate `HOBILAR_MOUNTED_CARRY_CLAUDE_HANDOFF.md`.
+`installed.json` is the authority:
 the user currently has **0.8.14 GuiOnly**. Hobilar is installed on `dev`, while Ranger remains the
 sole planned first public release. The user controls the desktop; never automate it or launch the
 visible game.
@@ -42,6 +44,15 @@ one issue per install and visible QA pass. The game is currently under the user'
 not stop it or render/launch while it runs. For any eventual atlas install, explicitly pass
 `-AtlasDirectory output/ranger-atlas-approved-0.8.4`; the installer's historical default Ranger
 atlas has a different hash and would unintentionally replace approved Ranger art.
+
+**2026-09-23 coordination update:** Claude owns implementation and 3D model/pose/render/atlas
+work. Codex/Astra owns 2D textures, masks and GUI art finishing. The user's new `UNIT-05l`
+target is an upright spear through idle/walk/canter and a pennant blown toward the horse's rear
+in every facing, even while still. Current movement is nearly horizontal and current idle cloth
+points forward, so the installed 0.8.14 art does not meet this new target. Claude should follow
+`HOBILAR_MOUNTED_CARRY_CLAUDE_HANDOFF.md` for exact measurements and proof gates, then use the
+request/delivery docs in `HOBILAR_ART_COORDINATION.md` for any 2D dependency. Codex/Astra will
+prepare `UNIT-05m` horse coats and `UNIT-05n` darker team-colored sleeves/pants separately.
 
 The balance design also changed after this handoff began: **15 gold, one spear, one leather
 armour; no Stable requirement or horse slot/payment.** The light-cavalry Hobilar spawns mounted.

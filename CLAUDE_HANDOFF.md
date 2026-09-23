@@ -5,6 +5,12 @@ Updated 2026-09-23. Read `AGENTS.md`, `CLAUDE.md`, `installed.json`, `QA_PLAN.md
 GuiOnly**. This is an installed development candidate, not a public release or visible-acceptance
 claim.
 
+The author assigned **Claude implementation/3D renders** and **Codex/Astra 2D art/textures**.
+Read `HOBILAR_ART_COORDINATION.md` for the two-way request/delivery logs and
+`HOBILAR_MOUNTED_CARRY_CLAUDE_HANDOFF.md` for Claude's current offline mounted-carry task.
+`HOBILAR_2D_ART_PLAN.md` covers Codex's separate `UNIT-05m` horse coats and `UNIT-05n`
+team-color clothing queue.
+
 ## Current result
 
 `UNIT-05a` is the current single-change build: Hobilar's idle pennant attaches on the

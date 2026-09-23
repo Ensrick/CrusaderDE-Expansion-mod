@@ -1,5 +1,10 @@
 # CrusaderDE-Expansion-mod - operating manual
 
+> **Collaboration:** the author assigned Claude implementation and 3D model/pose/render/atlas
+> work, and Codex/Astra 2D textures, masks and icon/portrait finishing. For concurrent Hobilar
+> work read `HOBILAR_ART_COORDINATION.md`: Claude writes `HOBILAR_CLAUDE_REQUESTS_FOR_2D.md`,
+> Codex writes `HOBILAR_CODEX_2D_DELIVERIES.md`, and neither overwrites the other's candidate.
+
 > **Now:** `installed.json` is the authority; at this documentation pass it records **0.8.14
 > GuiOnly**, the installed Hobilar dev-QA candidate. Its validated private atlas, twelve GUI files,
 > typed Knight-carrier route, ordinary-Barracks card and Units-tab editor entry are installed.
