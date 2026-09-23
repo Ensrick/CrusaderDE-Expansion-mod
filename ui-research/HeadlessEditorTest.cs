@@ -124,11 +124,6 @@ namespace RangerPrototype
                         // Ordinary selection must clear the custom scope, even for the same mapper.
                         EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_ARCHERS);
                         PreviewAndPlace(270, 415, 420, 3);
-                        Require(_hud.BeginHobilarUnitPlacement(), "Hobilar tile command failed to arm.");
-                        PreviewAndPlace(HobilarUiPolicy.KnightMapper, 385, 445, 3);
-                        // The same native mapper without the exact Hobilar key remains an ordinary Knight.
-                        EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_KNIGHTS);
-                        PreviewAndPlace(HobilarUiPolicy.KnightMapper, 420, 445, 3);
                         if (_legacyBuildingFixture)
                         {
                             // Explicit compatibility coverage only: this hidden command
@@ -168,10 +163,10 @@ namespace RangerPrototype
                         break;
                     case 2:
                         Snapshot placed = ReadSnapshot();
-                        RequireExpected(placed);
+                        RequireExpected(placed, includeKnightControls: false);
                         if (!TryAuditSprites(now, "fresh editor", out _spriteAuditResult)) return;
                         if (_spriteAuditResult != null) _log.LogInfo("RANGER_EDITOR_TEST: " + _spriteAuditResult);
-                        _log.LogInfo("RANGER_EDITOR_TEST: independent entities verified. " + placed);
+                        _log.LogInfo("RANGER_EDITOR_TEST: original Ranger/Archer and Barracks controls verified before fresh combat. " + placed);
                         _beforeReload = placed;
                         if (_createFreshCombatAudit != null)
                         {
@@ -184,17 +179,30 @@ namespace RangerPrototype
                             _stage = 12;
                             _nextStep = now;
                         }
-                        else SaveAndStartReload(placed, now);
+                        else
+                        {
+                            PlaceKnightControls(vm);
+                            _stage = 13;
+                            _nextStep = now + 2;
+                        }
                         break;
                     case 12:
                         _freshCombat.Tick();
                         if (!_freshCombatFinished) return;
                         Require(_freshCombatSuccess, "Fresh editor combat failed: " + _freshCombatDetails);
                         Snapshot afterCombat = ReadSnapshot();
-                        RequireExpected(afterCombat);
+                        RequireExpected(afterCombat, includeKnightControls: false);
                         Require(_beforeReload.SameIdentities(afterCombat), "Fresh editor combat changed original unit/building identities: " + afterCombat);
                         _spriteAuditResult += "; fresh-editor combat: " + _freshCombatDetails;
-                        SaveAndStartReload(afterCombat, now);
+                        PlaceKnightControls(vm);
+                        _stage = 13;
+                        _nextStep = now + 2;
+                        break;
+                    case 13:
+                        Snapshot withKnights = ReadSnapshot();
+                        RequireExpected(withKnights);
+                        _log.LogInfo("RANGER_EDITOR_TEST: four exact typed unit identities settled before save. " + withKnights);
+                        SaveAndStartReload(withKnights, now);
                         break;
                     case 3:
                         Director.instance.stopSimThread();
@@ -229,7 +237,7 @@ namespace RangerPrototype
                         {
                             VerifyOrdinaryRegistry();
                             _spriteAuditResult += "; " + _hud.TeamColourSelfTest();
-                            Finish(true, "Editor Ranger+Hobilar two-card Units popup and typed Hobilar ghost route, no Ranger Barracks card or custom building; exact Ranger/Archer and Hobilar/Knight global identities survived fresh-editor combat and map save/load; native sprite/palette audit preserved; ordinary Barracks remains untagged: " + reloaded +
+                            Finish(true, "Editor Ranger+Hobilar two-card Units popup and typed Hobilar ghost route, no Ranger Barracks card or custom building; Ranger/Archer identities survived fresh-editor combat, then exact Ranger/Archer and Hobilar/Knight global IDs survived map save/load; native sprite/palette audit preserved; ordinary Barracks remains untagged: " + reloaded +
                                 "; ordinaryRegistryVerified=" + (_readOrdinaryBarracksId != null) + "; " + _spriteAuditResult + "; artifact=" + _savePath);
                             break;
                         }
@@ -269,6 +277,24 @@ namespace RangerPrototype
                 }
             }
             catch (Exception error) { Finish(false, error.ToString()); }
+        }
+
+        private void PlaceKnightControls(MainViewModel vm)
+        {
+            // The Ranger combat audit uses the original two-unit editor map. Add Knight
+            // controls only after its eight disposable combat actors have been removed.
+            vm.HUDmain.METoggleToBuildings(null, null);
+            vm.HUDmain.NewBuildScreenMETroops(null, null);
+            _hud.Update();
+            Require(_hud.BeginHobilarUnitPlacement(), "Post-combat Hobilar tile command failed to arm.");
+            PreviewAndPlace(HobilarUiPolicy.KnightMapper, 385, 445, 3);
+            // The same native mapper without the exact Hobilar key remains an ordinary Knight.
+            EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_KNIGHTS);
+            PreviewAndPlace(HobilarUiPolicy.KnightMapper, 420, 445, 3);
+            MainControls.instance.StopAllPlacement();
+            Snapshot placed = ReadSnapshot();
+            RequireExpected(placed);
+            _log.LogInfo("RANGER_EDITOR_TEST: post-combat Hobilar and ordinary Knight placed with distinct typed global IDs. " + placed);
         }
 
         private bool TryAuditSprites(float now, string context, out string result)
@@ -499,17 +525,21 @@ namespace RangerPrototype
             if (!condition) throw new InvalidOperationException(message);
         }
 
-        private void RequireExpected(Snapshot snapshot)
+        private void RequireExpected(Snapshot snapshot, bool includeKnightControls = true)
         {
             var unitGlobals = new HashSet<uint>(snapshot.Rangers);
             unitGlobals.UnionWith(snapshot.Archers);
             unitGlobals.UnionWith(snapshot.Hobilars);
             unitGlobals.UnionWith(snapshot.Knights);
+            int expectedKnights = includeKnightControls ? 1 : 0;
             Require(snapshot.Rangers.Count == 1 && snapshot.Archers.Count == 1 &&
-                snapshot.Hobilars.Count == 1 && snapshot.Knights.Count == 1 && unitGlobals.Count == 4 && !unitGlobals.Contains(0) &&
+                snapshot.Hobilars.Count == expectedKnights && snapshot.Knights.Count == expectedKnights &&
+                unitGlobals.Count == 2 + 2 * expectedKnights && !unitGlobals.Contains(0) &&
                 snapshot.RangerBarracks.Count == (_legacyBuildingFixture ? 1 : 0) && snapshot.Barracks.Count == 1,
-                (_legacyBuildingFixture ? "Expected distinct Ranger/Archer and Hobilar/Knight global IDs plus one custom and ordinary Barracks in the explicit legacy fixture" :
-                    "Expected distinct Ranger/Archer and Hobilar/Knight global IDs, one ordinary Barracks and no custom Barracks in the MVP editor fixture") +
+                (includeKnightControls ? "Expected distinct Ranger/Archer and Hobilar/Knight global IDs" :
+                    "Expected only distinct Ranger/Archer global IDs before fresh combat") +
+                (_legacyBuildingFixture ? ", one custom and one ordinary Barracks in the explicit legacy fixture" :
+                    ", one ordinary Barracks and no custom Barracks in the MVP editor fixture") +
                 "; got " + snapshot);
         }
 
