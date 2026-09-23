@@ -53,6 +53,49 @@ function Read-InstalledVersion {
     $info = Join-Path $destination 'info.json'
     if (Test-Path -LiteralPath $info) { (Get-Content -LiteralPath $info -Raw | ConvertFrom-Json).Version } else { $null }
 }
+function Invoke-InstallFileCopy($plan, [string]$destination, [string]$backupDir, $backedUp) {
+    # Record a new target before copying: Copy-Item can create a partial file and then fail.
+    # Never remove an unexpected file that appeared after the plan was calculated.
+    $created = [System.Collections.Generic.List[string]]::new()
+    try {
+        foreach ($p in ($plan | Where-Object state -ne 'unchanged')) {
+            $target = Join-Path $destination $p.relativePath
+            if ($p.state -eq 'new') {
+                if (Test-Path -LiteralPath $target) {
+                    throw "Install target appeared after planning; refusing to overwrite it: $target"
+                }
+                $created.Add($target)
+            }
+            New-Item -ItemType Directory -Path (Split-Path $target -Parent) -Force | Out-Null
+            Copy-Item -LiteralPath $p.source -Destination $target
+            if ((Get-Sha $target) -ne $p.sha256) { throw "Installed file verification failed: $($p.relativePath)" }
+        }
+    }
+    catch {
+        $installError = $_
+        $rollbackErrors = [System.Collections.Generic.List[string]]::new()
+        foreach ($b in $backedUp) {
+            try {
+                $target = Join-Path $destination $b.relativePath
+                Copy-Item -LiteralPath (Join-Path $backupDir $b.relativePath) -Destination $target
+                if ((Get-Sha $target) -ne $b.sha256) { throw "Restore verification failed: $($b.relativePath)" }
+            }
+            catch { $rollbackErrors.Add("$($b.relativePath): $($_.Exception.Message)") }
+        }
+        foreach ($target in $created) {
+            try {
+                if (Test-Path -LiteralPath $target -PathType Leaf) {
+                    Remove-Item -LiteralPath $target -Force
+                }
+            }
+            catch { $rollbackErrors.Add("$target`: $($_.Exception.Message)") }
+        }
+        if ($rollbackErrors.Count -gt 0) {
+            throw "Install failed: $($installError.Exception.Message). Rollback incomplete: $($rollbackErrors -join '; ')"
+        }
+        throw $installError
+    }
+}
 
 # ---------------------------------------------------------------- rollback mode
 if ($Rollback) {
@@ -251,18 +294,7 @@ $backedUp = foreach ($p in ($plan | Where-Object state -eq 'changed')) {
 Write-Json (Join-Path $backupDir 'backup.json') ([pscustomobject]@{
     version = $installedVersion; replacedByVersion = $version; takenAt = (Get-Date).ToString('s'); scope = $Scope
     files = @($backedUp); newFiles = @($plan | Where-Object state -eq 'new' | ForEach-Object relativePath) })
-try {
-    foreach ($p in ($plan | Where-Object state -ne 'unchanged')) {
-        $target = Join-Path $destination $p.relativePath
-        New-Item -ItemType Directory -Path (Split-Path $target -Parent) -Force | Out-Null
-        Copy-Item -LiteralPath $p.source -Destination $target
-        if ((Get-Sha $target) -ne $p.sha256) { throw "Installed file verification failed: $($p.relativePath)" }
-    }
-}
-catch {
-    foreach ($b in $backedUp) { Copy-Item -LiteralPath (Join-Path $backupDir $b.relativePath) -Destination (Join-Path $destination $b.relativePath) }
-    throw
-}
+Invoke-InstallFileCopy $plan $destination $backupDir $backedUp
 
 # ---------------------------------------------------------------- manifest + history
 $manifest = [pscustomobject]@{
