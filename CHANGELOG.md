@@ -16,6 +16,22 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.10 - 2026-09-23 - Bound editor renderer readiness (UNIT-05c)
+
+Installed as a dev GuiOnly build. The headless editor fixture retries only the known initial
+renderer-binding delay for up to 20 seconds and allows the full suite 180 seconds. Hidden run
+`20260923-040018` placed a typed Hobilar and an ordinary Knight with distinct global IDs and
+applied the private Hobilar sprite, then the separate Ranger combat-audio subtest timed out
+before map reload. No production unit, art or recruitment logic changed.
+
+## 0.8.9 - 2026-09-23 - Add mounted editor identity controls (UNIT-05c)
+
+Installed as a dev GuiOnly build. The headless editor fixture places a Hobilar and ordinary
+Knight alongside its Ranger and Archer controls and includes their IDs in the save/reload check.
+Hidden `20260923-035350` confirmed distinct Hobilar/Knight IDs and the private sprite but hit
+the former 90-second runner limit; `20260923-035549` found a renderer-readiness race before the
+combat/reload stage. Those runs do not prove persistence. Production logic and art were unchanged.
+
 ## 0.8.8 - 2026-09-23 - Two-card editor headless QA (EDITOR-01, UNIT-05c)
 
 Installed as a dev GuiOnly build. The editor fixture now expects the actual Ranger + Hobilar
