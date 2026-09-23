@@ -20,13 +20,13 @@ if ($HobilarEditor -and ($Editor -or $EditorUi -or $Recruitment -or $HobilarRecr
 if ($Editor -and $Recruitment) { throw 'Choose either -Editor or -Recruitment for an isolated test run.' }
 if ($EditorUi -and ($Editor -or $Recruitment)) { throw 'Choose -EditorUi by itself for the isolated editor UI QA layer.' }
 if ($HobilarRecruitment -and ($Editor -or $EditorUi -or $Recruitment -or $DeathOnly -or $NativeControl)) {
-    throw 'Choose -HobilarRecruitment by itself for the isolated native horse receipt audit.'
+    throw 'Choose -HobilarRecruitment by itself for the isolated stable-free Hobilar recruitment audit.'
 }
 if ($EditorUi) {
     throw '-EditorUi has no matching plugin test driver; refusing an initialization-only false PASS.'
 }
 if ($HobilarRecruitment -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) {
-    # The fixture waits for a real stable horse before observing the native recruit.
+    # The stable-free fixture builds a freebuild map and waits for a ready peasant.
     $TimeoutSeconds = 540
 }
 if (($Editor -or $HobilarEditor) -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) {
@@ -107,7 +107,7 @@ try {
                 throw ('Hobilar editor audit returned the wrong scope: ' + $result.scope + '. Result: ' + $resultPath)
             }
             if ($result.pass -and $result.batchMode) {
-                if ($HobilarRecruitment -and $result.scope -ne 'hobilar-native-horse-recruitment') {
+                if ($HobilarRecruitment -and $result.scope -ne 'hobilar-stable-free-recruitment') {
                     throw ('Hobilar audit returned the wrong scope: ' + $result.scope + '. Result: ' + $resultPath)
                 }
                 if ($Editor -and $result.scope -ne 'editor-integration-combat') {

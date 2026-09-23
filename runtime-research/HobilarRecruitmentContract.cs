@@ -4,23 +4,26 @@ using System.Collections.Generic;
 namespace RangerPrototype
 {
     /// <summary>
-    /// Pure transaction rules shared by the native Knight adapter and offline tests. The horse
-    /// marker is a stable requirement, not a stockpile good; its timing is recorded separately.
+    /// Pure transaction rules shared by the native Knight adapter and offline tests.
+    /// UNIT-05f: the Hobilar is stable-free. Native purchase RVA 0x190CA0 checks and links a
+    /// Stables horse only when the fourth goods slot is -1 (_SE_REQUIRE_HORSE); see
+    /// runtime-research/native-decomp-190ca0.txt, the two `iVar3 == -1` branches that call
+    /// FUN_1800ccf30 (horse count) and FUN_1800d4040 (stable slot link). The Hobilar goods
+    /// therefore must never carry that marker in any slot.
     /// </summary>
     internal static class HobilarRecruitmentContract
     {
-        // Provisional, below SE's documented native Knight default of 40 gold. The future
-        // typed unit configuration supplies an editable value to the service's gold provider.
-        internal const int ProvisionalGoldCost = 30;
+        // UNIT-05f (author, 2026-09-23): 15 gold + one spear + one leather armour, no horse.
+        internal const int GoldCost = 15;
 
         internal static Dictionary<int, int> StockpileRequirements(int cost1, int cost2,
             int cost3, int cost4)
         {
             // SE's eGoods32 uses 0 for STORED_NULL and -1 for _SE_REQUIRE_HORSE.
-            if (cost4 != -1 || cost1 < 0 || cost2 < 0 || cost3 < 0)
-                throw new ArgumentException("A mounted European recruit requires the horse marker only in slot four.");
+            if (cost1 < 0 || cost2 < 0 || cost3 < 0 || cost4 < 0)
+                throw new ArgumentException("A stable-free Hobilar never carries the horse marker or a negative good.");
             var result = new Dictionary<int, int>();
-            foreach (int good in new[] { cost1, cost2, cost3 })
+            foreach (int good in new[] { cost1, cost2, cost3, cost4 })
             {
                 if (good == 0) continue;
                 result.TryGetValue(good, out int count);
@@ -66,10 +69,14 @@ namespace RangerPrototype
         internal readonly Dictionary<int, int> ExpectedStockpile = new Dictionary<int, int>();
         internal readonly Dictionary<int, int> StockpileBefore = new Dictionary<int, int>();
         internal readonly Dictionary<int, int> StockpileAfter = new Dictionary<int, int>();
-        // Native may reserve a horse now or link one when the peasant transforms later.
-        // -1 means unavailable; neither field is an inferred stockpile charge.
+        // -1 means unavailable. A stable-free purchase must leave the player's unused-horse
+        // count unchanged and write no stable link on the reserved unit.
         internal int UnusedHorsesBefore = -1, UnusedHorsesAfter = -1;
         internal int LinkedStableBuildingIdAtReservation, LinkedStableGlobalIdAtReservation;
+
+        internal bool NoHorseOrStableLink =>
+            UnusedHorsesBefore >= 0 && UnusedHorsesAfter == UnusedHorsesBefore &&
+            LinkedStableBuildingIdAtReservation == 0 && LinkedStableGlobalIdAtReservation == 0;
 
         internal bool GoldAndStockpilePaidExactly
         {

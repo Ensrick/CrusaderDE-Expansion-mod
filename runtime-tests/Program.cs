@@ -195,21 +195,23 @@ Check(HobilarSpriteSelection.NeedsRepaint(false, true, 0, 100, 3, 3, -1, 576) &&
     "variant identity changes repaint both ways");
 Console.WriteLine("PASS: Hobilar guard ranges, shared attack/state-1 IDs, and state-change repaint.");
 
-Check(HobilarRecruitmentContract.ProvisionalGoldCost == 30, "provisional Hobilar price remains explicit");
-var stockpileRequirements = HobilarRecruitmentContract.StockpileRequirements(19, 23, 0, -1);
+Check(HobilarRecruitmentContract.GoldCost == 15, "UNIT-05f Hobilar price is 15 gold");
+var stockpileRequirements = HobilarRecruitmentContract.StockpileRequirements(19, 23, 0, 0);
 Check(stockpileRequirements.Count == 2 && stockpileRequirements[19] == 1 &&
-    stockpileRequirements[23] == 1 && !stockpileRequirements.ContainsKey(-1),
-    "fourth-slot horse marker is excluded from stockpile charge");
+    stockpileRequirements[23] == 1 && !stockpileRequirements.ContainsKey(0),
+    "stable-free Hobilar charges exactly one spear and one leather armour");
+Expect<ArgumentException>(() => HobilarRecruitmentContract.StockpileRequirements(19, 23, 0, -1),
+    "horse marker in slot four is rejected for the stable-free Hobilar");
 Expect<ArgumentException>(() => HobilarRecruitmentContract.StockpileRequirements(-1, 23, 0, 0),
-    "horse marker outside fourth slot rejected");
+    "horse marker in any slot is rejected");
 int liveGold = 40;
 string liveGoods = "sword+metal+horse";
 int nativeResult = HobilarRecruitmentContract.WithTemporaryCosts(
     () => liveGold, value => liveGold = value,
     () => liveGoods, value => liveGoods = value,
-    HobilarRecruitmentContract.ProvisionalGoldCost, "spear+leather+horse", () =>
+    HobilarRecruitmentContract.GoldCost, "spear+leather", () =>
     {
-        Check(liveGold == 30 && liveGoods == "spear+leather+horse", "native action sees only Hobilar costs");
+        Check(liveGold == 15 && liveGoods == "spear+leather", "native action sees only Hobilar costs");
         return 801;
     });
 Check(nativeResult == 801 && liveGold == 40 && liveGoods == "sword+metal+horse",
@@ -241,7 +243,7 @@ Check(!HobilarRecruitmentContract.IsExactReservation(801, 0, 801, 900, 900, 1, 1
     "missing, duplicate, recycled, wrong-owner or wrong-carrier transitions are rejected");
 var hobilarReceipt = new HobilarRecruitmentReceipt {
     PlayerId = 1, UnitId = 801, UnitGlobalId = 900, BuildingId = 21, BuildingGlobalId = 300,
-    ExpectedGold = 30, GoldBefore = 100, GoldAfter = 70,
+    ExpectedGold = 15, GoldBefore = 100, GoldAfter = 85,
     UnusedHorsesBefore = 1, UnusedHorsesAfter = 1,
     LinkedStableBuildingIdAtReservation = 0, LinkedStableGlobalIdAtReservation = 0
 };
@@ -252,11 +254,21 @@ hobilarReceipt.StockpileAfter[19] = 2;
 hobilarReceipt.StockpileBefore[23] = 4;
 hobilarReceipt.StockpileAfter[23] = 3;
 Check(hobilarReceipt.GoldAndStockpilePaidExactly,
-    "gold, spear and leather charge can be verified without treating horse as stockpile");
+    "15 gold, spear and leather charge verified exactly");
+Check(hobilarReceipt.NoHorseOrStableLink, "unchanged horse count and zero link prove a stable-free purchase");
+hobilarReceipt.UnusedHorsesAfter = 0;
+Check(!hobilarReceipt.NoHorseOrStableLink, "a consumed horse fails the stable-free receipt");
+hobilarReceipt.UnusedHorsesAfter = 1;
+hobilarReceipt.LinkedStableBuildingIdAtReservation = 42;
+Check(!hobilarReceipt.NoHorseOrStableLink, "a stable link fails the stable-free receipt");
+hobilarReceipt.LinkedStableBuildingIdAtReservation = 0;
+hobilarReceipt.UnusedHorsesBefore = -1; hobilarReceipt.UnusedHorsesAfter = -1;
+Check(!hobilarReceipt.NoHorseOrStableLink, "unreadable horse count cannot prove stable-free");
+hobilarReceipt.UnusedHorsesBefore = 1; hobilarReceipt.UnusedHorsesAfter = 1;
 hobilarReceipt.StockpileAfter[23] = 4;
 Check(!hobilarReceipt.GoldAndStockpilePaidExactly, "missing leather charge fails receipt");
 hobilarReceipt.StockpileAfter[23] = 3;
-hobilarReceipt.GoldAfter = 69;
+hobilarReceipt.GoldAfter = 84;
 Check(!hobilarReceipt.GoldAndStockpilePaidExactly, "incorrect gold charge fails receipt");
 Console.WriteLine("PASS: Hobilar Knight cost restoration, exact transition gate and stockpile receipt.");
 
@@ -283,6 +295,13 @@ Check(!HobilarHorseAuditLogic.TryExactBidirectionalLink(new[] { stable }, 801, 9
     "recycled unit, stable or slot ID cannot satisfy horse proof");
 Expect<ArgumentException>(() => new StableHorseObservation(42, 420, 2, 1,
     new[] { new HorseSlotObservation(0, 0) }), "stable observation requires all four native slots");
+var held = HobilarHorseAuditLogic.SlotsHoldingUnit(new[] { stable, inconsistentStable }, 801, 900);
+Check(held.Count == 1 && held[0].Key == 42 && held[0].Value == 1,
+    "stable-free guard finds the exact slot holding a Hobilar");
+Check(HobilarHorseAuditLogic.SlotsHoldingUnit(new[] { stable }, 801, 901).Count == 0 &&
+    HobilarHorseAuditLogic.SlotsHoldingUnit(new[] { stable }, 55, 900).Count == 0 &&
+    HobilarHorseAuditLogic.SlotsHoldingUnit(Array.Empty<StableHorseObservation>(), 801, 900).Count == 0,
+    "stable-free guard never matches a recycled ID or another Knight's slot");
 Console.WriteLine("PASS: no-stable guard and exact bidirectional stable-slot evidence.");
 
 static byte[] Raw(Action<BinaryWriter> write)

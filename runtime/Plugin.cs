@@ -32,6 +32,8 @@ namespace RangerPrototype
         private VariantSelectedUnitDetailPortrait hobilarSelectedPortrait;
         private NativeRangerRecruitment recruitment;
         private NativeHobilarRecruitment hobilarRecruitment;
+        private HobilarStableLinkGuard hobilarStableGuard;
+        private Action<int> hobilarStableGuardTick;
 #if !RANGER_GUI_QA
         private RangerAiAddon aiAddon;
 #endif
@@ -102,8 +104,9 @@ namespace RangerPrototype
             UnityEngine.Application.quitting += DisposeRuntime;
             assetDirectory = Path.Combine(Path.GetDirectoryName(Info.Location), "RangerAtlas");
             hobilarAtlasDirectory = Path.Combine(Path.GetDirectoryName(Info.Location), "HobilarAtlas");
-            hobilarGoldCost = Config.Bind("Hobilar", "GoldCost", HobilarRecruitmentContract.ProvisionalGoldCost,
-                "Provisional Hobilar gold cost; requires one spear, one leather armour and one stable horse.").Value;
+            // UNIT-05f: new key so an existing cfg holding the old 30-gold "GoldCost" is not reused.
+            hobilarGoldCost = Config.Bind("Hobilar", "RecruitGoldCost", HobilarRecruitmentContract.GoldCost,
+                "Hobilar gold cost (UNIT-05f default 15); also one spear and one leather armour. No Stable or horse is required or used.").Value;
             // SE 2.8.0 passes a load context instead of (handle, image). Its Memory is the load-time
             // snapshot of CrusaderDE.dll - the same "original mapped image" every hook fingerprint
             // in this plugin is checked against - so nothing downstream changes.
@@ -125,7 +128,7 @@ namespace RangerPrototype
                 context => { var data = identities.Save(); Logger.LogInfo($"Saving Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); return data; },
                 (data, context) => { identities.Load(data); transitionCleanup.Reset(); Logger.LogInfo($"Loaded Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); },
                 () => {
-                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); hobilarRecruitment?.ClearPending(); placement?.ClearPending(); meleeRecovery?.Reset();
+                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); hobilarRecruitment?.ClearPending(); hobilarStableGuard?.Reset(); placement?.ClearPending(); meleeRecovery?.Reset();
 #if !RANGER_GUI_QA
                     aiAddon?.ResetSession();
 #endif
@@ -159,6 +162,7 @@ namespace RangerPrototype
                         unit == null || unit->r_GlobalId != global ||
                         unit->r_UnitChimp != eChimps.CHIMP_TYPE_KNIGHT) return;
                     identities.AddUnit(global, VariantIdentities.HobilarKey);
+                    hobilarStableGuard?.Add(id, global);
                     Logger.LogInfo($"Hobilar editor unit placed id={id} global={global} world={args.WorldTileX},{args.WorldTileY}");
                 }
                 else
@@ -370,6 +374,12 @@ namespace RangerPrototype
                     hobilarRecruitment = new NativeHobilarRecruitment(Logger, identities,
                         IsRecruitmentBarracks, CanInteract, () => hobilarGoldCost);
                     hobilarRecruitment.Initialize(handle, image);
+                    // UNIT-05f: keep stable-free Hobilars out of the Stables (Tweaker auto-link).
+                    hobilarStableGuard = new HobilarStableLinkGuard(Logger);
+                    hobilarRecruitment.RecruitmentReserved += receipt =>
+                        hobilarStableGuard?.Add(receipt.UnitId, receipt.UnitGlobalId);
+                    hobilarStableGuardTick = tick => hobilarStableGuard?.Poll();
+                    GameTimeManagerAPI.Instance.OnTick += hobilarStableGuardTick;
                 }
                 catch (Exception error)
                 {
@@ -566,6 +576,7 @@ namespace RangerPrototype
             if (initialized) hud?.Update();
             if (initialized) selectedPortrait?.Update();
             if (initialized) hobilarSelectedPortrait?.Update();
+            if (initialized) hobilarStableGuard?.Poll();
             if (initialized) selectionBar?.RefreshTeamArt();
             if (initialized) voices?.Tick();
             if (initialized && (inMap || CanEdit())) sprites?.Refresh();
@@ -702,7 +713,7 @@ namespace RangerPrototype
             Logger.LogInfo("HOBILAR_HEADLESS_" + (success ? "PASS: " : "FAIL: ") + details);
             WriteHeadlessResult(System.Text.Json.JsonSerializer.Serialize(new
             { pass = success, batchMode = UnityEngine.Application.isBatchMode,
-                scope = "hobilar-native-horse-recruitment", details }));
+                scope = "hobilar-stable-free-recruitment", details }));
             UnityEngine.Application.Quit();
         }
         private void RecordHobilarHeadlessResult(bool success, string details)
@@ -754,6 +765,9 @@ namespace RangerPrototype
             aiAddon?.Dispose();
 #endif
             recruitment?.Dispose();
+            if (hobilarStableGuardTick != null) GameTimeManagerAPI.Instance.OnTick -= hobilarStableGuardTick;
+            hobilarStableGuardTick = null;
+            hobilarStableGuard = null;
             hobilarRecruitment?.Dispose();
             placement?.Dispose();
             selectedPortrait?.Dispose();

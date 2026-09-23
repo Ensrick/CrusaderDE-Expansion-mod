@@ -45,3 +45,39 @@ The result gives a visible color direction, but the image model altered proporti
 not preserve pixel geometry exactly. It has no UV mapping or alpha and is **not** a 2D texture,
 mask, render source or approved in-game look. The production deliverable still needs Claude's
 semantic sleeve/pants UV selection, a neutral texture adjustment and the exact team mask.
+
+## ART-HOB-003 — native-coat black-tail 2D candidates (2026-09-23)
+
+**Issue `UNIT-05m`; status: bounded 2D candidate for a 3D coat preview, not finished or installed.**
+Local ignored directory: `output/sh2-hobilar/2d-candidates/unit-05m-black-tail-v1/`.
+The source is the installed Stronghold 2 `horse_light_cavalry.GR2` horse mesh and its UV-matched
+`horse_light_cavalry.dds`, `_2.dds`, `_3.dds` and `_5.dds` diffuse variants. The pinned
+`Rasetsuu/blendergranny` importer noted in `HOBILAR_PREVIEW.md` supplies the pure-Python GR2
+parser under `output/hobilar-gr2-importer/`. The reproducible offline builder is
+`scripts/build-hobilar-horse-black-tail.py`; it checks exact donor hashes and refuses to
+overwrite a candidate directory. No Blender or game launch is needed for this 2D step.
+
+| Coat | 256×256 RGBA texture | SHA-256 |
+| --- | --- | --- |
+| Brown, black hanging tail | `horse-brown-black-tail.png` | `31A5CA5F493A9BD7690B81CB728F128689B2E4872898C2DF8AB03FE3873693F1` |
+| Black, native dark tail | `../unit-05m-native-coats-v1/black-native.png` | `2CED10C8583672F59A87C607F515F4C593EE853A963CADB241D4618EB0FFAC50` |
+| Grey, black hanging tail | `horse-grey-black-tail.png` | `0D274110629AA767BC09D7800C90C0E7BB671C2C9BBBDBD70B1EF3A1D8D9C9DF` |
+| White, black hanging tail | `horse-white-black-tail.png` | `A2750DC90A2C15435BD49FF51C75024D56A2E8774AA337F9411763BB37AA069A` |
+
+The builder transfers RGB from the native black donor within eight native tail-face UV
+triangles (zero-based faces 78–83, 85–86). It changes 3,473 brown pixels, 3,478 grey pixels
+and 3,478 white pixels; no target alpha/specular pixel changes. The changed RGB bounding box
+is x24–59, y112–253. `native-tail-safe-uv-mask.png` is the exact source-resolution region mask;
+`manifest.json` records all source/output hashes and the audited scope. The labeled
+`coat-tail-contact.png` is a **UV texture contact sheet, not a 3D or in-game preview**.
+
+Native tail-tip face 84 maps to x177–212, y20–35 on a blue-painted atlas patch and is
+intentionally untouched in **v1**. A later independent mesh audit found this region is not
+shared by another face (11+ texels of clearance), correcting the overlap concern in
+`ART-HOB-001`; it can receive a bounded dark tail-tip patch in a new candidate. The native
+black donor is blue at this same UV, so copying its face-84 pixels would not work. The
+armored neck crest has no separate visible mane UV island, so the mane remains untouched.
+Claude should render these four coats on the real horse for an offline
+turntable/normal-sprite-scale check. After that, the complete four
+coats still need full action/facing sprites and an identity-stable random variant route.
+No game files, installed atlas, or team-color mask changed.

@@ -15,9 +15,11 @@ using System.Text;
 namespace RangerPrototype
 {
     /// <summary>
-    /// Opt-in batch observer for one native Hobilar purchase. The fixture supplies an ordinary
-    /// Barracks and a stable; this class never builds, deletes, kills, saves or loads anything.
-    /// It can request one recruit through the inert native service after proving a horse candidate.
+    /// Opt-in batch observer for one stable-free (UNIT-05f) Hobilar purchase. The fixture
+    /// supplies an ordinary Barracks and deliberately NO Stables; this class never builds,
+    /// deletes, kills, saves or loads anything. It requests one recruit and proves: exactly
+    /// 15 gold + one spear + one leather armour charged, the player's unused-horse count never
+    /// changes, and the unit carries no stable link from reservation through Knight transformation.
     /// </summary>
     internal sealed unsafe class HeadlessHobilarRecruitmentAudit : IDisposable
     {
@@ -40,12 +42,14 @@ namespace RangerPrototype
         private HobilarRecruitmentReceipt receipt;
         private string lastSnapshot, failure;
         private int playerId, barracksId, currentUnitId, startTick, currentTick, coreProofTick = -1;
-        private int latestUnusedHorses = -1, stableLinkSlot = -1;
-        private bool running, disposed, transformed, linkVerified, deletedBeforeKnight,
-            deletedAfterKnight, loadObserved, identityObservedAfterLoad, linkObservedAfterLoad,
-            saveMarked, meleeKillEvent, projectileKillEvent;
+        private int latestUnusedHorses = -1, unusedHorsesAtStart = -1, knightTicks;
+        private bool running, disposed, transformed, stableLinkObserved, horseCountChanged,
+            deletedBeforeKnight, deletedAfterKnight, loadObserved, identityObservedAfterLoad,
+            linkObservedAfterLoad, saveMarked, meleeKillEvent, projectileKillEvent;
 
-        internal bool CoreProofReady => transformed && linkVerified && receipt != null && failure == null;
+        // Transformed, observed stable-free for the grace window, and never linked or charged a horse.
+        internal bool CoreProofReady => transformed && knightTicks > 0 && !stableLinkObserved &&
+            !horseCountChanged && receipt != null && failure == null;
         internal IReadOnlyList<string> Trace
         {
             get { lock (engineLock) return trace.ToArray(); }
@@ -65,32 +69,34 @@ namespace RangerPrototype
         }
 
         /// <summary>
-        /// Called by a future headless fixture only after real gameplay starts. A missing stable,
-        /// occupied slots, or no free horse returns false without queuing any purchase.
+        /// Called by the headless fixture only after real gameplay starts. Any owned Stable, an
+        /// unreadable horse count or a native refusal returns false without queuing a purchase.
         /// </summary>
         internal bool TryStart(int selectedBarracksId, int selectedPlayerId, out string diagnostic)
         {
             diagnostic = null;
-            if (running || disposed) { diagnostic = "Hobilar horse audit already started or disposed."; return false; }
+            if (running || disposed) { diagnostic = "Hobilar stable-free audit already started or disposed."; return false; }
             string[] args = Environment.GetCommandLineArgs();
             if (!UnityEngine.Application.isBatchMode || !args.Contains("-batchmode") || !args.Contains("-nosound"))
-            { diagnostic = "Hobilar horse audit requires silent Unity batch mode."; return false; }
+            { diagnostic = "Hobilar stable-free audit requires silent Unity batch mode."; return false; }
             if (selectedBarracksId <= 0 || selectedPlayerId <= 0 || selectedPlayerId > 8 ||
                 GameNetworkAPI.IsMultiplayerGame())
-            { diagnostic = "Hobilar horse audit requires one local singleplayer Barracks."; return false; }
+            { diagnostic = "Hobilar stable-free audit requires one local singleplayer Barracks."; return false; }
             lock (engineLock)
             {
                 barracksId = selectedBarracksId;
                 playerId = selectedPlayerId;
                 if (GamePlayerManagerAPI.Instance.GetLocalPlayerId() != playerId)
-                { diagnostic = "Hobilar horse audit must use the local player."; return false; }
+                { diagnostic = "Hobilar stable-free audit must use the local player."; return false; }
                 ReadStablesAndHorses();
-                if (!HobilarHorseAuditLogic.HasCandidateHorse(latestUnusedHorses, stables))
+                // UNIT-05f: the proof is that a Hobilar recruits with NO Stable built.
+                if (stables.Count != 0 || latestUnusedHorses < 0)
                 {
-                    diagnostic = "No available stable horse/slot; no Hobilar purchase requested. " + DescribeStables();
-                    log.LogWarning("HOBILAR_HORSE_AUDIT_SKIP " + diagnostic);
+                    diagnostic = "Stable-free audit requires zero owned Stables and a readable horse count; no purchase requested. unusedHorses=" +
+                        latestUnusedHorses + " " + DescribeStables();
                     return false;
                 }
+                unusedHorsesAtStart = latestUnusedHorses;
                 if (!recruitment.CanRecruit(barracksId))
                 {
                     diagnostic = "Knight availability rejected; no purchase requested. " +
@@ -111,7 +117,7 @@ namespace RangerPrototype
                     lock (engineLock)
                     {
                         loadObserved = true;
-                        log.LogInfo("HOBILAR_HORSE_AUDIT_LOAD_POST global=" + receipt.UnitGlobalId);
+                        log.LogInfo("HOBILAR_STABLE_FREE_AUDIT_LOAD_POST global=" + receipt.UnitGlobalId);
                     }
                 }));
                 GameTimeManagerAPI.Instance.OnTick += OnTick;
@@ -123,7 +129,7 @@ namespace RangerPrototype
                     Dispose();
                     return false;
                 }
-                log.LogInfo("HOBILAR_HORSE_AUDIT_START player=" + playerId + " barracks=" + barracksId +
+                log.LogInfo("HOBILAR_STABLE_FREE_AUDIT_START player=" + playerId + " barracks=" + barracksId +
                     " unusedHorses=" + latestUnusedHorses + " " + DescribeStables());
                 return true;
             }
@@ -140,12 +146,20 @@ namespace RangerPrototype
                 if (!paid.GoldAndStockpilePaidExactly ||
                     !identities.IsUnit(paid.UnitGlobalId, VariantIdentities.HobilarKey))
                     failure = "Exact paid receipt or typed global-ID tag missing at reservation.";
+                else if (paid.ExpectedGold != HobilarRecruitmentContract.GoldCost ||
+                    paid.GoldBefore - paid.GoldAfter != HobilarRecruitmentContract.GoldCost)
+                    failure = "Hobilar charge was " + (paid.GoldBefore - paid.GoldAfter) + "/" + paid.ExpectedGold +
+                        " gold, not the UNIT-05f " + HobilarRecruitmentContract.GoldCost + ".";
+                else if (!paid.NoHorseOrStableLink)
+                    failure = "Reservation consumed a horse or wrote a stable link: unusedHorses=" +
+                        paid.UnusedHorsesBefore + "->" + paid.UnusedHorsesAfter + " stable=" +
+                        paid.LinkedStableBuildingIdAtReservation + "/" + paid.LinkedStableGlobalIdAtReservation + ".";
                 if (!TryExactUnit(out GameUnit* unit) || unit->r_UnitChimp != eChimps.CHIMP_TYPE_PEASANT ||
                     unit->r_TransformIntoUnitOfType != eChimps.CHIMP_TYPE_KNIGHT)
                     failure = "Receipt does not identify the native peasant reserved to become a Knight.";
                 ReadStablesAndHorses();
                 TraceSnapshot("reservation");
-                log.LogInfo("HOBILAR_HORSE_AUDIT_PAID global=" + paid.UnitGlobalId +
+                log.LogInfo("HOBILAR_STABLE_FREE_AUDIT_PAID global=" + paid.UnitGlobalId +
                     " gold=" + (paid.GoldBefore - paid.GoldAfter) + "/" + paid.ExpectedGold +
                     " spear=" + Delta(paid, eGoods.STORED_SPEARS) +
                     " leather=" + Delta(paid, eGoods.STORED_LEATHER_ARMOUR) +
@@ -173,11 +187,12 @@ namespace RangerPrototype
                 currentTick = tick;
                 if (failure != null) { Finish(false, failure); return; }
                 if (timer.Elapsed.TotalSeconds > MaxWallSeconds || tick - startTick > MaxTickSpan)
-                { Finish(false, "Timed out awaiting exact Knight/stable proof. " + Describe()); return; }
+                { Finish(false, "Timed out awaiting stable-free Knight proof. " + Describe()); return; }
                 ReadStablesAndHorses();
                 if (receipt != null)
                 {
-                    if (TryExactUnit(out GameUnit* unit))
+                    bool exactUnit = TryExactUnit(out GameUnit* unit);
+                    if (exactUnit)
                     {
                         if (unit->r_AliveState != AliveState.IsAlive)
                         {
@@ -187,21 +202,29 @@ namespace RangerPrototype
                         transformed |= unit->r_UnitChimp == eChimps.CHIMP_TYPE_KNIGHT;
                         if (loadObserved && identities.IsUnit(receipt.UnitGlobalId, VariantIdentities.HobilarKey))
                             identityObservedAfterLoad = true;
-                        if (unit->r_UnitChimp == eChimps.CHIMP_TYPE_KNIGHT &&
-                            unit->r_AliveState == AliveState.IsAlive &&
-                            HobilarHorseAuditLogic.TryExactBidirectionalLink(stables,
-                                currentUnitId, receipt.UnitGlobalId,
-                                unit->r_LinkedStableBuildingId, unchecked((int)unit->r_LinkedStableGlobalId),
-                                out int slot))
+                        // UNIT-05f: any link, on the unit or in any owned stable slot, fails.
+                        bool linked = unit->r_LinkedStableBuildingId != 0 || unit->r_LinkedStableGlobalId != 0 ||
+                            HobilarHorseAuditLogic.SlotsHoldingUnit(stables, currentUnitId, receipt.UnitGlobalId).Count > 0;
+                        if (linked)
                         {
-                            linkVerified = true; stableLinkSlot = slot;
+                            stableLinkObserved = true;
                             if (loadObserved) linkObservedAfterLoad = true;
+                            failure = "Stable link observed on the stable-free Hobilar: stable=" +
+                                unit->r_LinkedStableBuildingId + "/" + unit->r_LinkedStableGlobalId + " " + DescribeStables();
                         }
+                        if (unit->r_UnitChimp == eChimps.CHIMP_TYPE_KNIGHT && unit->r_AliveState == AliveState.IsAlive)
+                            knightTicks++;
                     }
-                    else if (!transformed && !loadObserved)
+                    if (latestUnusedHorses != unusedHorsesAtStart)
+                    {
+                        horseCountChanged = true;
+                        failure = "Unused-horse count changed " + unusedHorsesAtStart + "->" + latestUnusedHorses + ".";
+                    }
+                    if (!exactUnit && !transformed && !loadObserved)
                     { Finish(false, "Reserved global ID disappeared before Knight transformation. " + Describe()); return; }
                 }
                 TraceSnapshot("tick");
+                if (failure != null) { Finish(false, failure + " " + Describe()); return; }
                 if (CoreProofReady)
                 {
                     if (coreProofTick < 0) coreProofTick = tick;
@@ -217,7 +240,7 @@ namespace RangerPrototype
             if (!running || disposed) return;
             lock (engineLock)
                 if (running && timer.Elapsed.TotalSeconds > MaxWallSeconds)
-                    Finish(false, "Simulation stalled before Hobilar horse proof. " + Describe());
+                    Finish(false, "Simulation stalled before stable-free Hobilar proof. " + Describe());
         }
 
         private bool TryExactUnit(out GameUnit* unit)
@@ -297,7 +320,7 @@ namespace RangerPrototype
             if (trace.Count < MaxTraceLines)
             {
                 trace.Add(line);
-                log.LogInfo("HOBILAR_HORSE_AUDIT_TRACE " + line);
+                log.LogInfo("HOBILAR_STABLE_FREE_AUDIT_TRACE " + line);
             }
         }
 
@@ -307,7 +330,7 @@ namespace RangerPrototype
             lock (engineLock)
             {
                 if (!TryExactUnit(out _)) return;
-                log.LogInfo("HOBILAR_HORSE_AUDIT_TRANSITION global=" + receipt.UnitGlobalId +
+                log.LogInfo("HOBILAR_STABLE_FREE_AUDIT_TRANSITION global=" + receipt.UnitGlobalId +
                     " phase=" + args.Phase + " source=" + args.Source + " next=" + args.NextUnitType);
             }
         }
@@ -321,7 +344,7 @@ namespace RangerPrototype
                 if (!TryExactUnit(out _)) return;
                 if (transformed) deletedAfterKnight = true;
                 else deletedBeforeKnight = true;
-                log.LogInfo("HOBILAR_HORSE_AUDIT_DELETE_PRE global=" + receipt.UnitGlobalId +
+                log.LogInfo("HOBILAR_STABLE_FREE_AUDIT_DELETE_PRE global=" + receipt.UnitGlobalId +
                     " transformed=" + transformed + " tick=" + currentTick);
             }
         }
@@ -335,7 +358,7 @@ namespace RangerPrototype
                 if (!TryExactUnit(out _)) return;
                 if (cause == "melee") meleeKillEvent = true;
                 else projectileKillEvent = true;
-                log.LogInfo("HOBILAR_HORSE_AUDIT_KILL_EVENT global=" + receipt.UnitGlobalId +
+                log.LogInfo("HOBILAR_STABLE_FREE_AUDIT_KILL_EVENT global=" + receipt.UnitGlobalId +
                     " cause=" + cause + " tick=" + currentTick);
             }
         }
@@ -349,7 +372,7 @@ namespace RangerPrototype
                 ReadStablesAndHorses();
                 TraceSnapshot("before-save");
                 saveMarked = true;
-                log.LogInfo("HOBILAR_HORSE_AUDIT_SAVE_MARK global=" + receipt.UnitGlobalId);
+                log.LogInfo("HOBILAR_STABLE_FREE_AUDIT_SAVE_MARK global=" + receipt.UnitGlobalId);
                 return true;
             }
         }
@@ -367,8 +390,13 @@ namespace RangerPrototype
         internal string Describe()
         {
             return "global=" + (receipt?.UnitGlobalId ?? 0) + " transformed=" + transformed +
-                " exactStableLink=" + linkVerified + " slot=" + stableLinkSlot +
-                " unusedHorses=" + latestUnusedHorses + " deletedBeforeKnight=" + deletedBeforeKnight +
+                " knightTicks=" + knightTicks + " stables=" + stables.Count +
+                " goldPaid=" + (receipt == null ? "none" : (receipt.GoldBefore - receipt.GoldAfter) + "/" + HobilarRecruitmentContract.GoldCost) +
+                " spear=" + (receipt == null ? "none" : Delta(receipt, eGoods.STORED_SPEARS)) +
+                " leather=" + (receipt == null ? "none" : Delta(receipt, eGoods.STORED_LEATHER_ARMOUR)) +
+                " stableLinkObserved=" + stableLinkObserved + " horseCountChanged=" + horseCountChanged +
+                " unusedHorses=" + unusedHorsesAtStart + "->" + latestUnusedHorses +
+                " deletedBeforeKnight=" + deletedBeforeKnight +
                 " deletedAfterKnight=" + deletedAfterKnight + " meleeKillEvent=" + meleeKillEvent +
                 " projectileKillEvent=" + projectileKillEvent + " saveMarked=" + saveMarked +
                 " loadPost=" + loadObserved + " identityAfterLoad=" + identityObservedAfterLoad +
@@ -381,7 +409,7 @@ namespace RangerPrototype
             if (!running) return;
             running = false;
             Dispose();
-            log.LogInfo("HOBILAR_HORSE_AUDIT_" + (pass ? "PASS " : "FAIL ") + details);
+            log.LogInfo("HOBILAR_STABLE_FREE_AUDIT_" + (pass ? "PASS " : "FAIL ") + details);
             complete(pass, details);
         }
 

@@ -13,6 +13,11 @@ purchase/horse-receipt proof. It is automated batch evidence, not a claim that t
 or accepted the unit in game. Ranger remains the first public release; Hobilar remains
 development work on `dev`.
 
+**0.8.17 (built, not installed):** the UNIT-05f cost half. The Hobilar recruits for 15 gold +
+spear + leather armour with no Stable and no horse; see the "Stable-free cost" row. The user
+reported being unable to recruit Hobilars on 0.8.14; from source, its horse marker made the card
+unavailable whenever no unused Stables horse existed, with no log line.
+
 Earlier visible QA on 2026-09-23 reopened the Hobilar art: the user saw the 0.8.12 idle spear nearly horizontal
 and the rider's attack-lance motion as incorrect. The installed `lc_stationary_attack` render
 rotates the spear up to about 48° in some phases to clear the ground, so its clip and mounting
@@ -51,7 +56,8 @@ the rider-lance attack is a later, separate `UNIT-05j` build.
 | Runtime identity | Installed code uses stable key `sh2:hobilar`, exact global-ID identity, private file-44 routing and a typed Knight-carrier route. The passing receipt reports `global=16`, `transformed=True`, `exactStableLink=True`, `slot=0` and `unusedHorses=0`; the separate editor save/load pass retained placed Hobilar global ID **10** and ordinary Knight global ID **12**. | Purchased-unit save/load identity and horse-link recovery are untested: the recruitment result explicitly reports `saveMarked=False`, `loadPost=False`, `identityAfterLoad=False`, and `linkAfterLoad=False`. |
 | Ranger preservation | The 0.8.14 install changed only DLL/info and the three Hobilar atlas files. The approved Ranger atlas and Ranger audio pack remained unchanged. | Continue preserving those assets byte-for-byte unless the user opens a Ranger-specific issue. |
 | Hobilar audio | No separate Hobilar speech route is installed. The SH2 install has 52 `Cavalry_*.mp3` clips indexed by 23 `FXT_CAVALRY_*` events; this is the likely light-cavalry voice bank. | Build a local WAV/DAT pack and add exact-ID routing to the existing speech hook. Keep horse and combat effects as later, separate checks. |
-| Balance and later systems | The 30-gold price, required horse slot and Knight combat are still provisional installed plumbing. The user now specifies 15 gold + spear + leather with no Stable, health just above Maceman and damage just above Spearman. | `UNIT-05f` needs exact-ID price, horse-free recruitment, Tweaker auto-link exemption, HP and melee/ranged remapping in a separate later build. Prove no-Stable and Stable-present cases without changing ordinary Knights. AI hiring and mount/dismount remain later work. |
+| Stable-free cost (UNIT-05f, 0.8.17) | **Built, not installed** (game running). Goods slot four is `STORED_NULL`, so native RVA `0x190CA0` no longer checks or links a Stables horse; price is cfg `[Hobilar] RecruitGoldCost` default 15 + spear + leather. `HobilarStableLinkGuard` removes Tweaker's Knight-carrier auto-link from Hobilars bought/placed this session. Offline runtime/UI tests pass. The installed 0.8.14 still needs a Stables horse, which is why the card was unavailable without one. | Install, then run `-HobilarRecruitment` (now stable-free: no Stable, asserts 15 gold, no horse, no link). User check: recruit with no Stable, then with a Stable present (horse count unchanged). Hobilars bought on 0.8.12-0.8.14 keep their native horse link. |
+| Balance and later systems | Knight combat is still inherited. The user specifies health just above Maceman and damage just above Spearman. | `UNIT-05f` HP and melee/ranged remapping is a separate later build. AI hiring and mount/dismount remain later work. |
 
 The recruitment PASS establishes a narrow fact: one native paid recruitment used the selected Barracks,
 one real stable horse and one peasant, then produced the exact typed Hobilar carrier and private

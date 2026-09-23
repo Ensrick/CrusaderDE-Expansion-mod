@@ -16,6 +16,35 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.17 - 2026-09-23 - Stable-free Hobilar: 15 gold + spear + leather (UNIT-05f cost only)
+
+The Hobilar no longer needs a Stable or a horse. It recruits mounted for **15 gold, one spear
+and one leather armour**; the Barracks card and hover now show only those two goods. Ordinary
+Knights keep their own live cost table and Stables horse exactly as before.
+
+- Why the user could not recruit (0.8.14; from source, as that build logged nothing for a disabled
+  card): the Hobilar goods carried `_SE_REQUIRE_HORSE` (-1) in
+  slot four, so native purchase RVA `0x190CA0` refused with reason 2 whenever the player had no
+  unused Stables horse (`FUN_1800ccf30` recount, `DAT_18379d022[player] < 1`). The card then showed
+  "Currently unavailable" and wrote nothing to the log. Slot four is now `STORED_NULL`, which also
+  skips the stable-slot link `FUN_1800d4040` (RVA `0xD4040`).
+- Gold: new cfg key `[Hobilar] RecruitGoldCost` (default 15). The old `GoldCost = 30` key already
+  in `RangerPrototype.cfg` is no longer read.
+- New `HobilarStableLinkGuard`: CrusaderDETweaker's StableTracking links any Knight carrier to a
+  free Stables slot after recruitment or spawn. For Hobilars bought or placed in this session the
+  guard removes that link with SE `UnlinkStablesUnitIdLink` (slot IDs and the unit's link fields
+  only; the stable's horse counts are untouched, as Tweaker never changed them). Native death
+  (RVA `0x16E440`/`0x17A590`) touches a stable only through that link, so a Hobilar's death can
+  no longer take a horse from a Stable. Hobilars bought with 0.8.12-0.8.14 keep their real
+  horse link and native cleanup.
+- A disabled Hobilar card now logs the native refusal once per reason
+  (`Hobilar recruit query refused by native purchase: reason=...`).
+- Headless `-HobilarRecruitment` is now the stable-free fixture (scope
+  `hobilar-stable-free-recruitment`): no Stable on the map, asserts 15 gold + 1 spear + 1 leather
+  charged, unused horses unchanged and no stable link through Knight transformation.
+- HP and melee changes from UNIT-05f are not in this build. Built with zero warnings; offline
+  runtime and UI tests pass. Not installed because the game was running.
+
 ## 0.8.16 - 2026-09-23 - Speech-channel stuck watchdog (AUDIO-03)
 
 No behaviour change, and no fix: the silent path could not be proven from source. Native unit

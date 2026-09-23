@@ -28,9 +28,17 @@ namespace RangerPrototype
         private static readonly byte[] Prologue = {
             0x89,0x54,0x24,0x10,0x53,0x55,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,0x48,0x83,0xEC,0x38,0x4C,0x8D,0x1D
         };
-        private static readonly UnitGoodCosts HobilarGoods = new UnitGoodCosts(
+        // UNIT-05f: spear + leather armour only. Slot four is STORED_NULL (0), not
+        // _SE_REQUIRE_HORSE (-1): in RVA 0x190CA0 only `cost4 == -1` runs the unused-horse gate
+        // (FUN_1800ccf30 recount, then DAT_18379d022[player] < 1 -> failure reason 2) and the
+        // Stables slot link FUN_1800d4040 (RVA 0xD4040), which fills a stable slot, increments
+        // that stable's in-use byte (DAT_1864cceb3) and is written back to the unit's link
+        // fields (+0xA2E/+0xA38 in the unit array = SE GameUnit r_LinkedStableBuildingId 0x3D2 /
+        // r_LinkedStableGlobalId 0x3DC). Goods with id 0 are skipped by the `0 < good` stockpile
+        // checks. Source: runtime-research/native-decomp-190ca0.txt and the baseline export.
+        internal static readonly UnitGoodCosts HobilarGoods = new UnitGoodCosts(
             eGoods32.STORED_SPEARS, eGoods32.STORED_LEATHER_ARMOUR,
-            eGoods32.STORED_NULL, eGoods32._SE_REQUIRE_HORSE);
+            eGoods32.STORED_NULL, eGoods32.STORED_NULL);
         private static readonly System.Collections.Generic.Dictionary<int, int> ExpectedStockpile =
             HobilarRecruitmentContract.StockpileRequirements(
                 (int)HobilarGoods.cost1, (int)HobilarGoods.cost2,
@@ -63,7 +71,7 @@ namespace RangerPrototype
             this.identities = identities ?? throw new ArgumentNullException(nameof(identities));
             this.isBarracks = isBarracks ?? throw new ArgumentNullException(nameof(isBarracks));
             this.canMutate = canMutate ?? throw new ArgumentNullException(nameof(canMutate));
-            this.goldCost = goldCost ?? (() => HobilarRecruitmentContract.ProvisionalGoldCost);
+            this.goldCost = goldCost ?? (() => HobilarRecruitmentContract.GoldCost);
             engineLock = typeof(global::EngineInterface)
                 .GetField("threadLock", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null)
                 ?? throw new MissingFieldException("EngineInterface.threadLock");
@@ -186,8 +194,30 @@ namespace RangerPrototype
             IntPtr manager = (IntPtr)GameUnitManagerAPI.Instance.GetUnitManager().Pointer;
             if (manager == IntPtr.Zero) return false;
             buildingGlobalId = building->r_GlobalId;
-            return WithKnightCosts(cost, () => purchase(manager, (int)eChimps.CHIMP_TYPE_KNIGHT,
+            bool allowed = WithKnightCosts(cost, () => purchase(manager, (int)eChimps.CHIMP_TYPE_KNIGHT,
                 barracksId, playerId, 1)) > 0;
+            RecordNativeAvailability(allowed, (GameUnitManager*)manager);
+            return allowed;
+        }
+
+        // UNIT-05f diagnosis: a disabled Hobilar card previously left no log line at all.
+        // Log the native refusal once per distinct reason. RVA 0x190CA0 writes the reason to
+        // the unit manager's result field: 1 = gold, 2 = a missing good (id in the next field)
+        // or, only with a -1 horse marker, no unused horse; 3 = no free peasant.
+        private string lastNativeRefusal;
+
+        private void RecordNativeAvailability(bool allowed, GameUnitManager* manager)
+        {
+            string refusal = allowed || manager == null ? null :
+                "reason=" + manager->r_RecruitmentResultFailureReason +
+                " missingGood=" + manager->r_RecruitmentResultMissingGoodId;
+            if (refusal == lastNativeRefusal) return;
+            lastNativeRefusal = refusal;
+            if (refusal != null)
+                log.LogInfo("Hobilar recruit query refused by native purchase: " + refusal +
+                    " (1=gold, 2=goods, 3=no free peasant).");
+            else
+                log.LogInfo("Hobilar recruit query accepted by native purchase (stable-free costs).");
         }
 
         private static bool MissionAllowsKnight()
@@ -262,23 +292,27 @@ namespace RangerPrototype
                 receipt.UnusedHorsesAfter = ReadUnusedHorses(request.PlayerId);
                 RecordStockpileAfter(receipt);
 
-                if (!GameUnitManagerAPI.Instance.TryGetUnitById(unitId, out GameUnit* unit) || unit == null ||
+                bool found = GameUnitManagerAPI.Instance.TryGetUnitById(unitId, out GameUnit* unit) && unit != null;
+                if (found)
+                {
+                    receipt.LinkedStableBuildingIdAtReservation = unit->r_LinkedStableBuildingId;
+                    receipt.LinkedStableGlobalIdAtReservation = unchecked((int)unit->r_LinkedStableGlobalId);
+                }
+                if (!found ||
                     !HobilarRecruitmentContract.IsExactReservation(unitId, scope.Count, scope.UnitId,
-                        scope.GlobalId, unit == null ? 0 : unit->r_GlobalId,
-                        request.PlayerId, unit == null ? 0 : unit->r_ControllableForPlayerId,
-                        unit != null && unit->r_TransformIntoUnitOfType == eChimps.CHIMP_TYPE_KNIGHT) ||
-                    !receipt.GoldAndStockpilePaidExactly)
+                        scope.GlobalId, unit->r_GlobalId,
+                        request.PlayerId, unit->r_ControllableForPlayerId,
+                        unit->r_TransformIntoUnitOfType == eChimps.CHIMP_TYPE_KNIGHT) ||
+                    !receipt.GoldAndStockpilePaidExactly || !receipt.NoHorseOrStableLink)
                 {
                     // The native purchase may already have charged the player. Never remove or
                     // retype the purchased unit on a failed proof; leave it an ordinary Knight.
-                    log.LogError($"Hobilar reservation proof failed after native purchase: returned={unitId}, captured={scope.UnitId}/{scope.GlobalId}, transitions={scope.Count}, stockpilePaid={receipt.GoldAndStockpilePaidExactly}. Paid recruit remains ordinary.");
+                    log.LogError($"Hobilar reservation proof failed after native purchase: returned={unitId}, captured={scope.UnitId}/{scope.GlobalId}, transitions={scope.Count}, stockpilePaid={receipt.GoldAndStockpilePaidExactly}, stableFree={receipt.NoHorseOrStableLink}. Paid recruit remains ordinary.");
                     break;
                 }
 
                 receipt.UnitId = unitId;
                 receipt.UnitGlobalId = unchecked((int)scope.GlobalId);
-                receipt.LinkedStableBuildingIdAtReservation = unit->r_LinkedStableBuildingId;
-                receipt.LinkedStableGlobalIdAtReservation = unchecked((int)unit->r_LinkedStableGlobalId);
                 try { identities.AddUnit(receipt.UnitGlobalId, VariantIdentities.HobilarKey, receipt.BuildingGlobalId); }
                 catch (Exception error)
                 {
@@ -299,7 +333,7 @@ namespace RangerPrototype
 
         private static void RecordStockpileBefore(HobilarRecruitmentReceipt receipt)
         {
-            // _SE_REQUIRE_HORSE is -1, not a stockpile item. Native Knight logic handles it.
+            // Spear and leather only; the stable-free Hobilar carries no horse marker.
             foreach (var requirement in ExpectedStockpile)
             {
                 receipt.ExpectedStockpile[requirement.Key] = requirement.Value;

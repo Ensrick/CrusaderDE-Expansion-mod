@@ -57,10 +57,11 @@ namespace RangerPrototype
     {
         // SHCDE's native Knight editor mapper. It is NOT sufficient evidence of Hobilar identity.
         public const int KnightMapper = 276;
-        public const int EquipmentRequirementCount = 3;
+        // UNIT-05f: spear + leather armour; no Stable horse.
+        public const int EquipmentRequirementCount = 2;
         public const int RangerOnlyPopupWidth = 64, WithHobilarPopupWidth = 124, PopupHeight = 65;
         public const HobilarHoverEquipment HoverEquipment = HobilarHoverEquipment.Spear |
-            HobilarHoverEquipment.LeatherArmour | HobilarHoverEquipment.Horse;
+            HobilarHoverEquipment.LeatherArmour;
 
         public static bool IsEuropeanEditorUnitsTab(bool isEditor, int meMode, int subMode, int buildScreenId)
             => isEditor && meMode == 1 && subMode == 26 && buildScreenId == 16;

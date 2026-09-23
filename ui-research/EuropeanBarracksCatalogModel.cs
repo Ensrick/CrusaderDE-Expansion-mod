@@ -75,7 +75,7 @@ namespace RangerPrototype
             // command, even when its live cost eventually joins the price sort.
             new BarracksRosterEntry(HobilarKey, "Hobilar", "Hobilar", BarracksEntryKind.Hobilar,
                 note: "Not yet available; position provisional.", valueAnchorKey: "native:knight",
-                beforeValueAnchor: true, plannedCost: "1 Spear\n1 Leather Armour\n1 Horse"),
+                beforeValueAnchor: true, plannedCost: "1 Spear\n1 Leather Armour"),
             Planned("sergeant-at-arms", "Sergeant-at-Arms", "Sergeant-at-\nArms", "native:swordsman"),
             // Templar and Champion costs are the user's design decision (2026-09-21). They are
             // shown on hover as a plan and take no part in cost sorting.

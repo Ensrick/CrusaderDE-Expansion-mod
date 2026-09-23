@@ -36,6 +36,25 @@ namespace RangerPrototype
             return false;
         }
 
+        /// <summary>
+        /// UNIT-05f: every stable slot that names this exact unit ID + global ID. Used by the
+        /// stable-free guard and the headless "no stable link" assertion.
+        /// </summary>
+        internal static List<KeyValuePair<int, int>> SlotsHoldingUnit(
+            IReadOnlyList<StableHorseObservation> stables, int unitId, int unitGlobalId)
+        {
+            var result = new List<KeyValuePair<int, int>>();
+            if (stables == null || unitId <= 0 || unitGlobalId <= 0) return result;
+            foreach (StableHorseObservation stable in stables)
+            {
+                if (stable == null) continue;
+                for (int slot = 0; slot < stable.Slots.Length; slot++)
+                    if (stable.Slots[slot].UnitId == unitId && stable.Slots[slot].UnitGlobalId == unitGlobalId)
+                        result.Add(new KeyValuePair<int, int>(stable.BuildingId, slot));
+            }
+            return result;
+        }
+
         internal static bool TryExactBidirectionalLink(IReadOnlyList<StableHorseObservation> stables,
             int unitId, int unitGlobalId, int linkedStableId, int linkedStableGlobalId,
             out int linkedSlot)

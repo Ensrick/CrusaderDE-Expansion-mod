@@ -14,7 +14,8 @@ namespace RangerPrototype
     /// <summary>
     /// Standalone, opt-in batch fixture. Reuses the stock-sprite wait and editor-map-to-real-
     /// freebuild sequence proven by HeadlessRecruitmentTest, leaving that Ranger fixture intact.
-    /// Native map placement creates a real Stables; no horse counter or stable link is written.
+    /// UNIT-05f: the map deliberately has NO Stables, proving a Hobilar recruits stable-free.
+    /// No horse counter or stable link is written.
     /// </summary>
     internal sealed unsafe class HeadlessHobilarFreebuildFixture : IDisposable
     {
@@ -29,8 +30,8 @@ namespace RangerPrototype
         private readonly object engineLock;
         private readonly string fixturePath;
         private float deadline = float.MaxValue, nextStep, nextDiagnostic;
-        private int stage, barracksId, stableId;
-        private uint barracksGlobal, stableGlobal;
+        private int stage, barracksId;
+        private uint barracksGlobal;
         private readonly Dictionary<byte[], byte> originalKnightPermissions = new Dictionary<byte[], byte>();
         private SetGameStateDelegate setGameStateCallback, setGameStateOriginal;
         private Hook gameStateHook;
@@ -51,14 +52,14 @@ namespace RangerPrototype
             this.log = log ?? throw new ArgumentNullException(nameof(log));
             this.complete = complete ?? throw new ArgumentNullException(nameof(complete));
             if (string.IsNullOrWhiteSpace(outputDirectory)) throw new ArgumentException("Missing fixture output directory.", nameof(outputDirectory));
-            stockSprites = new HeadlessStockSpriteReadiness(log, "hobilar-horse-receipt");
+            stockSprites = new HeadlessStockSpriteReadiness(log, "hobilar-stable-free-receipt");
             audit = new HeadlessHobilarRecruitmentAudit(log, recruitment, identities, OnAuditFinished);
             engineLock = typeof(global::EngineInterface)
                 .GetField("threadLock", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null)
                 ?? throw new MissingFieldException("EngineInterface.threadLock");
             Directory.CreateDirectory(outputDirectory);
             fixturePath = Path.Combine(Path.GetFullPath(outputDirectory),
-                "hobilar-horse-" + Guid.NewGuid().ToString("N") + ".map");
+                "hobilar-stable-free-" + Guid.NewGuid().ToString("N") + ".map");
         }
 
         /// <summary>Call from the future headless-only Plugin update branch; no production path does.</summary>
@@ -110,13 +111,13 @@ namespace RangerPrototype
                     case 4:
                         Require(TryFindOwnedBuilding(eStructs.STRUCT_BARRACKS_STONE, 0, out barracksId, out barracksGlobal),
                             "Native Barracks placement did not create an owned Barracks.");
-                        PlaceNativeMapBuilding(global::Enums.eMappers.MAPPER_STABLES, 430, 405);
+                        // UNIT-05f: no MAPPER_STABLES placement; the fixture has no Stable.
                         Advance(5, 1); break;
                     case 5:
-                        Require(TryFindOwnedBuilding(eStructs.STRUCT_STABLES, 0, out stableId, out stableGlobal),
-                            "Native Stables placement did not create an owned stable.");
+                        Require(!TryFindOwnedBuilding(eStructs.STRUCT_STABLES, 0, out _, out _),
+                            "Stable-free fixture unexpectedly owns a Stables.");
                         MainControls.instance.StopAllPlacement();
-                        EngineInterface.SetUTF8MapName("Hobilar horse receipt fixture");
+                        EngineInterface.SetUTF8MapName("Hobilar stable-free receipt fixture");
                         Require(EngineInterface.SaveSaveGame(fixturePath, 400, 400, 400, 400,
                             false, false, true), "Hobilar fixture map save failed.");
                         Advance(6, 1); break;
@@ -138,23 +139,21 @@ namespace RangerPrototype
                         Require(GamePlayerManagerAPI.Instance.GetLocalPlayerId() == 1,
                             "Hobilar fixture local player changed.");
                         Require(TryFindOwnedBuilding(eStructs.STRUCT_BARRACKS_STONE, barracksGlobal,
-                            out barracksId, out _) &&
-                            TryFindOwnedBuilding(eStructs.STRUCT_STABLES, stableGlobal,
-                            out stableId, out _),
-                            "Exact Barracks or Stables global identity was lost on freebuild load.");
+                            out barracksId, out _), "Exact Barracks global identity was lost on freebuild load.");
+                        Require(!TryFindOwnedBuilding(eStructs.STRUCT_STABLES, 0, out _, out _),
+                            "Stable-free fixture unexpectedly owns a Stables after load.");
                         PermitKnightForFixture();
                         SeedEquipmentAndGold();
                         log.LogInfo("HOBILAR_FIXTURE native freebuild ready: " + Describe());
                         Advance(8, 1); break;
                     case 8:
-                        if (!HasReadyPeasantAndHorse())
+                        if (!HasReadyPeasant())
                         { LogWaiting(now); return; }
                         Require(TryFindOwnedBuilding(eStructs.STRUCT_BARRACKS_STONE, barracksGlobal,
-                            out barracksId, out _) &&
-                            TryFindOwnedBuilding(eStructs.STRUCT_STABLES, stableGlobal,
-                            out stableId, out _),
-                            "Barracks or Stables disappeared while awaiting an actual horse.");
-                        // The native state snapshot can change between stage 7 and the horse spawn.
+                            out barracksId, out _), "Barracks disappeared while awaiting a ready peasant.");
+                        Require(!TryFindOwnedBuilding(eStructs.STRUCT_STABLES, 0, out _, out _),
+                            "Stable-free fixture unexpectedly owns a Stables before the audit.");
+                        // The native state snapshot can change between stage 7 and the ready peasant.
                         lock (engineLock)
                         {
                             ReassertCurrentKnightPermission("before-audit");
@@ -167,15 +166,12 @@ namespace RangerPrototype
                         }
                         if (!audit.TryStart(barracksId, 1, out string diagnostic))
                         {
-                            // Stable may report an unused horse before a free slot becomes visible.
-                            if (diagnostic != null && diagnostic.StartsWith("No available stable horse/slot", StringComparison.Ordinal))
-                            { LogWaiting(now); return; }
                             throw new InvalidOperationException("Hobilar audit could not start: " + diagnostic);
                         }
                         deadline = now + AuditBudgetSeconds;
                         Advance(9, 0); break;
                     case 9:
-                        // The audit's native tick observer owns transaction/horse proof.
+                        // The audit's native tick observer owns the stable-free transaction proof.
                         // Tick() continues to call audit.Poll() for a stopped simulation.
                         break;
                 }
@@ -310,15 +306,14 @@ namespace RangerPrototype
             }
         }
 
-        private bool HasReadyPeasantAndHorse()
+        private bool HasReadyPeasant()
         {
             // As in HeadlessRecruitmentTest, a ready-peasant counter alone can include a
             // newly spawned peasant still dissolving/emerging from the keep. Await native idle.
             lock (engineLock)
             {
                 if (!GamePlayerManagerAPI.Instance.TryGetPlayerResourcesById(1, out GamePlayerResources* resources) ||
-                    resources == null || resources->r_ReadyPeasants < 1 ||
-                    resources->r_UnusedHorsesTotal < 1) return false;
+                    resources == null || resources->r_ReadyPeasants < 1) return false;
                 var units = GameUnitManagerAPI.Instance.GetUnitsAsSpan();
                 for (int i = 0; i < units.Length; i++)
                     if (units[i].r_AliveState == AliveState.IsAlive &&
@@ -346,7 +341,7 @@ namespace RangerPrototype
                 permissionArrays = originalKnightPermissions.Count;
                 reassertions = permissionReassertions;
             }
-            log.LogInfo("HOBILAR_FIXTURE waiting for a native ready peasant and stable horse: " +
+            log.LogInfo("HOBILAR_FIXTURE waiting for a native ready peasant (no Stable): " +
                 counters + "; permissionArrays=" + permissionArrays +
                 " reassertions=" + reassertions + "; " + Describe());
             nextDiagnostic = now + 10;
@@ -354,7 +349,7 @@ namespace RangerPrototype
         }
 
         private string Describe() => "stage=" + stage + " barracks=" + barracksId + "/" + barracksGlobal +
-            " stable=" + stableId + "/" + stableGlobal + " map=" + fixturePath;
+            " stables=none map=" + fixturePath;
 
         private void Advance(int next, float wait)
         { stage = next; nextStep = UnityEngine.Time.realtimeSinceStartup + wait; }
@@ -363,7 +358,7 @@ namespace RangerPrototype
         { if (!condition) throw new InvalidOperationException(message); }
 
         private void OnAuditFinished(bool pass, string details)
-        { Finish(pass, "native horse receipt: " + details); }
+        { Finish(pass, "stable-free recruitment: " + details); }
 
         private void Finish(bool pass, string details)
         {

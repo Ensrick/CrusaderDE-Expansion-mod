@@ -873,8 +873,7 @@ namespace RangerPrototype
                 }
                 else if (entry.Kind == BarracksEntryKind.Hobilar)
                 {
-                    // The game's second equipment layer is the same one native Knight hover
-                    // lights for horses. These three requirements are intentional for Hobilar.
+                    // UNIT-05f: spear and leather armour only; the horse layer stays dark.
                     SetHobilarEquipmentHover(MainViewModel.Instance, true);
                 }
                 RefreshCardPortrait(key);
@@ -926,9 +925,7 @@ namespace RangerPrototype
             string cost = string.Empty;
             if (entry.Kind == BarracksEntryKind.Ranger) cost = GetRecruitmentCostText();
             else if (entry.Kind == BarracksEntryKind.Hobilar && HobilarUiReady)
-                cost = FormatRecruitmentCosts(_hobilarRoute.GetGoldCost(), new UnitGoodCosts(
-                    eGoods32.STORED_SPEARS, eGoods32.STORED_LEATHER_ARMOUR,
-                    eGoods32.STORED_NULL, eGoods32._SE_REQUIRE_HORSE));
+                cost = FormatRecruitmentCosts(_hobilarRoute.GetGoldCost(), NativeHobilarRecruitment.HobilarGoods);
             else if (entry.Kind == BarracksEntryKind.Native)
             {
                 var type = (eChimps)(int)MainViewModel.Instance.getChimpEnum(entry.NativeCommand);

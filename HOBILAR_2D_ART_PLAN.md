@@ -32,10 +32,12 @@ finished black-hair delivery.
    seam and UV island against the actual source; the matching donor coat artwork is preferable
    to a newly generated texture where it already supplies the requested color. The visible
    base/grey/white tails are pale; `_2` supplies dark hair detail. The main hanging tail UV
-   occupies roughly x24–59,y171–253; one small tail triangle maps x177–212,y20–35 and
-   overlaps cloth art, so a rectangular copy/recolor is unsafe. The neck armor largely hides
-   the mane, whose exact UV faces remain unverified. Ask Claude for a semantic tail/mane face
-   or UV selection before final black-hair compositing.
+   occupies roughly x24–59,y171–253; one small tail-tip triangle maps x177–212,y20–35 in a
+   blue-painted patch. A mesh UV audit found **no geometry overlap** at that triangle, including
+   two pixels of padding, so a face-specific dark tail-tip patch is safe; copying the black
+   donor at the same UV would leave it blue. The neck crest is armored on this mesh, with no
+   separate visible mane UV island. Retain the armor and ask Claude to check the actual model
+   render for any exposed mane before claiming a black-mane treatment.
 3. Provide neutral texture PNGs and a labeled contact sheet. Claude supplies/uses 3D turntable
    previews from the real model to check coat seams and all eight facings before any full bake.
    Once accepted, Claude owns complete sprite sets and a **per-unit, save/load-stable** random

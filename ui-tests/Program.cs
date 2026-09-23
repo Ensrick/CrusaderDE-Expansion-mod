@@ -42,9 +42,10 @@ Check(live.FindIndex(e => e.Key == EuropeanBarracksCatalog.HobilarKey) <
     live.FindIndex(e => e.Key == "native:knight"), "synthetic lower live cost sorts before Knight");
 
 Check(HobilarUiPolicy.HoverEquipment ==
-    (HobilarHoverEquipment.Spear | HobilarHoverEquipment.LeatherArmour | HobilarHoverEquipment.Horse) &&
-    HobilarUiPolicy.EquipmentRequirementCount == 3,
-    "hover contract carries spear, leather and stable horse");
+    (HobilarHoverEquipment.Spear | HobilarHoverEquipment.LeatherArmour) &&
+    (HobilarUiPolicy.HoverEquipment & HobilarHoverEquipment.Horse) == 0 &&
+    HobilarUiPolicy.EquipmentRequirementCount == 2,
+    "UNIT-05f hover contract carries spear and leather, no stable horse");
 
 Check(HobilarUiPolicy.IsEuropeanEditorUnitsTab(true, 1, 26, 16),
     "European editor Units tab is accepted");
