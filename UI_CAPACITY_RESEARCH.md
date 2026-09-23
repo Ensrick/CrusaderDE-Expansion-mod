@@ -1,6 +1,18 @@
 # Expanded recruitment and building catalogs
 
-**Implementation follow-up:** the user's later MVP request has now been implemented in source: ordinary Barracks, fourteen named European entries in sixteen slots, native seven plus Ranger active, future entries disabled, and a Units-tab-only compact editor popup. See [current implementation contract](ui-research/EUROPEAN_BARRACKS_MVP.md) and [fourteen-entry preview](output/ui-capacity-review/expanded-barracks-mvp.png). The earlier alternatives and original prototype dimensions below are historical research, not the final MVP UI.
+**Current installed follow-up (0.8.6):** the ordinary European Barracks has one row of fourteen
+slots: seven native units, Ranger, Hobilar and five planned entries. Ranger and Hobilar use typed
+custom routes; the planned entries remain disabled as **Coming later**. Hobilar has installed
+neutral/mask team art for its normal/hover Barracks card, editor button, selected detail portrait and
+normal/hover selection shield. The small editor popup is 124×65 with side-by-side 56×57 Ranger and
+Hobilar buttons and appears only on the native European **Units** tab. See the
+[current implementation contract](ui-research/EUROPEAN_BARRACKS_MVP.md). Hobilar recruitment has not
+been proven and none of its installed GUI surfaces has received user-visible QA.
+
+The sixteen-slot, two-row, paged-catalog and separate Ranger Barracks ideas below are obsolete
+proposals retained as historical design research. Their original prototype dimensions and action
+plans do not describe the installed 0.8.6 UI. The linked fourteen-entry preview is also an earlier
+offline composition, not a current game screenshot.
 
 **Source audit and offline proposal, 21 September 2026. Nothing in this research changes the installed game or the approved Ranger artwork. The proposed expanded native roster has not been tested in the game.**
 
@@ -8,7 +20,7 @@ The interface can be extended. The smallest safe implementation is a new paged c
 
 Making the existing seven pictures smaller is useful for modest expansion, but it does not create more working recruitment slots. The native controller names and updates each of those seven controls explicitly. The stone frame also has seven arches baked into its texture.
 
-## Offline comparison
+## Historical offline comparison
 
 - [Interactive capacity review](output/ui-capacity-review/index.html): page through 32 or 39 placeholder entries, compare combined versus separate tabs, and inspect a building-catalog example. Buttons only update this offline preview.
 - [Comparison SVG](output/ui-capacity-review/layout-comparison.svg) and [PNG](output/ui-capacity-review/layout-comparison.png).
@@ -25,7 +37,7 @@ The native row in the comparison is reconstructed from source dimensions and act
 
 The 64 × 58 proposal is close to the **native 56 × 57 stone-barracks building button**, rather than an arbitrarily tiny target. It needs compact portrait crops, abbreviated labels with full hover names, and a shared cost/equipment line. Full-height figures become too small when simply scaled into two rows. The diagram makes that tradeoff reviewable; final readability still needs in-game checks at the user's UI scale and with longer translations. Putting all 32 entries into one 540-wide row allows only about 17 units of width per entry, which is not a practical portrait button.
 
-## What the native UI actually fixes in code
+## Historical native-UI audit
 
 ### Barracks: seven independent controls
 
@@ -45,7 +57,7 @@ There are also **seven separate 19 × 19 rally buttons**, with native mapper IDs
 
 The stone-barracks button is [56 × 57](vendor/runtime-research/Serpens66/_inspect/CrusaderDE-Native-Baseline/sem/FBCB9319/resources/xaml/Assets/GUI/XAMLResources/HUD_Main.xaml:318). A paged custom building catalog can reuse that scale without extending native structure enums or replacing one of the native build pages. Editor troop placement, editor building placement and paid gameplay construction must remain distinct actions; a troop recruitment card is not a map-editor placement command.
 
-## Existing injected Ranger UI is a viable starting point
+## Historical injected-Ranger prototype (superseded)
 
 [RangerHudAdapter.cs](ui-research/RangerHudAdapter.cs:226) already injects Noesis controls into `HUD_Main.LayoutRoot` and `HUD_Buildings.InBuildingLayoutRoot`. Its custom catalog does not consume `buildButtons` slots. Current dimensions are a 168 × 24 toggle, a 312 × 76 editor catalog (160 wide in gameplay), 144 × 60 catalog cards with 48 × 50 images, and a selected Ranger Barracks overlay 512 wide with minimum height126. There is no generic roster collection or page model yet.
 
@@ -60,7 +72,7 @@ The production integration already provides the important custom actions:
 
 **Building-context caveat:** today `CanRecruit` and `RequestRecruitment` require `isRangerBarracks`. Ordinary native `MakeTroop` uses the ordinary native barracks registry. Showing both policies on the same page does not make both produce from the currently selected custom building. The first implementation should show entries only for compatible production buildings, or display incompatible entries disabled with a short reason. Allowing Ranger purchase at an ordinary Barracks, or native troop purchase at Ranger Barracks, is a separate production-origin policy change requiring tests. Do not silently recruit the native seven at a different ordinary Barracks elsewhere on the map.
 
-## Current Serpens APIShared capability and limits
+## Historical Serpens APIShared audit
 
 This audit reads the local current source, **APISharedPlugin 0.3.7**; its README still says0.3.6. The plugin requires SE2.3.0 minimum and migration documentation targets2.6.0. The installed Ranger prototype originally targets SE1.44. This source is evidence of an extension approach, **not a confirmed drop-in dependency** for the current installation.
 
@@ -79,7 +91,7 @@ Categories use an owner-local stable ID and a matcher receiving GameId, GlobalId
 
 The [recruitment ticket](vendor/runtime-research/Serpens66/APIShared/src/UnitHudContracts.cs:200) has owner/category/player/base type/amount, **no selected building/global ID**. The [GameAction hook](vendor/runtime-research/Serpens66/APIShared/src/UnitHudPresentationCapability.cs:706) notifies its handler and always invokes the original native purchase afterward. It leases one shared recruitment context for10seconds. Therefore registering the existing direct Ranger purchase as that callback could buy twice and cannot express Ranger Barracks origin faithfully. The proposed generic roster should use its own exclusive dispatch contract; it should not repurpose this notification callback as a custom purchase override.
 
-## Smallest safe implementation sequence
+## Superseded implementation proposal
 
 1. **Generic catalog, two live providers.** Refactor only `ui-research/RangerHudAdapter.cs` into a paged Noesis view backed by stable entries. Keep the original `RefBarracksPanel` intact and reachable via Standard; reuse the existing Custom toggle and current placement/purchase callbacks. Initially register the seven native types and Ranger only. Empty future slots are for this offline review, not the shipped catalog.
 2. **Preserve the native route.** Native entries retain their exact command parameter, image/hover bindings, scenario visibility and native enabled state. The initial Standard view can be the untouched native panel. Compact proxies, if added, invoke the existing `MainViewModel.ButtonCreateTroopCommand` and enter/leave commands; they do not duplicate cost logic or modify native type tables.
@@ -91,8 +103,8 @@ Suggested new local interfaces, not existing APIs: `CatalogEntry` (stable owner/
 
 Files likely changed in an implementation: `RangerHudAdapter.cs` plus a new catalog view/model; `Plugin.cs` only to register providers and lifecycle callbacks. `NativeRangerRecruitment.cs` and `NativeRangerPlacement.cs` can stay unchanged for the current Ranger-only production policy. Broadening which buildings may recruit which units would explicitly require those production contracts to change. APIShared upstream work would need selected-building context and exclusive handled/not-handled purchase semantics, plus a roster collection, before replacing the local purchase integration.
 
-## Acceptance needed before installation
+## Historical acceptance checklist
 
-The review assets were generated by local scripts and inspected as images. `validate_review.py` passed: it verified seven native recruit controls and seven distinct rally controls, all quoted click-target dimensions, valid SVG XML, JavaScript syntax, and all 22 local source/artifact links. [source-layout.json](output/ui-capacity-review/source-layout.json) records the extracted native attributes. No game or browser was launched; interaction inside Noesis remains untested. No runtime behavior is established by this mockup.
+The review assets were generated by local scripts and inspected as images. `validate_review.py` passed: it verified seven native recruit controls and seven distinct rally controls, all quoted click-target dimensions, valid SVG XML, JavaScript syntax, and all 22 local source/artifact links. [source-layout.json](output/ui-capacity-review/source-layout.json) records the extracted native attributes. No game or browser was launched; interaction inside Noesis was not established by this mockup. This was a pre-implementation checklist and is not evidence for the installed Hobilar route.
 
 A functioning implementation should prove all seven native recruit commands remain reachable; native gold/equipment/peasants, scenario locks and Shift/Ctrl behavior stay correct; Ranger costs are deducted once from the correct selected custom building; ordinary barracks registry/original units remain intact; page switches do not trigger purchases; editor placement keeps its exact identity; and saved custom types still appear correctly in selection and army summaries. Verify smaller buttons at normal/large UI scales, translated labels, hover/disabled states and keyboard navigation. Retain the existing paid-recruitment/save/load and ordinary-unit controls rather than replacing them with a UI-only test.

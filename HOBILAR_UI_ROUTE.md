@@ -1,11 +1,12 @@
-# Hobilar Barracks and map-editor UI route (0.8.5 dev source candidate)
+# Hobilar Barracks and map-editor UI route (installed 0.8.6)
 
-The integration branch wires `HobilarUiRoute` from `Plugin.cs` into the existing European Barracks
-row and small map-editor popup. Six Barracks/editor neutral/mask PNGs and six selected-unit PNGs are
-staged in `ui-research/Assets`. The card becomes live only when the complete private Knight atlas,
-typed recruiter, selected-unit art and route preflight are ready; otherwise it stays disabled.
-`installed.json` still records Ranger 0.8.4 without Hobilar. Ranger and all seven stock cards retain
-their existing command paths. Headless and user-visible checks of this route are pending.
+Installed 0.8.6 wires `HobilarUiRoute` from `Plugin.cs` into the existing European Barracks row and
+small map-editor popup. The complete private Knight atlas, six Barracks/editor neutral/mask PNGs and
+six selected-unit neutral/mask PNGs are installed. The Hobilar card and editor button enable only
+when the typed runtime, art and current game-state preflights all pass; otherwise the route fails
+closed. Ranger and all seven stock cards retain their existing command paths. The installed files
+and initialization path have been audited, but the user has not yet visually accepted the Hobilar
+GUI and there is no successful Hobilar recruitment proof.
 
 ## Activation contract
 
@@ -21,7 +22,7 @@ their existing command paths. Headless and user-visible checks of this route are
 - All six paths are read from disk; missing or invalid art leaves Hobilar disabled. Staging the PNGs
   in source is not evidence of a correct installed or visible result.
 
-The selected-unit surfaces have **six staged neutral/mask files**: a **plateless full-body** detail
+The selected-unit surfaces have **six installed neutral/mask files**: a **plateless full-body** detail
 portrait and R mask for `HUD_Buildings.RefChimpPanel`, plus **shield-bearing** normal/hover pairs
 for troop-selection sprites. The shield sprites include the native Knight's stone plate; only the
 figure's team-colour parts belong in mask R. `Plugin.cs` now constructs
@@ -32,7 +33,14 @@ and art preflights pass. Their visible appearance and selection behaviour are st
 
 The 2D composition follows the source's neutral light/shadow values rather than rendering the Unity shader into Noesis, so the **hard visual QA gate remains**: inspect red, blue and yellow normal/hover/editor and selected-detail/group icons beside the world Hobilar, including edges, shading and selection changes. Source art must actually be neutral (white/gray in recolorable cross/pennant regions); a baked-red source with a mask would retain red shading. `TeamColourIconsReady` is no longer a setter and should not be reinstated as a guessed flag. Selected-detail and selection-bar sprites use their **own** paired PNGs; they recolor from each selected Knight-carrier unit's `r_ControllableForPlayerId`, not the local player. The detail helper verifies exact typed identity and carrier under the engine lock. The selection bar displays a team-tinted variant button only when every selected Hobilar in that group shares one valid owner and both shield pairs compose. For mixed owners or missing/invalid art it keeps native layout; it never shows a guessed red or local-team Hobilar. Ranger-only selection keeps its existing static art route. Inspect a non-local Hobilar and switch editor owner/color during visual QA.
 
-When the complete route and artwork are present, the same fourteen slots contain nine live entries and five future entries. Hobilar joins the live sort by the configured price (default 30 gold, provisional), equipment count three, then key. No second row or new building appears. Its hover uses the game's existing `Show_BarracksSpears2`, `Show_BarracksLeatherArmour2`, and `Show_BarracksHorses2` layers; leaving hover clears those three only. A 56×57 Hobilar button expands the editor popup from 64×65 to 124×65. Both buttons and the popup remain restricted to the European editor Units tab (`MEMode=1`, `SubMode=26`, `buildScreenID=16`).
+The installed catalog has one row of fourteen slots: seven native units, Ranger, Hobilar and five
+planned units. Hobilar joins the live sort by configured price (default 30 gold, provisional),
+equipment count three, then key whenever its route is ready. No second row or new building appears.
+Its hover uses the game's existing `Show_BarracksSpears2`, `Show_BarracksLeatherArmour2`, and
+`Show_BarracksHorses2` layers; leaving hover clears those three only. The small editor popup is
+124×65 when the installed route is ready and contains side-by-side 56×57 Ranger and Hobilar buttons.
+The popup remains restricted to the European editor Units tab (`MEMode=1`, `SubMode=26`,
+`buildScreenID=16`).
 
 The editor button arms native Knight mapper **276** together with `sh2:hobilar`. The placement detour requires that exact key, mapper, editor tab, mouse state 3, edit permission and ready route. It cancels an armed Hobilar click if those conditions disappear rather than spawning an ordinary untagged Knight. A stock Knight selection arms mapper 276 without this variant key and follows the unmodified native path. `HobilarGhostArmed` and `ArmedEditorVariantKey` expose the scoped preview state; `ReleaseEditorGhost` remains the common disarm callback. Existing Ranger-specific `UnitPlacementRequested` remains Ranger-only; the new `VariantUnitPlacementRequested` includes a key for optional diagnostics.
 
@@ -44,15 +52,18 @@ exact global ID, and preflights selected-detail and shield art before enabling t
 neutral/mask pairs are composed against the owner palette at runtime. An invalid pair keeps the
 route disabled instead of falling back to an ordinary Knight purchase or cursor.
 
-The source also contains the isolated `-HobilarRecruitment` horse-receipt fixture. After a complete
-independently validated v2 atlas is packed, the candidate still needs installation, that headless
-receipt, editor/Ranger regression gates and the user's in-game look. Check exact global-ID tag,
-one stable horse reservation/payment, ordinary Knight unchanged, persistence, three equipment hover
-layers, editor ghost, exact selected detail portrait and a separate selection-bar group. The GUI's
-red/blue/yellow 1× appearance and motion are visual QA, not implied by an offline composition.
-An independent Hobilar rally point is separate and remains open.
+The installed private atlas and twelve GUI PNGs passed the installer audit, and initialization logs
+show the atlas, selection-bar variant service, typed recruiter and catalog attaching. The isolated
+0.8.6 `-HobilarRecruitment` run `20260923-032137` did **not** reach its native purchase query: the
+fixture's Knight mission permission had reverted to zero. It therefore proves no purchase, exact
+receipt, horse reservation/payment, identity persistence or save/load behavior. Do not treat a
+dispatch callback or an enabled card as recruitment proof.
 
-Earlier offline checks covered one-row capacity, cost order, the three equipment layers,
-Units-tab gating, ordinary Knight key isolation, owner-colour composition and mask validation;
-GuiOnly and Full builds also compiled. Those checks do not prove the final 0.8.5 atlas, headless
-receipt or visible result.
+User-visible QA remains required for the one-row card, three hover highlights, two-card Units-only
+editor popup, scoped editor ghost, selected-detail portrait, separate selection-bar group and
+red/blue/yellow team composition. The GUI's appearance and world motion are not established by the
+offline compositions or install audit. An independent Hobilar rally point remains open.
+
+Earlier proposals that described a staged 0.8.5 candidate, a Ranger-only 64×65 popup, six future
+slots or an unpacked Hobilar atlas are obsolete. They describe pre-install planning rather than the
+installed 0.8.6 GUI contract.
