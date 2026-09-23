@@ -18,6 +18,9 @@ if ($EditorUi -and ($Editor -or $Recruitment)) { throw 'Choose -EditorUi by itse
 if ($HobilarRecruitment -and ($Editor -or $EditorUi -or $Recruitment -or $DeathOnly -or $NativeControl)) {
     throw 'Choose -HobilarRecruitment by itself for the isolated native horse receipt audit.'
 }
+if ($EditorUi) {
+    throw '-EditorUi has no matching plugin test driver; refusing an initialization-only false PASS.'
+}
 if ($HobilarRecruitment -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) {
     # The fixture waits for a real stable horse before observing the native recruit.
     $TimeoutSeconds = 540
@@ -94,6 +97,9 @@ try {
             if ($result.pass -and $result.batchMode) {
                 if ($HobilarRecruitment -and $result.scope -ne 'hobilar-native-horse-recruitment') {
                     throw ('Hobilar audit returned the wrong scope: ' + $result.scope + '. Result: ' + $resultPath)
+                }
+                if ($Editor -and $result.scope -ne 'editor-integration-combat') {
+                    throw ('Editor audit returned the wrong scope: ' + $result.scope + '. Result: ' + $resultPath)
                 }
                 Write-Output ('PASS: ' + $result.scope + '. Result: ' + $resultPath)
                 exit 0
