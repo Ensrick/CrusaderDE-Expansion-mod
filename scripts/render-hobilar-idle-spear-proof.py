@@ -12,6 +12,7 @@ import argparse
 import importlib.util
 import json
 import math
+import shutil
 import site
 import sys
 from fractions import Fraction
@@ -38,6 +39,9 @@ JOB = ROOT / "output/sh2-hobilar/candidates/hobilar-knight-target-v2-20260923/jo
 PHASES = (Fraction(0), Fraction(1, 2), Fraction(11, 12))
 DIRECTIONS = (6, 7)
 TIP_LOCAL = Vector((0, 0, 286.79254))
+FLAG_EDGE_LOWER = 0
+FLAG_EDGE_UPPER = 4
+EDGE_ANCHOR_Z = 200.0
 
 
 def arguments() -> argparse.Namespace:
@@ -47,6 +51,18 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--angle", type=float, default=62.0,
                         help="Lance elevation above horizontal, 55..70 degrees")
     parser.add_argument("--samples", type=int, default=16)
+    parser.add_argument("--all-idle", action="store_true",
+                        help="Render all 96 exact native idle sources as raw overlay input")
+    parser.add_argument("--review-grid", action="store_true",
+                        help="Render 8 facings at phase 0 plus all 12 phases of d06/d07 (30 images)")
+    parser.add_argument("--edge-attached", action="store_true",
+                        help="Attach the entire pennant root edge to the rear shaft below spearhead")
+    parser.add_argument("--flag-gravity-blend", type=float, default=0.2,
+                        help="Gravity bias after edge alignment, 0..1 (edge-attached mode only)")
+    parser.add_argument("--cloth-drape", type=float, default=0.0,
+                        help="Bend only free fabric toward vertical, 0..1; root edge stays pinned")
+    parser.add_argument("--flag-roll-degrees", type=float, default=0.0,
+                        help="Additional roll about attached shaft edge, -45..45 degrees")
     return parser.parse_args(argv)
 
 
@@ -83,6 +99,210 @@ def pitch_spear(lance: list[bpy.types.Object], angle_degrees: float) -> dict:
             "tipBefore": [round(v, 5) for v in tip],
             "tipAfter": [round(v, 5) for v in after_tip],
             "handError": round(hand_error, 5)}
+
+
+def flag_root_edge(registration: FlagRegistration) -> tuple[Vector, Vector]:
+    """Evaluate the donor's actual short cloth root edge at the current phase."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    obj = registration.flag_mesh.evaluated_get(deps)
+    mesh = obj.to_mesh()
+    try:
+        if len(mesh.vertices) != 22:
+            raise RuntimeError("Changed donor pennant vertex count")
+        return (obj.matrix_world @ mesh.vertices[FLAG_EDGE_LOWER].co,
+                obj.matrix_world @ mesh.vertices[FLAG_EDGE_UPPER].co)
+    finally:
+        obj.to_mesh_clear()
+
+
+def shaft_edge_anchor(lance: list[bpy.types.Object]) -> Vector:
+    """Use a measured spear surface strip, not a floating centerline point."""
+    mesh = next(obj for obj in lance if obj.type == "MESH")
+    lower, upper = (mesh.data.vertices[index].co for index in (17, 4))
+    t = (EDGE_ANCHOR_Z - lower.z) / (upper.z - lower.z)
+    if not 0 <= t <= 1:
+        raise RuntimeError("Rear shaft edge does not span the flag tie position")
+    surface = lower.lerp(upper, t)
+    if not (7.0 <= surface.x <= 8.5 and 3.5 <= surface.y <= 5.5):
+        raise RuntimeError(f"Unexpected rear-shaft surface: {list(surface)}")
+    return surface
+
+
+def shaft_surface_strip(registration: FlagRegistration) -> tuple[Vector, Vector, Vector]:
+    """Actual rendered wood-shaft edge between donor spear vertices 17 and 4."""
+    mesh = registration.lance_mesh
+    if not any(set(edge.vertices) == {17, 4} for edge in mesh.data.edges):
+        raise RuntimeError("Donor 17→4 points no longer form a real wood-shaft mesh edge")
+    lower, upper = (mesh.matrix_world @ mesh.data.vertices[index].co for index in (17, 4))
+    strip = upper - lower
+    if strip.length < 300:
+        raise RuntimeError("Donor 17→4 wood-shaft surface strip changed")
+    return lower, upper, strip.normalized()
+
+
+def align_flag_edge(registration: FlagRegistration, flag: list[bpy.types.Object]) -> dict:
+    """Pin both ends of the fabric's 0→4 edge along the tilted spear shaft.
+
+    FlagRegistration first translates its edge midpoint to the measured rear
+    shaft surface. This rotates the edge about that midpoint to the spear axis,
+    preserving the donor cloth deformation and letting the lengthwise fabric
+    extend out from its attached edge.
+    """
+    lower, upper = flag_root_edge(registration)
+    midpoint = (lower + upper) / 2
+    edge = upper - lower
+    _, _, shaft_axis = shaft_surface_strip(registration)
+    rotation = edge.normalized().rotation_difference(shaft_axis)
+    delta = Matrix.Translation(midpoint) @ rotation.to_matrix().to_4x4() @ Matrix.Translation(-midpoint)
+    for obj in flag:
+        obj.matrix_world = delta @ obj.matrix_world
+    bpy.context.view_layer.update()
+    after_lower, after_upper = flag_root_edge(registration)
+    target = registration.lance_mesh.matrix_world @ registration.anchor_local
+    edge_length = (after_upper - after_lower).length
+    expected_lower = target - shaft_axis * edge_length / 2
+    expected_upper = target + shaft_axis * edge_length / 2
+    errors = ((after_lower - expected_lower).length, (after_upper - expected_upper).length)
+    # The unscaled cloth edge is longer than the wood section remaining above
+    # the tie. It is reduced to 65% next; segment bounds are checked after
+    # that final scale in edge_contact_after_scale().
+    if max(errors) > 0.05:
+        raise RuntimeError(f"Cloth edge lost two-point shaft contact: {errors}")
+    return {"rootEdgeLengthBeforeScale": edge_length,
+            "rootEdgeAlignDegrees": math.degrees(rotation.angle),
+            "clothEndpointErrorsBeforeScale": list(errors),
+            "anchorLocal": list(registration.anchor_local)}
+
+
+def edge_contact_after_scale(registration: FlagRegistration, require_wood_span: bool = True) -> dict:
+    lower, upper = flag_root_edge(registration)
+    strip_lower, strip_upper, axis = shaft_surface_strip(registration)
+    target = registration.lance_mesh.matrix_world @ registration.anchor_local
+    length = (upper - lower).length
+    shaft_lower, shaft_upper = target - axis * length / 2, target + axis * length / 2
+    errors = ((lower - shaft_lower).length, (upper - shaft_upper).length)
+    if max(errors) > 0.05 or (require_wood_span and
+                            ((shaft_lower - strip_lower).dot(axis) < 0 or
+                             (strip_upper - shaft_upper).dot(axis) < 0)):
+        raise RuntimeError(f"Scaled cloth edge detached from spear: {errors}")
+    return {"clothLower": list(lower), "clothUpper": list(upper),
+            "shaftLower": list(shaft_lower), "shaftUpper": list(shaft_upper),
+            "endpointErrors": list(errors), "edgeLength": length,
+            "woodStripLower": list(strip_lower), "woodStripUpper": list(strip_upper),
+            "anchorWorld": list(target)}
+
+
+def roll_flag_gravity(registration: FlagRegistration, flag: list[bpy.types.Object],
+                      blend: float, extra_degrees: float) -> dict:
+    """Bias fabric toward gravity by rolling around the shaft, never peeling off its edge."""
+    root, tip = registration._flag_root_tip()
+    _, _, axis = shaft_surface_strip(registration)
+    trailing = tip - root
+    radial = trailing - axis * trailing.dot(axis)
+    gravity = Vector((0, 0, -1))
+    gravity_radial = gravity - axis * gravity.dot(axis)
+    if radial.length < 1e-5 or gravity_radial.length < 1e-5:
+        raise RuntimeError("Cannot determine cloth roll about the upright spear")
+    radial.normalize()
+    gravity_radial.normalize()
+    desired = (radial * (1 - blend) + gravity_radial * blend).normalized()
+    angle = math.atan2(axis.dot(radial.cross(desired)), radial.dot(desired))
+    angle += math.radians(extra_degrees)
+    delta = Matrix.Translation(root) @ Matrix.Rotation(angle, 4, axis) @ Matrix.Translation(-root)
+    for obj in flag:
+        obj.matrix_world = delta @ obj.matrix_world
+    bpy.context.view_layer.update()
+    contact = edge_contact_after_scale(registration, require_wood_span=False)
+    return {"gravityBlend": blend, "extraDegrees": extra_degrees,
+            "rollDegrees": math.degrees(angle),
+            "endpointErrors": contact["endpointErrors"]}
+
+
+def bake_draped_flag(registration: FlagRegistration, amount: float) -> tuple[bpy.types.Object, dict]:
+    """Bake donor skinned flutter, then bend only the free cloth toward gravity.
+
+    Donor mesh columns at rest Y≈4,48,89,129 give a reliable longitudinal
+    coordinate independent of phase. Smoothstep weighting is exactly zero at
+    both front and back root-edge duplicates (0/4 and 20/19), so attachment
+    and UV topology survive. The free edge reaches a same-length downward
+    vector; intermediate columns preserve their animation residuals.
+    """
+    original = registration.flag_mesh
+    deps = bpy.context.evaluated_depsgraph_get()
+    evaluated = original.evaluated_get(deps)
+    mesh = bpy.data.meshes.new_from_object(evaluated, preserve_all_data_layers=True, depsgraph=deps)
+    if len(mesh.vertices) != 22 or len(mesh.polygons) != 18 or mesh.uv_layers.active is None:
+        raise RuntimeError("Evaluated donor pennant topology/UV changed")
+    baked = bpy.data.objects.new("HobilarIdleDrapedPennant", mesh)
+    bpy.context.collection.objects.link(baked)
+    baked.matrix_world = original.matrix_world.copy()
+    before = [baked.matrix_world @ vertex.co for vertex in mesh.vertices]
+    root = (before[0] + before[4]) / 2
+    tip = (before[1] + before[3]) / 2
+    current = tip - root
+    length = current.length
+    if length < 40:
+        raise RuntimeError("Donor idle pennant free length unexpectedly short")
+    target_direction = (current.normalized() * (1 - amount) +
+                        Vector((0, 0, -1)) * amount).normalized()
+    displacement = target_direction * length - current
+    source_y = [vertex.co.y for vertex in original.data.vertices]
+    root_y = (source_y[0] + source_y[4]) / 2
+    tip_y = (source_y[1] + source_y[3]) / 2
+    if not 115 <= tip_y - root_y <= 135:
+        raise RuntimeError("Unexpected donor pennant rest-length columns")
+    fixed = {0, 4, 19, 20}
+    inverse = baked.matrix_world.inverted()
+    for index, vertex in enumerate(mesh.vertices):
+        t = min(1.0, max(0.0, (source_y[index] - root_y) / (tip_y - root_y)))
+        weight = 0.0 if index in fixed else t * t * (3 - 2 * t)
+        vertex.co = inverse @ (before[index] + displacement * weight)
+    mesh.update()
+    after = [baked.matrix_world @ vertex.co for vertex in mesh.vertices]
+    area_ratios = []
+    normal_dots = []
+    for polygon in mesh.polygons:
+        if len(polygon.vertices) != 3:
+            raise RuntimeError("Pennant triangulation changed")
+        indices = list(polygon.vertices)
+        old_cross = (before[indices[1]] - before[indices[0]]).cross(
+            before[indices[2]] - before[indices[0]])
+        new_cross = (after[indices[1]] - after[indices[0]]).cross(
+            after[indices[2]] - after[indices[0]])
+        if old_cross.length < 1e-4 or new_cross.length < 1e-4:
+            raise RuntimeError("Draped pennant contains a collapsed triangle")
+        area_ratios.append(new_cross.length / old_cross.length)
+        normal_dots.append(old_cross.normalized().dot(new_cross.normalized()))
+    edge_ratios = []
+    for edge in mesh.edges:
+        a, b = edge.vertices
+        old_length = (before[a] - before[b]).length
+        new_length = (after[a] - after[b]).length
+        if old_length > 1e-4:
+            edge_ratios.append(new_length / old_length)
+    pinned_error = max((after[index] - before[index]).length for index in fixed)
+    duplicate_error = max((after[a] - after[b]).length for a, b in ((0, 20), (4, 19)))
+    contact = edge_contact_after_scale(registration)
+    shaft_error = max((after[index] - Vector(contact[target])).length
+                      for index, target in ((0, "shaftLower"), (20, "shaftLower"),
+                                            (4, "shaftUpper"), (19, "shaftUpper")))
+    if pinned_error > 0.0001 or duplicate_error > 0.0001 or shaft_error > 0.05:
+        raise RuntimeError(f"Draped cloth lost front/back root pin: {pinned_error}, "
+                           f"{duplicate_error}, {shaft_error}")
+    if min(point.z for point in after) < -0.05:
+        raise RuntimeError("Draped pennant passes below ground")
+    original.hide_render = True
+    return baked, {"amount": amount, "currentTip": list(tip),
+                   "drapedTip": list((after[1] + after[3]) / 2),
+                   "root": list(root), "rootEdgePinnedVertexIds": sorted(fixed),
+                   "maxPinnedVertexDisplacement": pinned_error,
+                   "maxFrontBackRootDuplicateError": duplicate_error,
+                   "maxActualShaftContactError": shaft_error,
+                   "triangleAreaRatioRange": [min(area_ratios), max(area_ratios)],
+                   "faceNormalDotRange": [min(normal_dots), max(normal_dots)],
+                   "edgeLengthRatioRange": [min(edge_ratios), max(edge_ratios)],
+                   "vertices": len(mesh.vertices), "faces": len(mesh.polygons),
+                   "uvLoopCount": len(mesh.uv_layers.active.data)}
 
 
 def verify_sources() -> tuple[dict, dict, dict]:
@@ -154,19 +374,204 @@ def compose_sheet(out: Path, rows: list[dict]) -> tuple[Path, list[dict]]:
     return path, rows
 
 
+def compose_flag_closeup(out: Path, rows: list[dict], markers: bool) -> Path:
+    """Mark both *measured* cloth-edge/shaft endpoint pairs for human review."""
+    user_site = site.getusersitepackages()
+    if user_site not in sys.path:
+        sys.path.append(user_site)
+    from PIL import Image, ImageDraw, ImageFont  # type: ignore
+
+    selected = [next(row for row in rows if row["direction"] == direction and
+                     Fraction(*row["phase"]) == 0) for direction in DIRECTIONS]
+    magnification = 4
+    tiles = []
+    for row in selected:
+        points = row["flagContactPixels"]
+        flag_bounds = row["flagProjectedBoundsPixels"]
+        all_x = [point[0] for point in points.values()] + [flag_bounds[0], flag_bounds[2]]
+        all_y = [point[1] for point in points.values()] + [flag_bounds[1], flag_bounds[3]]
+        crop = (max(0, math.floor(min(all_x) - 18)),
+                max(0, math.floor(min(all_y) - 18)),
+                min(512, math.ceil(max(all_x) + 18)),
+                min(512, math.ceil(max(all_y) + 18)))
+        image = Image.open(out / row["candidateColor"]).convert("RGBA")
+        zoom = image.crop(crop).resize(((crop[2] - crop[0]) * magnification,
+                                        (crop[3] - crop[1]) * magnification),
+                                       Image.Resampling.NEAREST)
+        tile = Image.new("RGBA", zoom.size, (71, 73, 77, 255))
+        tile.alpha_composite(zoom)
+        if markers:
+            draw = ImageDraw.Draw(tile)
+            for name, color, radius in (("shaftLower", (255, 204, 36), 10),
+                                         ("shaftUpper", (255, 204, 36), 10),
+                                         ("clothLower", (48, 236, 230), 4),
+                                         ("clothUpper", (48, 236, 230), 4)):
+                x = round((points[name][0] - crop[0]) * magnification)
+                y = round((points[name][1] - crop[1]) * magnification)
+                draw.ellipse((x - radius, y - radius, x + radius, y + radius),
+                             outline=color, width=3)
+        tiles.append(tile.convert("RGB"))
+    width = max(tile.width for tile in tiles)
+    height = max(tile.height for tile in tiles)
+    sheet = Image.new("RGB", (width * 2 + 20, height + 54), (46, 48, 51))
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default()
+    if markers:
+        draw.text((8, 6), "Gold: rear shaft contact | Cyan: actual cloth edge verts 0/4",
+                  fill="white", font=font)
+        draw.text((8, 21), "Both endpoint pairs overlap by < 0.05 donor units; 4x nearest-neighbor zoom",
+                  fill="white", font=font)
+    else:
+        draw.text((8, 6), "Unmarked pennant silhouette, exact donor idle phase 0",
+                  fill="white", font=font)
+        draw.text((8, 21), "4x nearest-neighbor zoom; original white cloth and cross mask",
+                  fill="white", font=font)
+    for index, tile in enumerate(tiles):
+        x = 10 + index * width
+        sheet.paste(tile, (x, 50))
+        draw.text((x + 4, 37), f"d{selected[index]['direction']:02d}, exact idle phase 0",
+                  fill="white", font=font)
+    path = out / ("flag-edge-contact-closeup.png" if markers else
+                  "flag-silhouette-closeup.png")
+    sheet.save(path)
+    return path
+
+
+def compose_review_grids(out: Path, rows: list[dict]) -> tuple[Path, Path, Path]:
+    user_site = site.getusersitepackages()
+    if user_site not in sys.path:
+        sys.path.append(user_site)
+    from PIL import Image, ImageDraw, ImageFont  # type: ignore
+
+    font = ImageFont.load_default()
+    facing = [next(row for row in rows if row["direction"] == direction and
+                   Fraction(*row["phase"]) == 0) for direction in range(8)]
+    phase_strips = {
+        direction: sorted((row for row in rows if row["direction"] == direction),
+                          key=lambda row: Fraction(*row["phase"]))
+        for direction in (6, 7)}
+    if any(len(strip) != 12 for strip in phase_strips.values()) or len(rows) != 30:
+        raise RuntimeError("Review grid must be eight facings plus 12 d06/d07 phases")
+
+    def build(selected: list[dict], columns: int, name: str, heading: str) -> Path:
+        images = [Image.open(out / row["candidateColor"]).convert("RGBA") for row in selected]
+        boxes = [image.getchannel("A").getbbox() for image in images]
+        if any(box is None for box in boxes):
+            raise RuntimeError("Blank pose in review grid")
+        crop = (max(0, min(box[0] for box in boxes) - 10),
+                max(0, min(box[1] for box in boxes) - 10),
+                min(512, max(box[2] for box in boxes) + 10),
+                min(512, max(box[3] for box in boxes) + 10))
+        width, height = crop[2] - crop[0], crop[3] - crop[1]
+        count_rows = math.ceil(len(selected) / columns)
+        sheet = Image.new("RGB", (columns * width + 20, count_rows * (height + 22) + 32),
+                          (47, 49, 52))
+        draw = ImageDraw.Draw(sheet)
+        draw.text((10, 8), heading, fill="white", font=font)
+        for index, (row, image) in enumerate(zip(selected, images)):
+            x, y = 10 + (index % columns) * width, 32 + (index // columns) * (height + 22)
+            tile = Image.new("RGBA", (width, height), (73, 75, 78, 255))
+            tile.alpha_composite(image.crop(crop))
+            sheet.paste(tile.convert("RGB"), (x, y + 22))
+            draw.text((x + 3, y + 3), f"d{row['direction']:02d}  p{Fraction(*row['phase'])}",
+                      fill="white", font=font)
+        path = out / name
+        sheet.save(path)
+        return path
+
+    return (build(facing, 4, "idle-eight-facing.png", "Upright Hobilar idle, all 8 world facings"),
+            build(phase_strips[6], 4, "idle-d06-twelve-phase.png", "d06 exact native idle loop"),
+            build(phase_strips[7], 4, "idle-d07-twelve-phase.png", "d07 exact native idle loop"))
+
+
+def compose_team_closeup(out: Path, rows: list[dict]) -> Path:
+    """Diagnostic red/blue team tint on the real raw mask, clearly labeled approximate."""
+    user_site = site.getusersitepackages()
+    if user_site not in sys.path:
+        sys.path.append(user_site)
+    from PIL import Image, ImageDraw, ImageFont  # type: ignore
+    import numpy as np  # type: ignore
+
+    chosen = [next(row for row in rows if row["direction"] == direction and
+                   Fraction(*row["phase"]) == 0) for direction in (6, 7)]
+    panels = []
+    for row in chosen:
+        bounds = row["flagProjectedBoundsPixels"]
+        crop = (max(0, math.floor(bounds[0] - 12)), max(0, math.floor(bounds[1] - 12)),
+                min(512, math.ceil(bounds[2] + 12)), min(512, math.ceil(bounds[3] + 12)))
+        neutral = Image.open(out / row["candidateColor"]).convert("RGBA").crop(crop)
+        team_mask = Image.open(out / row["candidateMask"]).convert("RGBA").crop(crop)
+        base_pixels = np.array(neutral, dtype=np.float32)
+        selected = np.array(team_mask, dtype=np.float32)[:, :, 0:1] / 255.0
+        for label, shade in (("neutral", None), ("red approx", (0.90, 0.28, 0.24)),
+                             ("blue approx", (0.29, 0.49, 0.90))):
+            if shade is None:
+                result = neutral
+            else:
+                tinted = base_pixels.copy()
+                colored = base_pixels[:, :, :3] * np.array(shade, dtype=np.float32)
+                tinted[:, :, :3] = base_pixels[:, :, :3] * (1 - selected) + colored * selected
+                result = Image.fromarray(np.clip(np.rint(tinted), 0, 255).astype(np.uint8), "RGBA")
+            panels.append((row["direction"], label,
+                           result.resize((result.width * 5, result.height * 5),
+                                         Image.Resampling.NEAREST)))
+    width = max(panel.width for _, _, panel in panels)
+    height = max(panel.height for _, _, panel in panels)
+    sheet = Image.new("RGB", (3 * width + 20, 2 * (height + 20) + 46), (47, 49, 52))
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default()
+    draw.text((8, 8), "Real neutral art/mask; red/blue are approximate DE team-color previews",
+              fill="white", font=font)
+    for index, (direction, label, panel) in enumerate(panels):
+        x, y = 10 + (index % 3) * width, 46 + (index // 3) * (height + 20)
+        tile = Image.new("RGBA", panel.size, (73, 75, 78, 255))
+        tile.alpha_composite(panel)
+        sheet.paste(tile.convert("RGB"), (x, y + 20))
+        draw.text((x + 3, y + 3), f"d{direction:02d} {label}", fill="white", font=font)
+    path = out / "flag-team-closeup.png"
+    sheet.save(path)
+    return path
+
+
 def main() -> None:
     opt = arguments()
     out = opt.out.resolve()
     allowed = (ROOT / "output/sh2-hobilar").resolve()
-    if not out.is_relative_to(allowed) or not out.name.startswith("idle-spear-proof-"):
-        raise ValueError("Use a fresh output/sh2-hobilar/idle-spear-proof-* directory")
+    if opt.all_idle and opt.review_grid:
+        raise ValueError("Choose full overlay or bounded review grid, not both")
+    prefix = ("idle-spear-overlay-" if opt.all_idle else
+              "idle-spear-grid-" if opt.review_grid else "idle-spear-proof-")
+    if not out.is_relative_to(allowed) or not out.name.startswith(prefix):
+        raise ValueError(f"Use a fresh output/sh2-hobilar/{prefix}* directory")
     if out.exists():
         raise FileExistsError(out)
-    if not 55 <= opt.angle <= 70 or not 8 <= opt.samples <= 32:
-        raise ValueError("Angle must be 55..70 degrees and Cycles samples 8..32")
+    if not 55 <= opt.angle <= 70 or not 8 <= opt.samples <= 64:
+        raise ValueError("Angle must be 55..70 degrees and Cycles samples 8..64")
     if base.game_running():
         raise RuntimeError("SHCDE is running; refusing offline idle-spear render")
     job, plan, action = verify_sources()
+    if not 0 <= opt.flag_gravity_blend <= 1:
+        raise ValueError("Edge-attached gravity blend must be 0..1")
+    if not 0 <= opt.cloth_drape <= 1 or (opt.cloth_drape > 0 and not opt.edge_attached):
+        raise ValueError("Free-cloth drape must be 0..1 and requires edge attachment")
+    if not -45 <= opt.flag_roll_degrees <= 45:
+        raise ValueError("Additional flag roll must stay within -45..45 degrees")
+    if opt.all_idle and (opt.angle != 62 or opt.samples != job["settings"]["cyclesSamples"] or
+                         not opt.edge_attached or opt.flag_gravity_blend != 0.7 or
+                         opt.cloth_drape != 0.55 or opt.flag_roll_degrees != 20):
+        raise ValueError("Full idle overlay is pinned to edge attachment, 62 degrees, "
+                         "64 samples, gravity 0.7, drape 0.55, roll +20")
+    idle_records = {record["renderKey"]: record for record in plan["records"]
+                    if record["donorClip"] == "lc_idle_1"}
+    if len(idle_records) != 96:
+        raise RuntimeError("Frozen plan must have exactly 96 unique idle source keys")
+    phases = tuple(sorted({target.exact_fraction(record) for record in idle_records.values()})) \
+        if opt.all_idle or opt.review_grid else PHASES
+    directions = tuple(range(8)) if opt.all_idle or opt.review_grid else DIRECTIONS
+    if (opt.all_idle or opt.review_grid) and (len(phases) != 12 or any(
+            sum(record["donorDirection"] == direction for record in idle_records.values()) != 12
+            for direction in directions)):
+        raise RuntimeError("Frozen idle phase/facing grid is not 8 × 12")
     if str(motion.ADDON) not in sys.path:
         sys.path.insert(0, str(motion.ADDON))
     import io_scene_gr2  # type: ignore
@@ -199,8 +604,10 @@ def main() -> None:
     hobilar_mount.mount(rig, shield, "Bip01 L Forearm", "X", log=lambda _: None)
     mount_lance_forward(rig, lance)
     lance_bases = {obj.name: obj.matrix_basis.copy() for obj in lance if obj.type == "MESH"}
+    edge_anchor = shaft_edge_anchor(lance) if opt.edge_attached else None
     registration = FlagRegistration(
-        flag, lance, anchor_local=Vector(job["settings"]["flagAnchorLanceLocal"]))
+        flag, lance, anchor_local=edge_anchor if opt.edge_attached else
+        Vector(job["settings"]["flagAnchorLanceLocal"]))
     texture = Path(job["sourceHashes"]["neutralDiffuse"]["path"])
     cross = Path(job["sourceHashes"]["frontCrossUvMask"]["path"])
     proof.set_neutral_materials(groups, texture, cross)
@@ -213,13 +620,18 @@ def main() -> None:
     masks = base.snapshot_materials(groups)
     scene = bpy.context.scene
     out.mkdir(parents=True)
+    if opt.all_idle:
+        for child in ("raw/color", "raw/mask", "raw/shadow", "raw/meta"):
+            (out / child).mkdir(parents=True, exist_ok=True)
     rows = []
-    for direction in DIRECTIONS:
+    for direction in directions:
         orbit = Matrix.Rotation(math.radians(plan["camera"]["turntableDegrees"][direction]), 4, "Z")
         for obj in [camera] + lights:
             obj.matrix_world = orbit @ bases[obj.name]
         bpy.context.view_layer.update()
-        for fraction in PHASES:
+        selected_phases = phases if opt.all_idle or (opt.review_grid and direction in DIRECTIONS) \
+            else (Fraction(0),)
+        for fraction in selected_phases:
             if base.game_running():
                 raise RuntimeError("SHCDE started; stopping offline idle-spear render")
             record = next((entry for entry in plan["records"]
@@ -239,7 +651,11 @@ def main() -> None:
             pennant = registration.align_current_frame(rotate_trailing=False)
             if pennant["rootError"] > 0.05:
                 raise RuntimeError(f"Detached pennant: d{direction} {fraction}")
-            hang = art.hang_flag(registration, flag, job["settings"]["flagGravityBlend"])
+            edge_alignment = align_flag_edge(registration, flag) if opt.edge_attached else None
+            hang = (roll_flag_gravity(registration, flag, opt.flag_gravity_blend,
+                                     opt.flag_roll_degrees)
+                    if opt.edge_attached else
+                    art.hang_flag(registration, flag, job["settings"]["flagGravityBlend"]))
             root = registration.lance_mesh.matrix_world @ registration.anchor_local
             scale = Matrix.Translation(root) @ Matrix.Scale(job["settings"]["pennantScale"], 4) @ Matrix.Translation(-root)
             for obj in flag:
@@ -249,20 +665,38 @@ def main() -> None:
             root_error = (placed_root - root).length
             if root_error > 0.05:
                 raise RuntimeError(f"Scaled pennant detached: d{direction} {fraction}")
+            edge_contact = edge_contact_after_scale(registration) if opt.edge_attached else None
+            baked_flag, drape = (bake_draped_flag(registration, opt.cloth_drape)
+                                 if opt.cloth_drape > 0 else (None, None))
             pivot = world_to_camera_view(scene, camera, Vector(record["groundAnchorWorld"]))
             expected = record["groundPivotBottomOriginNormalized"]
             if abs(pivot.x - expected[0]) > 1e-5 or abs(pivot.y - expected[1]) > 1e-5:
                 raise RuntimeError(f"Ground pivot shifted: d{direction} {fraction}")
-            visible = [obj for group in groups.values() for obj in group]
+            visible_groups = {**groups, "flag": [baked_flag] if baked_flag else groups["flag"]}
+            visible = [obj for group in visible_groups.values() for obj in group]
             projected = [world_to_camera_view(scene, camera, point)
                          for point in motion.mesh_vertices(visible)]
             limits = [[min(p.x for p in projected), min(p.y for p in projected)],
                       [max(p.x for p in projected), max(p.y for p in projected)]]
             if any(value <= 0 or value >= 1 for pair in limits for value in pair):
                 raise RuntimeError(f"Canvas clipping: d{direction} {fraction}: {limits}")
-            flag_min_z = min(point.z for point in motion.mesh_vertices(flag))
+            rendered_flag = [baked_flag] if baked_flag else flag
+            flag_min_z = min(point.z for point in motion.mesh_vertices(rendered_flag))
             if flag_min_z < -0.05:
                 raise RuntimeError(f"Pennant clips ground: d{direction} {fraction}: {flag_min_z}")
+            flag_bounds_pixels = None
+            flag_contact_pixels = None
+            if edge_contact:
+                flag_projected = [world_to_camera_view(scene, camera, point)
+                                  for point in motion.mesh_vertices(rendered_flag)]
+                flag_bounds_pixels = [min(point.x for point in flag_projected) * 512,
+                                      (1 - max(point.y for point in flag_projected)) * 512,
+                                      max(point.x for point in flag_projected) * 512,
+                                      (1 - min(point.y for point in flag_projected)) * 512]
+                flag_contact_pixels = {}
+                for name in ("clothLower", "clothUpper", "shaftLower", "shaftUpper"):
+                    point = world_to_camera_view(scene, camera, Vector(edge_contact[name]))
+                    flag_contact_pixels[name] = [point.x * 512, (1 - point.y) * 512]
             key = record["renderKey"]
             raw = JOB.parent / "raw"
             meta = json.loads((raw / "meta" / f"{key}.json").read_text(encoding="utf-8"))
@@ -270,36 +704,118 @@ def main() -> None:
             shadow = base.projected_shadow_triangles(groups, camera, plan["camera"]["canvasPixels"], direction)
             if shadow != original_shadow["triangles"]:
                 raise RuntimeError(f"Unchanged rider/horse/shield shadow differs: {key}")
-            color, mask = out / f"{key}-upright.png", out / f"{key}-upright-mask.png"
+            if opt.all_idle:
+                color = out / "raw/color" / f"{key}.png"
+                mask = out / "raw/mask" / f"{key}_m.png"
+            else:
+                color, mask = out / f"{key}-upright.png", out / f"{key}-upright-mask.png"
             base.restore_materials(groups, beauty)
+            if baked_flag:
+                baked_flag.data.materials.clear()
+                baked_flag.data.materials.append(beauty[registration.flag_mesh.name][0][0])
+                for polygon in baked_flag.data.polygons:
+                    polygon.material_index = 0
             scene.view_settings.view_transform, scene.view_settings.look = "Standard", job["settings"]["look"]
             base.render_png(color)
             base.restore_materials(groups, masks)
+            if baked_flag:
+                baked_flag.data.materials.clear()
+                baked_flag.data.materials.append(masks[registration.flag_mesh.name][0][0])
             scene.view_settings.view_transform, scene.view_settings.look = "Raw", "None"
             base.render_png(mask)
-            rows.append({"renderKey": key, "nativeSprite": record["sprite"],
+            if baked_flag:
+                registration.flag_mesh.hide_render = False
+                mesh = baked_flag.data
+                bpy.data.objects.remove(baked_flag, do_unlink=True)
+                bpy.data.meshes.remove(mesh)
+            row = {"renderKey": key, "nativeSprite": record["sprite"],
                          "direction": direction, "phase": [fraction.numerator, fraction.denominator],
                          "installedColor": str(raw / meta["outputs"]["color"]["file"]),
                          "installedColorSha256": meta["outputs"]["color"]["sha256"],
-                         "candidateColor": color.name, "candidateColorSha256": target.sha256(color),
-                         "candidateMask": mask.name, "candidateMaskSha256": target.sha256(mask),
+                         "candidateColor": str(color.relative_to(out)),
+                         "candidateColorSha256": target.sha256(color),
+                         "candidateMask": str(mask.relative_to(out)),
+                         "candidateMaskSha256": target.sha256(mask),
                          "angleAfterDegrees": pitch["angleAfterDegrees"],
                          "spear": pitch, "pennantRootError": root_error,
                          "flagMinWorldZ": flag_min_z, "projectedBounds": limits,
                          "pivot": [pivot.x, pivot.y],
                          "shadowTrianglesUnchanged": len(shadow),
-                         "flagHang": hang})
+                         "flagHang": hang, "flagEdgeAlignment": edge_alignment,
+                         "flagEdgeContact": edge_contact,
+                         "freeClothDrape": drape,
+                         "flagProjectedBoundsPixels": flag_bounds_pixels,
+                         "flagContactPixels": flag_contact_pixels}
+            rows.append(row)
+            if opt.all_idle:
+                frozen_shadow = raw / "shadow" / f"{key}.json"
+                shadow_path = out / "raw/shadow" / f"{key}.json"
+                shutil.copyfile(frozen_shadow, shadow_path)
+                if target.sha256(shadow_path) != meta["outputs"]["shadow"]["sha256"]:
+                    raise RuntimeError(f"Frozen shadow SHA changed during copy: {key}")
+                aliases = [item["sprite"] for item in plan["records"] if item["renderKey"] == key]
+                raw_meta = {"schema": "hobilar-idle-spear-raw-v1", "key": key,
+                            "sourceKey": key, "baseJobSha256": FROZEN_JOB_SHA256.lower(),
+                            "pixelsPerUnit": job["settings"]["pixelsPerUnit"],
+                            "nativeAliases": aliases, "donorClip": "lc_idle_1",
+                            "donorDirection": direction,
+                            "targetPhaseFraction": record["targetPhaseFraction"],
+                            "sourceFrames": record["sourceFrames"],
+                            "pivotBottomOrigin": [pivot.x, pivot.y],
+                            "shadowGroups": ["rider", "horse", "shield"],
+                            "shadowTriangleCount": len(shadow),
+                            "spear": pitch, "pennantRootError": root_error,
+                            "flagEdgeContact": edge_contact,
+                            "freeClothDrape": drape,
+                            "flagMinWorldZ": flag_min_z, "projectedBounds": limits,
+                            "frozenRawMetaSha256": target.sha256(raw / "meta" / f"{key}.json"),
+                            "outputs": {
+                                "color": {"file": str(color.relative_to(out / "raw")),
+                                          "sha256": target.sha256(color)},
+                                "mask": {"file": str(mask.relative_to(out / "raw")),
+                                         "sha256": target.sha256(mask)},
+                                "shadow": {"file": str(shadow_path.relative_to(out / "raw")),
+                                           "sha256": target.sha256(shadow_path)}}}
+                (out / "raw/meta" / f"{key}.json").write_text(
+                    json.dumps(raw_meta, indent=2) + "\n", encoding="utf-8")
             print(f"HOBILAR_IDLE_SPEAR_PROOF={key}", flush=True)
-    sheet, rows = compose_sheet(out, rows)
+    phase_sheets: list[Path] = []
+    if opt.all_idle:
+        if len(rows) != 96 or len({row["renderKey"] for row in rows}) != 96:
+            raise RuntimeError("Full idle source count changed")
+        sheet_rows = [row for row in rows if row["direction"] in DIRECTIONS and
+                      Fraction(*row["phase"]) in PHASES]
+        sheet, _ = compose_sheet(out, sheet_rows)
+    elif opt.review_grid:
+        sheet, *phase_sheets = compose_review_grids(out, rows)
+    else:
+        sheet, rows = compose_sheet(out, rows)
+    closeup = compose_flag_closeup(out, rows, True) if opt.edge_attached else None
+    silhouette = compose_flag_closeup(out, rows, False) if opt.edge_attached else None
+    team_closeup = compose_team_closeup(out, rows) if opt.edge_attached else None
     manifest = {"schema": "hobilar-idle-spear-proof-v1",
                 "status": "offline candidate only; no world atlas, runtime or game change",
                 "frozenJob": str(JOB), "frozenJobSha256": FROZEN_JOB_SHA256,
                 "angleDegrees": opt.angle, "samples": opt.samples,
+                "edgeAttached": opt.edge_attached,
+                "flagGravityBlend": opt.flag_gravity_blend if opt.edge_attached else
+                job["settings"]["flagGravityBlend"],
+                "clothDrape": opt.cloth_drape,
+                "flagRollDegrees": opt.flag_roll_degrees,
                 "cameraElevationDegrees": plan["camera"]["cameraElevationDegrees"],
                 "pixelsPerUnit": job["settings"]["pixelsPerUnit"],
-                "directions": list(DIRECTIONS),
-                "phases": [[p.numerator, p.denominator] for p in PHASES],
+                "allIdle": opt.all_idle, "reviewGrid": opt.review_grid,
+                "directions": list(directions),
+                "phases": [[p.numerator, p.denominator] for p in phases],
                 "contactSheet": sheet.name, "contactSheetSha256": target.sha256(sheet),
+                "flagContactCloseup": closeup.name if closeup else None,
+                "flagContactCloseupSha256": target.sha256(closeup) if closeup else None,
+                "flagSilhouetteCloseup": silhouette.name if silhouette else None,
+                "flagSilhouetteCloseupSha256": target.sha256(silhouette) if silhouette else None,
+                "flagTeamCloseup": team_closeup.name if team_closeup else None,
+                "flagTeamCloseupSha256": target.sha256(team_closeup) if team_closeup else None,
+                "phaseSheets": [{"file": path.name, "sha256": target.sha256(path)}
+                                for path in phase_sheets],
                 "rows": rows}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print("HOBILAR_IDLE_SPEAR_SHEET=" + str(sheet), flush=True)

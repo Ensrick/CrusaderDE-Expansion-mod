@@ -1,7 +1,13 @@
 param(
     [Parameter(Mandatory = $true)][ValidatePattern('^[a-z0-9-]+$')][string]$Name,
     [ValidateRange(55, 70)][double]$Angle = 62,
-    [ValidateRange(8, 32)][int]$Samples = 16
+    [ValidateRange(8, 64)][int]$Samples = 16,
+    [switch]$AllIdle,
+    [switch]$ReviewGrid,
+    [switch]$EdgeAttached,
+    [ValidateRange(0, 1)][double]$FlagGravityBlend = 0.2,
+    [ValidateRange(0, 1)][double]$ClothDrape = 0,
+    [ValidateRange(-45, 45)][double]$FlagRollDegrees = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,7 +22,16 @@ if (Get-Process -Name 'Stronghold Crusader Definitive Edition' -ErrorAction Sile
 }
 & py -3.13 -c 'import PIL'
 if ($LASTEXITCODE -ne 0) { throw 'Python 3.13 Pillow is required for the proof sheet.' }
-$out = Join-Path $repo "output\sh2-hobilar\idle-spear-proof-$Name"
+if ($AllIdle -and $ReviewGrid) { throw 'Choose -AllIdle or -ReviewGrid, not both.' }
+$prefix = if ($AllIdle) { 'idle-spear-overlay-' } elseif ($ReviewGrid) {
+    'idle-spear-grid-'
+} else { 'idle-spear-proof-' }
+if ($AllIdle -and ($Angle -ne 62 -or $Samples -ne 64 -or -not $EdgeAttached -or
+                   $FlagGravityBlend -ne 0.7 -or $ClothDrape -ne 0.55 -or
+                   $FlagRollDegrees -ne 20)) {
+    throw 'Full idle overlay requires -Angle 62 -Samples 64 -EdgeAttached -FlagGravityBlend 0.7 -ClothDrape 0.55 -FlagRollDegrees 20.'
+}
+$out = Join-Path $repo "output\sh2-hobilar\$prefix$Name"
 if (Test-Path -LiteralPath $out) { throw "Proof output already exists: $out" }
 $logs = Join-Path $repo 'output\sh2-hobilar\idle-spear-proof-logs'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
@@ -31,7 +46,12 @@ function Quote-Arg([string]$value) {
 }
 $renderArgs = @('--background', '--factory-startup', '--threads', '2', '--python-exit-code', '1',
     '--python', 'scripts\render-hobilar-idle-spear-proof.py', '--',
-    '--out', (Quote-Arg $out), '--angle', ([string]$Angle), '--samples', ([string]$Samples))
+    '--out', (Quote-Arg $out), '--angle', ([string]$Angle), '--samples', ([string]$Samples),
+    '--flag-gravity-blend', ([string]$FlagGravityBlend), '--cloth-drape', ([string]$ClothDrape),
+    '--flag-roll-degrees', ([string]$FlagRollDegrees))
+if ($AllIdle) { $renderArgs += '--all-idle' }
+if ($ReviewGrid) { $renderArgs += '--review-grid' }
+if ($EdgeAttached) { $renderArgs += '--edge-attached' }
 $worker = Start-Process -FilePath $blender -ArgumentList $renderArgs -WorkingDirectory $repo `
     -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
 try {
