@@ -46,13 +46,15 @@ overwrite an existing folder, and `manifest.json` pins the 22 source files by SH
 For the offline motion proof, first run `py -3.13 scripts/maa_props_extract.py` to stage the
 native spear locally, then run `py -3.13 scripts/maa_actions_audit.py`. When SHCDE and Blender
 are both closed, run `powershell -NoProfile -ExecutionPolicy Bypass -File
-scripts/run-men-at-arms-offline-proof.ps1 -Quality draft -Frames 12 -Output
+scripts/run-men-at-arms-offline-proof.ps1 -Quality draft -Frames 9 -Actions
+spear_thrust,spear_thrust_native_alt,sword_swing,sword_stab -Output
 output/shc2-men-at-arms/action-proofs-draft-v1`; the wrapper starts only hidden Blender with
 two CPU threads at BelowNormal priority and stops its own worker if the game starts. Compose
 the review with `py -3.13 scripts/maa_actions_review.py --input
 output/shc2-men-at-arms/action-proofs-draft-v1`. The render and review manifests record
 donor clips, source hashes and limitations. The first draft checks geometry and motion;
 run a later `-Quality full` proof in a new output folder for the body, cross and metal look.
+Omit `-Actions` to cover every sequence including idle, walk, throw and sword-held variants.
 Neither command launches SHCDE or installs the unit.
 
 **Offline clip audit for the first test:** the donor's 23-bone Men-at-Arms mesh has `Bip01

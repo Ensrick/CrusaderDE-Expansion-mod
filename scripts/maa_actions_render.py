@@ -1,0 +1,411 @@
+"""Offline Men-at-Arms animation proof. Run only in hidden Blender, coordinated by root.
+
+Example (PowerShell):
+  & $blender --background --factory-startup --threads 2 --python scripts/maa_actions_render.py -- --quality draft
+
+This does not install anything into SHCDE. It uses the user's local SC2 donor data and
+downloaded props, then writes review frames to ignored output/shc2-men-at-arms.
+"""
+from __future__ import annotations
+
+import argparse
+import bisect
+import hashlib
+import json
+import math
+from pathlib import Path
+import sys
+
+import bpy
+from mathutils import Matrix, Quaternion, Vector
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+from read_ranger_animations import read_animation
+import maa_props_setup as props_setup
+import maa_draw_transition as draw_transition
+
+MODEL = ROOT / "output/shc2-men-at-arms/uv-guide-v1/man_of_arms-model.json"
+ANIMATION = ROOT / "source-assets/animations/characters/soldier_master.anim"
+DIFFUSE = ROOT / "output/shc2-men-at-arms/2d-candidates/maa-team-source-v1/maa-neutral-diffuse.png"
+TEAM_MASK = ROOT / "output/shc2-men-at-arms/2d-candidates/maa-team-source-v1/maa-team-uvmask.png"
+STAB_BLEND_SECONDS = 0.45
+STAB_BLEND_STEPS = 4
+THROW_HANDOFF_SECONDS = 0.16
+THROW_HANDOFF_STEPS = 2
+
+# The original Men-at-Arms attacks are sword motions. The generic stab has
+# separate left and right hands and is a candidate for spear and sword thrusts.
+# "Candidate" matters: prop clearance must be judged in these actual frames.
+SEQUENCES = (
+    ("idle", "soldier.man_of_arms.attack_idle_01", "spear"),
+    ("walk", "soldier.man_of_arms.walk_01", "spear"),
+    ("sword_idle", "soldier.man_of_arms.attack_idle_01", "sword"),
+    ("sword_walk", "soldier.man_of_arms.walk_01", "sword"),
+    ("spear_thrust", "soldier.generic.attack_stab", "spear"),
+    ("spear_thrust_native_alt", "soldier.man_of_arms.attack_front_02", "spear"),
+    ("spear_throw", "soldier.spearman.spear_throw", "spear_throw"),
+    ("sword_swing", "soldier.man_of_arms.attack_front_01", "sword"),
+    ("sword_stab", "soldier.generic.attack_stab", "sword"),
+    ("draw_sword", "soldier.man_of_arms.attack_idle_01", "draw"),
+    ("sheath_sword", "soldier.man_of_arms.attack_idle_01", "sheathe"),
+)
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def vision_matrix(t, q):
+    """Vision quaternion convention is opposite Blender's (verified on Ranger bind pose)."""
+    return Matrix.Translation(Vector(t)) @ Quaternion((q[3], q[0], q[1], q[2])).conjugated().to_matrix().to_4x4()
+
+
+def setup_body(model):
+    mesh = bpy.data.meshes.new("MAA_BodyMesh")
+    ids = model["indices"]
+    mesh.from_pydata(model["positions"], [], [ids[i:i + 3] for i in range(0, len(ids), 3)])
+    mesh.update()
+    body = bpy.data.objects.new("MAA_Body", mesh)
+    bpy.context.collection.objects.link(body)
+    uv = mesh.uv_layers.new(name="UVMap")
+    for loop in mesh.loops:
+        u, v = model["uv"][loop.vertex_index]
+        uv.data[loop.index].uv = (u, 1 - v)
+    for face in mesh.polygons:
+        face.use_smooth = True
+
+    mat = bpy.data.materials.new("MAA neutral with red team proof")
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    shader = nodes.get("Principled BSDF")
+    shader.inputs["Roughness"].default_value = 0.76
+    diffuse = nodes.new("ShaderNodeTexImage")
+    diffuse.image = bpy.data.images.load(str(DIFFUSE), check_existing=True)
+    mask = nodes.new("ShaderNodeTexImage")
+    mask.image = bpy.data.images.load(str(TEAM_MASK), check_existing=True)
+    mask.image.colorspace_settings.name = "Non-Color"
+    red = nodes.new("ShaderNodeRGB")
+    red.outputs[0].default_value = (0.84, 0.1, 0.16, 1)
+    tinted = nodes.new("ShaderNodeMixRGB")
+    tinted.blend_type = "MULTIPLY"
+    tinted.inputs[0].default_value = 1
+    links.new(diffuse.outputs["Color"], tinted.inputs[1])
+    links.new(red.outputs[0], tinted.inputs[2])
+    mix = nodes.new("ShaderNodeMixRGB")
+    links.new(mask.outputs["Color"], mix.inputs[0])
+    links.new(diffuse.outputs["Color"], mix.inputs[1])
+    links.new(tinted.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], shader.inputs["Base Color"])
+    mesh.materials.append(mat)
+
+    arm = bpy.data.armatures.new("MAA_Skeleton")
+    rig = bpy.data.objects.new("MAA_Rig", arm)
+    bpy.context.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    accumulated = []
+    for name, parent, _inv_t, _inv_q, t, q in model["bones"]:
+        local = vision_matrix(t, q)
+        world = local if parent == -1 else accumulated[parent] @ local
+        accumulated.append(world)
+        bone = arm.edit_bones.new(name)
+        bone.head = world.translation
+        bone.tail = bone.head + world.to_3x3() @ Vector((0, 8, 0))
+        bone.matrix = world
+        if parent != -1:
+            bone.parent = arm.edit_bones[model["bones"][parent][0]]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for name, *_ in model["bones"]:
+        body.vertex_groups.new(name=name)
+    for vertex, weights in enumerate(model["weights"]):
+        for bone, weight in weights:
+            body.vertex_groups[bone].add([vertex], weight, "REPLACE")
+    mod = body.modifiers.new("MAA_Skin", "ARMATURE")
+    mod.object = rig
+    body.parent = rig
+    return body, rig
+
+
+def sample_track(track, seconds):
+    times = [key["time"] for key in track]
+    index = bisect.bisect_right(times, seconds)
+    if index <= 0:
+        return track[0]["values"], track[0]["values"], 0.0
+    if index >= len(track):
+        return track[-1]["values"], track[-1]["values"], 0.0
+    left, right = track[index - 1], track[index]
+    amount = (seconds - left["time"]) / (right["time"] - left["time"])
+    return left["values"], right["values"], amount
+
+
+def pose_bases(model, animation, clip, seconds):
+    left_p, right_p, fraction_p = sample_track(clip["positions"], seconds)
+    left_q, right_q, fraction_q = sample_track(clip["rotations"], seconds)
+    assert abs(fraction_p - fraction_q) < 1e-4
+    bone_index = {row[0]: i for i, row in enumerate(animation["bones"])}
+    bases = {}
+    for name, _parent, _inv_t, _inv_q, bind_t, bind_q in model["bones"]:
+        i = bone_index[name]
+        position = Vector(left_p[i]).lerp(Vector(right_p[i]), fraction_p)
+        q0 = Quaternion((left_q[i][3], left_q[i][0], left_q[i][1], left_q[i][2])).conjugated()
+        q1 = Quaternion((right_q[i][3], right_q[i][0], right_q[i][1], right_q[i][2])).conjugated()
+        rotation = q0.slerp(q1, fraction_q)
+        target = Matrix.Translation(position) @ rotation.to_matrix().to_4x4()
+        basis = vision_matrix(bind_t, bind_q).inverted() @ target
+        bases[name] = basis
+    return bases
+
+
+def apply_bases(rig, bases):
+    if set(bases) != set(rig.pose.bones.keys()):
+        raise ValueError("A pose sample must replace every rig bone")
+    for name, basis in bases.items():
+        pb = rig.pose.bones[name]
+        pb.rotation_mode = "QUATERNION"
+        pb.matrix_basis = basis
+    bpy.context.view_layer.update()
+
+
+def sample_pose(rig, model, animation, clip, seconds):
+    apply_bases(rig, pose_bases(model, animation, clip, seconds))
+
+
+def blend_pose(rig, from_bases, to_bases, weight):
+    """Smoothly connect the donor stab's high guard to native MAA attack idle."""
+    weight = weight * weight * (3 - 2 * weight)
+    result = {}
+    for name in from_bases:
+        p0, q0, s0 = from_bases[name].decompose()
+        p1, q1, s1 = to_bases[name].decompose()
+        result[name] = Matrix.LocRotScale(p0.lerp(p1, weight), q0.slerp(q1, weight),
+                                          s0.lerp(s1, weight))
+    apply_bases(rig, result)
+
+
+def setup_scene(quality):
+    scene = bpy.context.scene
+    # Blender 5.2 exposes EEVEE as BLENDER_EEVEE (NEXT was the 4.x identifier).
+    scene.render.engine = "BLENDER_EEVEE" if quality == "full" else "BLENDER_WORKBENCH"
+    if quality == "draft":
+        scene.display.shading.light = "STUDIO"
+        scene.display.shading.color_type = "OBJECT"
+        scene.display.shading.show_shadows = True
+        scene.display.shading.show_cavity = True
+    size = 640 if quality == "full" else 448
+    scene.render.resolution_x = size
+    scene.render.resolution_y = size
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.film_transparent = True
+    scene.view_settings.view_transform = "Standard"
+    target = Vector((0, 0, 108))
+    camera_data = bpy.data.cameras.new("MAA_ProofCamera")
+    camera = bpy.data.objects.new("MAA_ProofCamera", camera_data)
+    bpy.context.collection.objects.link(camera)
+    camera.location = (300, -550, 315)
+    camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera_data.type = "ORTHO"
+    camera_data.ortho_scale = 350
+    scene.camera = camera
+    if quality == "full":
+        for name, location, power, size in (
+            ("MAA_Key", (-300, -400, 500), 1000000, 330),
+            ("MAA_Fill", (300, -150, 350), 620000, 420),
+        ):
+            light_data = bpy.data.lights.new(name, "AREA")
+            light_data.energy = power
+            light_data.size = size
+            light = bpy.data.objects.new(name, light_data)
+            bpy.context.collection.objects.link(light)
+            light.location = location
+            light.rotation_euler = (target - light.location).to_track_quat("-Z", "Y").to_euler()
+    return scene
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--quality", choices=("draft", "full"), default="draft")
+    parser.add_argument("--output", type=Path, default=ROOT / "output/shc2-men-at-arms/action-proofs-v1")
+    parser.add_argument("--frames", type=int, default=12,
+                        help="Base donor samples (including endpoints); transitions add samples. This is review, not production FPS.")
+    parser.add_argument("--actions", nargs="+", choices=tuple(row[0] for row in SEQUENCES),
+                        help="Optional bounded subset for a first proof; omit for all actions.")
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+    if args.frames < 5 or args.frames > 60:
+        parser.error("--frames must be between 5 and 60")
+    if args.output.exists():
+        parser.error("Output already exists; choose a new versioned output folder")
+    for p in (MODEL, ANIMATION, DIFFUSE, TEAM_MASK):
+        if not p.is_file():
+            parser.error("Missing local source: " + str(p))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    model = json.loads(MODEL.read_text(encoding="utf-8"))
+    animation = read_animation(ANIMATION, prefix="")
+    names = {row[0] for row in animation["bones"]}
+    if not all(row[0] in names for row in model["bones"]):
+        raise ValueError("MAA model and soldier animation skeletons differ")
+    chosen = [row for row in SEQUENCES if args.actions is None or row[0] in args.actions]
+    for _name, clip_name, _mode in chosen:
+        if clip_name not in animation["clips"]:
+            raise ValueError("Missing donor clip " + clip_name)
+    if "soldier.spearman.spear_throw_end" not in animation["clips"]:
+        raise ValueError("Missing native spear throw recovery")
+    scene = setup_scene(args.quality)
+    body, rig = setup_body(model)
+    # The donor mesh includes a small disconnected hip scabbard. The authored
+    # full arming-sword sheath replaces it in this in-memory review scene.
+    props_setup.remove_native_hip_prop(body)
+    # The prop helper calibrates rigid offsets at an active Men-at-Arms idle,
+    # not at the imported bind pose. Every later sample replaces all 23 bones.
+    scene.frame_set(1)
+    idle = animation["clips"]["soldier.man_of_arms.attack_idle_01"]
+    sample_pose(rig, model, animation, idle, 0.0)
+    props = props_setup.setup_props(rig, source_root=ROOT)
+    if args.quality == "draft":
+        # Workbench does not reproduce the PBR/team shaders. Distinct solid
+        # colors make socket motion and intersections legible in the draft.
+        body.color = (0.82, 0.80, 0.74, 1)
+        for key, color in {"spear": (0.43, 0.27, 0.12, 1),
+                           "shield": (0.88, 0.88, 0.82, 1),
+                           "sword": (0.75, 0.78, 0.80, 1),
+                           "sheathed_sword": (0.64, 0.63, 0.57, 1),
+                           "sheath": (0.24, 0.13, 0.07, 1)}.items():
+            for obj in props[key]:
+                if obj.type == "MESH":
+                    obj.color = color
+    args.output.mkdir(parents=True)
+    report = {
+        "purpose": "Offline model/attachment motion proof only; no game build or final sprite atlas",
+        "modelSha256": sha256(MODEL), "animationSha256": sha256(ANIMATION),
+        "diffuseSha256": sha256(DIFFUSE), "teamMaskSha256": sha256(TEAM_MASK),
+        "quality": args.quality, "baseFrameCountPerDonor": args.frames,
+        "shieldPolicy": "Attached in every action; visual visibility and clearance require review",
+        "limitations": ["Native donor poses with rigid attached props are unapproved candidates.",
+                        "The generic stab has 0.45s blended entry and exit, but needs visual approval.",
+                        "spear_thrust_native_alt is a short endpoint-matched comparator, not an approved spear motion.",
+                        "Lord right-arm draw/sheath retarget is a candidate; scabbard grip fit needs visual approval.",
+                        "No spear stow transition or thrown projectile is animated here.",
+                        "Draw-sword preview assumes the right hand is empty after spear release; it is not a seamless spear-to-sword action.",
+                        "The draw helper's transfer grip is reset before isolated sword attacks; draw-to-attack continuity is unproven.",
+                        "This review timing does not prove DE runtime animation timing or mechanics."],
+        "actions": [],
+    }
+    report["props"] = props_setup.audit_props(props)
+    if any(row[2] in ("draw", "sheathe") for row in chosen):
+        report["drawTransitionAudit"] = draw_transition.audit_draw_transition()
+    for name, clip_name, mode in chosen:
+        clip = animation["clips"][clip_name]
+        # Draw review temporarily recalibrates the drawn sword at the sheath
+        # handoff. Restore the original attack grip before any other action.
+        draw_transition.reset_draw_transition(props)
+        props_setup.set_loadout(props, "sword" if mode in ("draw", "sheathe") else mode)
+        directory = args.output / name
+        directory.mkdir()
+        frames = []
+        stab = name in ("spear_thrust", "sword_stab")
+        if mode in ("draw", "sheathe"):
+            duration = (draw_transition.DRAW_DURATION_SECONDS if mode == "draw"
+                        else draw_transition.SHEATHE_DURATION_SECONDS)
+            transfer = (draw_transition.DRAW_TRANSFER_FRACTION if mode == "draw"
+                        else draw_transition.SHEATHE_TRANSFER_FRACTION)
+            fractions = sorted({*(i / (args.frames - 1) for i in range(args.frames)),
+                                max(0.0, transfer - 0.015), transfer,
+                                min(1.0, transfer + 0.015)})
+            timeline = [{"seconds": duration * f, "phase": mode, "fraction": f,
+                         "sourceSeconds": duration * f} for f in fractions]
+        elif stab:
+            idle_bases = pose_bases(model, animation, idle, 0.0)
+            first_bases = pose_bases(model, animation, clip, 0.0)
+            last_bases = pose_bases(model, animation, clip, clip["duration"])
+            timeline = ([{"seconds": STAB_BLEND_SECONDS * j / STAB_BLEND_STEPS,
+                          "phase": "anticipation", "weight": j / STAB_BLEND_STEPS} for j in range(STAB_BLEND_STEPS + 1)]
+                        + [{"seconds": STAB_BLEND_SECONDS + clip["duration"] * i / (args.frames - 1),
+                            "phase": "donor", "sourceSeconds": clip["duration"] * i / (args.frames - 1)}
+                           for i in range(1, args.frames)]
+                        + [{"seconds": STAB_BLEND_SECONDS + clip["duration"]
+                            + STAB_BLEND_SECONDS * j / STAB_BLEND_STEPS,
+                            "phase": "recovery", "weight": j / STAB_BLEND_STEPS}
+                           for j in range(1, STAB_BLEND_STEPS + 1)])
+        elif name == "spear_throw":
+            throw_end = animation["clips"]["soldier.spearman.spear_throw_end"]
+            throw_last = pose_bases(model, animation, clip, clip["duration"])
+            recover_first = pose_bases(model, animation, throw_end, 0.0)
+            timeline = ([{"seconds": clip["duration"] * i / (args.frames - 1),
+                          "phase": "donor_throw", "sourceSeconds": clip["duration"] * i / (args.frames - 1)}
+                         for i in range(args.frames)]
+                        + [{"seconds": clip["duration"] + THROW_HANDOFF_SECONDS * j / THROW_HANDOFF_STEPS,
+                            "phase": "throw_handoff", "weight": j / THROW_HANDOFF_STEPS}
+                           for j in range(1, THROW_HANDOFF_STEPS + 1)]
+                        + [{"seconds": clip["duration"] + THROW_HANDOFF_SECONDS
+                            + throw_end["duration"] * i / (args.frames - 1),
+                            "phase": "donor_recover", "sourceSeconds": throw_end["duration"] * i / (args.frames - 1)}
+                           for i in range(1, args.frames)])
+        else:
+            timeline = [{"seconds": clip["duration"] * i / (args.frames - 1),
+                         "phase": "donor", "sourceSeconds": clip["duration"] * i / (args.frames - 1)}
+                        for i in range(args.frames)]
+        for i, state in enumerate(timeline):
+            scene.frame_set(i + 1)
+            transition_details = None
+            if state["phase"] in ("draw", "sheathe"):
+                sample_pose(rig, model, animation, idle, 0.0)
+                transition_details = draw_transition.draw_transition_pose(
+                    rig, props, state["fraction"], direction=mode)
+            elif state["phase"] == "anticipation":
+                blend_pose(rig, idle_bases, first_bases, state["weight"])
+            elif state["phase"] == "recovery":
+                blend_pose(rig, last_bases, idle_bases, state["weight"])
+            elif state["phase"] == "throw_handoff":
+                blend_pose(rig, throw_last, recover_first, state["weight"])
+            elif state["phase"] == "donor_recover":
+                sample_pose(rig, model, animation, throw_end, state["sourceSeconds"])
+            else:
+                sample_pose(rig, model, animation, clip, state["sourceSeconds"])
+            if name == "spear_throw":
+                # SC2 calls its spear-flight event at 0.56s. Remove the rigid
+                # hand prop then; put a fresh spear back once the hand returns.
+                replacement_time = timeline[-1]["seconds"] - 0.22
+                loadout = ("spear_throw" if state["seconds"] < 0.56 else
+                           "throw_release" if state["seconds"] < replacement_time else "spear")
+                props_setup.set_loadout(props, loadout)
+            props_setup.update_props(props, rig)
+            path = directory / f"frame_{i:03d}.png"
+            scene.render.filepath = str(path)
+            bpy.ops.render.render(write_still=True)
+            record = {"seconds": round(state["seconds"], 6), "phase": state["phase"],
+                      "sourceSeconds": round(state.get("sourceSeconds", 0.0), 6),
+                      "image": str(path.relative_to(args.output)), "sha256": sha256(path)}
+            if transition_details is not None:
+                record["transition"] = transition_details
+            frames.append(record)
+        report["actions"].append({"name": name, "donorClip": clip_name,
+                                  "secondDonorClip": (
+                                      "soldier.spearman.spear_throw_end" if name == "spear_throw" else
+                                      draw_transition.DRAW_CLIP if mode == "draw" else
+                                      draw_transition.SHEATHE_CLIP if mode == "sheathe" else None),
+                                  "loadout": mode,
+                                  "precondition": ("Right hand already empty after spear release; spear stow/rearm is unresolved"
+                                                   if mode == "draw" else None),
+                                  "durationSeconds": timeline[-1]["seconds"],
+                                  "donorDurationSeconds": clip["duration"],
+                                  "transitionSeconds": STAB_BLEND_SECONDS if stab else 0,
+                                  "throwHandoffSeconds": THROW_HANDOFF_SECONDS if name == "spear_throw" else 0,
+                                  "spearReleaseSeconds": 0.56 if name == "spear_throw" else None,
+                                  "gripGapAtTransferUnits": (frames[0]["transition"]["gripGapAtTransferUnits"]
+                                                             if mode in ("draw", "sheathe") else None),
+                                  "needsSheathRefit": (frames[0]["transition"]["needsSheathRefit"]
+                                                     if mode in ("draw", "sheathe") else None),
+                                  "frameCount": len(frames),
+                                  "frames": frames})
+        draw_transition.reset_draw_transition(props)
+    (args.output / "manifest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print("MAA_ACTION_PROOF", json.dumps({"manifest": str(args.output / "manifest.json"),
+                                          "actions": [a["name"] for a in report["actions"]]}))
+
+
+if __name__ == "__main__":
+    main()
