@@ -195,6 +195,7 @@ bringing units, buildings and AI lords ..." (unsent; source text for the reply).
 | 2026-09-22 | **SENT 18:46 UTC** from Gmail with a ~16 MB in-game clip attached. The author sent his own edit (scope widened, usage section not widened); see the clarifications list above. Next: wait ~2 weeks, then nudge on the official Discord. |
 | 2026-09-23 | Found Firefly's stated permission route (helpshift contact-us, per Nick on Discord 2022-08-04). Ticket not yet filed. |
 | 2026-09-23 | New full request drafted in Gmail (unsent, no recipient) for the helpshift ticket: sent text + all five clarifications + asks (a) sprites, (b) audio, (c) adapted SH:DE art. |
+| 2026-09-23 | **Filed** via the helpshift contact-us form (brief BLUF version with written undertaking, clip attached) and @-mentioned Nick and Tasha on the official Discord. Awaiting reply. Help centre swept: no mod-specific FAQ exists; FAQ 545 is the only rule. |
 
 ## 2026-09-23: Help Center FAQ found (weighs against, scope differs)
 
