@@ -81,14 +81,91 @@ incomplete.CanEdit = () => true;
 incomplete.Recruit = _ => { };
 incomplete.RunEditorPlacement = original => original();
 Check(!incomplete.IsConfigured, "callbacks without final icon paths stay inert");
-incomplete.BarracksIconPath = "approved-barracks.png";
-incomplete.BarracksHoverIconPath = "approved-hover.png";
-incomplete.EditorIconPath = "approved-editor.png";
-Check(!incomplete.IsConfigured, "static red-only icon paths cannot complete the contract");
-incomplete.TeamColourIconsReady = () => false;
-Check(incomplete.IsConfigured, "complete opt-in contract can be recognized");
-Check(!incomplete.ServicesReady, "a red-only art candidate cannot activate Hobilar UI");
-incomplete.TeamColourIconsReady = () => true;
-Check(incomplete.ServicesReady, "verified team-aware art and services can activate");
+incomplete.BarracksNeutralIconPath = "approved-barracks-neutral.png";
+incomplete.BarracksHoverNeutralIconPath = "approved-hover-neutral.png";
+incomplete.EditorNeutralIconPath = "approved-editor-neutral.png";
+Check(!incomplete.IsConfigured, "static PNG paths without paired masks cannot complete the contract");
+incomplete.BarracksTeamMaskPath = "approved-barracks-mask.png";
+incomplete.BarracksHoverTeamMaskPath = "approved-hover-mask.png";
+incomplete.EditorTeamMaskPath = "approved-editor-mask.png";
+Check(incomplete.IsConfigured && incomplete.ServicesReady,
+    "complete service and paired-art path contract is recognized");
 
-Console.WriteLine("PASS: 14-slot catalog, live/provisional order, three hover layers, exact editor gate and Knight-safe keyed routing.");
+static bool Throws<T>(Action run) where T : Exception
+{
+    try { run(); return false; }
+    catch (T) { return true; }
+}
+
+var neutral = new HobilarRgbaSurface(2, 2, new byte[]
+{
+    255, 255, 255, 255, // full-bright team cross
+    180, 180, 180, 255, // shaded pennant
+    4, 5, 6, 255,       // unmasked outline/detail
+    200, 200, 200, 96   // translucent antialiased team edge
+});
+var mask = new HobilarRgbaSurface(2, 2, new byte[]
+{
+    255, 0, 0, 255,
+    255, 0, 0, 255,
+    0, 0, 0, 255,
+    128, 0, 0, 96
+});
+foreach (var team in new[]
+{
+    (name: "red", r: (byte)204, g: (byte)28, b: (byte)56),
+    (name: "blue", r: (byte)15, g: (byte)146, b: (byte)212),
+    (name: "yellow", r: (byte)255, g: (byte)210, b: (byte)35)
+})
+{
+    var tinted = HobilarTeamIconComposer.Compose(neutral, mask, team.r, team.g, team.b);
+    Check(tinted.Pixels[0] == team.r && tinted.Pixels[1] == team.g &&
+        tinted.Pixels[2] == team.b, team.name + " bright cross follows tint");
+    Check(tinted.Pixels[4] == (180 * team.r + 127) / 255 &&
+        tinted.Pixels[5] == (180 * team.g + 127) / 255 &&
+        tinted.Pixels[6] == (180 * team.b + 127) / 255,
+        team.name + " shaded pennant preserves texture luminance");
+    Check(tinted.Pixels.Skip(8).Take(4).SequenceEqual(neutral.Pixels.Skip(8).Take(4)),
+        team.name + " unmasked outline stays byte-identical");
+    Check(tinted.Pixels[15] == 96 &&
+        (tinted.Pixels[12] != neutral.Pixels[12] || tinted.Pixels[13] != neutral.Pixels[13] ||
+         tinted.Pixels[14] != neutral.Pixels[14]),
+        team.name + " antialiased edge retains alpha and partial tint");
+}
+Check(Throws<ArgumentException>(() => HobilarTeamIconComposer.Compose(
+    neutral, new HobilarRgbaSurface(1, 4, mask.Pixels), 1, 2, 3)),
+    "mismatched dimensions fail closed");
+byte[] wrongAlpha = (byte[])mask.Pixels.Clone(); wrongAlpha[3] = 254;
+Check(Throws<ArgumentException>(() => HobilarTeamIconComposer.Compose(
+    neutral, new HobilarRgbaSurface(2, 2, wrongAlpha), 1, 2, 3)),
+    "mask alpha mismatch fails closed");
+byte[] wrongChannel = (byte[])mask.Pixels.Clone(); wrongChannel[1] = 1;
+Check(Throws<ArgumentException>(() => HobilarTeamIconComposer.Compose(
+    neutral, new HobilarRgbaSurface(2, 2, wrongChannel), 1, 2, 3)),
+    "non-red mask channels fail closed");
+byte[] noTeam = (byte[])mask.Pixels.Clone();
+for (int i = 0; i < noTeam.Length; i += 4) noTeam[i] = 0;
+Check(Throws<ArgumentException>(() => HobilarTeamIconComposer.Compose(
+    neutral, new HobilarRgbaSurface(2, 2, noTeam), 1, 2, 3)),
+    "mask with no visible team selection fails closed");
+
+var refresh = new HobilarTeamIconRefresh();
+var red = new HobilarTeamIconPalette(1, 1, 204, 28, 56);
+Check(refresh.NeedsRefresh(red), "first palette composes");
+refresh.Commit(red);
+Check(refresh.Ready && refresh.Revision == 1 && !refresh.NeedsRefresh(red),
+    "stable palette does not recompose each HUD frame");
+foreach (var changed in new[]
+{
+    new HobilarTeamIconPalette(2, 1, 204, 28, 56), // editor owner changed
+    new HobilarTeamIconPalette(1, 2, 204, 28, 56), // game remapping changed
+    new HobilarTeamIconPalette(1, 1, 15, 146, 212) // native RGB changed
+})
+    Check(refresh.NeedsRefresh(changed), "owner, remap or native palette change refreshes");
+refresh.Commit(new HobilarTeamIconPalette(2, 2, 15, 146, 212));
+Check(refresh.Revision == 2, "second palette composed once");
+refresh.Invalidate();
+Check(!refresh.Ready && refresh.NeedsRefresh(red),
+    "invalid/unavailable native palette clears readiness and permits retry");
+
+Console.WriteLine("PASS: 14-slot catalog, typed UI gate, neutral/mask validation, red/blue/yellow shading/alpha and palette refresh.");
