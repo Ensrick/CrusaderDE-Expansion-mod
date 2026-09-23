@@ -72,15 +72,26 @@ namespace RangerPrototype
         private static bool TryNativePalette(MainViewModel vm, out HobilarTeamIconPalette palette)
         {
             palette = default;
+            int owner;
+            try
+            {
+                owner = vm.IsMapEditorMode
+                    ? EditorDirector.instance?.ActivePlayerID ?? 0
+                    : GamePlayerManagerAPI.Instance.GetLocalPlayerId();
+            }
+            catch (Exception) { return false; }
+            return TryNativePaletteForOwner(owner, out palette);
+        }
+
+        internal static bool TryNativePaletteForOwner(int owner, out HobilarTeamIconPalette palette)
+        {
+            palette = default;
             // During menu/map transitions these game singletons can be incomplete. That is a
             // transient unavailable palette, not a malformed PNG and not a permanent art error.
             try
             {
                 spriteLoader loader = spriteLoader.instance;
                 if (loader == null || !loader.spritesLoaded) return false;
-                int owner = vm.IsMapEditorMode
-                    ? EditorDirector.instance?.ActivePlayerID ?? 0
-                    : GamePlayerManagerAPI.Instance.GetLocalPlayerId();
                 int[] remap = SpriteMapping.remapColours;
                 if (remap == null || owner < 1 || owner > 8 || owner >= remap.Length) return false;
                 int offset = remap[owner];
@@ -98,7 +109,7 @@ namespace RangerPrototype
             catch (Exception) { return false; }
         }
 
-        private static HobilarRgbaSurface Decode(string path)
+        internal static HobilarRgbaSurface Decode(string path)
         {
             if (!File.Exists(path)) throw new FileNotFoundException("Approved Hobilar icon is missing.", path);
             Texture2D texture = new Texture2D(2, 2, UnityEngine.TextureFormat.RGBA32, false);
@@ -120,7 +131,7 @@ namespace RangerPrototype
             finally { UnityEngine.Object.Destroy(texture); }
         }
 
-        private static ImageSource Encode(MainViewModel vm, HobilarRgbaSurface surface)
+        internal static ImageSource Encode(MainViewModel vm, HobilarRgbaSurface surface)
         {
             Texture2D texture = new Texture2D(surface.Width, surface.Height,
                 UnityEngine.TextureFormat.RGBA32, false);

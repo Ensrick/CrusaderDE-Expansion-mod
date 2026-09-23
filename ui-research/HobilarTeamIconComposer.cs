@@ -99,4 +99,25 @@ namespace RangerPrototype
 
         public void Invalidate() { Ready = false; }
     }
+
+    /// <summary>A single group image can represent one owner's colour only.</summary>
+    public static class HobilarTeamIconOwnerPolicy
+    {
+        public static bool TryUniformOwner(int[] ownerIds, out int owner)
+        {
+            owner = 0;
+            if (ownerIds == null || ownerIds.Length == 0) return false;
+            for (int i = 0; i < ownerIds.Length; i++)
+            {
+                int candidate = ownerIds[i];
+                if (candidate < 1 || candidate > 8 || (owner != 0 && candidate != owner))
+                {
+                    owner = 0;
+                    return false;
+                }
+                owner = candidate;
+            }
+            return true;
+        }
+    }
 }
