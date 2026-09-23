@@ -4,11 +4,12 @@
 > `ISSUES.md`, the installed build is `installed.json`, the process is `CLAUDE.md`. Kept for the
 > art-pipeline history (lighting, sword, stab-recovery decisions) that ART-* issues reference.
 >
-> **Current pointer, 2026-09-23:** `installed.json` records 0.8.8 GuiOnly with the Hobilar private
+> **Current pointer, 2026-09-23:** `installed.json` records 0.8.12 GuiOnly with the Hobilar private
 > atlas, twelve GUI files, ordinary-Barracks route and two-button Units-tab popup. Isolated native
 > purchase/horse/link/transform/private-sprite audit `20260923-033459` passed; two-card popup and typed
-> ghost arming/isolation passed `20260923-034631`. Actual Hobilar editor spawning and visible-game
-> acceptance remain pending; use `HOBILAR_STATUS.md` and `HOBILAR_CLAUDE_HANDOFF.md`, not the history
+> ghost arming/isolation passed `20260923-034631`. Actual Hobilar editor placement and exact-ID map
+> save/load passed `20260923-041302`; visible-game acceptance and purchased-unit save/load remain
+> pending. Use `HOBILAR_STATUS.md` and `HOBILAR_CLAUDE_HANDOFF.md`, not the history
 > below, for the active state.
 
 Read AGENTS.md before further work. The user controls their desktop; use only hidden background tools and scripts/test-headless.ps1 for silent windowless game checks. Never attach to or stop their game. The overnight automation remains paused; current work is explicitly requested follow-up.

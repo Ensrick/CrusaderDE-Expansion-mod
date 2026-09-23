@@ -1,7 +1,7 @@
 # Claude handoff — installed Ranger and Hobilar dev candidate
 
 Updated 2026-09-23. Read `AGENTS.md`, `CLAUDE.md`, `installed.json`, `QA_PLAN.md` and
-`ISSUES.md`. `installed.json` is authoritative and currently records **RangerPrototype 0.8.8
+`ISSUES.md`. `installed.json` is authoritative and currently records **RangerPrototype 0.8.12
 GuiOnly**. This is an installed development candidate, not a public release or visible-acceptance
 claim.
 
@@ -24,8 +24,10 @@ passes it contains Ranger and Hobilar buttons. Each arms its native carrier mapp
 exact variant key, and the installed private-sprite hook has separate Ranger and Hobilar placement-
 ghost routes. Ordinary Archer and Knight placement remain native. Headless `20260923-034631` PASS
 verifies the two-card Units popup before and after reload, typed Hobilar Knight-ghost arming, ordinary
-Knight disarm isolation and the established Ranger editor regressions. It does not place an actual
-Hobilar or inspect visible pixels; those editor checks remain pending.
+Knight disarm isolation and the established Ranger editor regressions. Separate hidden
+`20260923-041302` PASS placed a Hobilar beside an ordinary Knight and retained distinct exact
+global IDs across native editor map save/reload. The isolated identity fixture excludes the Ranger
+combat audit. Neither fixture inspects visible pixels; that user check remains pending.
 
 ## Evidence and pending acceptance
 
@@ -33,7 +35,9 @@ The completed Hobilar v2 bake contains 944 direct poses mapped to 2,080 Knight n
 validators and the strict offline atlas pack passed. Headless run **`20260923-033459` PASS** proves
 the isolated native purchase receipt, exact gold/spear/leather/horse payment, bidirectional stable
 link, peasant-to-Knight transformation, exact Hobilar identity and private-sprite binding. It does
-not prove visible facing, cadence, scale, state transitions, team-colour appearance or editor UI.
+not prove purchased-Hobilar save/load, stable-link recovery after load, visible facing, cadence,
+scale, state transitions or team-colour appearance. The separate editor fixture proves placed-unit
+identity across a map reload, not the purchased-unit persistence gate.
 
 `HOBILAR_STATUS.md` and `HOBILAR_CLAUDE_HANDOFF.md` own the changing Hobilar run state and exact next
 gate. `HOBILAR_KNIGHT_TARGET_RENDER.md` owns the frozen art contract. Record actual result stamps and

@@ -1,6 +1,6 @@
-# Hobilar Barracks and map-editor UI route (installed 0.8.8)
+# Hobilar Barracks and map-editor UI route (installed 0.8.12)
 
-Installed 0.8.8 wires `HobilarUiRoute` from `Plugin.cs` into the existing European Barracks row and
+Installed 0.8.12 wires `HobilarUiRoute` from `Plugin.cs` into the existing European Barracks row and
 small map-editor popup. The complete private Knight atlas, six Barracks/editor neutral/mask PNGs and
 six selected-unit neutral/mask PNGs are installed. The Hobilar card and editor button enable only
 when the typed runtime, art and current game-state preflights all pass; otherwise the route fails
@@ -65,12 +65,19 @@ Hobilar Knight ghost scope armed, and selecting ordinary Knight cleared that cus
 Ranger placement, save/load and combat/audio regressions also passed. The fixture did not spawn an
 actual Hobilar or inspect rendered ghost pixels.
 
+Installed 0.8.12 dedicated `-HobilarEditor` run `20260923-041302` passed the separate
+`hobilar-editor-identity-save-load` scope. It placed a typed Hobilar with Knight mapper 276 and an
+ordinary Knight beside Ranger/Archer controls, saved the native editor map, then verified all four
+exact global identities after reload. The ordinary Knight stayed untagged and the log applied the
+private sprite to the placed Hobilar. This focused fixture does not run the Ranger combat audit; the
+0.8.8 result above remains that regression's evidence. Neither test inspects rendered ghost pixels.
+
 User-visible QA remains required for the one-row card, three hover highlights, two-card Units-only
 editor popup, ghost pixels, selected-detail portrait, separate selection-bar group and red/blue/yellow
-team composition. An actual Hobilar editor spawn and placed-unit identity are also unproven. The
+team composition. Purchased-unit save/load and stable-link recovery after load remain unproven. The
 GUI's appearance and world motion are not established by hidden route assertions, offline
 compositions or the install audit. An independent Hobilar rally point remains open.
 
 Earlier proposals that described a staged 0.8.5 candidate, a Ranger-only 64×65 popup, six future
 slots or an unpacked Hobilar atlas are obsolete. They describe pre-install planning rather than the
-installed 0.8.8 GUI contract.
+installed 0.8.12 GUI contract.

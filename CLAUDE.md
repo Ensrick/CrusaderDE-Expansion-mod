@@ -1,12 +1,14 @@
 # CrusaderDE-Expansion-mod - operating manual
 
-> **Now:** `installed.json` is the authority; at this documentation pass it records **0.8.8
+> **Now:** `installed.json` is the authority; at this documentation pass it records **0.8.12
 > GuiOnly**, the installed Hobilar dev-QA candidate. Its validated private atlas, twelve GUI files,
 > typed Knight-carrier route, ordinary-Barracks card and Units-tab editor entry are installed.
 > Headless `20260923-033459` proves one exact native purchase, equipment/horse payment, stable link,
 > transformation, typed identity and private-sprite binding. Editor `20260923-034631` proves the
-> two-card Units popup and typed ghost arming/isolation, but not an actual Hobilar editor spawn or
-> visible pixels. Use `HOBILAR_STATUS.md` for changing evidence and `QA_PLAN.md` for current
+> two-card Units popup, typed ghost arming/isolation and Ranger combat/audio regressions. Isolated
+> `20260923-041302` proves an actual Hobilar editor placement and its exact identity through native
+> map save/reload beside an ordinary Knight. None of these runs proves visible pixels or purchased-Hobilar
+> save/load. Use `HOBILAR_STATUS.md` for changing evidence and `QA_PLAN.md` for current
 > checks and `ISSUES.md` for work; only the user's displayed-game verdict establishes visual QA.
 > **Lesson worth keeping:** an auxiliary hook must never gate a core feature, and headless runs
 > cannot see this class of bug - four clean runs missed what the user's first windowed session hit. Remotes: GitHub `Ensrick/CrusaderDE-Expansion-mod` (`github`) and GitLab
@@ -61,10 +63,13 @@ The user works through `ISSUES.md` one ID at a time and does all visible testing
    attribute version, on a non-bump, on AI/settings code leaking into a GuiOnly build, and on any hash
    mismatch. Do not work around a failure with `-AllowWarnings` / `-AllowSameVersion` without saying so
    in the reply.
-5. **Headless gate:** `.\scripts\test-headless.ps1 -Recruitment` for GUI/runtime work, `-Editor` for
-   editor work. Cite the result stamp. The trailing **visual-motion audit always fails in batch mode**
-   (`renders=0, bound=False`, no renderer without a display): that is a known false negative, not a
-   regression, and not a reason to launch a visible game. Every earlier stage must PASS.
+5. **Headless gate:** `.\scripts\test-headless.ps1 -Recruitment` for Ranger GUI/runtime work,
+   `-Editor` for the full Ranger editor/combat regression, `-HobilarRecruitment` for a native horse
+   receipt, and `-HobilarEditor` for focused Hobilar placement and map save/load. Use each switch by
+   itself and cite the result stamp and scope. In the broad recruitment suite, the trailing
+   **visual-motion audit always fails in batch mode** (`renders=0, bound=False`, no renderer without
+   a display): that is a known false negative, not a regression, and not a reason to launch a
+   visible game. Every earlier stage must PASS.
 6. **Update the tracker:** ISSUES.md row -> `Installed <version>; QA pending` with the stamp;
    `QA_PLAN.md` gets the one thing the user should look at. Keep `CLAUDE_HANDOFF.md` to a short
    installed-state paragraph.

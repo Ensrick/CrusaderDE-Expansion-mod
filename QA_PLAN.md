@@ -1,20 +1,25 @@
 # Ranger and Hobilar GUI QA plan
 
-## Installed Hobilar 0.8.8 dev candidate
+## Installed Hobilar 0.8.12 dev candidate
 
-`installed.json` records **0.8.8 GuiOnly** with the validated v2 Hobilar atlas and all twelve Hobilar
+`installed.json` records **0.8.12 GuiOnly** with the validated v2 Hobilar atlas and all twelve Hobilar
 GUI files. Headless run **`20260923-033459` PASS** proves one native purchase with exact gold, spear,
 leather and horse payment, bidirectional stable link, peasant-to-Knight transformation, typed identity
 and private-sprite binding. Editor run **`20260923-034631` PASS** verifies the two-card Units popup
 before and after reload, typed Hobilar Knight-ghost arming, ordinary Knight disarm isolation and the
-existing Ranger placement/save-load/palette/combat regressions. It does not place an actual Hobilar
-or inspect visible pixels. Do not
-use `-EditorUi`: its earlier `initialization-only` result did not exercise the popup and the runner now
-rejects that unsupported mode. See `HOBILAR_STATUS.md` and `HOBILAR_CLAUDE_HANDOFF.md` for the latest
-run state. The user's displayed-game verdict remains pending.
+existing Ranger placement/save-load/palette/combat regressions. The separate hidden
+**`20260923-041302` PASS** (`-HobilarEditor`, scope `hobilar-editor-identity-save-load`) placed a
+Hobilar and an ordinary Knight, kept their exact global IDs distinct, and verified both after a
+native editor map save/reload. It deliberately excluded the Ranger combat audit. None of these
+runs inspects visible pixels, a purchased Hobilar after save/load, or a stable link after load.
+Do not use `-EditorUi`: its earlier `initialization-only` result did not exercise the popup and
+the runner rejects that unsupported mode. See `HOBILAR_STATUS.md` and
+`HOBILAR_CLAUDE_HANDOFF.md` for the latest run state. The user's displayed-game verdict remains
+pending.
 
 In game, inspect Hobilar beside a native Knight at normal scale through idle, both movement gaits,
 attack, death and the editor ghost; check direction, timing, ground contact and pennant motion.
+Judge whether the 15% smaller boots and smoothed geometry look natural at 1× scale.
 Switch team colour and inspect the front tabard cross, both pennant sides, shield face, Barracks card
 and hover, editor button, selected-unit detail and troop shield. The back tabard and horse should stay
 neutral. Recruit one Hobilar from an ordinary European Barracks with a spear, leather armour, stable
