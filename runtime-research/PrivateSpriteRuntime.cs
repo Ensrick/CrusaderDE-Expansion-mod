@@ -84,6 +84,23 @@ namespace RangerPrototype
         /// Left null, the ghost behaves exactly as it always has.
         /// </summary>
         public Func<bool> EditorGhostArmed { get; set; }
+
+        /// <summary>
+        /// ART-11. Donor strides shown per native 16-step gait cycle. 2.0 is the old behaviour;
+        /// lower slows the legs without changing how fast the unit actually travels. Bound to the
+        /// plugin's BepInEx config so it can be tuned in game without a rebuild.
+        /// </summary>
+        public double GaitStridesPerNativeCycle { get; set; } = 1.5;
+
+        private sealed class GaitState
+        {
+            internal uint GlobalId;
+            internal int LastPhase;
+            internal double Accumulator;
+        }
+
+        // Unity thread only, under the engine lock like every other selector read.
+        private readonly Dictionary<int, GaitState> gait = new Dictionary<int, GaitState>();
         public bool HasSmoothMelee => smoothMelee;
         public bool HasSmoothWalk => smoothWalk;
         public int AlternateMeleeHitSample => alternateMeleeHitSample;
@@ -526,8 +543,24 @@ namespace RangerPrototype
                     unchecked((short)unit->r_PathPlanRelated1) + 1;
                 uint elapsed = unchecked(unit->r_AliveTicks2 - unit->r_AliveTicks1);
                 if (phase < 0 || phase > 15 || interval < 1 || interval > 100 || elapsed >= interval) return false;
-                int half = elapsed * 2 >= interval ? 1 : 0;
-                index = 3400 + ((phase * 2 + half) % 16) * 8 + (nativeIndex & 7);
+                // ART-11. The old mapping was `(phase * 2 + half) % 16`: two passes through our
+                // 16-pose stride per native 16-step gait cycle, i.e. two strides per cycle. The donor
+                // walk measures exactly 1.0 stride per clip, and the author reports the feet moving
+                // too fast. An integer multiplier is the only thing that loops cleanly with that
+                // formula - 1.5 would jump at every native wrap - so it was stuck at 2x or 1x.
+                // A continuous per-unit accumulator removes the limit: advance by the native steps
+                // actually taken, times poses-per-step, and wrap on OUR stride rather than the
+                // native counter. At 2.0 this reproduces the old frames exactly.
+                double posesPerStep = Math.Max(.25, Math.Min(4, GaitStridesPerNativeCycle));
+                if (!gait.TryGetValue(unitId, out GaitState g) || g.GlobalId != unit->r_GlobalId)
+                    gait[unitId] = g = new GaitState { GlobalId = unit->r_GlobalId, LastPhase = phase,
+                                                      Accumulator = phase * posesPerStep % 16 };
+                int stepped = (phase - g.LastPhase + 16) % 16;
+                g.Accumulator = (g.Accumulator + stepped * posesPerStep) % 16;
+                g.LastPhase = phase;
+                double within = (double)elapsed / interval * posesPerStep;
+                int pose = ((int)Math.Floor(g.Accumulator + within)) % 16;
+                index = 3400 + pose * 8 + (nativeIndex & 7);
                 return true;
             }
             return false;

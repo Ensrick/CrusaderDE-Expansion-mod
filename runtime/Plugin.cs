@@ -38,6 +38,8 @@ namespace RangerPrototype
         private RangerAudioRuntime voices;
         private RangerCombatAudioRuntime combatAudio;
         private RangerMeleeRecoveryRuntime meleeRecovery;
+        private VariantDoubleClickRuntime doubleClick;
+        private VariantSelectionBar selectionBar;
         private HeadlessVoiceAudit voiceAudit;
         private HeadlessCombatAudioAudit combatAudit;
         private HeadlessVisualMotionAudit visualAudit;
@@ -155,6 +157,12 @@ namespace RangerPrototype
                 }
             }));
             sprites = new PrivateSpriteRuntime(Logger, IsRanger);
+            // ART-11. The one visual constant worth tuning in game: donor strides per native gait
+            // cycle. 2.0 was the old fixed cadence; the author found the feet too fast. Lives in
+            // BepInEx/config/RangerPrototype.cfg, read at startup.
+            sprites.GaitStridesPerNativeCycle = Config.Bind("Visual", "GaitStridesPerNativeCycle", 1.5,
+                "Donor walk strides shown per native 16-step gait cycle. 2.0 = the old cadence; lower slows " +
+                "the Ranger's legs without changing how fast he travels. Range 0.25-4.").Value;
             if (Directory.Exists(assetDirectory))
             {
                 sprites.Initialize(assetDirectory);
@@ -203,6 +211,23 @@ namespace RangerPrototype
                 fallbackPortraitPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"),
                 shieldNormalPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-normal.png"),
                 shieldHoverPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-hover.png"));
+            // UNIT_FRAMEWORK.md: the Ranger is the first registered variant. Surfaces built from here
+            // on read the registry rather than naming the Ranger or the Archer.
+            if (UnitVariants.All.Count == 0)
+                UnitVariants.Register(new UnitVariant(RangerModdedUnitSettings.UnitKey, eChimps.CHIMP_TYPE_ARCHER, IsRanger, "Rangers"));
+            // HUD-01/02: own group, tooltip and clicks on the selection bar. When it is active the
+            // portrait helper no longer repaints the Archer's button - the Ranger has its own now.
+            try
+            {
+                selectionBar = new VariantSelectionBar(Logger, () => CanInteract() || CanEdit());
+                foreach (UnitVariant variant in UnitVariants.All)
+                    if (variant.Key == RangerModdedUnitSettings.UnitKey)
+                        selectionBar.SetArt(variant,
+                            Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-normal.png"),
+                            Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-hover.png"));
+                selectedPortrait.ManageTroopButton = false;
+            }
+            catch (Exception error) { Logger.LogError("Variant selection bar unavailable; native bar retained: " + error); selectionBar?.Dispose(); selectionBar = null; }
             placement = new NativeRangerPlacement(Logger, CanInteract, (id, global) => identities.AddBuilding(global), CanEdit, IsRangerBarracks,
                 hasLegacyBuildingIdentity: identities.IsBuilding);
             placement.Initialize(handle, image);
@@ -253,8 +278,34 @@ namespace RangerPrototype
                 if (headlessSmoke && headlessRecruitment) voiceAudit = new HeadlessVoiceAudit(Logger, voices, IsRanger, handle, image);
             }
             catch (Exception error) { Logger.LogError("Ranger speech unavailable: " + error); voices?.Dispose(); voices = null; }
+            // AUDIO-02. Every native unit makes a short "tic" when recruited: native DLL_GameAction's
+            // MakeTroop handler (FUN_1800D5B40) plays eSFX.FX_BUILD_UNIT (181, fx\metpush15). The
+            // Ranger is bought by calling the native purchase directly on the tick, which bypasses
+            // that handler, so the tic never played. Raised here on its own subscription, not inside
+            // the voice pack, so a missing or broken voice pack cannot also silence the tic. Uses
+            // SFXManager.playUISound, which respects the player's "UI sounds" setting like native.
+            if (recruitment != null) recruitment.RecruitmentCompleted += (buildingId, reserved) => PlayRecruitTic();
+            try { doubleClick = new VariantDoubleClickRuntime(Logger, () => CanInteract() || CanEdit()); }
+            catch (Exception error) { Logger.LogError("Double-click variant filter unavailable: " + error); doubleClick = null; }
             initialized = true;
             Logger.LogInfo("Ranger runtime initialized; identity persistence and transition hooks installed.");
+        }
+        private bool loggedRecruitTic;
+        private void PlayRecruitTic()
+        {
+            try
+            {
+                if (UnityEngine.Application.isBatchMode)
+                {
+                    if (!loggedRecruitTic) { loggedRecruitTic = true; Logger.LogInfo("RANGER_RECRUIT_TIC suppressed: batch mode is silent; would play FX_BUILD_UNIT."); }
+                    return;
+                }
+                SFXManager.instance?.playUISound((int)Enums.eSFX.FX_BUILD_UNIT);
+            }
+            catch (Exception error)
+            {
+                if (!loggedRecruitTic) { loggedRecruitTic = true; Logger.LogWarning("Ranger recruit tic failed: " + error.Message); }
+            }
         }
         private bool CanInteract() => initialized && inMap && !GameNetworkAPI.IsMultiplayerGame();
         private bool CanEdit() => initialized && CrusaderDE.MainViewModel.Instance != null
@@ -443,6 +494,8 @@ namespace RangerPrototype
         private void DisposeRuntime()
         {
             driver.Tick = null;
+            doubleClick?.Dispose();
+            selectionBar?.Dispose();
             nativeTrace?.Dispose();
             combatAudit?.Dispose();
             visualAudit?.Dispose();

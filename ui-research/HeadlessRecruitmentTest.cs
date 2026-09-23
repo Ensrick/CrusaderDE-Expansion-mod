@@ -537,13 +537,26 @@ namespace RangerPrototype
                 // These are observed native movement-clock intervals along the actual rally
                 // walk, not the policy's intended delay sum. Physical arrival is asserted
                 // separately above; this measurement does not claim a matched-path race.
-                Require(metrics.CompletedMovementIntervals >= 18 && metrics.AddedDelayUpdates > 0,
+                Require(metrics.CompletedMovementIntervals >= 18,
                     "Ranger walk did not provide enough completed intervals to verify the movement policy: " + metrics.CompletedMovementIntervals);
-                double targetSpeed = RangerBalancePolicy.MovementPercent / 100d;
-                Require(metrics.MeasuredBaseSpeedRatio >= targetSpeed - .04 && metrics.MeasuredBaseSpeedRatio <= targetSpeed + .04,
-                    "Observed Ranger native movement throughput was outside the configured target tolerance: " +
-                    metrics.MeasuredBaseSpeedRatio.ToString("F4") + ", baseUpdates=" + metrics.ExpectedBaseUpdates +
-                    ", actualUpdates=" + metrics.ObservedMovementUpdates + ", added=" + metrics.AddedDelayUpdates);
+                // BAL-01. Speed is now an integer on the native 0..6 scale, applied as a signed
+                // offset from the Archer's default on every movement step. So the added delay is
+                // not a tolerance band around a percentage any more - it is exact: every completed
+                // step carries precisely (Speed - ArcherDefault) extra updates. Equal speeds add
+                // nothing, which the old `AddedDelayUpdates > 0` check would have wrongly failed.
+                long perStep = RangerBalancePolicy.Speed - metrics.BaseSpeed;
+                Require(metrics.AddedDelayUpdates == metrics.CompletedMovementIntervals * perStep,
+                    "Ranger movement offset differs from the configured native speed: speed=" + RangerBalancePolicy.Speed +
+                    ", archerDefault=" + metrics.BaseSpeed + ", completed=" + metrics.CompletedMovementIntervals +
+                    ", added=" + metrics.AddedDelayUpdates + ", expected=" + metrics.CompletedMovementIntervals * perStep);
+                // Observed throughput must still agree with what was applied: the native clock is
+                // the independent witness that the offset actually reached the movement code.
+                double expectedRatio = (double)metrics.ExpectedBaseUpdates / Math.Max(1, metrics.ExpectedBaseUpdates + metrics.AddedDelayUpdates);
+                Require(Math.Abs(metrics.MeasuredBaseSpeedRatio - expectedRatio) <= .04,
+                    "Observed Ranger native movement throughput disagrees with the applied offset: observed=" +
+                    metrics.MeasuredBaseSpeedRatio.ToString("F4") + ", expected=" + expectedRatio.ToString("F4") +
+                    ", baseUpdates=" + metrics.ExpectedBaseUpdates + ", actualUpdates=" + metrics.ObservedMovementUpdates +
+                    ", added=" + metrics.AddedDelayUpdates);
                 if (afterReload)
                 {
                     Require(balanceBeforeReload.TryGetValue(global, out RangerBalanceMetrics saved), "Missing pre-save balance snapshot.");

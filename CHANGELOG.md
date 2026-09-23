@@ -16,6 +16,42 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.0 - 2026-09-22 - Rangers stop being Archers: own selection group, double-click, speed, recruit tic
+
+The author's 0.7.0 verdict was "Perfect", and the ask was the non-render features for a feature-complete
+Ranger - above all the places where the game still treats Rangers as Archers. It is also the first build
+on the unit framework (`UNIT_FRAMEWORK.md`): the new surfaces read a variant registry instead of naming
+the Ranger or the Archer, so the Hobilar gets them by registering.
+
+- **HUD-01/02, the selection bar.** Rangers are now their own group, with their own shield portrait,
+  count, tooltip ("Select/Deselect Rangers") and clicks. Cause, traced in the installed build: the bar
+  is laid out from one count per chimp type and a Ranger's type is the Archer's; the tooltip is one
+  fixed localised string per button, not composed from a name; and a group click deselects by type.
+  The bar is re-laid out after native with each variant straight after its carrier, using native's own
+  helpers and paging rule. Group clicks select by unit ID while a variant is present; native otherwise.
+  The tooltip reuses native's own Archer line with the plural swapped, so it reads like its neighbours.
+- **HUD-01, double-click.** Double-clicking a Ranger now selects only Rangers, and an Archer only
+  Archers. Native's select-all-of-type reads a list of on-screen unit IDs that managed code builds; its
+  on-screen flag has exactly one reader, so the original is handed a copy with the other variant's
+  same-carrier units removed. No native detour.
+- **AUDIO-02, the recruit tic.** Every native unit plays `FX_BUILD_UNIT` (181, `fx\metpush15`) when
+  hired, from the MakeTroop handler the Ranger's direct native purchase bypasses. Now raised on the
+  recruitment event, through the game's UI sound path so it respects the "UI sounds" setting.
+- **BAL-01, speed on the game's own scale.** `Speed` replaces `MovementPercent`: 0-6, lower is faster,
+  documented in the Tweaker's SE reference. Default **1**, one below the fastest. Applied as a signed
+  per-step offset from the Archer's default, so faster-than-Archer is now expressible. Every unit's real
+  default is logged once as `RANGER_SPEED_TABLE`, so "which is the fastest ground unit" is a fact in the
+  log rather than a recollection. The movement code's own measurement puts the Archer at 1, which would
+  make the Ranger match Archer speed where 0.7.0 ran him at 90%.
+- **ART-11, feet too fast.** The gait selector hardcoded two donor strides per native gait cycle, and an
+  integer was the only thing that looped cleanly with its formula. A per-unit accumulator removes that
+  limit. Default **1.5** strides per cycle - legs 25% slower - and tunable in
+  `BepInEx/config/RangerPrototype.cfg` (`GaitStridesPerNativeCycle`) without a rebuild. 2.0 is the old look.
+
+Not in this build: RALLY-01 (the rally point is stored per player *per troop category*, not per
+Barracks, so a Ranger-owned point needs one new native detour on the command executor), GUI-10 (team
+colour on the Barracks icon needs a neutral icon plus mask), and AI integration.
+
 ## 0.7.0 - 2026-09-22 - Archer-matched team colour, the second idle, editor button portrait
 
 The author's 0.6.0 verdict was "almost 100% perfect". This is what remained of that list.

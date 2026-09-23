@@ -49,7 +49,37 @@ namespace RangerPrototype
             }
             catch { MeleeDamage.Dispose(); throw; }
             log.LogInfo($"Ranger per-unit balance enabled: HP x{(double)RangerBalancePolicy.HealthNumerator / RangerBalancePolicy.HealthDenominator} once, " +
-                $"live {RangerBalancePolicy.MeleeDamageSource} outgoing melee, unchanged projectiles, fractional movement target{RangerBalancePolicy.MovementPercent}%; no Archer table changes.");
+                $"live {RangerBalancePolicy.MeleeDamageSource} outgoing melee, unchanged projectiles, speed {RangerBalancePolicy.Speed} on the native 0-6 scale (lower is faster); no Archer table changes.");
+        }
+
+        private bool loggedSpeedTable;
+
+        /// <summary>
+        /// BAL-01. Logs every unit type's real default speed once, so "what is the fastest ground
+        /// unit" is a logged fact rather than a recollection. Types without speed data throw
+        /// IndexOutOfRangeException from SE, exactly as the Tweaker's SpeedProperty handles them.
+        /// </summary>
+        private void LogSpeedTable()
+        {
+            if (loggedSpeedTable) return;
+            loggedSpeedTable = true;
+            var byValue = new SortedDictionary<int, List<string>>();
+            foreach (eChimps chimp in Enum.GetValues(typeof(eChimps)))
+            {
+                if (chimp == eChimps.CHIMP_TYPE_NULL) continue;
+                try
+                {
+                    int value = GameUnitManagerAPI.Instance.GetDefaultSpeed(chimp);
+                    if (!byValue.TryGetValue(value, out List<string> names)) byValue[value] = names = new List<string>();
+                    names.Add(chimp.ToString().Replace("CHIMP_TYPE_", ""));
+                }
+                catch (IndexOutOfRangeException) { }
+                catch (Exception) { }
+            }
+            foreach (var pair in byValue)
+                log.LogInfo($"RANGER_SPEED_TABLE speed={pair.Key}: {string.Join(", ", pair.Value)}");
+            log.LogInfo($"RANGER_SPEED_TABLE archer={GameUnitManagerAPI.Instance.GetDefaultSpeed(eChimps.CHIMP_TYPE_ARCHER)}, " +
+                $"ranger={RangerBalancePolicy.Speed} (lower is faster).");
         }
 
         private bool Enabled => !disposed && canMutate() && !GameNetworkAPI.IsMultiplayerGame();
@@ -62,6 +92,7 @@ namespace RangerPrototype
                 Span<GameUnit> units = GameUnitManagerAPI.Instance.GetUnitsAsSpan();
                 HashSet<uint> seen = (tick & 255) == 0 ? new HashSet<uint>() : null;
                 ushort baseSpeed = GameUnitManagerAPI.Instance.GetDefaultSpeed(eChimps.CHIMP_TYPE_ARCHER);
+                if (!loggedSpeedTable) { try { LogSpeedTable(); } catch (Exception error) { loggedSpeedTable = true; log.LogWarning("Speed table unavailable: " + error.Message); } }
                 for (int index = 0; index < units.Length; index++)
                 {
                     int id = index + 1; // Native IDs are one-based; GetUnitsAsSpan is zero-based.
@@ -109,7 +140,7 @@ namespace RangerPrototype
             record.BaseSpeed = baseSpeed;
             if (!IsMoving(ref unit))
             {
-                if (unit.r_CurrentSpeed == record.AppliedSpeed && record.Extra > 0)
+                if (unit.r_CurrentSpeed == record.AppliedSpeed && record.Extra != 0)
                 {
                     unit.r_CurrentSpeed = baseSpeed;
                     // Remove only the delay this helper supplied, preserving native terrain
@@ -141,13 +172,18 @@ namespace RangerPrototype
             int nativeActive = Math.Max(0, (int)unit.r_CurrentSpeed2 - (int)unit.r_CurrentSpeed + baseSpeed);
             int interval = Math.Max(1, nativeActive + unchecked((short)unit.r_SpeedBonus) +
                 unchecked((short)unit.r_PathPlanRelated1) + 1);
-            record.Credit += interval * (100 - RangerBalancePolicy.MovementPercent);
-            int extra = record.Credit / RangerBalancePolicy.MovementPercent;
-            record.Credit %= RangerBalancePolicy.MovementPercent;
-            // Typical flat walking selects+1 on2of9steps (base interval2), exactly
-            //90% average throughput. Running/terrain retain their native interval.
-            unit.r_CurrentSpeed = (ushort)Math.Min(32767, baseSpeed + extra);
-            unit.r_CurrentSpeed2 = (ushort)Math.Min(32767, nativeActive + extra);
+            // BAL-01. The speed value IS the per-step delay: interval = speed + terrain + bonus + 1,
+            // so moving the unit from the carrier's default to the configured value on the same
+            // 0..6 scale is a signed integer offset on every step. Negative is legal - it makes the
+            // Ranger faster than an Archer - and is clamped so active speed never goes below 0.
+            // Terrain, running and path delays keep their native contribution untouched.
+            int target = Math.Max(0, Math.Min(6, RangerBalancePolicy.Speed));
+            int requested = target - baseSpeed;
+            int active = Math.Max(0, nativeActive + requested);
+            int extra = active - nativeActive;   // what was actually applied, after the clamp
+            record.Credit = 0;                   // retained in the save format; no longer used
+            unit.r_CurrentSpeed = (ushort)Math.Max(0, Math.Min(32767, baseSpeed + extra));
+            unit.r_CurrentSpeed2 = (ushort)Math.Min(32767, active);
             record.LastMarker = marker;
             record.LastBaseInterval = interval;
             record.Extra = extra;
@@ -206,11 +242,12 @@ namespace RangerPrototype
                         Active = reader.ReadBoolean(), LastBaseInterval = reader.ReadInt32(), Completed = reader.ReadInt64(),
                         BaseUpdates = reader.ReadInt64(), ExtraUpdates = reader.ReadInt64(), ObservedUpdates = reader.ReadInt64() };
                     if (r.GlobalId == 0 || r.UnitId <= 0 || r.UnitId >= 10000 || r.HealthBefore <= 0 || r.HealthAfter <= 0 ||
-                        r.Credit < 0 || r.Credit >= 100 || r.Extra < 0 || r.Extra > 32767 ||
+                        r.Credit < 0 || r.Credit >= 100 || r.Extra < -32767 || r.Extra > 32767 ||
                         r.BaseSpeed < 0 || r.BaseSpeed > 32767 || r.AppliedSpeed < 0 || r.AppliedSpeed > 32767 || loaded.ContainsKey(r.GlobalId))
                         throw new InvalidDataException("Invalid Ranger balance record.");
-                    // Saved residual credit may come from a different startup movement setting.
-                    r.Credit %= RangerBalancePolicy.MovementPercent;
+                    // Residual credit from a pre-BAL-01 save (the old fractional model) is discarded;
+                    // the integer speed offset is recomputed on the unit's next movement step.
+                    r.Credit = 0;
                     loaded.Add(r.GlobalId, r);
                 }
                 if (stream.Position != stream.Length) throw new InvalidDataException("Trailing Ranger balance data.");

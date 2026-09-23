@@ -15,7 +15,8 @@ namespace RangerPrototype
         public static int HealthNumerator => RangerModdedUnitSettings.HealthNumerator;
         public const int HealthDenominator = RangerModdedUnitSettings.HealthDenominator;
         public static eChimps MeleeDamageSource => RangerModdedUnitSettings.MeleeSource;
-        public static int MovementPercent => RangerModdedUnitSettings.MovementPercent;
+        /// <summary>Native speed scale, 0..6, lower is faster. See RangerModdedUnitSettings.Speed.</summary>
+        public static int Speed => RangerModdedUnitSettings.Speed;
 
         public static UnitGoodCosts RecruitmentGoods => RangerModdedUnitSettings.Goods;
 

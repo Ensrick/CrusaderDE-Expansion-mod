@@ -48,6 +48,13 @@ namespace RangerPrototype
         private bool overriding, disposed, warned, missingPortrait, missingShield;
         private Audit audit;
 
+        /// <summary>
+        /// HUD-01. True for the original design, where a Ranger-only selection repainted the native
+        /// Archer group button. False once <c>VariantSelectionBar</c> gives mod units their own
+        /// button, so this helper then only keeps the single-unit detail portrait.
+        /// </summary>
+        public bool ManageTroopButton { get; set; } = true;
+
         /// <param name="detailPortraitPath">Full-body art for the single-unit ChimpPanel detail.</param>
         /// <param name="shieldNormalPath">Troop-button sprite INCLUDING the native stone shield
         /// plate. The native sprite is one image holding plate plus figure, so a plateless
@@ -94,7 +101,7 @@ namespace RangerPrototype
                 EnsureShieldLayers(vm);
                 Attach(vm);
                 Snapshot selection = CaptureSelection();
-                SetTroopPortrait(vm.Show_HUD_Troops && selection.Complete && selection.Rangers > 0 &&
+                SetTroopPortrait(ManageTroopButton && vm.Show_HUD_Troops && selection.Complete && selection.Rangers > 0 &&
                     selection.OrdinaryArchers == 0 && shieldLayers != null);
                 bool showDetail = false;
                 lock (engineLock)

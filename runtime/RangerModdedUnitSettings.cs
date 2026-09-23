@@ -17,7 +17,15 @@ namespace RangerPrototype
         public static int GoldCost { get; private set; } = 24;
         public static int HealthNumerator { get; private set; } = 1500;
         public const int HealthDenominator = 1000;
-        public static int MovementPercent { get; private set; } = 90;
+        /// <summary>
+        /// BAL-01. Movement on the game's own speed scale: 0..6, LOWER IS FASTER (SE
+        /// `SetDefaultSpeed` clamps to that range; see the Tweaker's docs/shcde-se/API_REFERENCE.md).
+        /// Each value is one extra native update between movement steps, so 0 is the fastest ground
+        /// unit and 1 is one step below it - the author's call for the Ranger. This replaced a
+        /// percentage (MovementPercent, 90) that could not express the scale players know, and could
+        /// not express "faster than the carrier" at all.
+        /// </summary>
+        public static int Speed { get; private set; } = 1;
         public static eChimps MeleeSource { get; private set; } = eChimps.CHIMP_TYPE_SWORDSMAN;
         public static UnitGoodCosts Goods { get; private set; } = new UnitGoodCosts(
             eGoods32.STORED_BOWS, eGoods32.STORED_SWORDS, eGoods32.STORED_NULL, eGoods32.STORED_NULL);
@@ -40,7 +48,7 @@ namespace RangerPrototype
                 var defaults = new Dictionary<string, object>
                 {
                     ["Enabled"] = true, ["GoldCost"] = 24, ["HealthMultiplier"] = 1.5d,
-                    ["MovementPercent"] = 90, ["MeleeSource"] = "CHIMP_TYPE_SWORDSMAN",
+                    ["Speed"] = 1, ["MeleeSource"] = "CHIMP_TYPE_SWORDSMAN",
                     ["RecruitmentGoods"] = new[] { "STORED_BOWS", "STORED_SWORDS" }
                 };
                 MethodInfo register = api.GetMethod("TryRegisterUnit", BindingFlags.Public | BindingFlags.Static);
@@ -56,7 +64,7 @@ namespace RangerPrototype
                 TweakerConnected = true;
                 Diagnostic = Convert.ToString(lookup[2]);
                 log.LogInfo($"RANGER_MODDED_CONFIG connected: id={UnitKey}, enabled={Enabled}, gold={GoldCost}, " +
-                    $"HPx={HealthNumerator / 1000d}, movementPercent={MovementPercent}, meleeSource={MeleeSource}; {Diagnostic}");
+                    $"HPx={HealthNumerator / 1000d}, speed={Speed}, meleeSource={MeleeSource}; {Diagnostic}");
             }
             catch (Exception error)
             {
@@ -69,7 +77,8 @@ namespace RangerPrototype
         {
             bool enabled = Convert.ToBoolean(values["Enabled"], CultureInfo.InvariantCulture);
             int gold = ExactInt(values["GoldCost"], 0, 1000000, "GoldCost");
-            int movement = ExactInt(values["MovementPercent"], 1, 100, "MovementPercent");
+            // An older Tweaker registry may still hold the retired MovementPercent key; it is ignored.
+            int speed = values.ContainsKey("Speed") ? ExactInt(values["Speed"], 0, 6, "Speed") : 1;
             double health = Convert.ToDouble(values["HealthMultiplier"], CultureInfo.InvariantCulture);
             if (double.IsNaN(health) || double.IsInfinity(health) || health < .001 || health > 1000)
                 throw new InvalidOperationException("HealthMultiplier must be between0.001and1000.");
@@ -93,7 +102,7 @@ namespace RangerPrototype
             // Assign only after the complete unit configuration is validated.
             var costs = new UnitGoodCosts(goods[0], goods[1], goods[2], goods[3]);
             Enabled = enabled; GoldCost = gold; HealthNumerator = healthNumerator;
-            MovementPercent = movement; MeleeSource = source; Goods = costs;
+            Speed = speed; MeleeSource = source; Goods = costs;
         }
 
         private static int ExactInt(object value, int minimum, int maximum, string key)
