@@ -16,6 +16,41 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.7.0 - 2026-09-22 - Archer-matched team colour, the second idle, editor button portrait
+
+The author's 0.6.0 verdict was "almost 100% perfect". This is what remained of that list.
+
+- **ART-10, the arms read pink/salmon.** Measured against the native Archer's own tinted tunic, and
+  it is **not a hue problem** - ours sat at 349.5 degrees against the Archer's 350.5, and hue is
+  pinned by the palette entry anyway. Red at high value with low saturation simply *is* pink. Two
+  independent causes, isolated by substituting one input for the other on the real atlas pixels:
+  **Value +40.3%** came entirely from the cloth texture, **Saturation -13.0%** entirely from the
+  mask. Both are fixed in one texture, so the renderer is untouched and the 64-253 cutaway gradient
+  band is unaffected: linear **x(0.5043, 0.5038, 0.4670)** per channel - the lower blue term is what
+  removes the cool bias, and a flat factor would have kept it - plus the team alpha driven to 0 so
+  `maskR` reaches **0.987** instead of ceilinging at **0.875**. The donor alpha there averaged
+  27.85/255, which was leaking 12.5% of near-white cloth into every tinted pixel.
+
+  Result, against the Archer: base RGB **(131.8, 131.4, 130.8)** against **(131.45, 131.08, 130.70)**;
+  tinted red **(105.39, 15.56, 29.85) S 85.2 V 41.3** against **(105.66, 16.53, 30.58) S 84.4 V 41.4**,
+  where 0.6.0 sat at S 73.4 **V 58.5**. Confirmed palette-independent - under team blue we land
+  (8.95, 75.74, 109.38) against the Archer's (10.01, 76.06, 109.03).
+- **ART-08, the head-turn idle.** It is the `rest_feedback` track, sourceClip `idle_02`, on native
+  indices 704-719, and it never got the ART-06 treatment. Same defect for the same reason: a true
+  loop (closure 0.000002 of 8.807 arc) whose motion is lopsided, so even-time sampling gave a
+  **25.7x** spread in motion per displayed frame. Motion pacing brings it to **1.57x**. Both idles
+  are now checked independently by the validator, so neither can mask the other.
+- **GUI-09, the editor placement button** now uses the Barracks card portrait rather than the small
+  flat icon, so it carries team colour like the unit it places.
+
+Known and not fixed here, with the reasons in `ISSUES.md`: ART-09 (both idles play a little fast -
+rate, not evenness, and needs an idle equivalent of the per-unit selector the melee and gait tracks
+use), ART-11 (walking feet too fast - the gait selector deliberately runs a 2x cadence against a
+donor measured at exactly 1.0 stride), BAL-01 (movement should use the game's documented 0-6 scale
+where lower is faster, not a percentage), GUI-10 (the Barracks icon has team red baked in because it
+is a static Noesis image with no mask), and HUD-01/02 (double-click and the hover verb both treat
+Rangers as Archers, because they share the carrier).
+
 ## 0.6.0 - 2026-09-22 - Braced bow, readable arrow, sheathed sword, motion-paced idle
 
 The author's report after 0.5.0 was "almost no progress on the Ranger". Three of the fixes in that

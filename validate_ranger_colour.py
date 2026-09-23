@@ -143,7 +143,25 @@ def main():
     require(hashlib.sha256(texture.read_bytes()).hexdigest()==cfg['colourTextureHash'],'Rendered cloth source hash differs')
     donor=np.asarray(rgba(args.donor_texture));cloth=np.asarray(rgba(texture))
     require(donor.shape==cloth.shape==(512,512,4),'Use the actual 512x512 texture')
-    require(np.array_equal(donor[:,:,3],cloth[:,:,3]),'Original 512 donor team alpha changed')
+    # ART-10. The team region's alpha is deliberately driven to 0, which is why this is no longer a
+    # blanket byte-equality check. That alpha is not transparency - the render runs CHANNEL_PACKED
+    # and the renderer builds maskR as `1 - alpha` - so the donor's mean 27.85/255 there was
+    # ceilinging maskR at 0.875 and leaking 12.5% of near-white cloth into every tinted pixel,
+    # which is the whole of the missing saturation. Zeroing it is the fix. What must still hold, and
+    # is checked instead of assumed: the team region has the same membership as the donor's, its
+    # alpha is exactly 0 rather than merely lower, and every other texel's alpha is byte-identical
+    # so the 64-253 cutaway gradient survives untouched.
+    donor_team = donor[:,:,3] <= 63
+    cloth_team = cloth[:,:,3] <= 63
+    require(np.array_equal(donor_team,cloth_team),'The 512 team region changed membership')
+    outside = ~donor_team
+    require(np.array_equal(donor[:,:,3][outside],cloth[:,:,3][outside]),
+            'Alpha changed outside the team region; the cutaway gradient must survive')
+    team_alpha = cloth[:,:,3][donor_team]
+    require(np.array_equal(team_alpha,np.zeros_like(team_alpha)) or
+            np.array_equal(donor[:,:,3][donor_team],team_alpha),
+            ('Team alpha is neither the donor original nor zeroed',
+             int(team_alpha.min()),int(team_alpha.max())))
     if args.atlas:
         packed=json.loads((args.atlas/'atlas.json').read_text());entries=packed['frames']
         require(len(entries)==1392 and {f['name'] for f in entries}==mapping.keys(),'Packed metadata coverage differs')
@@ -199,9 +217,12 @@ def main():
                         (key,'Canvas grew but pixels-per-world changed',before_ratio,after_ratio))
                 canvas_grown[key]=(o['renderSize'],n['renderSize'])
             for field in POSE_FIELDS:
-                # ART-06 deliberately re-times the front idle; nothing else may move.
-                if (field=='seconds' and args.allow_idle_retiming and n.get('clip')=='idle_native'):
-                    idle_retimed[key]=(o.get('seconds'),n.get('seconds'));continue
+                # ART-06 re-times the front idle (idle_01) and ART-08 the head-turn idle
+                # (rest_feedback / idle_02). Both are deliberate; nothing else may move.
+                if (field=='seconds' and args.allow_idle_retiming and
+                        n.get('clip') in ('idle_native','rest_feedback')):
+                    idle_retimed.setdefault(n['clip'],{})[key]=(o.get('seconds'),n.get('seconds'))
+                    continue
                 if grew and field in ('renderSize','orthographicScale','ground_pivot'):
                     continue
                 # ART-07 puts the sword in the scabbard instead of hiding it, so it becomes
@@ -249,27 +270,27 @@ def main():
                 previous=np.asarray(rgba(args.old/o['image']));require(previous.shape==raw.shape,(key,'Prior canvas differs'))
                 row['priorCoverage']=coverage_comparison(previous,raw)
         measured.append(row)
-    if args.allow_idle_retiming and idle_retimed:
-        # The 15 displayed slots (samples 1..15) must be an even sweep of the whole clip, and
-        # sample 0 - the slot the game never shows - must duplicate the first displayed pose.
-        shown=sorted((int(k.rsplit('_f',1)[1]),v[1]) for k,v in idle_retimed.items())
-        seconds={i:s for i,s in shown}
-        require(len(seconds)==16,('idle_native','Expected 16 idle slots',len(seconds)))
-        # ART-06, second attempt. Even CLOCK spacing was the defect, not the fix: idle_01 crosses
-        # the arms in ~0.6s, holds ~4.7s, then uncrosses, so even time spent 11 of 15 slots inside
-        # the motionless hold. The slots are now spaced by arc length in pose space, which is
-        # checked where it is computed (scripts/measure-idle-motion.py, against the real clip), so
-        # what remains to assert here is the shape of the result: 15 ascending samples inside the
-        # clip, and the never-displayed slot 0 duplicating the first.
+    for track in sorted(idle_retimed) if args.allow_idle_retiming else ():
+        # ART-06/ART-08, second attempt at both. Even CLOCK spacing was the defect, not the fix:
+        # idle_01 crosses the arms in ~0.6s then holds ~4.7s, and idle_02 is just as lopsided, so
+        # even time spends most slots inside a motionless stretch. Spacing is now by arc length in
+        # pose space, checked where it is computed (scripts/measure-clip-motion.py, against the
+        # real clip). What is asserted here is the SHAPE of the result, per track, so the two idles
+        # cannot mask each other: 15 ascending samples inside the clip, slot 0 duplicating the
+        # first, and gaps that are NOT uniform - a regression to even time then fails loudly.
+        entries=idle_retimed[track]
+        shown=sorted((int(k.rsplit('_f',1)[1]),v[1]) for k,v in entries.items())
+        seconds={i:sec for i,sec in shown}
+        require(len(seconds)==16,(track,'Expected 16 idle slots',len(seconds)))
         displayed=[seconds[i] for i in range(1,16)]
-        require(displayed==sorted(displayed),('idle_native','Idle samples must ascend',displayed))
-        require(abs(seconds[1])<1e-6,('idle_native','First displayed slot must start the clip',seconds[1]))
-        require(abs(seconds[0]-seconds[1])<1e-6,('idle_native','Unused slot 0 must duplicate slot 1'))
-        require(displayed[-1]<6.0,('idle_native','Last slot must sit inside the clip',displayed[-1]))
+        require(displayed==sorted(displayed),(track,'Idle samples must ascend',displayed))
+        require(abs(seconds[1])<1e-6,(track,'First displayed slot must start the clip',seconds[1]))
+        require(abs(seconds[0]-seconds[1])<1e-6,(track,'Unused slot 0 must duplicate slot 1'))
+        require(displayed[-1]<6.0,(track,'Last slot must sit inside the clip',displayed[-1]))
         gaps=[round(displayed[i+1]-displayed[i],6) for i in range(14)]
-        require(len(set(gaps))>1,('idle_native','Slots are evenly spaced in TIME, which is the '
-                                  'defect ART-06 fixed; expect motion-paced spacing',gaps))
-        print(f'IDLE_RETIMED 15 motion-paced slots, {displayed[0]}s..{displayed[-1]}s, '
+        require(len(set(gaps))>1,(track,'Slots are evenly spaced in TIME, which is the defect '
+                                 'ART-06/ART-08 fixed; expect motion-paced spacing',gaps))
+        print(f'IDLE_RETIMED {track}: 15 motion-paced slots, {displayed[0]}s..{displayed[-1]}s, '
               f'time gaps {min(gaps)}s..{max(gaps)}s (uneven by design)')
     compared=[r for r in measured if 'priorCoverage' in r]
     flags=[r['key'] for r in compared if r['priorCoverage']['silhouetteReviewFlag']]
@@ -278,6 +299,7 @@ def main():
         priorShadowGeometryAndOpacityExact=all(r.get('priorShadowGeometryExact',True) for r in measured),
         bladeRefinementAllowed=args.allow_blade_refinement,
         posesWhereSwordBecameSheathed=len(sword_sheathed),
+        idleTracksRetimed=sorted(idle_retimed),
         posesWithAuditedBladeShadowRecomputed=sum(r.get('auditedBladeShadowRecomputed',False) for r in measured),
         nonBladeShadowGeometryAndOpacityExact=True,
         oldBodyAlphaEqualityRequired=False,priorFramesWithChangedBodyAlpha=sum(not r['priorCoverage']['alphaByteExact'] for r in compared),
