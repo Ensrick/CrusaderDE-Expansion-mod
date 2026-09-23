@@ -2,80 +2,197 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace RangerPrototype
 {
     // Global IDs survive saving and prevent a recycled engine slot inheriting a variant.
     internal sealed class VariantIdentities
     {
+        public const string RangerKey = "shc2:ranger";
+        public const string HobilarKey = "sh2:hobilar";
+
         private const int Magic = 0x524E4752;
-        private const int Version = 2;
+        private const int Version = 3;
+        private const int MaxUnits = 100000;
+        private const int MaxBuildings = 4000;
+        private const int MaxVariantKeyBytes = 128;
+        private static readonly UTF8Encoding StrictUtf8 = new UTF8Encoding(false, true);
         private readonly object gate = new object();
-        private HashSet<int> units = new HashSet<int>();
+        private Dictionary<int, UnitIdentity> units = new Dictionary<int, UnitIdentity>();
         private HashSet<int> buildings = new HashSet<int>();
-        private Dictionary<int, int> origins = new Dictionary<int, int>();
-        public bool IsUnit(int id) { lock (gate) return id > 0 && units.Contains(id); }
+
+        private sealed class UnitIdentity
+        {
+            public readonly string VariantKey;
+            public int OriginBuildingGlobalId;
+
+            public UnitIdentity(string variantKey, int originBuildingGlobalId)
+            {
+                VariantKey = variantKey;
+                OriginBuildingGlobalId = originBuildingGlobalId;
+            }
+        }
+
+        // The one-argument APIs remain Ranger-specific for existing Plugin call sites.
+        public bool IsUnit(int id) { return IsUnit(id, RangerKey); }
+        public bool IsUnit(int id, string variantKey)
+        {
+            if (id <= 0 || string.IsNullOrEmpty(variantKey)) return false;
+            lock (gate) return units.TryGetValue(id, out UnitIdentity unit) && unit.VariantKey == variantKey;
+        }
+        public string GetVariantKey(int unitGlobalId)
+        {
+            lock (gate) return units.TryGetValue(unitGlobalId, out UnitIdentity unit) ? unit.VariantKey : null;
+        }
         public bool IsBuilding(int id) { lock (gate) return id > 0 && buildings.Contains(id); }
-        public int GetOrigin(int unitGlobalId) { lock (gate) return origins.TryGetValue(unitGlobalId, out int origin) ? origin : 0; }
+        public int GetOrigin(int unitGlobalId)
+        {
+            lock (gate) return units.TryGetValue(unitGlobalId, out UnitIdentity unit) ? unit.OriginBuildingGlobalId : 0;
+        }
         public void AddUnit(int id, int originBuildingGlobalId = 0)
+        {
+            AddUnit(id, RangerKey, originBuildingGlobalId);
+        }
+        public void AddUnit(int id, string variantKey, int originBuildingGlobalId = 0)
         {
             if (id <= 0) throw new ArgumentOutOfRangeException(nameof(id));
             if (originBuildingGlobalId < 0) throw new ArgumentOutOfRangeException(nameof(originBuildingGlobalId));
+            ValidateVariantKey(variantKey);
             lock (gate)
             {
-                units.Add(id);
-                if (originBuildingGlobalId > 0) origins[id] = originBuildingGlobalId;
+                if (units.TryGetValue(id, out UnitIdentity existing))
+                {
+                    if (existing.VariantKey != variantKey)
+                        throw new InvalidOperationException("A global unit ID cannot have two variant identities.");
+                    // As in v2, an origin-less observation must not erase a recruitment origin.
+                    if (originBuildingGlobalId > 0) existing.OriginBuildingGlobalId = originBuildingGlobalId;
+                }
+                else units.Add(id, new UnitIdentity(variantKey, originBuildingGlobalId));
             }
         }
         public void AddBuilding(int id) { if (id <= 0) throw new ArgumentOutOfRangeException(nameof(id)); lock (gate) buildings.Add(id); }
-        public void RemoveUnit(int id) { lock (gate) { units.Remove(id); origins.Remove(id); } }
+        public void RemoveUnit(int id) { lock (gate) units.Remove(id); }
         public void RemoveBuilding(int id) { lock (gate) buildings.Remove(id); }
         public int UnitCount { get { lock (gate) return units.Count; } }
         public int BuildingCount { get { lock (gate) return buildings.Count; } }
-        public void Clear() { lock (gate) { units.Clear(); buildings.Clear(); origins.Clear(); } }
+        public void Clear() { lock (gate) { units.Clear(); buildings.Clear(); } }
+
         public byte[] Save()
         {
             lock (gate)
             using (var stream = new MemoryStream())
             using (var writer = new BinaryWriter(stream))
             {
+                // v3: magic, version, count, sorted (global ID, UTF-8 key, origin) entries,
+                // then sorted building global IDs. v1/v2 are read only.
                 writer.Write(Magic); writer.Write(Version);
-                WriteIds(writer, units); WriteIds(writer, buildings);
-                writer.Write(origins.Count);
-                foreach (var origin in origins.OrderBy(pair => pair.Key))
-                { writer.Write(origin.Key); writer.Write(origin.Value); }
+                writer.Write(units.Count);
+                foreach (var pair in units.OrderBy(pair => pair.Key))
+                {
+                    writer.Write(pair.Key);
+                    byte[] key = StrictUtf8.GetBytes(pair.Value.VariantKey);
+                    writer.Write(key.Length);
+                    writer.Write(key);
+                    writer.Write(pair.Value.OriginBuildingGlobalId);
+                }
+                WriteIds(writer, buildings);
                 return stream.ToArray();
             }
         }
+
         public void Load(byte[] data)
         {
-            // Validate both collections before replacing the live state.
+            if (data == null) throw new ArgumentNullException(nameof(data));
+            // Validate the entire payload before replacing live state.
             using (var stream = new MemoryStream(data, false))
             using (var reader = new BinaryReader(stream))
             {
-                if (reader.ReadInt32() != Magic)
-                    throw new InvalidDataException("Unsupported Ranger save data.");
-                int version = reader.ReadInt32();
-                if (version != 1 && version != Version) throw new InvalidDataException("Unsupported Ranger save version.");
-                var newUnits = ReadIds(reader, 100000);
-                var newBuildings = ReadIds(reader, 4000);
-                var newOrigins = new Dictionary<int, int>();
-                if (version >= 2)
+                try
                 {
-                    int count = reader.ReadInt32();
-                    if (count < 0 || count > newUnits.Count) throw new InvalidDataException("Invalid Ranger origin count.");
-                    for (int i = 0; i < count; i++)
+                    if (reader.ReadInt32() != Magic)
+                        throw new InvalidDataException("Unsupported variant save data.");
+                    int version = reader.ReadInt32();
+                    Dictionary<int, UnitIdentity> newUnits;
+                    HashSet<int> newBuildings;
+                    if (version == 1 || version == 2)
                     {
-                        int unit = reader.ReadInt32(), building = reader.ReadInt32();
-                        if (!newUnits.Contains(unit) || building <= 0 || newOrigins.ContainsKey(unit))
-                            throw new InvalidDataException("Invalid Ranger recruitment origin.");
-                        newOrigins.Add(unit, building);
+                        HashSet<int> legacyUnits = ReadIds(reader, MaxUnits);
+                        newBuildings = ReadIds(reader, MaxBuildings);
+                        newUnits = legacyUnits.ToDictionary(id => id, id => new UnitIdentity(RangerKey, 0));
+                        if (version == 2)
+                        {
+                            int count = reader.ReadInt32();
+                            if (count < 0 || count > newUnits.Count)
+                                throw new InvalidDataException("Invalid Ranger origin count.");
+                            var seen = new HashSet<int>();
+                            for (int i = 0; i < count; i++)
+                            {
+                                int unit = reader.ReadInt32(), building = reader.ReadInt32();
+                                if (!newUnits.TryGetValue(unit, out UnitIdentity identity) || building <= 0 || !seen.Add(unit))
+                                    throw new InvalidDataException("Invalid Ranger recruitment origin.");
+                                identity.OriginBuildingGlobalId = building;
+                            }
+                        }
                     }
+                    else if (version == Version)
+                    {
+                        int count = reader.ReadInt32();
+                        if (count < 0 || count > MaxUnits)
+                            throw new InvalidDataException("Invalid variant identity count.");
+                        newUnits = new Dictionary<int, UnitIdentity>(count);
+                        for (int i = 0; i < count; i++)
+                        {
+                            int id = reader.ReadInt32();
+                            int keyBytes = reader.ReadInt32();
+                            if (id <= 0 || newUnits.ContainsKey(id) || keyBytes <= 0 || keyBytes > MaxVariantKeyBytes)
+                                throw new InvalidDataException("Invalid or duplicate variant identity.");
+                            byte[] bytes = reader.ReadBytes(keyBytes);
+                            if (bytes.Length != keyBytes) throw new InvalidDataException("Truncated variant key.");
+                            string variantKey;
+                            try { variantKey = StrictUtf8.GetString(bytes); }
+                            catch (DecoderFallbackException error) { throw new InvalidDataException("Invalid variant key encoding.", error); }
+                            if (!IsValidVariantKey(variantKey)) throw new InvalidDataException("Invalid variant key.");
+                            int origin = reader.ReadInt32();
+                            if (origin < 0) throw new InvalidDataException("Invalid variant recruitment origin.");
+                            newUnits.Add(id, new UnitIdentity(variantKey, origin));
+                        }
+                        newBuildings = ReadIds(reader, MaxBuildings);
+                    }
+                    else throw new InvalidDataException("Unsupported variant save version.");
+
+                    if (stream.Position != stream.Length) throw new InvalidDataException("Trailing variant save data.");
+                    lock (gate) { units = newUnits; buildings = newBuildings; }
                 }
-                if (stream.Position != stream.Length) throw new InvalidDataException("Trailing Ranger save data.");
-                lock (gate) { units = newUnits; buildings = newBuildings; origins = newOrigins; }
+                catch (EndOfStreamException error)
+                {
+                    throw new InvalidDataException("Truncated variant save data.", error);
+                }
             }
         }
+
+        private static void ValidateVariantKey(string key)
+        {
+            if (!IsValidVariantKey(key)) throw new ArgumentException("Invalid variant key.", nameof(key));
+        }
+
+        private static bool IsValidVariantKey(string key)
+        {
+            if (string.IsNullOrEmpty(key) || key.Length > MaxVariantKeyBytes) return false;
+            // Stable, case-sensitive namespace:name keys with no whitespace or control characters.
+            int separator = key.IndexOf(':');
+            if (separator <= 0 || separator >= key.Length - 1 || key.IndexOf(':', separator + 1) >= 0)
+                return false;
+            for (int i = 0; i < key.Length; i++)
+            {
+                if (i == separator) continue;
+                char c = key[i];
+                if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+                      (i != 0 && i != separator + 1 && (c == '-' || c == '_' || c == '.')))) return false;
+            }
+            return true;
+        }
+
         private static void WriteIds(BinaryWriter writer, HashSet<int> ids)
         {
             writer.Write(ids.Count);
@@ -84,12 +201,12 @@ namespace RangerPrototype
         private static HashSet<int> ReadIds(BinaryReader reader, int max)
         {
             int count = reader.ReadInt32();
-            if (count < 0 || count > max) throw new InvalidDataException("Invalid Ranger identity count.");
+            if (count < 0 || count > max) throw new InvalidDataException("Invalid variant identity count.");
             var ids = new HashSet<int>();
             for (int i = 0; i < count; i++)
             {
                 int id = reader.ReadInt32();
-                if (id <= 0 || !ids.Add(id)) throw new InvalidDataException("Invalid or duplicate Ranger identity.");
+                if (id <= 0 || !ids.Add(id)) throw new InvalidDataException("Invalid or duplicate variant identity.");
             }
             return ids;
         }
