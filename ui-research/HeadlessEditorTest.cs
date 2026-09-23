@@ -218,7 +218,7 @@ namespace RangerPrototype
                         {
                             VerifyOrdinaryRegistry();
                             _spriteAuditResult += "; " + _hud.TeamColourSelfTest();
-                            Finish(true, "MVP editor Ranger-only popup, no Ranger Barracks card or custom building; exact Ranger and ordinary Archer identities, native sprite/palette audit, fresh-editor audio and map save/load preserved; ordinary Barracks remains untagged: " + reloaded +
+                            Finish(true, "Editor Ranger+Hobilar two-card Units popup and typed Hobilar ghost route, no Ranger Barracks card or custom building; exact Ranger and ordinary Archer identities, native sprite/palette audit, fresh-editor audio and map save/load preserved; ordinary Barracks remains untagged: " + reloaded +
                                 "; ordinaryRegistryVerified=" + (_readOrdinaryBarracksId != null) + "; " + _spriteAuditResult + "; artifact=" + _savePath);
                             break;
                         }
@@ -329,32 +329,64 @@ namespace RangerPrototype
             vm.HUDmain.NewBuildScreenMETroops(null, null);
             _hud.Update();
             BarracksUiState state = _hud.CaptureRecruitmentUiState();
-            Require(state.Attached && state.EditorCatalogEntries == 1 && state.EditorOnlyUnit &&
-                state.EditorUnitsTabActive && state.EditorCatalogVisible && state.EditorRangerAvailable && !state.RangerBarracksBuildCardVisible,
-                "Editor popup must expose exactly one enabled Ranger placement card and no custom building card: " + context +
+            Require(state.Attached && state.EditorCatalogEntries == 2 && state.EditorOnlyUnit &&
+                state.EditorUnitsTabActive && state.EditorCatalogVisible && state.EditorRangerAvailable &&
+                state.HobilarRouteReady && state.EditorHobilarAvailable && HobilarEditorCardVisible() &&
+                !state.RangerBarracksBuildCardVisible,
+                "Editor popup must expose enabled Ranger and visible/enabled Hobilar unit cards, with no custom building card: " + context +
                 ", attached=" + state.Attached + ", entries=" + state.EditorCatalogEntries +
                 ", onlyUnit=" + state.EditorOnlyUnit + ", RangerAvailable=" + state.EditorRangerAvailable +
+                ", HobilarRouteReady=" + state.HobilarRouteReady +
+                ", HobilarAvailable=" + state.EditorHobilarAvailable +
+                ", HobilarVisible=" + HobilarEditorCardVisible() +
                 ", RangerBarracksCard=" + state.RangerBarracksBuildCardVisible);
             // The Buildings mode toggle alone retains SubMode; use the real military
             // building tab (native SubMode14/buildScreen9) to leave the Units roster.
             vm.HUDmain.NewBuildScreenMilitaryBuildings(null, null);
             _hud.Update();
             state = _hud.CaptureRecruitmentUiState();
-            Require(!state.EditorUnitsTabActive && !state.EditorCatalogVisible && !state.EditorRangerAvailable && !_hud.BeginRangerUnitPlacement(),
-                "Ranger editor popup or placement command remained active on the buildings tab: " + context);
+            Require(!state.EditorUnitsTabActive && !state.EditorCatalogVisible &&
+                !state.EditorRangerAvailable && !state.EditorHobilarAvailable &&
+                !_hud.BeginRangerUnitPlacement() && !_hud.BeginHobilarUnitPlacement(),
+                "Ranger/Hobilar editor popup or placement command remained active on the buildings tab: " + context);
             vm.HUDmain.METoggleToTerrain(null, null);
             _hud.Update();
             state = _hud.CaptureRecruitmentUiState();
-            Require(!state.EditorUnitsTabActive && !state.EditorCatalogVisible && !state.EditorRangerAvailable && !_hud.BeginRangerUnitPlacement(),
-                "Ranger editor popup or placement command remained active on the terrain tab: " + context);
+            Require(!state.EditorUnitsTabActive && !state.EditorCatalogVisible &&
+                !state.EditorRangerAvailable && !state.EditorHobilarAvailable &&
+                !_hud.BeginRangerUnitPlacement() && !_hud.BeginHobilarUnitPlacement(),
+                "Ranger/Hobilar editor popup or placement command remained active on the terrain tab: " + context);
             vm.HUDmain.METoggleToBuildings(null, null);
             vm.HUDmain.NewBuildScreenMETroops(null, null);
             _hud.Update();
             state = _hud.CaptureRecruitmentUiState();
-            Require(state.EditorUnitsTabActive && state.EditorCatalogVisible && state.EditorRangerAvailable,
-                "Returning to the stock Units tab did not restore Ranger placement: " + context);
-            _log.LogInfo("RANGER_EDITOR_TEST: Ranger-only catalog verified " + context +
-                "; entries=1, RangerAvailable=true only on Units, hidden/disabled on Buildings and Terrain, RangerBarracksCard=false, legacyBuildingFixture=" + _legacyBuildingFixture + ".");
+            Require(state.EditorUnitsTabActive && state.EditorCatalogVisible &&
+                state.EditorRangerAvailable && state.EditorHobilarAvailable && HobilarEditorCardVisible(),
+                "Returning to the stock Units tab did not restore Ranger and Hobilar placement: " + context);
+            Require(_hud.BeginHobilarUnitPlacement(), "Hobilar editor tile command failed to arm: " + context);
+            state = _hud.CaptureRecruitmentUiState();
+            Require(state.HobilarGhostArmed && _hud.ArmedEditorVariantKey == EuropeanBarracksCatalog.HobilarKey &&
+                MainControls.instance.CurrentAction == 7 &&
+                MainControls.instance.CurrentSubAction == HobilarUiPolicy.KnightMapper,
+                "Hobilar editor ghost did not arm the exact keyed native Knight mapper: " + context +
+                ", ghostArmed=" + state.HobilarGhostArmed + ", variant=" + _hud.ArmedEditorVariantKey +
+                ", action=" + MainControls.instance.CurrentAction +
+                ", subaction=" + MainControls.instance.CurrentSubAction);
+            EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_KNIGHTS);
+            Require(!_hud.HobilarGhostArmed && _hud.ArmedEditorVariantKey == null,
+                "Ordinary Knight toolbar command did not clear the Hobilar ghost scope: " + context);
+            MainControls.instance.StopAllPlacement();
+            _log.LogInfo("RANGER_EDITOR_TEST: Ranger+Hobilar two-card Units catalog and typed Hobilar ghost route verified " + context +
+                "; entries=2, both available only on Units, hidden/disabled on Buildings and Terrain, RangerBarracksCard=false, legacyBuildingFixture=" + _legacyBuildingFixture + ".");
+        }
+
+        private bool HobilarEditorCardVisible()
+        {
+            var field = typeof(RangerHudAdapter).GetField("_hobilarUnitButton",
+                BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new MissingFieldException("RangerHudAdapter._hobilarUnitButton");
+            return field.GetValue(_hud) is Noesis.Button button &&
+                button.Visibility == Noesis.Visibility.Visible;
         }
 
         private void BulldozeExactBuilding(int id, uint global)
