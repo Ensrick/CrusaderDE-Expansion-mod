@@ -16,6 +16,14 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.11 - 2026-09-23 - Isolate mounted editor controls after Ranger combat (UNIT-05c)
+
+Installed as a dev GuiOnly build. The editor fixture keeps the original Ranger/Archer map through
+its combat-audio check, then places Hobilar and an ordinary Knight before saving and reloading.
+Hidden `20260923-040607` again timed out in the Ranger combat-audio subtest **before either
+mounted control was added**, so it does not test Hobilar persistence. The separate 0.8.8 editor
+run remains the passing Ranger combat baseline; no production unit, art or recruitment route changed.
+
 ## 0.8.10 - 2026-09-23 - Bound editor renderer readiness (UNIT-05c)
 
 Installed as a dev GuiOnly build. The headless editor fixture retries only the known initial
