@@ -1,10 +1,13 @@
-# Hobilar private sprite route (0.8.5 dev source candidate)
+# Hobilar private sprite route
+
+This is the route developed in the 0.8.5 candidate and installed with the complete v2 atlas on
+`dev` by 0.8.7. The hidden horse audit applied the private sprite after Knight transformation;
+normal-scale visual and motion QA by the user remain pending. See `HOBILAR_STATUS.md`.
 
 This branch adds an optional Knight atlas to the existing `PrivateSpriteRuntime` hook. `Plugin.cs`
 now constructs `new PrivateSpriteRuntime(Logger, IsRanger, IsHobilar)` and, only when a Hobilar atlas
 directory exists, calls `Initialize(assetDirectory, hobilarAtlasDirectory)`. Invalid Hobilar art is
-rejected while Ranger visuals remain available. The route is wired in source but no complete v2
-atlas is installed; `installed.json` still records Ranger 0.8.4 without Hobilar.
+rejected while Ranger visuals remain available. `installed.json` records the installed v2 atlas.
 
 `IsHobilar(int unitId)` looks up the live unit's **global ID** in the typed `sh2:hobilar` identity
 store; it never classifies by the reusable native slot or by Knight carrier alone. The live-unit

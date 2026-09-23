@@ -1,13 +1,17 @@
-# Hobilar native purchase route (0.8.5 dev source candidate)
+# Hobilar native purchase route
+
+Current installed status and test evidence are in `HOBILAR_STATUS.md`. This guide records the
+purchase contract originally developed in the 0.8.5 candidate; 0.8.7 passed the isolated native
+horse receipt (`output/headless-tests/20260923-033459-result.json`). User-visible QA is pending.
 
 `runtime-research/NativeHobilarRecruitment.cs` is wired from `Plugin.cs` and the typed Hobilar
-Barracks route on `hobilar-integration-dev`. It is constructed only after a validated private
+Barracks route on `dev`. It is constructed only after a validated private
 Hobilar atlas is loaded, using the shared v3 `VariantIdentities` store, an ordinary stone-Barracks
 predicate, the singleplayer mutation predicate, and the configured gold-cost provider. The
 **provisional** default is **30 gold**. This is below the Script Extender's documented native Knight
 default of 40; it is a purchase-plumbing value, **not a verified Stronghold 2 Hobilar price**. The
-intended equipment is one spear, one set of leather armour and one stable horse. No Hobilar build
-is installed yet; `installed.json` still records Ranger 0.8.4.
+equipment is one spear, one set of leather armour and one stable horse. The route and validated
+atlas are installed in 0.8.7; `installed.json` records the exact files.
 
 The service verifies the same installed native purchase function RVA `0x190CA0`/SHA-256 fingerprint already audited for Ranger. For both availability (`queryOnly=1`) and payment (`queryOnly=0`), it holds `EngineInterface.threadLock`, temporarily swaps only the Knight gold/goods table, calls native purchase, and restores the exact live Knight values in `finally`. The goods slots are `STORED_SPEARS`, `STORED_LEATHER_ARMOUR`, `STORED_NULL`, `_SE_REQUIRE_HORSE`. The horse marker **must be fourth** and is never passed to stockpile `GetGoodAmount`.
 

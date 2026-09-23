@@ -16,6 +16,27 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.8 - 2026-09-23 - Two-card editor headless QA (EDITOR-01, UNIT-05c)
+
+Installed as a dev GuiOnly build. The editor fixture now expects the actual Ranger + Hobilar
+Units-tab popup, checks both cards and the typed Hobilar Knight ghost, and confirms that leaving
+Units or selecting an ordinary Knight clears the custom placement scope. Hidden run
+`20260923-034631` **passed** in a fresh and reloaded editor; the existing Ranger placement,
+identity/save-load, palette and combat-audio checks passed too. This fixture does not place a
+Hobilar or inspect rendered ghost pixels, so those and the visible GUI still need the user's QA.
+The approved Ranger/Hobilar art and production recruitment route are unchanged from 0.8.7.
+
+## 0.8.7 - 2026-09-23 - Keep batch Knight permission through map refresh (UNIT-05c)
+
+Installed as a dev GuiOnly build. The headless-only fixture now scopes Knight permission on each
+managed play-state refresh, then restores the original bytes and removes its hook on completion.
+The `20260923-033459` hidden audit passed: a real Stables horse and a ready peasant supported one
+ordinary-Barracks purchase; the receipt recorded 30/30 gold, 1/1 spear, 1/1 leather armour,
+unused horses 1→0, exact typed global-ID identity, Knight transformation, the bidirectional stable
+link, and private Hobilar art after transformation. The fixture restored all 580 scoped permission
+snapshots. Ranger/Hobilar art and ordinary Knight recruitment logic are unchanged. Save/load,
+ordinary Knight live isolation, editor placement, and visible art/motion still await QA.
+
 ## 0.8.6 - 2026-09-23 - Headless Hobilar fixture permission (UNIT-05c)
 
 Installed as a dev GuiOnly build. The isolated freebuild fixture temporarily enables Knight

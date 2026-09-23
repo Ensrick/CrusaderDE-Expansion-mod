@@ -1,5 +1,11 @@
 # Hobilar Barracks icon candidate (offline)
 
+This early icon exploration is historical. The installed v2 GUI art is the real 3D
+front-quarter upright-spear render at
+`output/sh2-hobilar/gui-icon-candidate-v2-upright-y300-p4/`; all twelve neutral/mask GUI PNGs are
+in `ui-research/Assets` and installed. See `HOBILAR_STATUS.md` for QA state. The placeholder
+recommendation below predates that completed portrait.
+
 `scripts/build-hobilar-barracks-icon-candidate.py` creates normal and hover portraits from **actual Stronghold 2 3D renders** using Pillow. It never launches Blender or the game, edits the installed asset, or writes to `ui-research/Assets`. Every result and source SHA-256 is recorded in the output directory's `provenance.json`.
 
 The current first-pass review is `output/sh2-hobilar/gui-icon-candidate-20260923-final/`. Inspect `icon-contact-sheet.png` and especially `icon-actual-1x.png`. Both candidates include the whole horse, rider, shield, pennant and spear. The front portrait measures 103×214 body pixels on the 133×220 Knight source canvas, so it displays about 26×55 logical pixels in the current 34×82 Barracks viewport. Native Knight displays 34×56. The full side-on spear forces the flank portrait to only **21 logical pixels high**. These are offline measurements, not visible game QA. Both normal/hover pairs have byte-identical alpha, and the outline uses the existing Ranger icon treatment. The candidate art is red team; the rendered front cross and shield face are selected for team color.

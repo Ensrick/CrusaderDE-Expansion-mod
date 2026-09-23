@@ -1,6 +1,9 @@
-# Hobilar runtime route (offline audit, 2026-09-22)
+# Hobilar runtime route (historical feasibility audit, 2026-09-22)
 
-This is the path from a rendered Hobilar atlas to a testable unit. It does **not** claim a Hobilar is installed. `HOBILAR_CLAUDE_HANDOFF.md` owns the art and motion acceptance criteria. This audit did not launch the game or change any Ranger runtime source.
+This records the original feasibility investigation, before implementation. Hobilar was later
+installed as a dev candidate; `HOBILAR_STATUS.md`, `HOBILAR_CLAUDE_HANDOFF.md` and `installed.json`
+are the current state. Several "proposed" steps below are now implemented. This historical audit
+did not launch the game or change Ranger runtime source.
 
 ## Verified native carrier facts
 

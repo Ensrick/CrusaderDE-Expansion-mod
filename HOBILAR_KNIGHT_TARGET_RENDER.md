@@ -1,6 +1,6 @@
 # Hobilar exact Knight target render
 
-This is the offline, headless art pipeline for the **completed v2 Hobilar atlas candidate**, not proof of an installed unit. The SH2 rider, horse, shield, lance and animated pennant were evaluated at the exact times demanded by SHCDE's Knight atlas. The 944-pose bake, both full validators, and strict atlas pack passed. Live game timing, visual behaviour and integration QA remain pending. Read `HOBILAR_KNIGHT_TARGET_PLAN.md` for source-to-native timing, `HOBILAR_KNIGHT_ATLAS_PACKING.md` for strict packing, and `HOBILAR_CLAUDE_HANDOFF.md` for runtime/GUI status.
+This records the offline, headless art pipeline for the **completed v2 Hobilar atlas**. The SH2 rider, horse, shield, lance and animated pennant were evaluated at the exact times demanded by SHCDE's Knight atlas. The 944-pose bake, both full validators, and strict atlas pack passed; `installed.json` records the separately installed dev build. Live game timing and visual behaviour still need the user's check. Read `HOBILAR_KNIGHT_TARGET_PLAN.md` for source-to-native timing, `HOBILAR_KNIGHT_ATLAS_PACKING.md` for strict packing, and `HOBILAR_CLAUDE_HANDOFF.md` for runtime/GUI status.
 
 ## Target-time and facing contract
 

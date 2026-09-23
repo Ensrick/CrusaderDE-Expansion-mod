@@ -3,8 +3,11 @@
 `scripts/pack-hobilar-knight-atlas.py` is the **offline final step** after the exact-phase
 target renderer has produced all 944 unique Hobilar poses and
 `scripts/build-hobilar-knight-aliases.py` has emitted a complete
-`native-aliases.json`. It has not yet been run on a complete candidate. It
-never writes to the game or starts an application.
+`native-aliases.json`. It passed against the complete v2 candidate at
+`output/sh2-hobilar/candidates/hobilar-knight-atlas-v2-20260923/`; see
+`HOBILAR_KNIGHT_TARGET_RENDER.md` for validation counts and hashes. It never writes to the game
+or starts an application. The atlas was installed separately by `scripts/install.ps1` in 0.8.5
+and remains installed in 0.8.7.
 
 From the repository root, after full art and direction QA and a complete render:
 
