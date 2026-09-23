@@ -1,17 +1,21 @@
 # Expanded recruitment and building catalogs
 
-**Current installed follow-up (0.8.6):** the ordinary European Barracks has one row of fourteen
+**Current installed follow-up (0.8.8):** the ordinary European Barracks has one row of fourteen
 slots: seven native units, Ranger, Hobilar and five planned entries. Ranger and Hobilar use typed
 custom routes; the planned entries remain disabled as **Coming later**. Hobilar has installed
 neutral/mask team art for its normal/hover Barracks card, editor button, selected detail portrait and
 normal/hover selection shield. The small editor popup is 124×65 with side-by-side 56×57 Ranger and
 Hobilar buttons and appears only on the native European **Units** tab. See the
-[current implementation contract](ui-research/EUROPEAN_BARRACKS_MVP.md). Hobilar recruitment has not
-been proven and none of its installed GUI surfaces has received user-visible QA.
+[current implementation contract](ui-research/EUROPEAN_BARRACKS_MVP.md). Hidden run
+`20260923-033459` proves one paid native Hobilar purchase and horse receipt. Hidden editor run
+`20260923-034631` proves the two-card Units-only gating in fresh and reloaded editors, typed Hobilar
+Knight ghost arming, and ordinary-Knight scope clearing. It does not prove an actual Hobilar editor
+spawn or rendered ghost pixels, and none of the installed Hobilar GUI surfaces has received
+user-visible QA.
 
 The sixteen-slot, two-row, paged-catalog and separate Ranger Barracks ideas below are obsolete
 proposals retained as historical design research. Their original prototype dimensions and action
-plans do not describe the installed 0.8.6 UI. The linked fourteen-entry preview is also an earlier
+plans do not describe the installed 0.8.8 UI. The linked fourteen-entry preview is also an earlier
 offline composition, not a current game screenshot.
 
 **Source audit and offline proposal, 21 September 2026. Nothing in this research changes the installed game or the approved Ranger artwork. The proposed expanded native roster has not been tested in the game.**

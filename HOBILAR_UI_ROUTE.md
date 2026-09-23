@@ -1,12 +1,12 @@
-# Hobilar Barracks and map-editor UI route (installed 0.8.6)
+# Hobilar Barracks and map-editor UI route (installed 0.8.8)
 
-Installed 0.8.6 wires `HobilarUiRoute` from `Plugin.cs` into the existing European Barracks row and
+Installed 0.8.8 wires `HobilarUiRoute` from `Plugin.cs` into the existing European Barracks row and
 small map-editor popup. The complete private Knight atlas, six Barracks/editor neutral/mask PNGs and
 six selected-unit neutral/mask PNGs are installed. The Hobilar card and editor button enable only
 when the typed runtime, art and current game-state preflights all pass; otherwise the route fails
-closed. Ranger and all seven stock cards retain their existing command paths. The installed files
-and initialization path have been audited, but the user has not yet visually accepted the Hobilar
-GUI and there is no successful Hobilar recruitment proof.
+closed. Ranger and all seven stock cards retain their existing command paths. Hidden tests now prove
+one native Hobilar purchase/horse receipt and the editor's two-card/scoped-ghost control path, but
+the user has not yet visually accepted the Hobilar GUI or world art.
 
 ## Activation contract
 
@@ -53,17 +53,24 @@ neutral/mask pairs are composed against the owner palette at runtime. An invalid
 route disabled instead of falling back to an ordinary Knight purchase or cursor.
 
 The installed private atlas and twelve GUI PNGs passed the installer audit, and initialization logs
-show the atlas, selection-bar variant service, typed recruiter and catalog attaching. The isolated
-0.8.6 `-HobilarRecruitment` run `20260923-032137` did **not** reach its native purchase query: the
-fixture's Knight mission permission had reverted to zero. It therefore proves no purchase, exact
-receipt, horse reservation/payment, identity persistence or save/load behavior. Do not treat a
-dispatch callback or an enabled card as recruitment proof.
+show the atlas, selection-bar variant service, typed recruiter and catalog attaching. Historical
+0.8.6 run `20260923-032137` failed before its native purchase query because the fixture's Knight
+permission reverted to zero. The corrected 0.8.7 run `20260923-033459` subsequently proved one exact
+30-gold + spear + leather + stable-horse purchase, typed global-ID tag and bidirectional stable link.
+It did not exercise Hobilar save/load or visible rendering.
+
+Installed 0.8.8 hidden editor run `20260923-034631` passed the two-card contract in both fresh and
+reloaded editors: Ranger and Hobilar were available only on the European Units tab, the typed
+Hobilar Knight ghost scope armed, and selecting ordinary Knight cleared that custom scope. Existing
+Ranger placement, save/load and combat/audio regressions also passed. The fixture did not spawn an
+actual Hobilar or inspect rendered ghost pixels.
 
 User-visible QA remains required for the one-row card, three hover highlights, two-card Units-only
-editor popup, scoped editor ghost, selected-detail portrait, separate selection-bar group and
-red/blue/yellow team composition. The GUI's appearance and world motion are not established by the
-offline compositions or install audit. An independent Hobilar rally point remains open.
+editor popup, ghost pixels, selected-detail portrait, separate selection-bar group and red/blue/yellow
+team composition. An actual Hobilar editor spawn and placed-unit identity are also unproven. The
+GUI's appearance and world motion are not established by hidden route assertions, offline
+compositions or the install audit. An independent Hobilar rally point remains open.
 
 Earlier proposals that described a staged 0.8.5 candidate, a Ranger-only 64×65 popup, six future
 slots or an unpacked Hobilar atlas are obsolete. They describe pre-install planning rather than the
-installed 0.8.6 GUI contract.
+installed 0.8.8 GUI contract.

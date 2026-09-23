@@ -1,9 +1,9 @@
-# Hobilar hand-off: installed 0.8.7 candidate
+# Hobilar hand-off: installed 0.8.8 candidate
 
 Read `CLAUDE.md`, `AGENTS.md`, `ISSUES.md` (`UNIT-05a`/`UNIT-05b`/`UNIT-05c`), `installed.json`,
 `HOBILAR_STATUS.md`, `HOBILAR_UI_ROUTE.md`, `HOBILAR_KNIGHT_TARGET_RENDER.md`,
 `HOBILAR_KNIGHT_ATLAS_PACKING.md`, and `HOBILAR_RUNTIME_ROUTE.md`. `installed.json` is the authority:
-the user currently has **0.8.7 GuiOnly**. Hobilar is installed on `dev`, while Ranger remains the
+the user currently has **0.8.8 GuiOnly**. Hobilar is installed on `dev`, while Ranger remains the
 sole planned first public release. The user controls the desktop; never automate it or launch the
 visible game.
 
@@ -36,36 +36,41 @@ restored all **580** captured arrays afterward. That hook is fixture-only; it do
 or Hobilars in ordinary scenarios. The 30-gold price remains provisional, and the carrier still uses
 native Knight health, damage, armour and speed.
 
-The 0.8.7 install preserved the approved Ranger atlas and Ranger audio files unchanged. Do not
+The 0.8.8 install preserved the approved Ranger atlas and Ranger audio files unchanged. Do not
 regenerate, repack or replace them while continuing Hobilar work.
 
-## What the PASS does not prove
+`output/headless-tests/20260923-034631-result.json` is **PASS** for scope
+`editor-integration-combat`. In both a fresh and reloaded editor it proves exactly two custom cards,
+Ranger and Hobilar, available only on the European Units tab and hidden/disabled on Buildings and
+Terrain. It arms the typed Hobilar Knight ghost scope, then selects ordinary Knight and verifies that
+the Hobilar scope clears. The same run passed the existing Ranger placement, Ranger/ordinary-Archer
+identity and sprite isolation, Ranger map save/load, native team-palette, and combat/audio regression
+checks. The prior `20260923-034021` failure was an obsolete one-card fixture assertion.
 
-The result explicitly reports `saveMarked=False`, `loadPost=False`, `identityAfterLoad=False`, and
+## What the passes do not prove
+
+The `033459` result explicitly reports `saveMarked=False`, `loadPost=False`, `identityAfterLoad=False`, and
 `linkAfterLoad=False`. Save/load was outside this run. It also did not prove:
 
 - an ordinary Knight stays native during live Hobilar use;
-- editor button placement, exact tagging, ghost art or tab-exit cancellation;
+- an actual Hobilar editor spawn, exact spawned-ID tag, placed-unit persistence or visible ghost pixels;
 - visible Barracks/editor/detail/selection art or red/blue/yellow team colours;
 - renderer-facing selection, animation cadence, death, shadow, cloth or other visible motion;
 - final Hobilar cost or exact-ID combat balance; or
 - AI recruitment, mounting/dismounting, multiplayer or extra donor actions.
 
-Hidden editor run `20260923-034021` failed an obsolete one-card assertion after the popup changed to
-Ranger plus Hobilar. The fixture is being updated. Until a new two-card result passes, editor
-placement remains unproven rather than regressed or accepted.
-
 Do not describe Hobilar as complete or user-verified. The hidden PASS proves the narrow native
-purchase and horse receipt above.
+purchase and horse receipt above; the editor PASS proves card gating and scoped ghost selection,
+not a completed Hobilar spawn or rendered appearance.
 
 ## Next work for Claude
 
 Keep one evidence goal per build and preserve the installed atlas, GUI art, Ranger atlas and Ranger
 audio unless the active issue specifically changes one of them.
 
-1. Finish the editor fixture update for the two-card Units-only popup, then rerun it. Require mapper
-   276 plus `sh2:hobilar`, exact spawned global-ID tagging, private placement ghost, and safe disarm
-   when leaving the tab. Do not treat source inspection as a placement PASS.
+1. Extend the editor gate through an actual Hobilar spawn. Prove mapper 276 plus `sh2:hobilar`, exact
+   spawned global-ID tagging, private placed-unit identity and safe disarm, while keeping ordinary
+   Knight native. Pixel appearance remains the user's visible test.
 2. Add or run a focused save/load gate for exact `sh2:hobilar` identity and the unit↔stable slot-0
    link. Require a result stamp that actually reaches post-load before claiming persistence.
 3. Prove live ordinary-Knight isolation: recruit or create both types, then show only the exact
@@ -85,5 +90,5 @@ In a normal singleplayer match where Knights are available, inspect one recruite
 ordinary Knight side by side. Check the Hobilar Barracks portrait/hover requirements, the exact
 30-gold + spear + leather + horse purchase, team colours, private world art and five mapped motions,
 while confirming the ordinary Knight still looks and behaves normally. Then check the small editor
-popup and placement ghost on the European Units tab. This is the first visible acceptance pass; the
-headless result does not predict the visual verdict.
+popup, its Hobilar placement ghost pixels and an actual placed Hobilar on the European Units tab.
+This is the first visible acceptance pass; the headless results do not predict the visual verdict.

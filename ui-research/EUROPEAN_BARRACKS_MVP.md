@@ -1,7 +1,7 @@
 # European Barracks MVP
 
 The one-row layout baseline was first measured in installed GUI **0.2.5** on 2026-09-21. Installed
-**0.8.6** now adds Hobilar to that same exact typed catalog and installs its neutral/mask team art.
+**0.8.8** includes Hobilar in that same exact typed catalog and installs its neutral/mask team art.
 The current contract is **one horizontal row of fourteen slots total: seven native units + Ranger +
 Hobilar + five planned units, with no reserved slots**, using original native GUI artwork. The
 sixteen-slot candidate, two-row layout and generic green-card arrangements are obsolete proposals.
@@ -49,6 +49,11 @@ The installed editor popup is **124 × 65** when the Hobilar route is ready, wit
 `IsMapEditorMode && MEMode == 1 && SubMode == 26 && buildScreenID == 16`, plus editor/HUD availability.
 Typed Hobilar placement arms Knight mapper 276 with `sh2:hobilar`; ordinary Knight placement keeps the
 native route. Other construction tabs, Terrain, Arabian/Bedouin troop tabs and gameplay hide the popup.
+
+Hidden editor run `20260923-034631` passed this two-card gating in both fresh and reloaded editors.
+It armed the typed Hobilar Knight ghost scope, then selected ordinary Knight and verified that the
+custom scope cleared. The run did not place an actual Hobilar or inspect the ghost's rendered pixels;
+those remain separate automated and user-visible gates.
 
 Native tab handlers for tests, without desktop input:
 
@@ -98,12 +103,14 @@ Native keys: `native:archer`, `native:spearman`, `native:maceman`, `native:cross
 
 The fourteen-slot **0.2.5 GuiOnly build was installed**. Headless run `20260921-181840` passed measured native Noesis one-row bounds, portrait sizes at one source-pixel scale and foot baseline, frame-source swap/Standard restoration, retained native controls, live cost sorting, Ranger portrait + bow/sword hover state and cleanup, actual Ranger/Archer recruitment, save/load and combat-audio stages. The measured logical sizes include Pikeman 22×60, Knight 34×56 and Ranger 30×53; Champion is position 13 (zero-based), and all eight then-implemented portraits share the same screen-bottom line. Its combined result failed at the later motion audit because both Ranger and ordinary Archer had no bound renderer. The earlier integrated editor run `20260921-165347` passed; no editor functionality changed in 0.2.5. These stamps predate the Hobilar route.
 
-Installed **0.8.6** contains the complete Hobilar atlas and all twelve GUI PNGs. Its isolated headless
-run `20260923-032137` initialized the atlas, selection service, typed recruiter and catalog, but failed
-before the native purchase query because Knight mission permission reverted to zero. It proves no
-Hobilar recruitment, resource/horse receipt, identity persistence or save/load behavior. No
-user-visible QA has yet accepted the Hobilar card, hover layers, team colours, editor popup/ghost,
-selected portrait or selection-bar group.
+Historical **0.8.6** run `20260923-032137` initialized the complete atlas, selection service, typed
+recruiter and catalog, but failed before the native purchase query because Knight mission permission
+reverted to zero. Corrected 0.8.7 run `20260923-033459` then passed one exact native purchase and
+horse receipt; Hobilar save/load and live ordinary-Knight isolation remain pending. Installed
+**0.8.8** run `20260923-034631` passed the two-card editor contract plus existing Ranger placement,
+save/load and combat/audio regressions. It did not spawn a Hobilar or inspect visible ghost pixels.
+No user-visible QA has yet accepted the Hobilar card, hover layers, team colours, editor popup/ghost,
+selected portrait, selection-bar group or world motion.
 
 Earlier run **20260921-160618 is 0.2.1**: GUI/recruitment/gameplay/balance/audio stages passed, but the downstream motion audit failed with both managed renderers unbound and zero observed frames. **20260921-161038 is a 0.2.1 editor pass**. Neither earlier result establishes 0.2.5 acceptance.
 
