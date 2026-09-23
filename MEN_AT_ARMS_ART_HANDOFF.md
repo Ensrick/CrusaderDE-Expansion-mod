@@ -20,6 +20,36 @@ ignored per `ASSETS.md`; do not commit the downloaded FBX or donor DDS files.
   until Claude proves the held shield fits the throwing, stabbing, idle and movement poses.
   The shield should be a real attached prop before sprite rendering, not painted onto frames.
 
+## Animation-first shield gate (author clarification 2026-09-23)
+
+Show the author the Men-at-Arms **model and animations before committing to the shield or
+a production atlas**. The decisive proof is a continuous, legible **one-handed spear thrust
+while the off hand holds the kite shield**. Include the anticipation, contact and recovery,
+with no detached shield, switched-hand teleport or spear clipping through the shield/body.
+Also show idle, walk and spear throw with the same equipment attachments; the spear must
+return to the correct hand/pose after the throw. A single still image or isolated key pose
+does not establish this. If the rig/action cannot support the held-shield thrust after a
+reasonable animation attempt, **drop the shield for this unit** and continue the Men-at-Arms
+with spear and sheathed sword. The optional shield texture/mask stays local candidate art.
+
+Claude owns the 3D and action proof. Start with a short, hidden-render animation preview for
+the author's visual verdict, then adapt the remaining actions and eight facings. Do not
+include the shield in an installed QA build until this gate passes.
+
+**Offline clip audit for the first test:** the donor's 23-bone Men-at-Arms mesh has `Bip01
+Prop1` adjacent to the right hand and `Bip01 Prop2` coincident with the left hand across
+sampled idle, melee and throw clips. Attach the spear to Prop1/right hand and the shield
+to Prop2/left hand. The best existing one-handed thrust donor in
+`animations/characters/soldier_master.anim` is `soldier.generic.attack_stab` (108 keys,
+2.46 s): its right hand drives forward while the left hand stays separate. Its animation
+skeleton contains both prop joints. The dedicated Men-at-Arms melee clips are overhead or
+lateral swings and several are cued as sword swishes in `definitions/animations.xml`;
+the Pikeman's spear attacks appear to engage both hands. Try a shortened/blended generic
+stab with the Men-at-Arms idle, then check spear grip, shield clearance and the handoff
+to `soldier.spearman.spear_throw`. The left hand rises substantially in the throw, so
+inspect that shield motion explicitly. **Rig compatibility is evidence for a test, not a
+claim that the shield action already works.**
+
 ## Verified donor source
 
 `source-assets/sc2-data/assets/definitions/models.xml` maps `MAN_AT_ARMS` to
@@ -140,9 +170,9 @@ tunic. Red/blue are illustrative multipliers, **not proof of DE palette behavior
 chest laces visibly interrupt the cross's vertical bar, which might merit a later art
 revision after a real lighting/pose preview.
 
-Claude should now fit the source model and props, make a hidden front/back render under the
-established DE camera/light/PPU82 recipe, and inspect the normal-map response, cross readability,
-spear throw/stab poses, all eight facings and sprite scale. Test the optional shield attached
-to the rig before using its texture candidate. Only then should these source masks feed a
-production atlas and one user-QA build. Keep that 3D/render work and gameplay separate from
-this offline 2D review.
+Claude should now fit the source model and props, make the animation-first preview above
+under the established DE camera/light/PPU82 recipe, and inspect the normal-map response,
+cross readability and sprite scale. After the author's action verdict, check all eight
+facings. Test the optional shield attached to the rig before using its texture candidate.
+Only then should these source masks feed a production atlas and one user-QA build. Keep
+that 3D/render work and gameplay separate from this offline 2D review.
