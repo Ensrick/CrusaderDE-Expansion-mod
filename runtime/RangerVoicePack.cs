@@ -129,10 +129,15 @@ namespace RangerPrototype
             cacheState = "disposed";
             if (disposed) return null;
             bool hadEntry = built.TryGetValue(name, out AudioClip cached);
-            if (hadEntry && cached != null) { cacheState = "hit"; return cached; }
+            // AUDIO-03 root cause (LogOutput 2026-09-23, `cache=hit samples=0 ch=0`): after a
+            // speech clip plays, the game's audio manager releases it, leaving a live AudioClip
+            // with no samples. Reusing it played silence, and every later use of that line stayed
+            // silent. Only a clip that still carries samples is reused; an emptied one is rebuilt.
+            bool emptied = hadEntry && cached != null && (cached.samples <= 0 || cached.channels <= 0);
+            if (hadEntry && cached != null && !emptied) { cacheState = "hit"; return cached; }
             cacheState = "missing";
             if (!entries.TryGetValue(name, out Entry entry)) return null;
-            cacheState = hadEntry && !ReferenceEquals(cached, null) ? "rebuilt-destroyed" : hadEntry ? "rebuilt-null" : "built";
+            cacheState = emptied ? "rebuilt-emptied" : hadEntry && !ReferenceEquals(cached, null) ? "rebuilt-destroyed" : hadEntry ? "rebuilt-null" : "built";
 
             byte[] pcm = new byte[entry.Payload.Length];
             Buffer.BlockCopy(entry.Payload, 0, pcm, 0, pcm.Length);

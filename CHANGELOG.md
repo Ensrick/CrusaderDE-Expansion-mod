@@ -5,6 +5,16 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.29 - AUDIO-03 fix: voices no longer go silent
+
+- Root cause, from the author's 0.8.24 log (`RANGER_VOICE_ANOMALY stage=clip-unusable ... cache=hit
+  samples=0 ch=0`): after a Ranger or Hobilar line plays, the game's audio manager empties that
+  AudioClip. The voice pack cached and re-served the emptied clip, so every later use of that line
+  was silent, and with enough lines used the unit went quiet for the rest of the session.
+- The voice pack now reuses a cached clip only while it still has samples, and rebuilds an emptied
+  one (`cache=rebuilt-emptied` in the diagnostics). Applies to Ranger and Hobilar speech and to
+  both hire lines. All AUDIO-03 diagnostics stay.
+
 ## 0.8.28 - UNIT-05q Hobilar hire line
 
 - The Hobilar's recruit voice line is now `Cavalry_S5.wav`, chosen by the author by ear from the
