@@ -615,7 +615,7 @@ namespace RangerPrototype
             if (headlessSmoke && headlessEditor && initialized)
             {
                 if (editorTest == null)
-                    editorTest = new HeadlessEditorTest(Logger, hud, IsRanger, IsRangerBarracks,
+                    editorTest = new HeadlessEditorTest(Logger, hud, IsRanger, IsHobilar, IsRangerBarracks,
                         FinishEditorTest, Path.Combine(Path.GetDirectoryName(smokeResult), "maps"),
                         () => placement.GetOrdinaryBarracksId(1), auditSprites: () => sprites.AuditSpriteCoverage(),
                         createFreshCombatAudit: completion => new HeadlessEditorCombatAudit(Logger, hud, recruitment, combatAudio,

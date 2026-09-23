@@ -20,6 +20,7 @@ namespace RangerPrototype
         private readonly ManualLogSource _log;
         private readonly RangerHudAdapter _hud;
         private readonly Func<int, bool> _isRanger;
+        private readonly Func<int, bool> _isHobilar;
         private readonly Func<int, bool> _isRangerBarracks;
         private readonly Action<bool, string> _complete;
         private readonly string _savePath;
@@ -46,7 +47,7 @@ namespace RangerPrototype
         private bool _done;
 
         public HeadlessEditorTest(ManualLogSource log, RangerHudAdapter hud,
-            Func<int, bool> isRanger, Func<int, bool> isRangerBarracks,
+            Func<int, bool> isRanger, Func<int, bool> isHobilar, Func<int, bool> isRangerBarracks,
             Action<bool, string> complete, string saveTestDirectory = null,
             Func<int> readOrdinaryBarracksId = null, Func<string> auditSprites = null,
             Func<Action<bool, string>, HeadlessEditorCombatAudit> createFreshCombatAudit = null,
@@ -57,6 +58,7 @@ namespace RangerPrototype
             _log = log ?? throw new ArgumentNullException(nameof(log));
             _hud = hud ?? throw new ArgumentNullException(nameof(hud));
             _isRanger = isRanger ?? throw new ArgumentNullException(nameof(isRanger));
+            _isHobilar = isHobilar ?? throw new ArgumentNullException(nameof(isHobilar));
             _isRangerBarracks = isRangerBarracks ?? throw new ArgumentNullException(nameof(isRangerBarracks));
             _complete = complete ?? throw new ArgumentNullException(nameof(complete));
             _readOrdinaryBarracksId = readOrdinaryBarracksId;
@@ -118,6 +120,11 @@ namespace RangerPrototype
                         // Ordinary selection must clear the custom scope, even for the same mapper.
                         EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_ARCHERS);
                         PreviewAndPlace(270, 415, 420, 3);
+                        Require(_hud.BeginHobilarUnitPlacement(), "Hobilar tile command failed to arm.");
+                        PreviewAndPlace(HobilarUiPolicy.KnightMapper, 385, 445, 3);
+                        // The same native mapper without the exact Hobilar key remains an ordinary Knight.
+                        EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_KNIGHTS);
+                        PreviewAndPlace(HobilarUiPolicy.KnightMapper, 420, 445, 3);
                         if (_legacyBuildingFixture)
                         {
                             // Explicit compatibility coverage only: this hidden command
@@ -218,7 +225,7 @@ namespace RangerPrototype
                         {
                             VerifyOrdinaryRegistry();
                             _spriteAuditResult += "; " + _hud.TeamColourSelfTest();
-                            Finish(true, "Editor Ranger+Hobilar two-card Units popup and typed Hobilar ghost route, no Ranger Barracks card or custom building; exact Ranger and ordinary Archer identities, native sprite/palette audit, fresh-editor audio and map save/load preserved; ordinary Barracks remains untagged: " + reloaded +
+                            Finish(true, "Editor Ranger+Hobilar two-card Units popup and typed Hobilar ghost route, no Ranger Barracks card or custom building; exact Ranger/Archer and Hobilar/Knight global identities survived fresh-editor combat and map save/load; native sprite/palette audit preserved; ordinary Barracks remains untagged: " + reloaded +
                                 "; ordinaryRegistryVerified=" + (_readOrdinaryBarracksId != null) + "; " + _spriteAuditResult + "; artifact=" + _savePath);
                             break;
                         }
@@ -233,6 +240,7 @@ namespace RangerPrototype
                         if (Director.instance.getSimTickCount() < _minimumSimulationTick) return;
                         Snapshot reversed = ReadSnapshot();
                         Require(_afterReload.Rangers.SetEquals(reversed.Rangers) && _afterReload.Archers.SetEquals(reversed.Archers) &&
+                            _afterReload.Hobilars.SetEquals(reversed.Hobilars) && _afterReload.Knights.SetEquals(reversed.Knights) &&
                             _afterReload.Barracks.SetEquals(reversed.Barracks) && _afterReload.RangerBarracks.IsSubsetOf(reversed.RangerBarracks) &&
                             reversed.RangerBarracks.Count == 2,
                             "Adding a custom barracks after an ordinary one replaced an existing entity: " + reversed);
@@ -281,15 +289,27 @@ namespace RangerPrototype
                 for (int i = 0; i < units.Length; i++)
                 {
                     var unit = units[i];
-                    if (unit.r_UnitChimp == eChimps.CHIMP_TYPE_ARCHER && unit.r_GlobalId > 0)
+                    if ((unit.r_UnitChimp == eChimps.CHIMP_TYPE_ARCHER ||
+                        unit.r_UnitChimp == eChimps.CHIMP_TYPE_KNIGHT) && unit.r_GlobalId > 0)
                         _watchedUnitSlots.Add(i + 1);
                     if (_watchedUnitSlots.Contains(i + 1)) result.Entities.Add(
                         "unit[id=" + (i + 1) + ",global=" + unit.r_GlobalId + ",type=" + unit.r_UnitChimp +
                         ",alive=" + unit.r_AliveState + ",tile=" + unit.r_CurrentTilePositionX + "," +
-                        unit.r_CurrentTilePositionY + ",ranger=" + _isRanger(i + 1) + "]");
+                        unit.r_CurrentTilePositionY + ",ranger=" + _isRanger(i + 1) +
+                        ",hobilar=" + _isHobilar(i + 1) + "]");
                     if ((unit.r_AliveState != AliveState.IsAlive && unit.r_AliveState != AliveState.NeedsInit) ||
-                        unit.r_UnitChimp != eChimps.CHIMP_TYPE_ARCHER) continue;
-                    (_isRanger(i + 1) ? result.Rangers : result.Archers).Add(unit.r_GlobalId);
+                        (unit.r_UnitChimp != eChimps.CHIMP_TYPE_ARCHER &&
+                        unit.r_UnitChimp != eChimps.CHIMP_TYPE_KNIGHT)) continue;
+                    if (unit.r_UnitChimp == eChimps.CHIMP_TYPE_ARCHER)
+                    {
+                        Require(!_isHobilar(i + 1), "Archer carrier was cross-tagged as Hobilar: global=" + unit.r_GlobalId);
+                        (_isRanger(i + 1) ? result.Rangers : result.Archers).Add(unit.r_GlobalId);
+                    }
+                    else
+                    {
+                        Require(!_isRanger(i + 1), "Knight carrier was cross-tagged as Ranger: global=" + unit.r_GlobalId);
+                        (_isHobilar(i + 1) ? result.Hobilars : result.Knights).Add(unit.r_GlobalId);
+                    }
                 }
                 var buildings = GameBuildingManagerAPI.Instance.GetBuildingsAsSpan();
                 for (int i = 0; i < buildings.Length; i++)
@@ -443,10 +463,15 @@ namespace RangerPrototype
 
         private void RequireExpected(Snapshot snapshot)
         {
+            var unitGlobals = new HashSet<uint>(snapshot.Rangers);
+            unitGlobals.UnionWith(snapshot.Archers);
+            unitGlobals.UnionWith(snapshot.Hobilars);
+            unitGlobals.UnionWith(snapshot.Knights);
             Require(snapshot.Rangers.Count == 1 && snapshot.Archers.Count == 1 &&
+                snapshot.Hobilars.Count == 1 && snapshot.Knights.Count == 1 && unitGlobals.Count == 4 && !unitGlobals.Contains(0) &&
                 snapshot.RangerBarracks.Count == (_legacyBuildingFixture ? 1 : 0) && snapshot.Barracks.Count == 1,
-                (_legacyBuildingFixture ? "Expected one custom and one ordinary entity of each type in the explicit legacy fixture" :
-                    "Expected one Ranger, one ordinary Archer, one ordinary Barracks and no custom Barracks in the MVP editor fixture") +
+                (_legacyBuildingFixture ? "Expected distinct Ranger/Archer and Hobilar/Knight global IDs plus one custom and ordinary Barracks in the explicit legacy fixture" :
+                    "Expected distinct Ranger/Archer and Hobilar/Knight global IDs, one ordinary Barracks and no custom Barracks in the MVP editor fixture") +
                 "; got " + snapshot);
         }
 
@@ -463,14 +488,18 @@ namespace RangerPrototype
         {
             public readonly HashSet<uint> Rangers = new HashSet<uint>();
             public readonly HashSet<uint> Archers = new HashSet<uint>();
+            public readonly HashSet<uint> Hobilars = new HashSet<uint>();
+            public readonly HashSet<uint> Knights = new HashSet<uint>();
             public readonly HashSet<uint> RangerBarracks = new HashSet<uint>();
             public readonly HashSet<uint> Barracks = new HashSet<uint>();
             public readonly List<string> Entities = new List<string>();
             public readonly Dictionary<uint, int> BuildingSlots = new Dictionary<uint, int>();
-            public int Total => Rangers.Count + Archers.Count + RangerBarracks.Count + Barracks.Count;
+            public int Total => Rangers.Count + Archers.Count + Hobilars.Count + Knights.Count + RangerBarracks.Count + Barracks.Count;
             public bool SameIdentities(Snapshot other) => Rangers.SetEquals(other.Rangers) &&
-                Archers.SetEquals(other.Archers) && RangerBarracks.SetEquals(other.RangerBarracks) && Barracks.SetEquals(other.Barracks);
+                Archers.SetEquals(other.Archers) && Hobilars.SetEquals(other.Hobilars) && Knights.SetEquals(other.Knights) &&
+                RangerBarracks.SetEquals(other.RangerBarracks) && Barracks.SetEquals(other.Barracks);
             public override string ToString() => "Rangers=" + Rangers.Count + ", Archers=" + Archers.Count +
+                ", Hobilars=" + Hobilars.Count + ", Knights=" + Knights.Count +
                 ", RangerBarracks=" + RangerBarracks.Count + ", Barracks=" + Barracks.Count +
                 "; " + string.Join("; ", Entities);
         }
