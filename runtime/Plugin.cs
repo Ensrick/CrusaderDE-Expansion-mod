@@ -61,6 +61,7 @@ namespace RangerPrototype
         private string smokeResult;
         private RuntimeDriver driver;
         private bool headlessEditor;
+        private bool headlessHobilarEditor;
         private HeadlessEditorTest editorTest;
         private bool headlessRecruitment;
         private bool headlessHobilarRecruitment;
@@ -81,9 +82,14 @@ namespace RangerPrototype
                 throw new InvalidOperationException("Ranger automated tests require Unity batch mode.");
             var args = Environment.GetCommandLineArgs();
             headlessEditor = Array.IndexOf(args, "-ranger-editor-test") >= 0;
+            headlessHobilarEditor = Array.IndexOf(args, "-hobilar-editor-test") >= 0;
             headlessRecruitment = Array.IndexOf(args, "-ranger-recruitment-test") >= 0;
             headlessHobilarRecruitment = headlessSmoke && Array.IndexOf(args, "-hobilar-recruitment-test") >= 0;
             headlessNativeControl = headlessSmoke && Array.IndexOf(args, "-ranger-native-control") >= 0;
+            if (headlessHobilarEditor && (!headlessSmoke || !UnityEngine.Application.isBatchMode))
+                throw new InvalidOperationException("Hobilar editor audit requires the headless smoke driver in Unity batch mode.");
+            if (headlessHobilarEditor && (headlessEditor || headlessRecruitment || headlessHobilarRecruitment || headlessNativeControl))
+                throw new InvalidOperationException("Hobilar editor identity audit must run without another headless fixture.");
             if (headlessHobilarRecruitment && (headlessRecruitment || headlessEditor || headlessNativeControl))
                 throw new InvalidOperationException("Hobilar horse receipt audit must run without another headless fixture.");
             int resultArg = Array.IndexOf(args, "-ranger-smoke-result");
@@ -612,14 +618,19 @@ namespace RangerPrototype
                 recruitmentTest.Tick();
                 return;
             }
-            if (headlessSmoke && headlessEditor && initialized)
+            if (headlessSmoke && (headlessEditor || headlessHobilarEditor) && initialized)
             {
                 if (editorTest == null)
+                {
+                    Func<Action<bool, string>, HeadlessEditorCombatAudit> freshCombatAudit = null;
+                    if (headlessEditor)
+                        freshCombatAudit = completion => new HeadlessEditorCombatAudit(Logger, hud, recruitment, combatAudio,
+                            IsRanger, TagBatchFixtureRanger, CanInteract, CanEdit, completion);
                     editorTest = new HeadlessEditorTest(Logger, hud, IsRanger, IsHobilar, IsRangerBarracks,
                         FinishEditorTest, Path.Combine(Path.GetDirectoryName(smokeResult), "maps"),
                         () => placement.GetOrdinaryBarracksId(1), auditSprites: () => sprites.AuditSpriteCoverage(),
-                        createFreshCombatAudit: completion => new HeadlessEditorCombatAudit(Logger, hud, recruitment, combatAudio,
-                            IsRanger, TagBatchFixtureRanger, CanInteract, CanEdit, completion));
+                        createFreshCombatAudit: freshCombatAudit);
+                }
                 editorTest.Tick();
                 return;
             }
@@ -698,7 +709,8 @@ namespace RangerPrototype
         {
             headlessSmoke = false;
             WriteHeadlessResult(System.Text.Json.JsonSerializer.Serialize(new
-            { pass = success, batchMode = UnityEngine.Application.isBatchMode, scope = "editor-integration-combat", details }));
+            { pass = success, batchMode = UnityEngine.Application.isBatchMode,
+                scope = headlessHobilarEditor ? "hobilar-editor-identity-save-load" : "editor-integration-combat", details }));
             UnityEngine.Application.Quit();
         }
         private void TagBatchFixtureRanger(int id)

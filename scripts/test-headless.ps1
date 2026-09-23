@@ -2,6 +2,7 @@ param(
     [string]$GamePath = 'C:\Program Files (x86)\Steam\steamapps\common\Stronghold Crusader Definitive Edition',
     [int]$TimeoutSeconds = 90,
     [switch]$Editor,
+    [switch]$HobilarEditor,
     [switch]$EditorUi,
     [switch]$Recruitment,
     [switch]$HobilarRecruitment,
@@ -13,6 +14,9 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($NativeControl) { $Recruitment = $true }
 if ($DeathOnly) { $Recruitment = $true }
+if ($HobilarEditor -and ($Editor -or $EditorUi -or $Recruitment -or $HobilarRecruitment -or $DeathOnly -or $NativeControl)) {
+    throw 'Choose -HobilarEditor by itself for the isolated editor identity and save/load audit.'
+}
 if ($Editor -and $Recruitment) { throw 'Choose either -Editor or -Recruitment for an isolated test run.' }
 if ($EditorUi -and ($Editor -or $Recruitment)) { throw 'Choose -EditorUi by itself for the isolated editor UI QA layer.' }
 if ($HobilarRecruitment -and ($Editor -or $EditorUi -or $Recruitment -or $DeathOnly -or $NativeControl)) {
@@ -25,8 +29,8 @@ if ($HobilarRecruitment -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds
     # The fixture waits for a real stable horse before observing the native recruit.
     $TimeoutSeconds = 540
 }
-if ($Editor -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) {
-    # Stock sprite loading and the fresh-editor combat audit can exceed the old 90s runner limit.
+if (($Editor -or $HobilarEditor) -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) {
+    # Stock sprite loading, editor save/load, and the optional combat audit can exceed 90s.
     $TimeoutSeconds = 210
 }
 $processName = 'Stronghold Crusader Definitive Edition'
@@ -71,6 +75,7 @@ $launchArgs = @('-silent', '-applaunch', '3024040', '-batchmode', '-nosound',
 # Noesis/SE can require a graphics device even when Unity displays no window.
 if ($NoGraphics) { $launchArgs += '-nographics' }
 if ($Editor) { $launchArgs += '-ranger-editor-test' }
+if ($HobilarEditor) { $launchArgs += '-hobilar-editor-test' }
 if ($EditorUi) { $launchArgs += '-ranger-editor-ui-test' }
 if ($Recruitment) { $launchArgs += '-ranger-recruitment-test' }
 if ($HobilarRecruitment) { $launchArgs += '-hobilar-recruitment-test' }
@@ -98,6 +103,9 @@ try {
         }
         if (Test-Path -LiteralPath $resultPath) {
             $result = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
+            if ($HobilarEditor -and $result.scope -ne 'hobilar-editor-identity-save-load') {
+                throw ('Hobilar editor audit returned the wrong scope: ' + $result.scope + '. Result: ' + $resultPath)
+            }
             if ($result.pass -and $result.batchMode) {
                 if ($HobilarRecruitment -and $result.scope -ne 'hobilar-native-horse-recruitment') {
                     throw ('Hobilar audit returned the wrong scope: ' + $result.scope + '. Result: ' + $resultPath)

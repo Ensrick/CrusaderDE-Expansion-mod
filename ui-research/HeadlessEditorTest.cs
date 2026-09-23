@@ -237,7 +237,9 @@ namespace RangerPrototype
                         {
                             VerifyOrdinaryRegistry();
                             _spriteAuditResult += "; " + _hud.TeamColourSelfTest();
-                            Finish(true, "Editor Ranger+Hobilar two-card Units popup and typed Hobilar ghost route, no Ranger Barracks card or custom building; Ranger/Archer identities survived fresh-editor combat, then exact Ranger/Archer and Hobilar/Knight global IDs survived map save/load; native sprite/palette audit preserved; ordinary Barracks remains untagged: " + reloaded +
+                            Finish(true, "Editor Ranger+Hobilar two-card Units popup and typed Hobilar ghost route, no Ranger Barracks card or custom building; " +
+                                (_createFreshCombatAudit != null ? "Ranger/Archer identities survived fresh-editor combat, then " : "no combat audit in this identity fixture; ") +
+                                "exact Ranger/Archer and Hobilar/Knight global IDs survived map save/load; native sprite/palette audit preserved; ordinary Barracks remains untagged: " + reloaded +
                                 "; ordinaryRegistryVerified=" + (_readOrdinaryBarracksId != null) + "; " + _spriteAuditResult + "; artifact=" + _savePath);
                             break;
                         }
@@ -282,11 +284,11 @@ namespace RangerPrototype
         private void PlaceKnightControls(MainViewModel vm)
         {
             // The Ranger combat audit uses the original two-unit editor map. Add Knight
-            // controls only after its eight disposable combat actors have been removed.
+            // controls afterward, or directly in the dedicated no-combat identity fixture.
             vm.HUDmain.METoggleToBuildings(null, null);
             vm.HUDmain.NewBuildScreenMETroops(null, null);
             _hud.Update();
-            Require(_hud.BeginHobilarUnitPlacement(), "Post-combat Hobilar tile command failed to arm.");
+            Require(_hud.BeginHobilarUnitPlacement(), "Hobilar identity fixture tile command failed to arm.");
             PreviewAndPlace(HobilarUiPolicy.KnightMapper, 385, 445, 3);
             // The same native mapper without the exact Hobilar key remains an ordinary Knight.
             EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_KNIGHTS);
