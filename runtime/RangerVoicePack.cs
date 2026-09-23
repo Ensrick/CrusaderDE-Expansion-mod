@@ -28,8 +28,13 @@ namespace RangerPrototype
     /// </summary>
     internal sealed class RangerVoicePack : IDisposable
     {
-        /// <summary>Marker prefix. <c>MyAudioManager.LoadClip</c> is hooked to recognise it.</summary>
-        internal const string PathPrefix = "rangerpack://";
+        /// <summary>Ranger marker prefix. <c>MyAudioManager.LoadClip</c> is hooked to recognise it.</summary>
+        internal const string RangerPathPrefix = "rangerpack://";
+        /// <summary>
+        /// UNIT-05d. This container's marker prefix: each variant's pack (Ranger, Hobilar) owns its
+        /// own, so one LoadClip detour can tell which container a marker belongs to.
+        /// </summary>
+        internal string PathPrefix { get; }
         private const string KeyMaterial = "CrusaderDE-Expansion-mod/RangerVoices/v1";
         private static readonly byte[] Magic = Encoding.ASCII.GetBytes("RNGRVOX1");
 
@@ -52,10 +57,11 @@ namespace RangerPrototype
         internal int Count => entries.Count;
         internal IEnumerable<string> Names => entries.Keys;
 
-        private RangerVoicePack(byte[] key) { this.key = key; }
+        private RangerVoicePack(byte[] key, string pathPrefix) { this.key = key; PathPrefix = pathPrefix; }
 
         /// <summary>Loads the container, or returns null when it is absent or unreadable.</summary>
-        internal static RangerVoicePack TryLoad(string path, Action<string> warn)
+        internal static RangerVoicePack TryLoad(string path, Action<string> warn,
+            string pathPrefix = RangerPathPrefix, string displayName = "Ranger", string fallbackNote = "falling back to loose clips if present")
         {
             try
             {
@@ -67,7 +73,7 @@ namespace RangerPrototype
 
                 byte[] key;
                 using (var sha = SHA256.Create()) key = sha.ComputeHash(Encoding.UTF8.GetBytes(KeyMaterial));
-                var pack = new RangerVoicePack(key);
+                var pack = new RangerVoicePack(key, pathPrefix);
 
                 int offset = Magic.Length;
                 int count = BitConverter.ToInt32(raw, offset); offset += 4;
@@ -98,8 +104,8 @@ namespace RangerPrototype
             }
             catch (Exception ex)
             {
-                warn?.Invoke("Ranger voice pack could not be read (" + ex.Message +
-                             "); falling back to loose clips if present.");
+                warn?.Invoke(displayName + " voice pack could not be read (" + ex.Message +
+                             "); " + fallbackNote + ".");
                 return null;
             }
         }
@@ -167,10 +173,10 @@ namespace RangerPrototype
         }
 
         /// <summary>The string handed to the game in place of a file path.</summary>
-        internal static string MarkerFor(string name) => PathPrefix + name;
+        internal string MarkerFor(string name) => PathPrefix + name;
 
-        /// <summary>Recovers the clip name from a marker, or null when it is an ordinary path.</summary>
-        internal static string NameFromMarker(string path) =>
+        /// <summary>Recovers the clip name from this pack's marker, or null for any other path.</summary>
+        internal string NameFromMarker(string path) =>
             path != null && path.StartsWith(PathPrefix, StringComparison.OrdinalIgnoreCase)
                 ? path.Substring(PathPrefix.Length) : null;
 

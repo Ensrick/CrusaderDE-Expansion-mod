@@ -16,6 +16,48 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.23 - 2026-09-23 - Hobilar SH2 voice, recruit tic and hire line (UNIT-05d, UNIT-05q)
+
+User: "There's no sound effect when recruited, they should play a voice wav and the tick sound for
+recruiting like Rangers. They also need their native Stronghold 2 voice." Built only; not installed
+(the lead installs combined builds while the game is closed).
+
+- **UNIT-05q recruit sound.** `NativeHobilarRecruitment` now raises `RecruitmentCompleted` once per
+  batch, like the Ranger's. It plays the native `FX_BUILD_UNIT` tic and one hire line on speech
+  channel 2 with `force:false`. It uses the Ranger's 1.25 s debounce, tracked per variant. The hire
+  line is `[Hobilar] RecruitVoiceClip`, default `Cavalry_S1.wav`. SH2 has no recruit event and no
+  speech subtitles (`fx/sh2_speech.csv` names files only; `i18n/en-us.xml` has no speech text),
+  so the line was picked from the SELECT family. It was not auditioned. Log markers:
+  `HOBILAR_HIRE_VOICE` and `RANGER_RECRUIT_TIC`.
+- **UNIT-05d SH2 voice.** The SH2 install has `fx/sh2_speech.csv` lines 458-480: 23
+  `FXT_CAVALRY_*` events naming 52 clips, the same 52 `fx/military speech/Cavalry_*.mp3` files.
+  `scripts/extract-hobilar-audio.py` decodes them with FMOD in NOSOUND mode, with no playback, and
+  writes `output/hobilar-audio/manifest.json`. The 52 clips come to 90.0 s. Next,
+  `build-voice-pack.py --glob` packs `HobilarVoices.dat` in the same RNGRVOX1 container. Both stay
+  out of git.
+- **Knight -> SH2 map** (`VariantVoiceTable.HobilarKnightEvents`, closed). CrusaderDE.dll names six
+  Knight families. The mapping: `S` -> `FXT_CAVALRY_SELECT` (10), `M` -> `MOVE` (10), `ATKS` ->
+  `ATTACK_STRONGER` (4), `ATKW` -> `ATTACK_WEAKER` (4), `DISBAND` -> `DISBAND` (1), `MOAT` ->
+  `DIG_MOAT` (3). Any other Knight event keeps the native Knight line. The remaining 17 SH2 events
+  are packed but nothing triggers them.
+- **Per-variant voice registry.** The Ranger speech hooks now read a `VariantVoiceDefinition` per
+  `UnitVariant`, not Ranger constants. The Ranger bank is required and unchanged: same clips, ATKH
+  alias, markers, loose fallback, messages and counters. The Hobilar bank is optional. If its pack
+  is missing, it logs an error and the Hobilar keeps the Knight voice. It uses separate `hobilar:`
+  and `hobilarpack://` markers.
+- **Speaker per carrier (AUDIO-03 unchanged, still open).** `SelectedSpeaker` scans the carrier that
+  native is speaking as: Archer for the Ranger, Knight for the Hobilar. So in a mixed selection a
+  Knight line can only become a Hobilar line, and an Archer line only a Ranger line. The
+  `RANGER_VOICE_*` diagnostics now cover Knight decisions too. They add `carrier=knight` with the
+  reasons `hobilar`, `speaker-not-hobilar` and `no-selected-local-knight`, and the counters
+  `knightSpeech`, `knightQueued`, `hobilarSelect` and `hobilar.*`. Archer lines are unchanged. This
+  does not fix AUDIO-03.
+- Installer: with `-HobilarAtlasDirectory`, it requires `HobilarAudio\HobilarVoices.dat` (52 clips,
+  hash-checked against `HobilarVoices.json`; `-HobilarAudioDirectory` overrides the folder). It
+  installs the file and records its SHA-256 in `installed.json`.
+- Offline: `dotnet run --project runtime-voice-tests -- output/hobilar-audio/manifest.json` PASS
+  (Ranger map unchanged; each Knight family resolves to exactly its SH2 event).
+
 ## 0.8.22 - 2026-09-23 - Ranger and Hobilar troop-bar hover glows like native (GUI-12)
 
 User: "When I mouse over the Ranger or the Hobilar on the unit selection bar, it doesn't glow

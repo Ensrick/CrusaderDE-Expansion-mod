@@ -29,6 +29,7 @@ param(
     [string]$AtlasDirectory,
     [string]$HobilarAtlasDirectory,
     [string]$AudioDirectory,
+    [string]$HobilarAudioDirectory,
     [switch]$DryRun,
     [switch]$SkipBuild,
     [switch]$AllowWarnings,
@@ -244,6 +245,22 @@ if ($HobilarAtlasDirectory) {
     foreach ($f in 'atlas.json', 'atlas.png', 'atlas_m.png') {
         $fileSet["HobilarAtlas\$f"] = Join-Path $HobilarAtlasDirectory $f
     }
+    # UNIT-05d. A Hobilar install also carries its SH2 light-cavalry voice container. Same
+    # ASSET-01 form as the Ranger's: one keystream container, never a loose clip, and its hash
+    # lands in installed.json with every other file. Build it with
+    # scripts/extract-hobilar-audio.py then scripts/build-voice-pack.py (see HOBILAR_STATUS.md).
+    if (-not $HobilarAudioDirectory) { $HobilarAudioDirectory = Join-Path $root 'output\hobilar-audio' }
+    $hobilarVoicePack = Join-Path $HobilarAudioDirectory 'HobilarVoices.dat'
+    $hobilarVoiceReportPath = Join-Path $HobilarAudioDirectory 'HobilarVoices.json'
+    if (!(Test-Path -LiteralPath $hobilarVoicePack -PathType Leaf) -or !(Test-Path -LiteralPath $hobilarVoiceReportPath -PathType Leaf)) {
+        throw "Missing $hobilarVoicePack or its report. Build: py -3.13 scripts/extract-hobilar-audio.py; py -3.13 scripts/build-voice-pack.py --input output/hobilar-audio --glob 'Cavalry_*.wav' --expect 52 --out output/hobilar-audio/HobilarVoices.dat"
+    }
+    $hobilarVoiceReport = Get-Content -LiteralPath $hobilarVoiceReportPath -Raw | ConvertFrom-Json
+    if ($hobilarVoiceReport.clips -ne 52 -or @($hobilarVoiceReport.entries | Where-Object { $_.name -notmatch '^Cavalry_[A-Za-z_]+[0-9]*\.wav$' }).Count) {
+        throw "HobilarVoices.dat must hold the 52 Cavalry_*.wav clips; report says $($hobilarVoiceReport.clips)."
+    }
+    if ((Get-Sha $hobilarVoicePack) -ne $hobilarVoiceReport.containerSHA256) { throw 'HobilarVoices.dat does not match its manifest hash.' }
+    $fileSet['HobilarAudio\HobilarVoices.dat'] = $hobilarVoicePack
 }
 $fileSet['RangerAudio\manifest.json'] = Join-Path $AudioDirectory 'manifest.json'
 # ASSET-01. Install the packed container, never the loose .wav files. Those are byte-identical

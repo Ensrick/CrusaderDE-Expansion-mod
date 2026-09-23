@@ -34,6 +34,8 @@ namespace RangerPrototype
             internal long Id;
             internal double T0, TQueued, TConsumed, VerifyDeadline;
             internal int Speaker, Channel;
+            // UNIT-05d: which variant resolved ("ranger", "hobilar"); counters and texts use it.
+            internal string Label = "ranger";
             internal string SpeakerInfo, Source, Clip, Stage = "generated", Load, AfterPlay;
             internal UnityEngine.AudioClip Served;
             internal bool LoadSeen, Done;
@@ -115,26 +117,34 @@ namespace RangerPrototype
             if (ringCount < RingSize) ringCount++;
         }
 
-        /// <summary>Unit selection passed through native SelectUnit (any thread).</summary>
-        internal void OnSelect(int unit, int player, bool ranger)
+        private static string Cap(string label) =>
+            string.IsNullOrEmpty(label) ? label : char.ToUpperInvariant(label[0]) + label.Substring(1);
+
+        /// <summary>
+        /// Unit selection passed through native SelectUnit (any thread). <paramref name="variant"/>
+        /// is the voiced variant's label ("ranger", "hobilar") or null for an ordinary unit.
+        /// </summary>
+        internal void OnSelect(int unit, int player, string variant)
         {
-            if (!ranger) return;
-            lock (sync) { Count("rangerSelect"); Note($"select unit={unit} player={player} ranger=true"); }
+            if (variant == null) return;
+            lock (sync) { Count(variant + "Select"); Note($"select unit={unit} player={player} {variant}=true"); }
         }
 
         /// <summary>
-        /// Native GenerateSpeech for an Archer carrier (any thread). Returns the tracked event only
-        /// when a Ranger speaker was resolved.
+        /// Native GenerateSpeech for a voiced carrier (any thread). Returns the tracked event only
+        /// when a variant speaker was resolved; <paramref name="reason"/> is then its label.
+        /// UNIT-05d: <paramref name="carrier"/> is "archer" (Ranger) or "knight" (Hobilar); Archer
+        /// lines and counters keep their pre-0.8.21 text.
         /// </summary>
-        internal VoiceEvent OnDecision(int category, int target, int scope, int speaker, int localPlayer,
-            string reason, string speakerInfo, string selectedArchers)
+        internal VoiceEvent OnDecision(string carrier, int category, int target, int scope, int speaker, int localPlayer,
+            string reason, bool resolved, string speakerInfo, string selectedCarriers)
         {
             lock (sync)
             {
-                Count("archerSpeech");
+                Count(carrier + "Speech");
                 Count("decision." + reason);
-                string line = $"decision reason={reason} category={category} target={target} scope={scope} " +
-                    $"speaker={speaker} localPlayer={localPlayer} [{speakerInfo}] selectedArchers=[{selectedArchers}] ctx=[{context}]";
+                string line = $"decision {(carrier == "archer" ? "" : "carrier=" + carrier + " ")}reason={reason} category={category} target={target} scope={scope} " +
+                    $"speaker={speaker} localPlayer={localPlayer} [{speakerInfo}] selected{Cap(carrier)}s=[{selectedCarriers}] ctx=[{context}]";
                 Note(line);
                 // First few of the session, then the first time each distinct reason appears.
                 bool firstOfReason = seenReasons.Add(reason);
@@ -143,36 +153,36 @@ namespace RangerPrototype
                     decisionLines++;
                     log.LogInfo("RANGER_VOICE_DECISION " + (firstOfReason ? "(first " + reason + ") " : "") + line);
                 }
-                if (reason != "ranger") return null;
-                var ev = new VoiceEvent { Id = ++nextId, T0 = Now, Speaker = speaker, SpeakerInfo = speakerInfo };
+                if (!resolved) return null;
+                var ev = new VoiceEvent { Id = ++nextId, T0 = Now, Speaker = speaker, SpeakerInfo = speakerInfo, Label = reason };
                 pending.Add(ev);
                 return ev;
             }
         }
 
         /// <summary>Native GenerateSpeech returned; queued = native called the speech queue.</summary>
-        internal void OnDecisionReturned(VoiceEvent ev, bool archer, bool queued)
+        internal void OnDecisionReturned(VoiceEvent ev, string carrier, bool queued)
         {
             lock (sync)
             {
-                if (archer) Count(queued ? "archerQueued" : "archerNotQueued");
+                if (carrier != null) Count(carrier + (queued ? "Queued" : "NotQueued"));
                 if (ev == null) return;
                 if (!queued && ev.Stage == "generated")
                 {
-                    Count("ranger.nativeNoQueue");
+                    Count(ev.Label + ".nativeNoQueue");
                     Note($"event={ev.Id} native returned without queueing a line");
                     ev.Stage = "native-no-queue";
                     ev.Done = true;
                     pending.Remove(ev);
                     // Native may throttle unit speech on purpose [unverified]; only a streak is an anomaly.
                     if (++noQueueRun >= NoQueueStreak)
-                        deferred.Add((ev, "native-no-queue", $"{noQueueRun} consecutive Ranger speech events queued no line"));
+                        deferred.Add((ev, "native-no-queue", $"{noQueueRun} consecutive {Cap(ev.Label)} speech events queued no line"));
                 }
                 else if (queued) noQueueRun = 0;
             }
         }
 
-        /// <summary>Speech queue hook (any thread) for a tracked Ranger event.</summary>
+        /// <summary>Speech queue hook (any thread) for a tracked variant (Ranger/Hobilar) event.</summary>
         internal void OnQueue(VoiceEvent ev, string source, string clip, string reason)
         {
             lock (sync)
@@ -189,11 +199,11 @@ namespace RangerPrototype
                 }
                 else
                 {
-                    Count("ranger.uncaptured." + reason);
+                    Count(ev.Label + ".uncaptured." + reason);
                     ev.Stage = "not-captured";
                     ev.Done = true;
                     pending.Remove(ev);
-                    deferred.Add((ev, "not-captured", "Ranger speaker resolved but the queued line was not mapped (" + reason + ")"));
+                    deferred.Add((ev, "not-captured", Cap(ev.Label) + " speaker resolved but the queued line was not mapped (" + reason + ")"));
                 }
             }
         }
@@ -418,7 +428,7 @@ namespace RangerPrototype
                 if (inaudible != null) { Anomaly(ev, "playing-inaudible", inaudible, ev.Channel); return; }
                 Count("ok");
                 noQueueRun = 0;
-                string line = $"event={ev.Id} speaker={ev.Speaker} clip={ev.Clip} channel={ev.Channel} " +
+                string line = $"event={ev.Id} {(ev.Label == "ranger" ? "" : "variant=" + ev.Label + " ")}speaker={ev.Speaker} clip={ev.Clip} channel={ev.Channel} " +
                     $"latency={(Now - ev.T0):0.000}s load=[{ev.Load}] state=[{probe.Text}]";
                 Note("ok " + line);
                 if (okLines++ < InitialOkLines) log.LogInfo("RANGER_VOICE_OK " + line);
@@ -447,7 +457,7 @@ namespace RangerPrototype
             var text = new StringBuilder();
             text.Append("RANGER_VOICE_ANOMALY stage=").Append(stage).Append(" why=").Append(why);
             if (ev != null)
-                text.Append($" event={ev.Id} age={(now - ev.T0):0.000}s speaker={ev.Speaker} [{ev.SpeakerInfo}] source={ev.Source ?? "-"} " +
+                text.Append($" event={ev.Id} variant={ev.Label} age={(now - ev.T0):0.000}s speaker={ev.Speaker} [{ev.SpeakerInfo}] source={ev.Source ?? "-"} " +
                     $"clip={ev.Clip ?? "-"} channel={ev.Channel} load=[{ev.Load ?? "none"}] afterPlay=[{ev.AfterPlay ?? "-"}]");
             try
             {

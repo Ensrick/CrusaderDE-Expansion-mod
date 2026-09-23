@@ -8,6 +8,21 @@ a snap. The 62° spear should stay in the rider's hand. Compare another action t
 unchanged. The user confirmed the existing Ranger and Hobilar PPU82 sizes; the offline PPU70
 candidate must remain uninstalled. Rider-lance attacks are the later, separate `UNIT-05j` check.
 
+## UNIT-05d/05q 0.8.23 Hobilar voice and recruit sound (built, install pending)
+
+Once installed, with sound on:
+
+1. Recruit one Hobilar. You should hear the recruit tick, as a Ranger hire does, plus one cavalry
+   line (`Cavalry_S1`). If that line does not fit, set `[Hobilar] RecruitVoiceClip` in
+   `RangerPrototype.cfg`.
+2. Click the Hobilar, move it and order an attack. Each should answer with a Stronghold 2 cavalry
+   voice, not the DE Knight voice.
+3. Click an ordinary Knight. It should still use the DE Knight voice.
+4. Select Rangers, Archers, Knights and Hobilars together and give orders. A Ranger line should
+   only come from a Ranger and a cavalry line only from a Hobilar.
+5. For AUDIO-03, say whether any voice goes silent afterwards, and send `LogOutput.log`. The
+   `RANGER_VOICE_DECISION carrier=knight` and `HOBILAR_VOICE_READY` lines are the evidence.
+
 ## GUI-12 0.8.22 troop-bar hover glow (built, install pending)
 
 Once installed: select a few Rangers with some Archers, then a few Hobilars with some Knights. Hover

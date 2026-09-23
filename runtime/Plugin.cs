@@ -441,12 +441,29 @@ namespace RangerPrototype
                 voices = new RangerAudioRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(),
                     Path.Combine(Path.GetDirectoryName(Info.Location), "RangerAudio"), headlessSmoke,
                     VoiceContext);
+                // UNIT-05d: the per-variant voice registry. Each registered unit variant with a
+                // voice definition gets its own bank on the same speech hooks; the Ranger's is
+                // built in. Only a Hobilar whose atlas registered it gets the SH2 cavalry voice.
+                foreach (UnitVariant variant in UnitVariants.All)
+                {
+                    if (!string.Equals(variant.Key, VariantVoiceTable.HobilarKey, StringComparison.OrdinalIgnoreCase)) continue;
+                    string hobilarRecruitClip = Config.Bind("Hobilar", "RecruitVoiceClip", VariantVoiceTable.HobilarDefaultRecruitClip,
+                        "UNIT-05q hire line: any of the 52 Stronghold 2 light-cavalry clips in HobilarVoices.dat " +
+                        "(Cavalry_S1-10, Cavalry_M1-10, Cavalry_ATKS1-4, Cavalry_ATKW1-4, Cavalry_Guard, Cavalry_Aggressive, " +
+                        "Cavalry_battle_cry1-4, ... .wav). Default Cavalry_S1.wav, the first SH2 select acknowledgement.").Value;
+                    voices.AddVariant(VariantVoiceTable.Hobilar(hobilarRecruitClip), variant.Carrier, variant.Owns,
+                        Path.Combine(Path.GetDirectoryName(Info.Location), "HobilarAudio"));
+                }
                 voices.Initialize(handle, image);
                 // GUI-08: DE plays no Archer voice when a troop is hired, so there is no native
                 // call to substitute - the hire line has to be raised by us. Subscribed here,
                 // after both the recruiter and the voice pack exist.
                 if (recruitment != null)
                     recruitment.RecruitmentCompleted += (buildingId, reserved) => voices?.PlayRecruitAcknowledgement();
+                // UNIT-05q: the Hobilar's hire line, once per completed batch, same channel and debounce.
+                if (hobilarRecruitment != null)
+                    hobilarRecruitment.RecruitmentCompleted += (buildingId, reserved) =>
+                        voices?.PlayRecruitAcknowledgement(VariantVoiceTable.HobilarKey);
                 if (headlessSmoke && headlessRecruitment) voiceAudit = new HeadlessVoiceAudit(Logger, voices, IsRanger, handle, image);
             }
             catch (Exception error) { Logger.LogError("Ranger speech unavailable: " + error); voices?.Dispose(); voices = null; }
@@ -457,6 +474,9 @@ namespace RangerPrototype
             // the voice pack, so a missing or broken voice pack cannot also silence the tic. Uses
             // SFXManager.playUISound, which respects the player's "UI sounds" setting like native.
             if (recruitment != null) recruitment.RecruitmentCompleted += (buildingId, reserved) => PlayRecruitTic();
+            // UNIT-05q: the Hobilar is bought through the same direct native purchase, so it misses
+            // the same MakeTroop tic; one per completed batch, exactly like the Ranger.
+            if (hobilarRecruitment != null) hobilarRecruitment.RecruitmentCompleted += (buildingId, reserved) => PlayRecruitTic();
             try { doubleClick = new VariantDoubleClickRuntime(Logger, () => CanInteract() || CanEdit()); }
             catch (Exception error) { Logger.LogError("Double-click variant filter unavailable: " + error); doubleClick = null; }
             initialized = true;

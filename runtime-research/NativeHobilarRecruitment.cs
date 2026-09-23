@@ -63,6 +63,11 @@ namespace RangerPrototype
 
         /// <summary>Raised only after one exact paid Knight reservation is tagged by global ID.</summary>
         internal event Action<HobilarRecruitmentReceipt> RecruitmentReserved;
+        /// <summary>
+        /// UNIT-05q. (buildingId, reservedCount) once per completed batch, like the Ranger's
+        /// NativeRangerRecruitment.RecruitmentCompleted. Presentation only (tic + hire voice).
+        /// </summary>
+        internal event Action<int, int> RecruitmentCompleted;
 
         internal NativeHobilarRecruitment(ManualLogSource log, VariantIdentities identities,
             Func<int, bool> isBarracks, Func<bool> canMutate, Func<int> goldCost = null)
@@ -268,6 +273,23 @@ namespace RangerPrototype
             if (customGold < 0) return;
             IntPtr manager = (IntPtr)GameUnitManagerAPI.Instance.GetUnitManager().Pointer;
             if (manager == IntPtr.Zero) return;
+            int recruited = 0;
+            try { recruited = ExecutePurchases(request, tick, customGold, manager); }
+            finally
+            {
+                // Raised once per batch, not per unit, and only when at least one exact Hobilar was
+                // tagged. A throwing subscriber must not affect payment or identity.
+                if (recruited > 0)
+                {
+                    try { RecruitmentCompleted?.Invoke(request.BuildingId, recruited); }
+                    catch (Exception error) { log.LogWarning("Hobilar recruitment-completed observer failed: " + error.Message); }
+                }
+            }
+        }
+
+        private int ExecutePurchases(Request request, int tick, int customGold, IntPtr manager)
+        {
+            int recruited = 0;
             for (int i = 0; i < request.Amount; i++)
             {
                 var receipt = new HobilarRecruitmentReceipt {
@@ -319,10 +341,12 @@ namespace RangerPrototype
                     log.LogError("Hobilar typed identity could not be stored after paid purchase; recruit remains ordinary: " + error);
                     break;
                 }
+                recruited++;
                 try { RecruitmentReserved?.Invoke(receipt); }
                 catch (Exception error) { log.LogWarning("Hobilar receipt observer failed: " + error.Message); }
                 log.LogInfo($"Hobilar reservation exact: tick={tick}, barracks={request.BuildingId}/{request.BuildingGlobalId}, unit={unitId}/{scope.GlobalId}, unusedHorses={receipt.UnusedHorsesBefore}->{receipt.UnusedHorsesAfter}, stableAtReservation={receipt.LinkedStableBuildingIdAtReservation}/{receipt.LinkedStableGlobalIdAtReservation}.");
             }
+            return recruited;
         }
 
         private static int ReadUnusedHorses(int playerId)

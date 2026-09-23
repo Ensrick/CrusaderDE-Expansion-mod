@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- UNIT-05d: offline checks of the per-variant voice table. No game, no audio device. -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable></PropertyGroup>
+  <ItemGroup><Compile Include="..\runtime\VariantVoiceTable.cs" Link="VariantVoiceTable.cs" /></ItemGroup>
+</Project>

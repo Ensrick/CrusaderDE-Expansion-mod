@@ -20,6 +20,10 @@ player's own Stronghold Crusader 2 install, run this, and the mod ships no Firef
 
   py -3.13 scripts/build-voice-pack.py [--input output/ranger-audio] [--out output/ranger-audio/RangerVoices.dat]
 
+UNIT-05d reuses the same container for the Stronghold 2 Hobilar (light cavalry) bank:
+
+  py -3.13 scripts/build-voice-pack.py --input output/hobilar-audio --glob "Cavalry_*.wav"       --expect 52 --out output/hobilar-audio/HobilarVoices.dat
+
 Container format, little-endian throughout:
   magic   "RNGRVOX1"                        8 bytes
   count   uint32                            number of clips
@@ -66,11 +70,12 @@ def main():
     ap.add_argument('--input', type=Path, default=ROOT / 'output/ranger-audio')
     ap.add_argument('--out', type=Path, default=ROOT / 'output/ranger-audio/RangerVoices.dat')
     ap.add_argument('--expect', type=int, default=65, help='clip count the runtime asserts')
+    ap.add_argument('--glob', default='Ranger_*.wav', help='clip filename pattern (Hobilar: Cavalry_*.wav)')
     args = ap.parse_args()
 
-    sources = sorted(p for p in args.input.glob('Ranger_*.wav'))
+    sources = sorted(p for p in args.input.glob(args.glob))
     if len(sources) != args.expect:
-        raise SystemExit(f'expected {args.expect} Ranger_*.wav in {args.input}, found {len(sources)}')
+        raise SystemExit(f'expected {args.expect} {args.glob} in {args.input}, found {len(sources)}')
 
     body, manifest = io.BytesIO(), []
     for path in sources:
