@@ -14,8 +14,9 @@ namespace RangerPrototype
     {
         public const string UnitKey = "shc2:ranger";
         public static bool Enabled { get; private set; } = true;
-        public static int GoldCost { get; private set; } = 24;
-        public static int HealthNumerator { get; private set; } = 1500;
+        // BAL-02 (author, 2026-09-23): 40 gold and 2.5x the Archer's maximum HP (were 24 and 1.5x).
+        public static int GoldCost { get; private set; } = 40;
+        public static int HealthNumerator { get; private set; } = 2500;
         public const int HealthDenominator = 1000;
         /// <summary>
         /// BAL-01. Movement on the game's own speed scale: 0..6, LOWER IS FASTER (SE
@@ -34,6 +35,50 @@ namespace RangerPrototype
         /// rule "one below the max speed" is 2: Crossbowman/Pikeman tier, ~67% of an Archer.
         /// </summary>
         internal static void OverrideSpeed(int value) => Speed = Math.Max(0, Math.Min(6, value));
+
+        /// <summary>BAL-02. Ranger arrow damage as a multiple of what an ordinary Archer's arrow does
+        /// to the same defender, after every native modifier.</summary>
+        public static double ArrowDamageMultiplier { get; private set; } = 1.5;
+        /// <summary>BAL-02. The same, against the heavy-armour set below.</summary>
+        public static double ArrowHeavyArmourMultiplier { get; private set; } = 2.0;
+        /// <summary>BAL-02. The author's three examples. Native has no "heavy" class (RANGER_STATS.md).</summary>
+        public static eChimps[] HeavyArmourTypes { get; private set; } =
+            { eChimps.CHIMP_TYPE_SWORDSMAN, eChimps.CHIMP_TYPE_KNIGHT, eChimps.CHIMP_TYPE_ARAB_SWORDSMAN };
+        /// <summary>BAL-02. Damage an exact Ranger takes, relative to what an Archer would take (1.0 = Archer).
+        /// Author, 2026-09-23: "at a minimum make it as durable and strong as it is in Stronghold Crusader 2".
+        /// SC2 rules.xml gives the Ranger miss_arm 0.75 and 0.375x an Archer's melee; 0.70 / 0.35 beat both.</summary>
+        public static double IncomingMissileMultiplier { get; private set; } = 0.70;
+        public static double IncomingMeleeMultiplier { get; private set; } = 0.35;
+
+        private static double ValidMultiplier(double value, double fallback, string key, ManualLogSource log)
+        {
+            if (!double.IsNaN(value) && !double.IsInfinity(value) && value >= 0.001 && value <= 100) return value;
+            log?.LogWarning("Ranger [Balance] " + key + "=" + value + " is outside 0.001-100; using " + fallback + ".");
+            return fallback;
+        }
+
+        /// <summary>BAL-02. Local overrides from BepInEx [Balance], applied at startup. Tweaker's
+        /// schema-1 modded-unit registry rejects unknown keys and has no ranged/incoming properties,
+        /// so these have no Tweaker bridge key.</summary>
+        internal static void OverrideProjectileBalance(double arrow, double heavy, string heavyTypes,
+            double incomingMissile, double incomingMelee, ManualLogSource log)
+        {
+            ArrowDamageMultiplier = ValidMultiplier(arrow, 1.5, "ArrowDamageMultiplier", log);
+            ArrowHeavyArmourMultiplier = ValidMultiplier(heavy, 2.0, "ArrowHeavyArmourMultiplier", log);
+            IncomingMissileMultiplier = ValidMultiplier(incomingMissile, 0.70, "IncomingMissileMultiplier", log);
+            IncomingMeleeMultiplier = ValidMultiplier(incomingMelee, 0.35, "IncomingMeleeMultiplier", log);
+            var parsed = new List<eChimps>();
+            foreach (string item in (heavyTypes ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (Enum.TryParse(item.Trim(), false, out eChimps chimp) && Enum.IsDefined(typeof(eChimps), chimp) &&
+                    chimp != eChimps.CHIMP_TYPE_NULL && chimp != eChimps.CHIMP_NUM_TYPES)
+                {
+                    if (!parsed.Contains(chimp)) parsed.Add(chimp);
+                }
+                else log?.LogWarning("Ranger [Balance] HeavyArmourTypes: ignored unknown native type '" + item + "'.");
+            }
+            HeavyArmourTypes = parsed.ToArray();
+        }
         public static eChimps MeleeSource { get; private set; } = eChimps.CHIMP_TYPE_SWORDSMAN;
         public static UnitGoodCosts Goods { get; private set; } = new UnitGoodCosts(
             eGoods32.STORED_BOWS, eGoods32.STORED_SWORDS, eGoods32.STORED_NULL, eGoods32.STORED_NULL);
@@ -55,7 +100,7 @@ namespace RangerPrototype
             {
                 var defaults = new Dictionary<string, object>
                 {
-                    ["Enabled"] = true, ["GoldCost"] = 24, ["HealthMultiplier"] = 1.5d,
+                    ["Enabled"] = true, ["GoldCost"] = 40, ["HealthMultiplier"] = 2.5d,
                     ["Speed"] = 2, ["MeleeSource"] = "CHIMP_TYPE_SWORDSMAN",
                     ["RecruitmentGoods"] = new[] { "STORED_BOWS", "STORED_SWORDS" }
                 };

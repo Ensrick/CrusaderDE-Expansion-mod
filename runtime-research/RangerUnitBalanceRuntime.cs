@@ -30,6 +30,8 @@ namespace RangerPrototype
         private readonly string saveKey;
         private readonly Dictionary<uint, Record> records = new Dictionary<uint, Record>();
         public RangerMeleeDamageRuntime MeleeDamage { get; }
+        /// <summary>BAL-02: exact-shooter arrow multipliers and incoming projectile scaling.</summary>
+        public RangerRangedDamageRuntime RangedDamage { get; }
         private bool disposed;
 
         public RangerUnitBalanceRuntime(ManualLogSource log, Func<int, bool> isRanger,
@@ -43,13 +45,17 @@ namespace RangerPrototype
             MeleeDamage = new RangerMeleeDamageRuntime(log, isRanger, canMutate);
             try
             {
+                RangedDamage = new RangerRangedDamageRuntime(log, isRanger, canMutate);
                 ModSaveDataAPI.Instance.RegisterModDataHandler(saveKey,
-                    context => Save(), (bytes, context) => Load(bytes), () => { lock (engineLock) records.Clear(); });
+                    context => Save(), (bytes, context) => Load(bytes),
+                    () => { lock (engineLock) records.Clear(); RangedDamage.Reset(); });
                 GameTimeManagerAPI.Instance.OnTick += OnTick;
             }
-            catch { MeleeDamage.Dispose(); throw; }
+            catch { RangedDamage?.Dispose(); MeleeDamage.Dispose(); throw; }
             log.LogInfo($"Ranger per-unit balance enabled: HP x{(double)RangerBalancePolicy.HealthNumerator / RangerBalancePolicy.HealthDenominator} once, " +
-                $"live {RangerBalancePolicy.MeleeDamageSource} outgoing melee, unchanged projectiles, speed {RangerBalancePolicy.Speed} on the native 0-6 scale (lower is faster); no Archer table changes.");
+                $"live {RangerBalancePolicy.MeleeDamageSource} outgoing melee, arrows x{RangerBalancePolicy.ArrowDamageMultiplier} (heavy x{RangerBalancePolicy.ArrowHeavyArmourMultiplier}), " +
+                $"incoming missile x{RangerBalancePolicy.IncomingMissileMultiplier} / melee x{RangerBalancePolicy.IncomingMeleeMultiplier} of an Archer's, " +
+                $"speed {RangerBalancePolicy.Speed} on the native 0-6 scale (lower is faster); no Archer table changes.");
         }
 
         private bool loggedSpeedTable;
@@ -253,6 +259,7 @@ namespace RangerPrototype
                 if (stream.Position != stream.Length) throw new InvalidDataException("Trailing Ranger balance data.");
             }
             lock (engineLock) { records.Clear(); foreach (var item in loaded) records.Add(item.Key, item.Value); }
+            RangedDamage.Reset(); // in-flight arrows from before the load are not attributed
             log.LogInfo($"Loaded {loaded.Count} Ranger balance records without reapplying health.");
         }
 
@@ -261,6 +268,7 @@ namespace RangerPrototype
             if (disposed) return;
             disposed = true;
             GameTimeManagerAPI.Instance.OnTick -= OnTick;
+            RangedDamage.Dispose();
             MeleeDamage.Dispose();
             ModSaveDataAPI.Instance.UnregisterModDataHandler(saveKey);
         }

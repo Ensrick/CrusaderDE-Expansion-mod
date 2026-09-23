@@ -16,6 +16,36 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.18 - 2026-09-23 - Ranger balance: 40 gold, 2.5x HP, 1.5x/2x arrows, SC2-level durability (BAL-02)
+
+Author's words: 40 gold; arrows "1.5x the archers damage", "2x the Archers damage" against heavy
+armour such as Arabian Swordsmen, Knights and Swordsmen; "2.5x the archer's health"; and "at a
+minimum make it as durable and strong as it is in Stronghold Crusader 2".
+
+- Gold 24 -> **40**; HP multiplier 1.5x -> **2.5x** of the unit's own maximum at first balance
+  application (Archer 10,000 -> 25,000 vanilla). Wounds are preserved and each saved balance record
+  still applies once, so Rangers already balanced in a save keep their recorded HP. Neither value
+  is a `RangerPrototype.cfg` key: the live cfg only has `[Balance] Speed`, `[Hobilar]` and
+  `[Visual]` keys, so nothing needed migrating.
+- Outgoing arrows (new `RangerRangedDamageRuntime`): an arrow counts as a Ranger's only when native
+  `c_game_projectile_spawn` (RVA `0x9B2B0`) filled that projectile slot for an exact Ranger; the slot
+  id is native's return value (`0x9BA14`) and every reuse replaces or clears the record, so ordinary
+  Archers are untouched. The factor is applied in SE `OnUnitTakeProjectileDamageEx` Pre (context site
+  `0x19307E`), where native already holds its final per-hit damage (arrow table `0x322990`, owner
+  modifier `0x180560`). **1.5x**, or **2.0x** against `HeavyArmourTypes` (default Swordsman, Knight,
+  Arabian Swordsman). Tweaker's ranged multiplier multiplies the same value once; the products
+  commute.
+- Incoming: an exact Ranger now takes **0.70x** the projectile damage and **0.35x** the default
+  melee damage an Archer would (SC2: 0.75x and 0.375x). Fire keeps the Archer's native value.
+  Explicit positive scripted melee stays explicit.
+- New `[Balance]` keys: `ArrowDamageMultiplier` 1.5, `ArrowHeavyArmourMultiplier` 2.0,
+  `HeavyArmourTypes`, `IncomingMissileMultiplier` 0.70, `IncomingMeleeMultiplier` 0.35. Tweaker's
+  schema-1 modded-unit registry rejects unknown keys, so these have no bridge key; the bridge's
+  provider defaults are now 40 gold / 2.5x.
+- Singleplayer only, like the other balance paths. Built with zero warnings; offline runtime
+  tests pass. **Not installed and not headless-tested**: no headless fixture fires a Ranger arrow,
+  so the arrow and incoming paths are untested until the author plays.
+
 ## 0.8.17 - 2026-09-23 - Stable-free Hobilar: 15 gold + spear + leather (UNIT-05f cost only)
 
 The Hobilar no longer needs a Stable or a horse. It recruits mounted for **15 gold, one spear

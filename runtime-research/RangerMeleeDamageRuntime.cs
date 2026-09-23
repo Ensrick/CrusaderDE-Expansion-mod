@@ -11,8 +11,9 @@ namespace RangerPrototype
 {
     /// <summary>
     /// Resolves an exact Ranger's default outgoing melee from the live Swordsman
-    /// damage row BEFORE the extender publishes its mutable Pre event. Downstream
-    /// modifiers run once in their existing order; positive explicit damage stays explicit.
+    /// damage row BEFORE the extender publishes its mutable Pre event, and (BAL-02) scales
+    /// default melee an exact Ranger receives. Downstream modifiers run once in their
+    /// existing order; positive explicit damage stays explicit.
     /// </summary>
     public sealed unsafe class RangerMeleeDamageRuntime : IDisposable
     {
@@ -33,6 +34,8 @@ namespace RangerPrototype
         public long RemappedDefaultHits { get; private set; }
         public long MeleeStateResolvedHits { get; private set; }
         public long NonpositiveDefaultHits { get; private set; }
+        /// <summary>BAL-02: default melee hits on an exact Ranger scaled by IncomingMeleeMultiplier.</summary>
+        public long IncomingMeleeHits { get; private set; }
         /// <summary>AUDIO-01: completed attacker carrier swaps, swapped and restored.</summary>
         public long MeleeCarrierSwaps { get; private set; }
         public int LastReferenceDamage { get; private set; }
@@ -112,6 +115,30 @@ namespace RangerPrototype
                                     ", target=" + victimId + "/" + victim->r_GlobalId + ", defender=" + defender +
                                     ", source=" + RangerBalancePolicy.MeleeDamageSource + ", damage=" + resolved +
                                     ", originalInput=" + value + "; before SE Pre subscribers.");
+                        }
+                    }
+                    // BAL-02. Incoming: an exact Ranger victim takes IncomingMeleeMultiplier times what an
+                    // Archer would take from this attacker. Native 199110 uses a positive input verbatim
+                    // (RVA 0x199153) and otherwise reads table[attacker][defender] (RVA 0x199187); both
+                    // paths then pass through the owner-player modifier call 0x180560, so resolving the
+                    // default here and scaling it keeps every native modifier and SE Pre subscriber once.
+                    double incoming = RangerBalancePolicy.IncomingMeleeMultiplier;
+                    if (incoming != 1.0 && isRanger(victimId))
+                    {
+                        var api = GameUnitManagerAPI.Instance;
+                        int basis = resolved;
+                        if (!exactRanger)
+                        {
+                            basis = 0;
+                            if (api.TryGetUnitById(attackerId, out GameUnit* ordinary) && ordinary != null &&
+                                api.TryGetUnitById(victimId, out GameUnit* rangerVictim) && rangerVictim != null)
+                                basis = api.GetMeleeDamageFromTo(ordinary->r_UnitChimp, rangerVictim->r_UnitChimp);
+                        }
+                        // A nonpositive row keeps native's own lookup; never turn it into explicit damage.
+                        if (basis > 0)
+                        {
+                            resolved = RangerRangedDamageRuntime.Scale(basis, incoming);
+                            IncomingMeleeHits++;
                         }
                     }
                 }

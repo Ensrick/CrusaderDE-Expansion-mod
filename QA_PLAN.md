@@ -8,6 +8,16 @@ a snap. The 62° spear should stay in the rider's hand. Compare another action t
 unchanged. The user confirmed the existing Ranger and Hobilar PPU82 sizes; the offline PPU70
 candidate must remain uninstalled. Rider-lance attacks are the later, separate `UNIT-05j` check.
 
+## BAL-02 0.8.18 Ranger balance (built, install pending)
+
+Once installed: a new Ranger costs **40 gold**; a fresh Ranger shows 2.5x an Archer's HP. In a
+skirmish, have Rangers and ordinary Archers shoot the same Swordsmen/Knights and the same
+Spearmen: Rangers should kill noticeably faster (2x the Archer's damage per arrow on Swordsmen,
+Knights and Arabian Swordsmen, 1.5x on others), and ordinary Archers should behave exactly as
+before. Rangers should also shrug off arrows and melee far better than Archers. Tuning lives in
+`[Balance]` of `BepInEx/config/RangerPrototype.cfg`. Send `LogOutput.log`; the startup line
+`Ranger ranged balance (BAL-02)` shows the active values.
+
 ## AUDIO-03 0.8.16 voice diagnostics (built, install pending)
 
 Diagnostics only; nothing should sound different. Once installed, in the map editor select a

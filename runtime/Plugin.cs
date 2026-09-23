@@ -210,6 +210,24 @@ namespace RangerPrototype
                 "Ranger movement on the game's own speed scale, 0-6, LOWER IS FASTER. The fastest real " +
                 "ground units (Archer, Spearman, Maceman, Knight) are 1; Crossbowman and Pikeman are 2; " +
                 "Swordsman is 4. Default 2 = one below the fastest.").Value);
+            // BAL-02. Exact-ID Ranger projectile/incoming balance, tunable without a rebuild. Defaults are
+            // the author's 2026-09-23 decisions; see RANGER_STATS.md for the per-defender numbers.
+            RangerModdedUnitSettings.OverrideProjectileBalance(
+                Config.Bind("Balance", "ArrowDamageMultiplier", 1.5,
+                    "Ranger arrow damage as a multiple of what an ordinary Archer's arrow does to the same defender " +
+                    "(after every native and Tweaker modifier). Range 0.001-100.").Value,
+                Config.Bind("Balance", "ArrowHeavyArmourMultiplier", 2.0,
+                    "Ranger arrow multiple against the HeavyArmourTypes list instead of ArrowDamageMultiplier. Range 0.001-100.").Value,
+                Config.Bind("Balance", "HeavyArmourTypes", "CHIMP_TYPE_SWORDSMAN, CHIMP_TYPE_KNIGHT, CHIMP_TYPE_ARAB_SWORDSMAN",
+                    "Native unit types that take ArrowHeavyArmourMultiplier. Comma-separated CHIMP_TYPE_ names. Native has no " +
+                    "heavy-armour class; candidates with similarly low vanilla arrow damage: CHIMP_TYPE_BEDOUIN_HEAVY_CAMEL, CHIMP_TYPE_LORD.").Value,
+                Config.Bind("Balance", "IncomingMissileMultiplier", 0.70,
+                    "Projectile damage a Ranger takes, as a multiple of what an Archer would take from the same hit. " +
+                    "1.0 = Archer. SC2's Ranger is 0.75. Range 0.001-100.").Value,
+                Config.Bind("Balance", "IncomingMeleeMultiplier", 0.35,
+                    "Default melee damage a Ranger takes, as a multiple of what an Archer would take from the same attacker. " +
+                    "1.0 = Archer. SC2's Ranger is 0.375. Range 0.001-100.").Value,
+                Logger);
             // ART-11. The one visual constant worth tuning in game: donor strides per native gait
             // cycle. 2.0 was the old fixed cadence; the author found the feet too fast. Lives in
             // BepInEx/config/RangerPrototype.cfg, read at startup.

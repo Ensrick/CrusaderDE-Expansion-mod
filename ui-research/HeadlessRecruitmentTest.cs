@@ -537,7 +537,7 @@ namespace RangerPrototype
                 long expectedCurrent = healthAfterNativeMelee.TryGetValue(global, out uint wounded) ? wounded : expectedHealth;
                 Require(metrics.HealthBeforeApplication == recruitedHealth && metrics.HealthAfterApplication == expectedHealth &&
                     metrics.MaxHealth == expectedHealth && metrics.CurrentHealth == expectedCurrent,
-                    "Ranger health differs from the single 1.5x application: global=" + global + ", HP=" +
+                    "Ranger health differs from the single HealthMultiplier application: global=" + global + ", HP=" +
                     metrics.CurrentHealth + "/" + metrics.MaxHealth + ", original=" + metrics.HealthBeforeApplication);
                 Require(metrics.BaseSpeed == ordinaryArcherSpeed, "Ranger movement no longer derives from the original Archer speed.");
                 // These are observed native movement-clock intervals along the actual rally
