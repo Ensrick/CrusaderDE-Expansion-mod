@@ -1,5 +1,11 @@
 # Hobilar native scale, light, and pennant audit
 
+**Later visible QA (2026-09-23) supersedes this page's PPU82 recommendation.** The user saw the
+installed horse as too small. A frame-by-frame equal-world audit found its torso width about
+92.9 px at native PPU64 display versus Knight 107.5. `UNIT-05h` now has an isolated PPU70
+candidate, with mask G terrain cutaway recalibrated, for the next in-game QA pass. See
+`HOBILAR_STATUS.md`; do not treat the provisional conclusion below as current approval.
+
 This is an **offline art gate**, not a game install or completed atlas. The comparable image sheets and measurements are under ignored `output/sh2-hobilar/` folders. No visible app or game was launched; the two bounded Blender proofs used `--background --factory-startup --threads 2`, a hidden process window, and BelowNormal priority.
 
 ## Scale against extracted DE cavalry

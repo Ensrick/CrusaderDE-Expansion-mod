@@ -2,6 +2,17 @@
 
 This is the handoff for rebuilding the Ranger **in-world** sprite atlas. It is for a person or an agent working in this repository on Windows. The Barracks portrait, hover icon, editor popup, selected-unit portrait, audio, DLL and game GUI have separate pipelines. Read `AGENTS.md` and `CLAUDE.md` first. `installed.json`, rather than an older research note, says what is installed now.
 
+**Scale QA update (2026-09-23):** The user's in-game report supersedes the PPU82 size judgement
+below: both Ranger and Hobilar world sprites look too small, especially the horse. `ISSUES.md`
+tracks isolated world-scale changes as `UNIT-05h` (Hobilar first) and `ART-12` (Ranger later).
+`scripts/make-hobilar-scale-candidate.py` derives a PPU70 Hobilar atlas from the validated v2 pack
+without changing color pixels, action mapping, frame rectangles or ground pivots. It **must**
+recompute the team mask's G terrain-cutaway gradient using the target PPU; changing atlas JSON
+alone would make the wall/feet cutoff wrong. The candidate is not installed and still needs the
+user's game-scale QA. Render density and import PPU are separate controls; adjusting the latter
+changes apparent size but may make the existing pixels look coarser. A future full rebake could
+improve detail after size is accepted.
+
 The approved world-art reference is `output/ranger-atlas-balanced/{atlas.png,atlas_m.png,atlas.json}`. **Never render, pack or validate into that directory during an experiment.** Use a named candidate and obtain one user visual-QA decision before replacing approved art. The atlas is derived artwork; the donor's extracted model, textures, animations and `.blend` scenes stay local under ignored directories, as described in `ASSETS.md`.
 
 ## Rebuild the existing balanced look on this machine

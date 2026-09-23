@@ -7,6 +7,32 @@ the user currently has **0.8.12 GuiOnly**. Hobilar is installed on `dev`, while 
 sole planned first public release. The user controls the desktop; never automate it or launch the
 visible game.
 
+**New user-visible QA, 2026-09-23:** the Hobilar's idle spear should point up, and its rider-lance
+attack motion is incorrect. The installed attack atlas uses only `lc_stationary_attack`; many spear
+poses were pitched upward by the ground-clearance clamp, so compare alternative donor actions and
+mounting before rebuilding. The Barracks portrait is too high and faces too far the wrong way;
+a 20°/yaw 35° offline trial was also too high and made the horse too small. The pennant should
+attach to the spear's rear shaft below the tip, and its team cross should reach the cloth edges.
+The user has the current cross mask/UV guide in `Downloads/Hobilar_Pennant_Edit_20260923` for editing.
+The shield **does** use team color in game, so leave that mask alone. They prefer a small white
+team-cross flank drape on the existing light-cavalry horse rather than a full Knight mount.
+No SH2 `Cavalry_*` speech is routed yet; keep speech and later horse sound work separate from the
+animation fix. See `ISSUES.md` UNIT-05a/b/d/e and `HOBILAR_STATUS.md`.
+
+**Latest priority:** the user reports that both world sprites are too small, especially the
+Hobilar's horse, and wants one change per visible QA pass. `UNIT-05h` is first: a new PPU70
+Hobilar-only atlas candidate is ready offline in
+`output/sh2-hobilar/candidates/hobilar-knight-atlas-v2-ppu70-20260923`; review
+`output/sh2-hobilar/scale-review-ppu70-20260923.png`. It enlarges 17.1% while preserving the
+beauty pixels, team R selection, alpha, action mapping and ground pivots; the G terrain-cutaway
+channel was regenerated. **It is not installed.** `ART-12` tracks the Ranger scale separately
+(initial PPU74 target). After the scale passes, correct the idle upright spear and attack lance
+motion in their own QA changes; the user explicitly reaffirmed both.
+When the game is closed, pass **both** `-HobilarAtlasDirectory` for this candidate and
+`-AtlasDirectory output/ranger-atlas-approved-0.8.4` to `scripts/install.ps1`: its historical
+default Ranger atlas is a different hash and would unintentionally replace approved Ranger art.
+The installer refuses to run while the game is open; do not stop or disturb the user's process.
+
 ## Exact stop point, 2026-09-23
 
 The finished v2 Knight target contains **944 unique donor-rig renders** and **2,080 exact atlas
