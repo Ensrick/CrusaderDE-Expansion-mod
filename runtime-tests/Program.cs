@@ -163,6 +163,71 @@ Check(HobilarSpriteSelection.NeedsRepaint(false, true, 0, 100, 3, 3, -1, 576) &&
     "variant identity changes repaint both ways");
 Console.WriteLine("PASS: Hobilar guard ranges, shared attack/state-1 IDs, and state-change repaint.");
 
+Check(HobilarRecruitmentContract.ProvisionalGoldCost == 30, "provisional Hobilar price remains explicit");
+var stockpileRequirements = HobilarRecruitmentContract.StockpileRequirements(19, 23, 0, -1);
+Check(stockpileRequirements.Count == 2 && stockpileRequirements[19] == 1 &&
+    stockpileRequirements[23] == 1 && !stockpileRequirements.ContainsKey(-1),
+    "fourth-slot horse marker is excluded from stockpile charge");
+Expect<ArgumentException>(() => HobilarRecruitmentContract.StockpileRequirements(-1, 23, 0, 0),
+    "horse marker outside fourth slot rejected");
+int liveGold = 40;
+string liveGoods = "sword+metal+horse";
+int nativeResult = HobilarRecruitmentContract.WithTemporaryCosts(
+    () => liveGold, value => liveGold = value,
+    () => liveGoods, value => liveGoods = value,
+    HobilarRecruitmentContract.ProvisionalGoldCost, "spear+leather+horse", () =>
+    {
+        Check(liveGold == 30 && liveGoods == "spear+leather+horse", "native action sees only Hobilar costs");
+        return 801;
+    });
+Check(nativeResult == 801 && liveGold == 40 && liveGoods == "sword+metal+horse",
+    "native Knight costs restored after successful purchase");
+Expect<InvalidOperationException>(() => HobilarRecruitmentContract.WithTemporaryCosts<int, string>(
+    () => liveGold, value => liveGold = value,
+    () => liveGoods, value => liveGoods = value,
+    27, "spear+leather+horse", () => throw new InvalidOperationException("native purchase failed")),
+    "failed native purchase propagates");
+Check(liveGold == 40 && liveGoods == "sword+metal+horse",
+    "native Knight costs restored after purchase throws");
+Expect<InvalidOperationException>(() => HobilarRecruitmentContract.WithTemporaryCosts(
+    () => liveGold, value => liveGold = value,
+    () => liveGoods, value => { if (value == "bad custom") throw new InvalidOperationException(); liveGoods = value; },
+    27, "bad custom", () => 0), "failed custom table write propagates");
+Check(liveGold == 40 && liveGoods == "sword+metal+horse",
+    "native Knight costs restored after custom table setter throws");
+Check(HobilarRecruitmentContract.IsExactReservation(801, 1, 801, 900, 900, 1, 1, true),
+    "one returned Knight transition with matching global ID is exact");
+Check(!HobilarRecruitmentContract.IsExactReservation(801, 0, 801, 900, 900, 1, 1, true) &&
+    !HobilarRecruitmentContract.IsExactReservation(801, 2, 801, 900, 900, 1, 1, true) &&
+    !HobilarRecruitmentContract.IsExactReservation(0, 1, 801, 900, 900, 1, 1, true) &&
+    !HobilarRecruitmentContract.IsExactReservation(801, 1, 802, 900, 900, 1, 1, true) &&
+    !HobilarRecruitmentContract.IsExactReservation(801, 1, 801, 0, 0, 1, 1, true) &&
+    !HobilarRecruitmentContract.IsExactReservation(801, 1, 801, uint.MaxValue, uint.MaxValue, 1, 1, true) &&
+    !HobilarRecruitmentContract.IsExactReservation(801, 1, 801, 900, 901, 1, 1, true) &&
+    !HobilarRecruitmentContract.IsExactReservation(801, 1, 801, 900, 900, 1, 2, true) &&
+    !HobilarRecruitmentContract.IsExactReservation(801, 1, 801, 900, 900, 1, 1, false),
+    "missing, duplicate, recycled, wrong-owner or wrong-carrier transitions are rejected");
+var hobilarReceipt = new HobilarRecruitmentReceipt {
+    PlayerId = 1, UnitId = 801, UnitGlobalId = 900, BuildingId = 21, BuildingGlobalId = 300,
+    ExpectedGold = 30, GoldBefore = 100, GoldAfter = 70,
+    UnusedHorsesBefore = 1, UnusedHorsesAfter = 1,
+    LinkedStableBuildingIdAtReservation = 0, LinkedStableGlobalIdAtReservation = 0
+};
+foreach (var requirement in stockpileRequirements)
+    hobilarReceipt.ExpectedStockpile[requirement.Key] = requirement.Value;
+hobilarReceipt.StockpileBefore[19] = 3;
+hobilarReceipt.StockpileAfter[19] = 2;
+hobilarReceipt.StockpileBefore[23] = 4;
+hobilarReceipt.StockpileAfter[23] = 3;
+Check(hobilarReceipt.GoldAndStockpilePaidExactly,
+    "gold, spear and leather charge can be verified without treating horse as stockpile");
+hobilarReceipt.StockpileAfter[23] = 4;
+Check(!hobilarReceipt.GoldAndStockpilePaidExactly, "missing leather charge fails receipt");
+hobilarReceipt.StockpileAfter[23] = 3;
+hobilarReceipt.GoldAfter = 69;
+Check(!hobilarReceipt.GoldAndStockpilePaidExactly, "incorrect gold charge fails receipt");
+Console.WriteLine("PASS: Hobilar Knight cost restoration, exact transition gate and stockpile receipt.");
+
 static byte[] Raw(Action<BinaryWriter> write)
 {
     using var stream = new MemoryStream();
