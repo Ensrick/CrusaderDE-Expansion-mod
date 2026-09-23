@@ -59,6 +59,19 @@ animation sampling and code are mine.
 | RALLY-01 | 1st | Track | **The Ranger's rally flag moves the Archers' rally point.** Expected: this is the known cost of `RangerHudAdapter.TrySetNativeRally`, which deliberately routes the Ranger card to the **Archer** assembly point because the Ranger has no native assembly slot of its own. It got the control on screen (GUI-07) at the price of sharing one point between the two rows. Needs a Ranger-owned assembly point, not a remap. |
 | REL-01 | **2nd** | **Done (branches); build split pending** | **Dev branch and public branch.** `dev` is now the working branch on both remotes and `main` is the public branch, moved only by a release merge the author has confirmed in game. Policy written into `CLAUDE.md`. Still to do at release time: make a public build actually exclude dev-only diagnostics via `RangerBuildScope`. |
 
+## 0.6.0 QA verdict (2026-09-22): "almost 100% perfect"
+
+The bow, sheathed sword and `idle_01` are accepted. What remains, all reported in that session:
+
+| ID | Mentions | Status | Issue |
+|---|---|---|---|
+| ART-08 | 1st | **Measured, fixing** | **The second idle - the head-turn one - has the same pacing defect as the crossed-arms idle.** Confirmed: that track is `rest_feedback`, sourceClip **`idle_02`**, on native indices **704-719**, and it never got the ART-06 treatment. Measured: a true loop (closure 0.000002 of 8.807 arc), but only 25% of its motion happens in the first 30% of the clip and 75% by 77%, so even-time sampling gives a **25.7x** spread in motion per displayed frame. Motion pacing brings that to **1.57x**. Same fix, different clip. |
+| ART-09 | 1st | Open | **Both idles play a little fast; slow them and add frames.** Separate from pacing: pacing fixes *evenness*, this is *rate*. The native idle shows 15 slots and advances on its own clock, so extra frames have to come the way the melee and gait tracks get them - through the mod's own per-unit selector (`TryVisualIndex`), which already supplies 24 melee poses and a 16-pose gait where native has fewer. Needs an idle equivalent. |
+| ART-11 | 1st | **Root cause found** | **Walking feet move too fast.** Not the movement speed: the Ranger is at **`MovementPercent = 90`**, already slower than an Archer (the author guessed 80). The cause is the gait selector, `PrivateSpriteRuntime.TryVisualIndexLocked`: `index = 3400 + ((phase * 2 + half) % 16) * 8 + direction` runs our 16 poses **twice** per native 16-phase gait cycle - its own comment says it "keeps the requested 2x gait cadence". Measured: the donor `walk_01` is **exactly 1.0 stride cycle** per foot over 1.067s, so a 2x cadence means two strides per native gait cycle. Halving it is a one-line change; whether 1x reads right or now looks slow needs the author's eye, so it becomes a setting. Worth noting the walk sampling itself is already fine - even-time spread only 2.10x, unlike the idles. |
+| HUD-01 | **2nd** | **In scope** | **Double-clicking a Ranger selects Archers too**, and the two are not distinct on the selection bar. Root cause is the shared carrier: Ranger identity is `CHIMP_TYPE_ARCHER`, so native group-select and the selection-bar grouping treat them as one row. |
+| HUD-02 | **2nd** | **In scope** | **Hover on the selection bar still says "Select/Deselect Archers"** - the native *group-select verb* composed for the Archer row, so the fix must override that composed string for a Ranger group, not just a name lookup. Same root as HUD-01. |
+| GUI-09 | 1st | Track | **The editor placement button should carry the player's team colour**, as the unit does. |
+
 ### What the three FIX NOW measurements found
 
 Each of these was a wrong diagnosis on my side in 0.5.0, corrected by measuring instead of assuming.
