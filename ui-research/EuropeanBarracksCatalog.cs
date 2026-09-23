@@ -32,6 +32,9 @@ namespace RangerPrototype
         public bool InsideNativeBarracksPanel, NativePanelVisible, LayoutMeasured, BoundsInsideNativePanel;
         public bool NativeChildrenRestored, NativeControlsSuppressed, NativeFrameRetained, NativeFrameSourceSwapped;
         public string HostName, SortPolicy;
+        /// <summary>GUI-11: native TroopNameText/TroopCostsText as driven for a hovered custom card.</summary>
+        public bool TroopPopupVisible;
+        public string TroopPopupName, TroopPopupGold, TroopPopupGoods;
         public float HostWidth, HostHeight, RootWidth, RootHeight, RootX, RootY;
         public float HostScreenX, HostScreenY, HostScreenWidth, HostScreenHeight;
         public float RootScreenX, RootScreenY, RootScreenWidth, RootScreenHeight;

@@ -16,6 +16,23 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
+## 0.8.19 - 2026-09-23 - Native name/cost hover popup for the Ranger and Hobilar cards (GUI-11)
+
+User: "The cost and name doesn't popup in the GUI like it does for other units, same for the
+hobilar." Built only; not installed (the game was running).
+
+- Hovering the Ranger or Hobilar Barracks card now shows DE's own hover popup: the name box
+  (`HUD_Buildings.RefTroopNameText`, XAML `TroopNameText`) and the cost box
+  (`RefTroopCostsText`, XAML `TroopCostsText`: "Cost:" + gold + gold icon). Same TextBlocks
+  and bound properties native `MainViewModel.setCreateTroopText` writes (`TroopNameCostText`,
+  `TroopCostText`, `TroopNameCostText2`), so the style is native by construction.
+- Gold is the purchase's own value, re-read every frame: `RangerBalancePolicy.GoldCost` for the
+  Ranger, the `[Hobilar] RecruitGoldCost` config delegate for the Hobilar. The small second
+  line (native's Shift/Ctrl hint line) lists the goods from the same tables the purchase pays:
+  Ranger bow + sword + 1 peasant, Hobilar spear + leather armour + 1 peasant, no horse.
+- Leaving the card hides both boxes. The headless Ranger hover stage now also requires the popup
+  and its configured gold (not yet run).
+
 ## 0.8.18 - 2026-09-23 - Ranger balance: 40 gold, 2.5x HP, 1.5x/2x arrows, SC2-level durability (BAL-02)
 
 Author's words: 40 gold; arrows "1.5x the archers damage", "2x the Archers damage" against heavy

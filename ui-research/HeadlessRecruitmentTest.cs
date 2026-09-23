@@ -1066,6 +1066,13 @@ namespace RangerPrototype
                 Require(ranger.RangerHoverActive && ranger.RangerHoverPortraitShown &&
                     ranger.RangerBowHighlighted && ranger.RangerSwordHighlighted,
                     "Ranger Barracks hover did not show its hover portrait and highlight both bow and sword requirements.");
+                // GUI-11: the native name/cost popup, with the purchase's own configured gold.
+                Require(ranger.TroopPopupVisible && ranger.TroopPopupName == "Ranger" &&
+                    ranger.TroopPopupGold == " " + RangerBalancePolicy.GoldCost + "  " &&
+                    ranger.TroopPopupGoods != null && ranger.TroopPopupGoods.Contains("bow") &&
+                    ranger.TroopPopupGoods.Contains("sword") && ranger.TroopPopupGoods.Contains("peasant"),
+                    "Ranger Barracks hover did not show the native name/cost popup with the configured cost: name=" +
+                    ranger.TroopPopupName + ", gold=" + ranger.TroopPopupGold + ", goods=" + ranger.TroopPopupGoods);
 
                 // Moving straight to an existing troop must release only the Ranger-owned
                 // sword highlight while preserving the native Archer bow highlight.
@@ -1086,13 +1093,14 @@ namespace RangerPrototype
                 Require(!left.RangerHoverActive && !left.RangerHoverPortraitShown &&
                     !left.RangerBowHighlighted && !left.RangerSwordHighlighted,
                     "Leaving Ranger hover retained its portrait or bow/sword equipment highlights.");
+                Require(!left.TroopPopupVisible, "Leaving Ranger hover left the native name/cost popup visible.");
             }
             finally
             {
                 hud.HoverRecruitmentEntry(archerKey, false);
                 hud.HoverRecruitmentEntry(rangerKey, false);
             }
-            log.LogInfo("RANGER_BARRACKS_HOVER_PASS: Ranger hover portrait and both native bow/sword requirement highlights activate; Archer transition and Ranger leave clear stale highlights.");
+            log.LogInfo("RANGER_BARRACKS_HOVER_PASS: Ranger hover portrait, native name/cost popup (GUI-11) and both native bow/sword requirement highlights activate; Archer transition and Ranger leave clear stale highlights.");
         }
 
         private void VerifyExpandedBarracksUi()

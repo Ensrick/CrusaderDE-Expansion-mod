@@ -54,7 +54,7 @@ namespace RangerPrototype
         private ImageSource _rangerIcon, _rangerRecruitmentIcon, _rangerBarracksIcon, _rangerBarracksHoverIcon, _nativeExpandedBackground;
         private ImageSource _hobilarBarracksIcon, _hobilarBarracksHoverIcon, _hobilarEditorIcon;
         private Image _hobilarEditorImage;
-        private bool _hobilarArtFailed, _hobilarQueryWarning;
+        private bool _hobilarArtFailed, _hobilarQueryWarning, _variantPopupShown;
         /// <summary>GUI-07: native rally artwork harvested once from a suppressed native control.</summary>
         private ImageSource _cardRallyNormal, _cardRallyHover;
         private Style _cardRallyStyle;
@@ -304,6 +304,12 @@ namespace RangerPrototype
 
         private static string FormatRecruitmentCosts(int gold, UnitGoodCosts costs)
         {
+            return gold + " gold + " + FormatGoodsRequirements(costs);
+        }
+
+        /// <summary>Equipment and peasant only, in slot order, e.g. "1 bow + 1 sword + 1 peasant".</summary>
+        private static string FormatGoodsRequirements(UnitGoodCosts costs)
+        {
             var counts = new Dictionary<eGoods32, int>();
             var order = new List<eGoods32>();
             foreach (eGoods32 good in new[] { costs.cost1, costs.cost2, costs.cost3, costs.cost4 })
@@ -312,10 +318,7 @@ namespace RangerPrototype
                 if (counts.TryGetValue(good, out int count)) counts[good] = count + 1;
                 else { counts.Add(good, 1); order.Add(good); }
             }
-            var requirements = new List<string>
-            {
-                gold + " gold"
-            };
+            var requirements = new List<string>();
             foreach (eGoods32 good in order)
                 requirements.Add(counts[good] + " " + GoodLabel(good, counts[good]));
             requirements.Add("1 peasant");
@@ -903,7 +906,86 @@ namespace RangerPrototype
             }
             if (previousKey == EuropeanBarracksCatalog.HobilarKey && MainViewModel.Instance != null)
                 SetHobilarEquipmentHover(MainViewModel.Instance, false);
+            HideVariantTroopPopup();
             RefreshCardPortrait(previousKey);
+        }
+
+        /// <summary>
+        /// GUI-11: the native Barracks hover popup, driven for the Ranger and Hobilar cards.
+        /// Native <c>MainViewModel.ButtonEnterCreateTroop</c> (bound as ButtonTroopCreateEnterCommand)
+        /// calls <c>setCreateTroopText</c>, which writes the bound strings TroopNameCostText
+        /// (TEXT_CHIMP_NAMES name), TroopCostText (" " + gold + "  ") and TroopNameCostText2, then
+        /// shows <c>HUD_Buildings.RefTroopNameText</c> (XAML TroopNameText) and
+        /// <c>RefTroopCostsText</c> (XAML TroopCostsText: TEXT_IN_BARRACKS_003 + TroopCostText +
+        /// UISprites F001 gold icon). We write the same properties and show the same two
+        /// TextBlocks, so the style is the native one by construction. There is no chimp ID or
+        /// TEXT_CHIMP_NAMES row for these units, so the name is the catalog name and the second
+        /// line carries the equipment requirement (native puts its Shift/Ctrl hints there; these
+        /// cards buy one unit). Gold and goods are read from the exact values the purchase uses.
+        /// FatControler re-runs ButtonEnterCreateTroop each frame only while lastTroopBuildOver is
+        /// non-empty and lastTroopBuildChimp is a real chimp; both stay cleared here, so native
+        /// never overwrites these strings with an Archer's or Knight's.
+        /// </summary>
+        private void RefreshVariantTroopPopup()
+        {
+            MainViewModel vm = MainViewModel.Instance;
+            if (_buildings == null || vm == null) return;
+            BarracksRosterEntry entry = EuropeanBarracksCatalog.Find(_hoveredEntryKey);
+            if (!TryGetVariantPopupCost(entry, out int gold, out UnitGoodCosts goods))
+            {
+                HideVariantTroopPopup();
+                return;
+            }
+            vm.TroopNameCostText = entry.Name;
+            vm.TroopCostText = " " + gold + "  ";
+            vm.TroopNameCostText2 = FormatGoodsRequirements(goods);
+            SetVisibility(_buildings.RefTroopHelpText, Visibility.Hidden);
+            SetVisibility(_buildings.RefTroopNameText, Visibility.Visible);
+            SetVisibility(_buildings.RefTroopCostsText, Visibility.Visible);
+            _variantPopupShown = true;
+        }
+
+        private bool TryGetVariantPopupCost(BarracksRosterEntry entry, out int gold, out UnitGoodCosts goods)
+        {
+            gold = 0;
+            goods = default(UnitGoodCosts);
+            if (entry == null || !_expandedRecruitment) return false;
+            if (entry.Kind == BarracksEntryKind.Ranger && entry.Implemented)
+            {
+                // Same values NativeRangerRecruitment writes into the carrier for the purchase.
+                gold = RangerBalancePolicy.GoldCost;
+                goods = RangerBalancePolicy.RecruitmentGoods;
+                return true;
+            }
+            if (entry.Kind == BarracksEntryKind.Hobilar && HobilarUiReady)
+            {
+                // Same config delegate and goods table NativeHobilarRecruitment.WithKnightCosts pays with.
+                gold = _hobilarRoute.GetGoldCost();
+                goods = NativeHobilarRecruitment.HobilarGoods;
+                return gold >= 0;
+            }
+            return false;
+        }
+
+        private void HideVariantTroopPopup()
+        {
+            if (!_variantPopupShown) return;
+            _variantPopupShown = false;
+            MainViewModel vm = MainViewModel.Instance;
+            if (vm != null)
+            {
+                // Mirror native ButtonLeaveCreateTroop's resets for the strings we wrote.
+                vm.TroopCostText = "0";
+                vm.TroopNameCostText2 = string.Empty;
+            }
+            if (_buildings == null) return;
+            SetVisibility(_buildings.RefTroopNameText, Visibility.Hidden);
+            SetVisibility(_buildings.RefTroopCostsText, Visibility.Hidden);
+        }
+
+        private static void SetVisibility(UIElement element, Visibility visibility)
+        {
+            if (element != null && element.Visibility != visibility) element.Visibility = visibility;
         }
 
         private static void SetHobilarEquipmentHover(MainViewModel vm, bool active)
@@ -949,6 +1031,8 @@ namespace RangerPrototype
             _roster.Rally.IsEnabled = nativeRally;
             _roster.DetailNote.Text = nativeRally || (entry.Kind == BarracksEntryKind.Hobilar && live)
                 ? string.Empty : entry.Note;
+            // GUI-11: refreshed every frame with the details, so a config/balance change shows live.
+            RefreshVariantTroopPopup();
         }
 
         /// <summary>Uses the same existing mapper strings as the seven original rally buttons.</summary>
@@ -1067,6 +1151,11 @@ namespace RangerPrototype
             // exactly Hobilar; the ordinary Barracks build card is never added here.
             state.RangerBarracksBuildCardVisible = state.EditorCatalogVisible && state.EditorCatalogEntries > 0 && !state.EditorOnlyUnit;
             state.NativePanelVisible = _buildings?.RefBarracksPanel?.Visibility == Visibility.Visible;
+            state.TroopPopupVisible = _buildings?.RefTroopNameText?.Visibility == Visibility.Visible &&
+                _buildings.RefTroopCostsText?.Visibility == Visibility.Visible;
+            state.TroopPopupName = MainViewModel.Instance?.TroopNameCostText;
+            state.TroopPopupGold = MainViewModel.Instance?.TroopCostText;
+            state.TroopPopupGoods = MainViewModel.Instance?.TroopNameCostText2;
             state.HostName = _buildingRoot?.Name;
             state.SortPolicy = "Live gold, equipment count, stable key; future entries relative/provisional; reserved last";
             state.NativeChildrenRestored = true;

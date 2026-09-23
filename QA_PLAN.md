@@ -8,6 +8,15 @@ a snap. The 62° spear should stay in the rider's hand. Compare another action t
 unchanged. The user confirmed the existing Ranger and Hobilar PPU82 sizes; the offline PPU70
 candidate must remain uninstalled. Rider-lance attacks are the later, separate `UNIT-05j` check.
 
+## GUI-11 0.8.19 Barracks hover name/cost popup (built, install pending)
+
+Once installed: open an ordinary Barracks, expand the catalog and hover the Ranger card, then the
+Hobilar card. Each should show the same popup a native card shows: the unit name box with a small
+line under it, and the "Cost:" box with the gold amount and gold icon. Ranger gold must match the
+configured Ranger price (40 after BAL-02) with "1 bow + 1 sword + 1 peasant"; Hobilar gold must
+match `[Hobilar] RecruitGoldCost` with "1 spear + 1 set of leather armour + 1 peasant" and no
+horse. Moving to a native card must show that card's popup; moving off must hide it.
+
 ## BAL-02 0.8.18 Ranger balance (built, install pending)
 
 Once installed: a new Ranger costs **40 gold**; a fresh Ranger shows 2.5x an Archer's HP. In a
