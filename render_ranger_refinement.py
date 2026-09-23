@@ -41,6 +41,16 @@ p.add_argument('--bow-flex', action='store_true',
                     'reproducible; ranger_bow_flex.py holds the construction.')
 p.add_argument('--bow-limb-length', type=float, default=1.12, help='limb length multiplier with --bow-flex')
 p.add_argument('--bow-limb-cross', type=float, default=1.08, help='limb cross-section multiplier with --bow-flex')
+# ART-14 bow readability; defaults reproduce every earlier bake exactly.
+p.add_argument('--bow-brace-factor', type=float, help='string length as a fraction of the unstrung span (module default 0.93)')
+p.add_argument('--bow-grip-cross', type=float, default=1.0, help='grip ring cross-section, thickened in place')
+p.add_argument('--bow-draw-gain', type=float, default=1.0, help='multiplies the bend a draw adds above the brace')
+p.add_argument('--bow-draw-axis-max', type=float, help='nock must sit within this cone behind the string to count as drawn')
+p.add_argument('--bow-max-draw', type=float, help='deepest nock distance that counts as drawn (module default 120)')
+p.add_argument('--bow-wood-gain', type=float, default=1.0, help='extra multiplier on the lightened wood colour')
+p.add_argument('--gear-readable', action='store_true',
+               help='ART-13: 15%% larger, brighter back quiver (bottom-anchored, clipping-audited) and '
+                    'brighter sheathed-sword hilt and scabbard (ranger_gear_readability.py)')
 p.add_argument('--arrow-readable', action='store_true',
                help='ART-01d: thicken and lighten the drawn arrow (ranger_arrow.py). Off by '
                     'default so an atlas without it can still be reproduced byte for byte.')
@@ -72,7 +82,8 @@ for track in json.loads(args.extra_plan.read_text())['tracks']:
         for ordinal,timing in enumerate(track['samples']):
             sample = timing.get('sampleIndex',ordinal)
             key = f"{track['key']}_d{direction:02d}_f{sample:02d}"
-            frames[key] = dict(key=key,clip=track['key'],sourceClip=track['sourceClip'],
+            # ART-14: a sample may name its own clip (the draw now continues into aim/release).
+            frames[key] = dict(key=key,clip=track['key'],sourceClip=timing.get('sourceClip',track['sourceClip']),
                 direction=direction,sample=sample,seconds=timing['seconds'],
                 arrowVisible=timing.get('arrow',False))
 wanted = set(json.loads(args.mapping.read_text())['frames'].values())
@@ -100,8 +111,9 @@ if reference_manifest:
         if args.reuse_shadows and record['key'] not in reuse:continue
         saved=reuse[record['key']]
         assert all(saved.get(field)==record.get(field) for field in
-                   ('clip','sourceClip','direction','arrowVisible')),record['key']
-        if saved.get('seconds') == record.get('seconds'):
+                   ('clip','direction','arrowVisible')),record['key']
+        # ART-14 may move a draw slot to another source clip; that is a re-timed pose too.
+        if saved.get('seconds') == record.get('seconds') and saved.get('sourceClip') == record.get('sourceClip'):
             reusable_pose_keys.add(record['key'])
         else:
             # A retimed pose keeps its camera/canvas but requires new beauty,
@@ -138,7 +150,10 @@ if args.bow_flex:
     import ranger_bow_flex
     bow_flex_report = ranger_bow_flex.install(
         scene, ROOT/'output/ranger-bow.json',
-        limb_length=args.bow_limb_length, limb_cross=args.bow_limb_cross)
+        limb_length=args.bow_limb_length, limb_cross=args.bow_limb_cross,
+        brace_factor=args.bow_brace_factor, grip_cross=args.bow_grip_cross,
+        draw_gain=args.bow_draw_gain, draw_axis_max_degrees=args.bow_draw_axis_max,
+        max_draw=args.bow_max_draw, wood_gain=args.bow_wood_gain)
 # ART-02. Applied to the rest pose before any frame is set, so the rig carries the enlarged
 # scabbard through every clip. Only component 10 moves; the module asserts the rest is untouched.
 sheath_report = None
@@ -228,6 +243,16 @@ if args.sword_profile != 'original':
                           bladeVertices=sorted(blade_vertices), bladeFaces=[face.index for face in blade_faces],
                           sourceTexture=str(metal_texture), sourceTextureHash=hashlib.sha256(metal_texture.read_bytes()).hexdigest(),
                           gripAndGuardExact=True)
+# ART-13. After the sword profile, so the blade keeps its own readable-v3 material and only the
+# guard/grip faces take the brightened copy; before materials are captured for the two passes.
+gear_report = None
+if args.gear_readable:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    import ranger_gear_readability
+    gear_report = ranger_gear_readability.install(
+        str(args.donor_inspection),
+        blade_faces=[face.index for face in list(sword.data.polygons)[156:168]] if sword else ())
 objects = [o for o in (body,bow,arrow,sword) if o]
 materials = {o.name:list(o.data.materials) for o in objects}
 material_indices = {o.name:[face.material_index for face in o.data.polygons] for o in objects}
@@ -361,6 +386,8 @@ settings = dict(version=6,materialBinding='preserved-per-polygon',samples=args.s
     arrow=arrow_report,
     # None means the sword vanishes outside melee, leaving an empty scabbard (ART-07).
     swordSheath=sword_sheath,
+    # None means the donor quiver and the unbrightened hilt/scabbard (ART-13).
+    **({'gear': gear_report} if gear_report else {}),
     colourTexture=str(args.colour_texture.resolve()) if args.colour_texture else 'original DDS',
     colourTextureHash=hashlib.sha256(args.colour_texture.read_bytes()).hexdigest() if args.colour_texture else None,
     normalTexture=str(args.normal_texture.resolve()) if args.normal_texture else None,

@@ -73,8 +73,35 @@ STRING_TOLERANCE = 0.75   # cord must still measure its strung length for a nock
 BRACE_FACTOR = 0.93
 
 
-def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
-    """Rebuild the bow and install the flex handler. Returns a provenance dict."""
+def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print,
+            brace_factor=None, grip_cross=1.0, draw_gain=1.0, draw_axis_max_degrees=None,
+            wood_gain=1.0, max_draw=None):
+    """Rebuild the bow and install the flex handler. Returns a provenance dict.
+
+    `brace_factor` overrides BRACE_FACTOR for this install (None keeps the module value, so an
+    older bake reproduces exactly). `grip_cross` thickens the grip ring in place about its own
+    centre - it never moves the grip - so a thicker limb does not step out of a thinner grip.
+    ART-14 (the author's 0.8.x verdict "a bit thin ... thicker"): 1.0 keeps
+    every earlier bake byte-identical.
+
+    ART-14 decouples the rest curve from the draw bend, which the physical solver ties together
+    (a shorter string both pre-bends the rest AND deepens the draw, so "less bowed at rest, deeper
+    at full draw" is impossible with the brace alone):
+      * `draw_gain` scales only the bend the DRAW adds on top of the brace:
+        shown = brace + draw_gain * (solved - brace), capped at MAX_BEND_DEGREES. The string is
+        still drawn tip -> nock -> tip, so it always meets the arrow; the limbs simply bend
+        further than an inextensible cord would force, which reads as a heavier draw weight.
+      * `draw_axis_max_degrees` only counts a nock as drawn when it sits behind the string along
+        the draw axis (bow-local -X) within this cone. Without it the solver "draws" the string
+        up to the hand while the arrow is pulled from the back quiver overhead (shoot_bow_01
+        0-0.65s bent to 74 degrees, deeper than full draw's 31.5), which a draw gain would then
+        exaggerate. None keeps the old purely distance-based gate.
+      * `max_draw` lowers MAX_DRAW for this install. The deepest real nocked draw in the donor
+        clips is 51 units (shoot_bow_end_01 at 0s); the quiver pull reads 94-127. None keeps 120.
+      * `wood_gain` multiplies WOOD_RGB_MULTIPLIER for a brighter stave; the texture is untouched.
+    """
+    brace = BRACE_FACTOR if brace_factor is None else float(brace_factor)
+    assert 0.5 < brace <= 1.0, f'brace factor {brace} out of range'
     bow = bpy.data.objects.get('RangerBow')
     if bow is None:
         raise RuntimeError('RangerBow not found; the scene is not the Ranger actions scene.')
@@ -102,6 +129,8 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
             newcenters.append(c)
         for i, (side, j) in membership.items():
             if j == 0:
+                if grip_cross != 1.0:
+                    result[i] = centers[side][0] + (original[i] - centers[side][0]) * grip_cross
                 continue
             sign = 1 if side == 0 else -1
             rotation = np.array(Matrix.Rotation(-sign * angle * j / 4, 3, 'Y'))
@@ -112,7 +141,7 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
     # once that cord is on. Every later solve targets `restlength`, the STRUNG cord length.
     _, unstrungtips = geometry(0)
     unstrung = float(np.linalg.norm(unstrungtips[0] - unstrungtips[1]))
-    restlength = unstrung * BRACE_FACTOR
+    restlength = unstrung * brace
 
     def tipspan(a_):
         _, t = geometry(a_)
@@ -120,7 +149,7 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
 
     lo, hi = 0.0, math.radians(MAX_BEND_DEGREES)
     assert tipspan(hi) < restlength <= unstrung, (
-        f'brace factor {BRACE_FACTOR} needs more than {MAX_BEND_DEGREES} degrees of limb travel')
+        f'brace factor {brace} needs more than {MAX_BEND_DEGREES} degrees of limb travel')
     for _ in range(40):
         mid = (lo + hi) / 2
         if tipspan(mid) > restlength:
@@ -131,7 +160,14 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
     rest, resttips = geometry(brace_angle)
     restcenter = resttips.mean(0)
     grip_ids = [i for i, (_, j) in membership.items() if j == 0]
-    assert np.array_equal(rest[grip_ids], original[grip_ids]), 'the grip must not move'
+    grip_ring_ids = [ids for side in RINGS for ids in [side[0]]]
+    if grip_cross == 1.0:
+        assert np.array_equal(rest[grip_ids], original[grip_ids]), 'the grip must not move'
+    else:
+        # Thickened in place: every grip ring keeps its centre, so the hand still holds the bow
+        # at exactly the donor point.
+        for ids in grip_ring_ids:
+            assert np.allclose(rest[ids].mean(0), original[ids].mean(0), atol=1e-9),                 'a thickened grip must keep its centre'
 
     mesh = bow.data
     old_uv = [tuple(x.uv) for x in mesh.uv_layers.active.data]
@@ -158,7 +194,8 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
     tex = next(n for n in wood.node_tree.nodes if n.type == 'TEX_IMAGE')
     multiply = wood.node_tree.nodes.new('ShaderNodeVectorMath')
     multiply.operation = 'MULTIPLY'
-    multiply.inputs[1].default_value = WOOD_RGB_MULTIPLIER
+    wood_rgb = tuple(c * wood_gain for c in WOOD_RGB_MULTIPLIER)
+    multiply.inputs[1].default_value = wood_rgb
     wood.node_tree.links.new(tex.outputs['Color'], multiply.inputs[0])
     wood.node_tree.links.new(multiply.outputs[0], shader.inputs['Base Color'])
 
@@ -191,6 +228,8 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
         graph = depsgraph or bpy.context.evaluated_depsgraph_get()
         nock = restcenter.copy()
         attached = False
+        state['lastDrawDistance'] = 0.0
+        state['lastDrawAxisDegrees'] = None
         # At rest the bow is BRACED, not straight: the limbs keep their pre-bend on every frame.
         angle, error = brace_angle, 0.0
 
@@ -212,7 +251,12 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
             A = a.evaluated_get(graph).matrix_world
             candidate = np.array(B.inverted() @ A @ NOCK_LOCAL)
             draw_distance = float(np.linalg.norm(candidate - restcenter))
-            if MIN_DRAW < draw_distance < MAX_DRAW:
+            state['lastDrawDistance'] = draw_distance
+            offset = candidate - restcenter
+            axis_degrees = math.degrees(math.acos(max(-1.0, min(1.0, -offset[0] / draw_distance))))                 if draw_distance > 1e-9 else 0.0
+            state['lastDrawAxisDegrees'] = axis_degrees
+            behind = draw_axis_max_degrees is None or axis_degrees <= draw_axis_max_degrees
+            if MIN_DRAW < draw_distance < (MAX_DRAW if max_draw is None else max_draw) and behind:
                 def length(a_):
                     _, tips = geometry(a_)
                     return np.linalg.norm(tips[0] - candidate) + np.linalg.norm(tips[1] - candidate)
@@ -229,7 +273,10 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
                 # A real nock gives a cord that still measures its rest length. A large residual
                 # means the limbs hit their travel limit reaching for something that is not nocked.
                 if abs(residual) <= STRING_TOLERANCE:
-                    nock, angle, error, attached = candidate, solved, residual, True
+                    shown = min(brace_angle + draw_gain * (solved - brace_angle),
+                                math.radians(MAX_BEND_DEGREES))
+                    nock, angle, error, attached = candidate, shown, residual, True
+                    state['lastSolvedDegrees'] = math.degrees(solved)
         coords, tips = geometry(angle)
         for i, p in enumerate(coords):
             b.data.vertices[i].co = p
@@ -260,14 +307,17 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print):
     bpy.app.handlers.frame_change_post.append(update_bow)
     update_bow(scene)
     log(f'bow flex installed: limbLength={limb_length} limbCross={limb_cross} '
-        f'unstrungSpan={unstrung:.3f} braceFactor={BRACE_FACTOR} '
+        f'unstrungSpan={unstrung:.3f} braceFactor={brace} gripCross={grip_cross} '
         f'stringLength={restlength:.3f} braceAngle={math.degrees(brace_angle):.2f}deg '
         f'addedTriangles={len(faces) - old_face_count}')
     return {'limbLengthFactor': limb_length, 'limbCrossSectionFactor': limb_cross,
-            'unstrungTipSpan': unstrung, 'braceFactor': BRACE_FACTOR,
+            'unstrungTipSpan': unstrung, 'braceFactor': brace, 'gripCrossSectionFactor': grip_cross,
+            'strungTipSpan': float(np.linalg.norm(resttips[0] - resttips[1])),
             'braceAngleDegrees': math.degrees(brace_angle), 'maxBendDegrees': MAX_BEND_DEGREES,
             'restStringLength': restlength, 'stringRadius': STRING_RADIUS,
-            'woodLinearRGBMultiplier': list(WOOD_RGB_MULTIPLIER),
+            'woodLinearRGBMultiplier': list(wood_rgb),
+            'drawGain': draw_gain, 'drawAxisMaxDegrees': draw_axis_max_degrees,
+            'maxDraw': MAX_DRAW if max_draw is None else max_draw,
             'addedStringTriangles': len(faces) - old_face_count,
             'addedStringIsNonTeam': True, 'gripVertexIds': grip_ids,
             'nockDefinition': 'Donor shaft-tail center local(.16,0,-19.31); arrow transform untouched.',

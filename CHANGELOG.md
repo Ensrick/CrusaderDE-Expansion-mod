@@ -7,6 +7,16 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
 
 ## Unreleased
 
+- Offline art candidate, no build, nothing installed: `ART-14` (bow) and `ART-13` (quiver and
+  sheathed sword) baked as `output/candidates/ranger-bowdraw-01/`. The stave is thicker (2.91 -> 4.22 px)
+  and brighter at the same length. It bends less at rest (18.1 -> 13.7 deg) and more at full draw
+  (31.5 -> 52.7 deg). The 17 native attack slots now carry 14 distinct draw poses instead of 9,
+  with 7 in the string pull instead of 2. The back quiver is 15% larger and brighter, and the hilt
+  and scabbard are brighter. Both validators pass. The review sheet is at `review/bow-draw-gear-review.png`.
+  New scripts: `measure-draw-motion.py`, `build-draw-pacing-plan.py`,
+  `probe-quiver-clipping.py`, `render-part-masks.py`, `make-bow-draw-review.py`, and the module
+  `ranger_gear_readability.py`. `render-balanced.ps1` gains the matching switches and refuses to
+  render while the game runs.
 - Docs only, no build: `LEGAL-01` opened. Firefly's published asset policy located and quoted in
   `FIREFLY_PERMISSION.md`; permission request sent to pr@fireflyworlds.com 2026-09-22. Public
   release is gated on their written answer. ASSETS.md corrected to point at the policy.

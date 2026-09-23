@@ -72,6 +72,11 @@ def main():
                    help='Permit a pose to be re-rendered on a LARGER canvas, as the pipeline '
                         'requires when a silhouette would otherwise reach the border. The '
                         'orthographic scale must grow in step so pixels-per-world is unchanged.')
+    p.add_argument('--allow-bow-readability',action='store_true',
+                   help='ART-13/14 audited deltas: thicker/brighter stave at the approved length with '
+                        'a shallower brace and a deeper draw, the draw re-sampled across the pre-loose '
+                        'draw/aim/release slots, and the bottom-anchored larger/brighter back quiver and '
+                        'brighter sheathed sword. Requires --allow-bow-and-sheath.')
     p.add_argument('--allow-blade-refinement',action='store_true',
                    help='Permit only the twelve audited sword-blade triangles to change their projected ground shadow.')
     args=p.parse_args()
@@ -94,17 +99,33 @@ def main():
                 blade.get('thicknessFactor')==1.20 and blade.get('lengthFactor')==1 and
                 blade.get('gripAndGuardExact') is True and blade.get('bladeFaces')==list(range(156,168)),
                 'Expected audited blade-only refinement')
-    idle_retimed={};canvas_grown={};sword_sheathed={}
+    idle_retimed={};canvas_grown={};sword_sheathed={};draw_retimed={}
     if args.allow_bow_and_sheath:
         bow=cfg.get('bowFlex') or {}
-        require(bow.get('limbLengthFactor')==1.30 and bow.get('limbCrossSectionFactor')==1.22 and
-                bow.get('addedStringTriangles')==24 and bow.get('addedStringIsNonTeam') is True,
-                'Expected the audited ART-01 bow: 30% longer limbs, 24 non-team string triangles')
+        readability=args.allow_bow_readability
+        if readability:
+            # ART-14: the author said the bow is "actually pretty long" - keep the strung span of
+            # the approved 1.30/0.93 bow (212.48) - but thicker, less bowed at rest, deeper drawn.
+            require(abs(bow.get('strungTipSpan',0)-212.48)<=0.01*212.48 and
+                    bow.get('limbCrossSectionFactor',0)>1.22 and bow.get('braceFactor',0)>0.93 and
+                    bow.get('braceAngleDegrees',99)<18.07 and bow.get('drawGain',0)>1 and
+                    bow.get('addedStringTriangles')==24 and bow.get('addedStringIsNonTeam') is True,
+                    ('Expected the audited ART-14 bow: approved strung span, thicker, shallower brace, '
+                     'deeper draw', {k:bow.get(k) for k in ('strungTipSpan','limbCrossSectionFactor',
+                     'braceFactor','braceAngleDegrees','drawGain')}))
+            gear=cfg.get('gear') or {}
+            require(gear.get('texturesUnchanged') is True and gear.get('otherBodyVerticesUnchanged') is True
+                    and abs(gear.get('quiverScale',0)-1.15)<1e-9,
+                    ('Expected the audited ART-13 gear pass', {k:v for k,v in gear.items() if k!='quiverVertexIds'}))
+        else:
+            require(bow.get('limbLengthFactor')==1.30 and bow.get('limbCrossSectionFactor')==1.22 and
+                    bow.get('addedStringTriangles')==24 and bow.get('addedStringIsNonTeam') is True,
+                    'Expected the audited ART-01 bow: 30% longer limbs, 24 non-team string triangles')
         # ART-01a. The bow is BRACED: strung shorter than its own unstrung tip span, so the limbs
         # carry bend on every frame and a draw bends further still. A cap must be headroom, never
         # a shaping parameter - it was 40 before, which silently rejected the deepest draws and
         # rendered them flat, so require real clearance above the brace.
-        require(bow.get('braceFactor')==0.93 and abs(bow.get('braceAngleDegrees',0)-18.07)<0.05,
+        require(readability or bow.get('braceFactor')==0.93 and abs(bow.get('braceAngleDegrees',0)-18.07)<0.05,
                 ('Expected the audited ART-01a brace: string at 93% of the unstrung span',
                  bow.get('braceFactor'),bow.get('braceAngleDegrees')))
         require(bow.get('maxBendDegrees',0)>=bow.get('braceAngleDegrees',0)+40,
@@ -223,6 +244,14 @@ def main():
                         n.get('clip') in ('idle_native','rest_feedback')):
                     idle_retimed.setdefault(n['clip'],{})[key]=(o.get('seconds'),n.get('seconds'))
                     continue
+                # ART-14: the pull now runs through the pre-loose draw/aim/release slots. Only
+                # those three tracks may change time or source clip; the loose (release f05-f07)
+                # must not, and is checked below.
+                if (field in ('seconds','sourceClip') and args.allow_bow_readability and
+                        n.get('clip') in ('draw_native','aim_native','release_native') and
+                        not (n.get('clip')=='release_native' and n.get('sample',0)>=5)):
+                    draw_retimed[key]=(o.get('sourceClip'),o.get('seconds'),n.get('sourceClip'),n.get('seconds'))
+                    continue
                 if grew and field in ('renderSize','orthographicScale','ground_pivot'):
                     continue
                 # ART-07 puts the sword in the scabbard instead of hiding it, so it becomes
@@ -300,6 +329,7 @@ def main():
         bladeRefinementAllowed=args.allow_blade_refinement,
         posesWhereSwordBecameSheathed=len(sword_sheathed),
         idleTracksRetimed=sorted(idle_retimed),
+        drawPosesRetimed=len(draw_retimed),bowReadabilityAllowed=args.allow_bow_readability,
         posesWithAuditedBladeShadowRecomputed=sum(r.get('auditedBladeShadowRecomputed',False) for r in measured),
         nonBladeShadowGeometryAndOpacityExact=True,
         oldBodyAlphaEqualityRequired=False,priorFramesWithChangedBodyAlpha=sum(not r['priorCoverage']['alphaByteExact'] for r in compared),

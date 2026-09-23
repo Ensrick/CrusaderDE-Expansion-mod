@@ -23,6 +23,15 @@ param(
     [switch]$BowFlex,
     [double]$BowLimbLength = 1.30,
     [double]$BowLimbCross = 1.22,
+    # ART-14: bow readability. Defaults reproduce the approved bow; see ranger_bow_flex.install.
+    [double]$BowBraceFactor = 0,
+    [double]$BowGripCross = 1.0,
+    [double]$BowDrawGain = 1.0,
+    [double]$BowDrawAxisMax = 0,
+    [double]$BowMaxDraw = 0,
+    [double]$BowWoodGain = 1.0,
+    # ART-13: larger/brighter back quiver, brighter sheathed hilt and scabbard.
+    [switch]$GearReadable,
     # ART-01d: thicken and lighten the drawn arrow, the sword treatment applied to the shaft.
     [switch]$ArrowReadable,
     [double]$ArrowShaftCross = 2.00,
@@ -43,6 +52,11 @@ param(
     [string]$ExtraPlan
 )
 $ErrorActionPreference = 'Stop'
+# HOBILAR_ART_COORDINATION.md: never render while the author's game is running.
+if (Get-Process | Where-Object { $_.ProcessName -like 'Stronghold Crusader*' }) {
+    throw 'Stronghold Crusader is running; Blender must not render during play. Try again after it closes.'
+}
+$inv = [System.Globalization.CultureInfo]::InvariantCulture
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $root
 $pythonLauncher = 'py'
@@ -78,7 +92,7 @@ if ($Resume) {
 } elseif (Test-Path -LiteralPath $candidateAbsolute) {
     throw "Candidate already exists; choose another name or pass -Resume: $candidateAbsolute"
 }
-$renderArgs = @('--background','--threads',"$Threads",'--python','render_ranger_refinement.py','--',
+$renderArgs = @('--background','--factory-startup','--threads',"$Threads",'--python','render_ranger_refinement.py','--',
     '--output',$raw,'--mapping',$mapping,'--extra-plan',$extraPlan,
     '--reuse-geometry',$geometry,'--render-threads',"$Threads",
     '--samples','64','--no-denoise','--pixel-filter','.75','--lighting','balanced-v6',
@@ -86,7 +100,12 @@ $renderArgs = @('--background','--threads',"$Threads",'--python','render_ranger_
 if ($BowFlex) {
     $renderArgs += @('--bow-flex',
         '--bow-limb-length', $BowLimbLength.ToString([System.Globalization.CultureInfo]::InvariantCulture),
-        '--bow-limb-cross', $BowLimbCross.ToString([System.Globalization.CultureInfo]::InvariantCulture))
+        '--bow-limb-cross', $BowLimbCross.ToString([System.Globalization.CultureInfo]::InvariantCulture),
+        '--bow-grip-cross', $BowGripCross.ToString($inv), '--bow-draw-gain', $BowDrawGain.ToString($inv),
+        '--bow-wood-gain', $BowWoodGain.ToString($inv))
+    if ($BowBraceFactor -gt 0) { $renderArgs += @('--bow-brace-factor', $BowBraceFactor.ToString($inv)) }
+    if ($BowDrawAxisMax -gt 0) { $renderArgs += @('--bow-draw-axis-max', $BowDrawAxisMax.ToString($inv)) }
+    if ($BowMaxDraw -gt 0) { $renderArgs += @('--bow-max-draw', $BowMaxDraw.ToString($inv)) }
 }
 if ($ArrowReadable) {
     $renderArgs += @('--arrow-readable',
@@ -102,6 +121,7 @@ if ($SwordSheathed) {
     if (!$Sheath) { throw 'ART-07: -SwordSheathed needs -Sheath; the donor scabbard is shorter than the blade.' }
     $renderArgs += '--sword-sheathed'
 }
+if ($GearReadable) { $renderArgs += '--gear-readable' }
 if ($Resume) { $renderArgs += '--resume' }
 if ($DryRun) {
     Write-Output ("Blender: $blenderPath " + ($renderArgs -join ' '))
@@ -134,7 +154,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Balanced atlas validation failed' }
 $colourArgs = @('validate_ranger_colour.py','--input',$raw,'--finished',$frames,'--atlas',$atlas,'--allow-blade-refinement')
 # Each allowance is an audited change with its own assertions, not a bypass. See the flag help.
 if ($BowFlex -or $Sheath -or $ArrowReadable -or $SwordSheathed) { $colourArgs += '--allow-bow-and-sheath' }
-if ($ExtraPlan -like '*idle-loop-plan*') { $colourArgs += '--allow-idle-retiming' }
+if ($ExtraPlan -like '*idle-loop-plan*' -or $ExtraPlan -like '*draw-pacing-plan*') { $colourArgs += '--allow-idle-retiming' }
+if ($GearReadable -or $BowDrawGain -ne 1.0) { $colourArgs += '--allow-bow-readability' }
 $colourArgs += '--allow-canvas-growth'
 & py -3.13 @colourArgs
 if ($LASTEXITCODE -ne 0) { throw 'Balanced color/geometry validation failed' }
