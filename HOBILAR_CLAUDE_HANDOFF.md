@@ -32,6 +32,8 @@ When the game is closed, pass **both** `-HobilarAtlasDirectory` for this candida
 `-AtlasDirectory output/ranger-atlas-approved-0.8.4` to `scripts/install.ps1`: its historical
 default Ranger atlas is a different hash and would unintentionally replace approved Ranger art.
 The installer refuses to run while the game is open; do not stop or disturb the user's process.
+`HOBILAR_BALANCE_CANDIDATE.md` captures the later stats/economy proposal and its untested
+assumptions; keep that separate from the scale, animation and portrait QA builds.
 
 ## Exact stop point, 2026-09-23
 

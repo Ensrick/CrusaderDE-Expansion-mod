@@ -1,5 +1,13 @@
 # Ranger and Hobilar GUI QA plan
 
+**Next single-change visual QA (`UNIT-05h`, not installed):** the PPU70 Hobilar world-sprite
+candidate is about 17% larger than installed PPU82. After a closed-game install and hidden
+regression gate, compare the Hobilar's horse at normal zoom beside a Knight and Horse Archer.
+Check the idle/walk/canter, ground contact and shadow, terrain/feet cutoff next to a wall,
+selection and editor placement ghost, and any overlap in a group. The Ranger, all GUI portraits,
+Hobilar stats, sound and attack source should remain unchanged for this pass. The current
+`installed.json` still says 0.8.12; this checklist is not a claim that PPU70 is in the game.
+
 ## Installed Hobilar 0.8.12 dev candidate
 
 `installed.json` records **0.8.12 GuiOnly** with the validated v2 Hobilar atlas and all twelve Hobilar
