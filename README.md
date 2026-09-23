@@ -1,26 +1,27 @@
-# Ranger prototype for Crusader DE
+# Ranger and Hobilar prototype for Crusader DE
 
-Local singleplayer prototype using the user's Crusader 2 Ranger model, animations and voices. The plugin lives in BepInEx/plugins/RangerPrototype. Extracted and rendered game assets remain local, not a redistribution package.
+Local singleplayer development prototype using the user's Crusader 2 Ranger and Stronghold 2 Hobilar assets. The plugin lives in `BepInEx/plugins/RangerPrototype`. Extracted donor files remain local and are not a redistribution package.
 
-**Current GUI: installed 0.2.6 GuiOnly; visible QA pending.** Ranger recruitment is inside the **ordinary Stone Barracks menu**, alongside the seven native units. The layout is **one horizontal row of fourteen slots total: native seven + Ranger + six planned units, with no reserved slots**. It uses resized and retiled original Barracks artwork. The native portraits share one scale and foot baseline, preserving their original relative sizes; the Ranger card uses a transparent, subtly outlined AI-adjusted lower-angle sword-and-bow portrait derived from the user's render. The final planned slot is **Champion**. The compact editor popup remains restricted to the European Units tab. There is no visible Ranger Barracks build card or separate Custom Buildings menu.
+**Current installed dev-QA build: 0.8.8 GuiOnly; visible QA pending.** `installed.json` is the version authority. Ranger and the typed Hobilar candidate use the **ordinary Stone Barracks menu** alongside the seven native units. The layout is **one horizontal row of fourteen slots total: seven native units + Ranger + Hobilar + five disabled future units**, with no reserved slots. It uses resized and retiled original Barracks artwork. **Standard** restores the original seven-unit interface. The compact editor popup is restricted to the European Units tab and exposes Ranger plus Hobilar when the Hobilar route passes its atlas, runtime and GUI-art preflights. There is no visible Ranger or Hobilar Barracks build card and no separate Custom Buildings menu.
 
-This is an isolated GUI build. The staged AI addon and new modded-unit configuration bridge are inactive. Approved world sprites, camera, scale, lighting, shadows, animation policies, balance and audio are retained. Read [QA_PLAN.md](QA_PLAN.md) before installation; future changes require separate QA handoffs. [ISSUES.md](ISSUES.md) and [EXPANSION_ROADMAP.md](EXPANSION_ROADMAP.md) track remaining work.
+This is an installed development candidate, not a release or acceptance claim. Ranger's approved world sprites, camera, scale, lighting, shadows, animation policies, balance and audio are retained. Hobilar currently inherits provisional Knight-carrier combat behavior and a provisional 30-gold price; AI hiring and mount/dismount are inactive. Read [QA_PLAN.md](QA_PLAN.md) before testing. [HOBILAR_STATUS.md](HOBILAR_STATUS.md) and [HOBILAR_CLAUDE_HANDOFF.md](HOBILAR_CLAUDE_HANDOFF.md) own the changing Hobilar QA state; [ISSUES.md](ISSUES.md) and [EXPANSION_ROADMAP.md](EXPANSION_ROADMAP.md) track remaining work.
 
-The installed 0.2.6 [recruitment run](output/headless-tests/20260921-191501-result.json) logged `RANGER_BARRACKS_UI_PASS` and `RANGER_BARRACKS_HOVER_PASS`: live Noesis layout at the Ranger's measured 31×58 size, portrait/hover sources, both bow/sword requirement highlights, hover cleanup, purchase, save/load and combat-audio stages passed. The combined run failed later in the visual-motion audit because both Ranger and ordinary Archer lacked a bound headless renderer. User-visible appearance and selected-unit portrait still require QA. The prior sixteen-slot candidate and **0.2.1** [recruitment](output/headless-tests/20260921-160618-result.json) and [editor](output/headless-tests/20260921-161038-result.json) runs are historical.
+The installed manifest records the complete Hobilar atlas and all twelve Hobilar neutral/mask GUI files. Headless run **`20260923-033459` PASS** proves one native purchase with exact gold, spear, leather and horse payment, bidirectional stable link, peasant-to-Knight transformation, typed identity and private-sprite binding. Editor run **`20260923-034631` PASS** verifies the two-card Units popup before and after reload, typed Hobilar Knight-ghost arming, ordinary Knight disarm isolation and the existing Ranger placement/save-load/palette/combat regressions. Neither run proves displayed pixels, live motion or an actual Hobilar editor spawn; those remain user/runtime QA.
 
 ## User testing
 
 The user launches and operates the game. Automated work must not control the desktop, send input, change focus, or launch visible applications. See [AGENTS.md](AGENTS.md).
 
-1. In the map editor, select the native **European Units** tab. The small **Custom** popup contains one Ranger card; use its **+ / −** toggle to expand or collapse it. Switching to Buildings, Terrain or another troop category hides it and cancels an armed custom Ranger placement.
-2. Place a Ranger from that card and an ordinary Archer from the original palette. Save and reload the test map, then check that they retain their distinct artwork. The editor uses its existing sprite-based icon; the new recruitment portrait is separate.
-3. In normal singleplayer gameplay, build or select an **ordinary Stone Barracks**. The **Expanded** menu should show **exactly fourteen named entries in one row, with no reserved slots**, inside the existing Barracks panel; the final planned caption is **Champion**. Compact captions are abbreviated; hover for each full name. Check the complete soft shadow beneath Conscript in the first lower equipment recess, that the native units keep their relative sizes, and that the Ranger faces the camera at a level angle.
+1. In the map editor, select the native **European Units** tab. The small **Custom** popup should contain Ranger and Hobilar cards; use its **+ / −** toggle to expand or collapse it. Switching to Buildings, Terrain or another troop category must hide it and cancel either armed custom placement.
+2. Place a Ranger beside an ordinary Archer, then a Hobilar beside an ordinary Knight. Check that each custom placement ghost and placed unit uses its own art while the carrier's original ghost and unit remain native. Save/reload persistence and every visible placement path remain QA items rather than established passes.
+3. In normal singleplayer gameplay, build or select an **ordinary Stone Barracks**. The **Expanded** menu should show **exactly fourteen named entries in one row, with no reserved slots**, inside the existing Barracks panel; the final planned caption is **Champion**. Check the complete soft shadow beneath Conscript, the native units' relative sizes, the Ranger's level-facing portrait and the mounted Hobilar portrait.
 4. With **24 gold, one bow, one sword and an available peasant**, use the Ranger card. Check that the cost is charged once, the peasant becomes a Ranger, and the recruit reaches the selected Barracks' training grounds. Recruit an ordinary Archer from the same menu and confirm it remains ordinary with its native costs.
 5. Hover Ranger: its full-body portrait should light up like a stock unit and **both bow and sword equipment boxes** should highlight. Move away and check that both boxes and the portrait return to normal. Hover a native unit afterward to check its own portrait and requirements, then use **Set rally point**. Switch to **Standard** for the original seven-unit interface and all original rally flags; switch back to Expanded.
-6. Confirm that the six **Coming later** entries cannot recruit anything and there are no extra empty/reserved slots. Save and reload a disposable gameplay save and check the purchased units and their health.
-7. Select a Ranger and an ordinary Archer separately. Check the Ranger's portrait changes without changing the ordinary Archer's. The helper is installed, but this visible check is not an established pass.
+6. Hover Hobilar and check that its portrait changes and the spear, leather armour and horse requirements highlight. With the provisional configured gold, one spear, one leather armour, an available stable horse and a peasant, attempt one recruit; verify every resource changes once, the new unit keeps exact Hobilar identity and an ordinary Knight remains independently recruitable. This is a requested test, not a recorded PASS.
+7. Confirm that the five **Coming later** entries cannot recruit anything and there are no extra empty/reserved slots. Save and reload a disposable gameplay save and check the purchased units and their identities without treating that observation as established until recorded.
+8. Select Ranger/Archer and Hobilar/Knight separately and in mixed groups. Custom portraits must not replace either ordinary carrier's art. These visible checks remain pending.
 
-The placement ghost still follows the native Archer cursor path; that separate issue is not fixed by this GUI change. The reported fast/snapping crossed-arms idle is also separate. Normal user review is still needed for portrait readability, menu fit and audible voice/effect balance.
+The installed code has exact armed-variant placement-ghost routes for Ranger and Hobilar; their visible appearance and cleanup still need user QA. The reported fast/snapping Ranger idle is separate. Normal user review is still needed for portrait readability, menu fit, Hobilar motion and audible voice/effect balance.
 
 ## Barracks roster and ordering
 
@@ -28,12 +29,12 @@ The expanded root is a direct child of the native RefBarracksPanel, retaining it
 
 The GUI frame artwork comes entirely from deterministic cropping, resizing and retiling of the original extracted Barracks texture. The first lower equipment recess copies the adjacent original recess's interior to restore a missing half-shadow; the rest of the original equipment strip at **y = 143–195** and the right-hand panel artwork are preserved. No generated or redesigned decorations or generic green card background are used. The roster contains:
 
-- **Available implementations:** Archer, Spearman, Maceman, Crossbowman, Pikeman, Swordsman, Knight and Ranger.
-- **Disabled, Coming later:** Conscript, Men-at-Arms, Hobilar, Sergeant-at-Arms, Templar (mace), Champion (proposed Stronghold 3 sword source remains provisional).
+- **Installed routes/art:** Archer, Spearman, Maceman, Crossbowman, Pikeman, Swordsman, Knight, Ranger and the Hobilar dev candidate. Hobilar still requires runtime readiness and QA.
+- **Disabled, Coming later:** Conscript, Men-at-Arms, Sergeant-at-Arms, Templar (mace) and Champion. Champion's proposed Stronghold 3 sword source remains provisional.
 
-Implemented units sort by **current configured gold cost**, then equipment requirement count, then stable key. Future units have no assigned/displayed price: Conscript is first; Men-at-Arms follows Pikeman; Sergeant-at-Arms follows Swordsman; Hobilar precedes Knight; Templar follows Knight and Champion anchors the last slot. Other future positions are provisional. There are no reserved entries.
+Implemented units sort by **current configured gold cost**, then equipment requirement count, then stable key. Hobilar participates in that live sort with its configured price and three requirements whenever its runtime readiness preflight succeeds; otherwise its card fails closed. Future units have no assigned live price: Conscript is first; Men-at-Arms follows Pikeman; Sergeant-at-Arms follows Swordsman; Templar follows Knight and Champion anchors the last slot. Their positions remain provisional. There are no reserved entries.
 
-Native slots retain their original recruitment commands, availability checks, quantity modifiers and rally commands. Expanded mode suppresses **only the seven old recruitment hitboxes, seven portrait ToggleButtons and seven rally buttons**. Equipment images/counts and native cost/help/peasant text keep their live bindings and receive no opacity or hit-testing assignments. The existing frame Image swaps to the retiled native source; **Standard**, deselection and disposal restore the original source and the owned controls' saved presentation. No opaque overlay covers the equipment. The editor popup contains only one Ranger card and consumes no native editor slots. See [ui-research/EUROPEAN_BARRACKS_MVP.md](ui-research/EUROPEAN_BARRACKS_MVP.md) for layout and diagnostic contracts.
+Native slots retain their original recruitment commands, availability checks, quantity modifiers and rally commands. Expanded mode suppresses **only the seven old recruitment hitboxes, seven portrait ToggleButtons and seven rally buttons**. Equipment images/counts and native cost/help/peasant text keep their live bindings and receive no opacity or hit-testing assignments. The existing frame Image swaps to the retiled native source; **Standard**, deselection and disposal restore the original source and the owned controls' saved presentation. No opaque overlay covers the equipment. The editor popup adds Ranger and Hobilar controls without consuming native editor slots and stays restricted to European Units. See [ui-research/EUROPEAN_BARRACKS_MVP.md](ui-research/EUROPEAN_BARRACKS_MVP.md) for layout and diagnostic contracts.
 
 ## Ranger behavior
 
@@ -68,20 +69,21 @@ See [FOLLOWUP_REVIEW.md](FOLLOWUP_REVIEW.md), [COLOUR_REFINEMENT_NOTES.md](COLOU
 
 ## Build and background checks
 
-Use the isolated GUI build for this handoff:
+Build and test the current development candidate through the canonical paths:
 
     dotnet build .\runtime\RangerPrototype.csproj -c Release -p:RangerBuildScope=GuiOnly
     dotnet run --project .\runtime-tests\RangerPrototype.Tests.csproj -c Release
-    .\scripts\test-headless.ps1 -Editor -TimeoutSeconds 115
-    .\scripts\test-headless.ps1 -Recruitment -TimeoutSeconds 250
+    dotnet run --project .\ui-tests\HobilarUi.Tests.csproj -c Release
+    .\scripts\test-headless.ps1 -HobilarRecruitment
+    .\scripts\test-headless.ps1 -Editor
 
-The dedicated scripts/install-barracks-gui-qa.ps1 verifies the GUI-only build and corrected portrait, backs up previous files and refuses an existing game. Do not substitute the broad asset/build installer for this isolated GUI change.
+`scripts/install.ps1` is the only current installer. It audits, backs up and verifies the selected assets and refuses an existing game. Historical `install-*.ps1` and `build-install.ps1` scripts must not be used.
 
 The test runner requires Steam already running, refuses an existing game, disables the BepInEx console and launches only Unity batch mode. It sends no desktop input and changes no display settings. Graphics-enabled batch mode is required by the installed extender; -NoGraphics is an optional diagnostic, not a visible-launch fallback. Only the runner's identified process may be stopped. Results and unique disposable maps/saves are in output/headless-tests.
 
 ## Acceptance evidence and limits
 
-**The following evidence applies to historical GUI 0.2.1, not the installed one-row 0.2.6 build.** The [20260921-160618 result](output/headless-tests/20260921-160618-result.json) and [log](output/headless-tests/20260921-160618-bepinex.log) distinguish completed stages from the failed downstream stage:
+**The following evidence applies to historical GUI 0.2.1, not the installed Hobilar candidate.** The [20260921-160618 result](output/headless-tests/20260921-160618-result.json) and [log](output/headless-tests/20260921-160618-bepinex.log) distinguish completed stages from the failed downstream stage:
 
 - **GUI/recruitment/gameplay passed:** sixteen slots, fourteen named entries, native seven commands/rally controls, actual expanded Archer/Ranger dispatch, missing-sword rejection without consumption, exact payments, native transformation, physical arrival at the selected ordinary Barracks' grounds, and gameplay save/load preserving wounds, identities, resources and recruitment origin. Layout checks inspect the real Noesis parent and bounds.
 - **Balance and audio passed:** target-specific Swordsman melee comparisons, changed rows/downstream modifiers, health/movement checks, voice queue routing and four natural combat-audio pairings with ordinary controls.
@@ -93,5 +95,5 @@ The separate [20260921-161038 editor result](output/headless-tests/20260921-1610
 
 The plugin logs under **Ranger Prototype** in BepInEx/LogOutput.log. Normal launches record observed Ranger frames in BepInEx/plugins/RangerPrototype/Diagnostics/ranger-frames.csv; headless runs write frame observations alongside their result JSON.
 
-To disable the prototype, close the game and move its RangerPrototype folder outside BepInEx/plugins. Keep disposable test maps/saves separate. Without the plugin, the engine sees its carrier units and any legacy custom buildings as ordinary Archers and Stone Barracks.
+To disable the prototype, close the game and move its RangerPrototype folder outside `BepInEx/plugins`. Keep disposable test maps/saves separate. Without the plugin, the engine sees Ranger carriers as ordinary Archers, Hobilar carriers as ordinary Knights and legacy custom buildings as Stone Barracks.
 

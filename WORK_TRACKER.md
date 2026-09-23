@@ -3,16 +3,23 @@
 > **HISTORICAL as of 2026-09-21 evening.** Its "Current result" describes 0.2.2. The live tracker is
 > `ISSUES.md`, the installed build is `installed.json`, the process is `CLAUDE.md`. Kept for the
 > art-pipeline history (lighting, sword, stab-recovery decisions) that ART-* issues reference.
+>
+> **Current pointer, 2026-09-23:** `installed.json` records 0.8.8 GuiOnly with the Hobilar private
+> atlas, twelve GUI files, ordinary-Barracks route and two-button Units-tab popup. Isolated native
+> purchase/horse/link/transform/private-sprite audit `20260923-033459` passed; two-card popup and typed
+> ghost arming/isolation passed `20260923-034631`. Actual Hobilar editor spawning and visible-game
+> acceptance remain pending; use `HOBILAR_STATUS.md` and `HOBILAR_CLAUDE_HANDOFF.md`, not the history
+> below, for the active state.
 
 Read AGENTS.md before further work. The user controls their desktop; use only hidden background tools and scripts/test-headless.ps1 for silent windowless game checks. Never attach to or stop their game. The overnight automation remains paused; current work is explicitly requested follow-up.
 
-## Current result
+## Historical 0.2.2 result
 
 **Installed 0.2.2 GUI, awaiting user visual QA and Claude handoff.** Ordinary Barracks has one row of 14 native-art slots (seven native, Ranger, six planned, no reserves), full-body outlined donor Ranger button, compact Units-only editor popup and selected-unit portrait helper. See CLAUDE_HANDOFF.md. World atlas/audio/Tweaker unchanged. Build zero warnings; editor `20260921-165347` PASS. Recruitment/UI/payment/save/load/audio stages in `20260921-165731` PASS; combined result FAIL in known headless no-renderer motion audit. Selected portrait remains manual QA after invalid optional batch selection setup. Hold for user QA; no next feature.
 
 Historical sections below refer to superseded 16-slot or custom-building prototypes.
 
-**Latest user steering: MVP first.** Track all remaining art/expansion requests in ISSUES.md. Ranger must recruit at the ordinary Barracks and remain in the editor custompopup; no new RangerBarracks entry. Build the expanded Barracks image/layout for allfutureEuropeanunits now, with actualRanger sword+bowportrait andfutureunitplaceholders. Add existing-AI integration and genericmodded-unitconfiguration support forCrusaderDETweaker. Bow/sheath/deathcandidates are parked, notdiscarded. This supersedes previous separate-building plans below.
+**Historical MVP steering:** Ranger must recruit at the ordinary Barracks and remain in the editor popup; no new Ranger Barracks entry. The current installed candidate also adds Hobilar to those shared surfaces. Existing-AI integration and generic modded-unit configuration for CrusaderDETweaker remain separate tracked work.
 
 User approves the Ranger's selected appearance and behavior. Preserve those assets while preparing separate bow, optional quiver/sheath and arrow-death/blood previews. Latest requested balance change is complete: Swordsman-equivalent unit melee installed after the user's game closed, with both silent gameplay and editor acceptance passing. See RANGER_STATS.md and output/swordsman-melee-update-status.json. Full expansion scope and the user's clarified Men-at-Arms role are in EXPANSION_ROADMAP.md.
 
@@ -31,13 +38,13 @@ User approves the Ranger's selected appearance and behavior. Preserve those asse
 - [ ] If selected, bake all8facings and integrate ranged/melee death selection and corpse persistence; current previews are not installed or runtime-validated.
 - [ ] Extend recruitment/catalog architecture beyond the hardcoded7native buttons; inspect compact/paged comparison and implement exact selected-building purchase routing with shared registration.
 - [x] Record complete requested unit, structure, AI/AIV, profile and siege scope in EXPANSION_ROADMAP.md. User confirmed Men-at-Arms cost spear+leather+sword and remain more expensive/sturdy while Spearmen retain a useful cheap role.
-- [x] Read-only actual donor inventory for SC2/SH3/SH2, including high-detail cavalry/horse/weapon sources. SH2 is GrannyGR2 and still needs a proven import; current Vision importer alone is insufficient.
+- [x] Read-only actual donor inventory for SC2/SH3/SH2, including high-detail cavalry/horse/weapon sources. At this historical checkpoint SH2 Granny import was unproven; the later installed Hobilar candidate proves that path for `light_cavalry`, without proving every SH2 donor.
 
 Installed private plugin: `C:/Program Files (x86)/Steam/steamapps/common/Stronghold Crusader Definitive Edition/BepInEx/plugins/RangerPrototype`.
 
 Current final art: `output/ranger-balanced-raw`, `output/ranger-balanced-frames`, `output/ranger-atlas-balanced`: 1,232 semantic poses, 1,392 mapped entries, 2,048×8,192 atlas, PPU82. All asset checks passed. Selected `balanced-v6` lighting, `readable-v3` sword and hit8 alternate-melee metadata are installed with the matching runtime and icon. Both native movement banks remain supported. The selected512 cloth source is `output/team-color-audit/proposals/ranger-neutral-cloth-512-shoulder20-cool.png`; no normal map.
 
-Current user handoff: FOLLOWUP_REVIEW.md. Historical overnight handoff: MORNING_REVIEW.md; detailed overnight history and failed-test diagnoses: WORK_LOG_2026-09-21.md. The earlier cream/soft preview was rejected and was never installed. The user selected the current lighting direction; final in-game visual/audio acceptance remains their review.
+Historical Ranger handoff: FOLLOWUP_REVIEW.md. Historical overnight handoff: MORNING_REVIEW.md; detailed overnight history and failed-test diagnoses: WORK_LOG_2026-09-21.md. The earlier cream/soft preview was rejected and was never installed. For current Hobilar work use the status/handoff documents named above.
 
 ## Follow-up: cloth contrast review
 

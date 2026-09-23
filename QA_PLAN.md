@@ -1,12 +1,17 @@
-# Ranger GUI QA plan
+# Ranger and Hobilar GUI QA plan
 
-## Hobilar 0.8.5 dev candidate - after a validated v2 atlas is installed
+## Installed Hobilar 0.8.8 dev candidate
 
-This candidate is staged only on `hobilar-integration-dev`. `installed.json` still records Ranger
-0.8.4, so these checks are **pending**, not a report of a completed headless or in-game test. Finish
-the full v2 atlas validation and strict pack first; install only the coherent dev build. Run the
-isolated `scripts/test-headless.ps1 -HobilarRecruitment` horse receipt and editor/Ranger gates, and
-record their actual result stamps in `ISSUES.md` before asking the user for a visible verdict.
+`installed.json` records **0.8.8 GuiOnly** with the validated v2 Hobilar atlas and all twelve Hobilar
+GUI files. Headless run **`20260923-033459` PASS** proves one native purchase with exact gold, spear,
+leather and horse payment, bidirectional stable link, peasant-to-Knight transformation, typed identity
+and private-sprite binding. Editor run **`20260923-034631` PASS** verifies the two-card Units popup
+before and after reload, typed Hobilar Knight-ghost arming, ordinary Knight disarm isolation and the
+existing Ranger placement/save-load/palette/combat regressions. It does not place an actual Hobilar
+or inspect visible pixels. Do not
+use `-EditorUi`: its earlier `initialization-only` result did not exercise the popup and the runner now
+rejects that unsupported mode. See `HOBILAR_STATUS.md` and `HOBILAR_CLAUDE_HANDOFF.md` for the latest
+run state. The user's displayed-game verdict remains pending.
 
 In game, inspect Hobilar beside a native Knight at normal scale through idle, both movement gaits,
 attack, death and the editor ghost; check direction, timing, ground contact and pennant motion.
@@ -18,10 +23,9 @@ Knight remains independently recruitable. Place Hobilar and Knight separately in
 balance is **provisional Knight-carrier health, damage, armour and speed**; this check does not approve
 final balance or AI hiring.
 
-Updated 2026-09-21. Installed **0.3.1 GuiOnly**, carrying five separately-labelled fixes:
-GUI-01 + GUI-03 (troop-selection shield, 0.2.8), GUI-02 (Barracks card size, 0.2.9), GUI-05
-(Rangers buyable again) and GUI-06 (card icon lifted). Read `CLAUDE.md` for the loop and
-`ISSUES.md` for the tracker.
+The versioned Ranger sections below preserve earlier acceptance checklists. They are historical
+unless the installed-build section above explicitly reuses them. Read `CLAUDE.md` for the loop,
+`installed.json` for the current version and `ISSUES.md` for the tracker.
 
 ## 0.8.x re-test - the author asked to redo all of it on 2026-09-23, then check the log
 
@@ -78,18 +82,18 @@ one pixel wide at render density; it is now twice as thick, with the fletching u
 bow and arrow carry the same wood lift. **If they are still too dark, say so and stop there** -
 past this point it is a texture job, which is yours and ChatGPT's, not mine.
 
-Not in this build, and deliberately: blood splats, the arrow-death animation, the editor cursor
-preview, the melee death sound, the selection-bar naming and the rally flag. They are all tracked
-in `ISSUES.md` with what each one is blocked on.
+Not in that historical build: blood splats, the arrow-death animation, the editor cursor preview,
+the melee death sound, the selection-bar naming and the rally flag. Later versions changed some of
+these; use `installed.json` and `ISSUES.md` rather than this old checklist as current status.
 
 ## 0.4.0 - check this first
 
 **Open the Barracks.** No card should carry any text now - just artwork, like the stock cards. The
-six planned units are bare arches.
+five still-planned units are bare arches. Hobilar has its own installed candidate portrait.
 
 **Hover each card in turn.** Every one of the fourteen should name itself and show its cost in the
-detail area, including the Ranger and the planned units. Templar and Champion show
-`Planned: 4 Heavy Armour + 1 Mace` and `... + 1 Sword`; the other four planned units show a name and
+detail area, including Ranger, Hobilar and the planned units. Templar and Champion show
+`Planned: 4 Heavy Armour + 1 Mace` and `... + 1 Sword`; the other three planned units show a name and
 no cost, because none is decided yet. "Per unit:" means a live price, "Planned:" means an intention.
 
 **Still to come (GUI-07):** the per-unit rally control above each icon is not in this build.
@@ -182,9 +186,9 @@ It is an offline composition, **not a game screenshot**.
 
 ## Known and deliberate
 
-- **EDITOR-01 (editor placement ghost still an Archer) is not in this build.** Investigated: the ghost
-  is not a spawned unit, so the sprite runtime never sees it; it needs the native cursor-preview
-  renderer located. Its own build. See ISSUES.md.
+- **EDITOR-01 code is installed, visible QA pending.** `20260923-034631` verifies the two-card Units
+  popup and typed ghost arming/disarm isolation in the real `-Editor` scope. It does not place an
+  actual Hobilar or inspect pixels. The user's displayed-game check remains required. See `ISSUES.md`.
 - **ASSET-01 (audio compiled in, not loose) is not in this build.** The engine takes a file path, so it
   needs a runtime-unpack design decision first. See ISSUES.md.
 - A faint mottle can remain at the centre of the recovered plate where almost every native unit paints
@@ -193,9 +197,9 @@ It is an offline composition, **not a game screenshot**.
 - If the shield sprites were ever missing, the button is left **entirely native** rather than showing a
   plateless portrait.
 
-## Evidence
+## Historical Ranger evidence
 
-- Installed manifest `installed.json`; backup `output/backups/0.2.7-20260921-204210`
+- Historical 0.2.8 backup `output/backups/0.2.7-20260921-204210`
   (roll back with `scripts/install.ps1 -Rollback <that dir>`, game closed).
 - Build: zero warnings, zero errors. IL audit passed: attribute version matches, no AI addon, no
   modded-unit settings in a GuiOnly build.

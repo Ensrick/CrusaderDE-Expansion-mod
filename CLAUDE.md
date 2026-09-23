@@ -1,10 +1,13 @@
 # CrusaderDE-Expansion-mod - operating manual
 
-> **Now:** Check `installed.json` for the current installed version (0.3.1 at this documentation pass). **GUI-05 (Rangers un-buyable) is the fix that matters** - an auxiliary
-> rally detour failing aborted `Initialize`, so `CanRecruit` was false forever; it now degrades.
-> Also GUI-06 (card icon lifted), plus GUI-01/GUI-03/GUI-02 still awaiting the user's look
-> (`QA_PLAN.md`). Next: GUI-03b (no card text, hover name+cost incl. the planned units) and GUI-07
-> (per-unit rally control above each icon), then EDITOR-01 and ASSET-01. See `ISSUES.md`.
+> **Now:** `installed.json` is the authority; at this documentation pass it records **0.8.8
+> GuiOnly**, the installed Hobilar dev-QA candidate. Its validated private atlas, twelve GUI files,
+> typed Knight-carrier route, ordinary-Barracks card and Units-tab editor entry are installed.
+> Headless `20260923-033459` proves one exact native purchase, equipment/horse payment, stable link,
+> transformation, typed identity and private-sprite binding. Editor `20260923-034631` proves the
+> two-card Units popup and typed ghost arming/isolation, but not an actual Hobilar editor spawn or
+> visible pixels. Use `HOBILAR_STATUS.md` for changing evidence and `QA_PLAN.md` for current
+> checks and `ISSUES.md` for work; only the user's displayed-game verdict establishes visual QA.
 > **Lesson worth keeping:** an auxiliary hook must never gate a core feature, and headless runs
 > cannot see this class of bug - four clean runs missed what the user's first windowed session hit. Remotes: GitHub `Ensrick/CrusaderDE-Expansion-mod` (`github`) and GitLab
 > `ensrick7/CrusaderDE-Expansion-mod` (`origin`), both **private**; push both on every commit.
@@ -23,7 +26,7 @@ Read in this order, nothing else is required to start: this file -> `ISSUES.md` 
 |---|---|
 | `runtime/` | The plugin. `Plugin.cs` entry, `PluginInfo.cs` = single version source, `info.json` (stamped by the installer), `RangerPrototype.csproj` (compiles files from `ui-research/` and `runtime-research/` by explicit include). |
 | `ui-research/*.cs`, `runtime-research/*.cs` | Live plugin sources despite the folder names: HUD adapter, Barracks catalog, recruitment, placement, selected-unit portrait, balance, melee, audio, headless test stages. |
-| `ui-research/Assets/*.png` | GUI art that gets installed (Barracks frame, Ranger icons). Every PNG here is installed. |
+| `ui-research/Assets/*.png` | GUI art that gets installed (Barracks frame plus Ranger and Hobilar icons/portraits). Every PNG here is installed. |
 | `output/ranger-atlas-balanced/`, `output/ranger-audio/` | The two APPROVED asset packs (world sprite atlas, 65 voice/combat clips). Tracked in git as the only exceptions under `output/`. Do not regenerate or edit in place; a new bake goes to a new folder and is switched by installer parameter after user approval. |
 | `scripts/install.ps1` | The ONLY install path (build + audit + backup + verify + manifest + rollback). The older `install-*.ps1` / `build-install.ps1` are kept for history, do not run them. |
 | `scripts/test-headless.ps1` | The only way to run the game from a session: batch mode, hidden, refuses an existing game, stops only its own PID. |
@@ -36,8 +39,10 @@ Read in this order, nothing else is required to start: this file -> `ISSUES.md` 
 Docs: `ISSUES.md` is the tracker (stable IDs, status column is the truth). `CHANGELOG.md` per version.
 `RANGER_STATS.md` current balance. `EXPANSION_ROADMAP.md` roster + design decisions. `QA_PLAN.md` the
 user's check list for the installed build. `GRAPHICS_PIPELINE.md` is the entry point for reproducible
-world-sprite and GUI-art recipes. `HOBILAR_PREVIEW.md` covers the SH2 Hobilar GR2 import and white-tabard
-candidate without changing the installed game. `HOBILAR_CLAUDE_HANDOFF.md` is the active next-step checklist for the first complete Hobilar sprite candidate, including animated pennant and team masks. `CLAUDE_HANDOFF.md` is historical narrative; verify against `installed.json`.
+world-sprite and GUI-art recipes. `HOBILAR_PREVIEW.md` preserves the early SH2 GR2 and white-tabard
+proofs. `HOBILAR_STATUS.md` and `HOBILAR_CLAUDE_HANDOFF.md` own the installed Hobilar candidate's
+changing automated and visible QA state. `CLAUDE_HANDOFF.md` is a concise installed-state handoff;
+always verify it against `installed.json`.
 Everything else at root (`WORK_LOG_*`, `WORK_TRACKER`, `MORNING_REVIEW`, `FOLLOWUP_REVIEW`, `*_NOTES`,
 `*_RESEARCH`, `RUNTIME_FINDINGS`, `ASSET_PROGRESS`, `README`) is historical research: read when an issue
 points at it, never treat its "current state" lines as current.
@@ -80,7 +85,7 @@ we'll need a dev branch and a public branch."
 
 | Branch | What it is | What may land |
 |---|---|---|
-| **`dev`** | The working branch. Every issue, every bake, every version bump, every unfinished unit (Hobilar and the rest of the roster) lives here. This is where a session works unless told otherwise. | Anything. |
+| **`dev`** | The working branch. Every issue, bake, version bump and development candidate—including installed but unverified Hobilar work—lives here. This is where a session works unless told otherwise. | Anything. |
 | **`main`** | The public branch, and the default branch both remotes show. It represents **a release a stranger could install and enjoy**, so it only ever moves by merging `dev` at a version the author has confirmed in game. | Only a finished, author-verified release. |
 
 Rules that follow, and the reason each exists:

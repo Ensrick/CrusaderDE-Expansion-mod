@@ -1,38 +1,59 @@
-# Claude handoff — Ranger and native Barracks GUI
+# Claude handoff — installed Ranger and Hobilar dev candidate
 
-**Current portrait update (2026-09-21 evening):** The user approved the AI-assisted lower-angle Ranger and requested an outlined icon matching the native Barracks portraits. Installed **0.2.6 GuiOnly** with the normal/hover icon pair and a measured **31×58** logical display size; the prior 0.2.5 DLL, info and art were backed up at `output/pre-ranger-ai15-icon-20260921-191031`. The built-in image-generation edit used the user's downloaded Nano Banana Ranger as target and a true 15° donor render as camera reference; the resulting view is approximate, not an exact 3D camera angle. `scripts/process-ranger-ai15-icon.py` produces the transparent high-resolution master, 896×1200 match, normal/hover PNGs and native-scale comparison under `output/ranger-user-icon/`. The selected-unit portrait helper consumes the same full-body icon asset. Await user-visible QA before another feature.
-
-Updated 2026-09-21 after installing GUI-only 0.2.6. Read AGENTS.md and QA_PLAN.md. The user requested a Claude handoff because of usage limits. Stop for their visual QA before another feature. Complete requests remain in ISSUES.md and EXPANSION_ROADMAP.md.
+Updated 2026-09-23. Read `AGENTS.md`, `CLAUDE.md`, `installed.json`, `QA_PLAN.md` and
+`ISSUES.md`. `installed.json` is authoritative and currently records **RangerPrototype 0.8.8
+GuiOnly**. This is an installed development candidate, not a public release or visible-acceptance
+claim.
 
 ## Current result
 
-The ordinary European Stone Barracks has **14 slots in one row**: seven stock units, Ranger and six named but disabled future units, with **Champion** in the final slot. There are no reserved slots or Ranger Barracks build card. Implemented entries sort by current configured gold, equipment count, then stable key; the other future positions are provisional. Standard restores the original seven-unit interface.
+The ordinary European Stone Barracks has **fourteen slots in one row**: seven stock units, Ranger,
+the typed Hobilar candidate and five disabled future units. Champion remains the final slot. There
+are no reserved slots and no Ranger or Hobilar Barracks build card. Implemented entries sort by live
+configured gold, equipment count and stable key; the five future positions remain provisional.
+**Standard** restores the original seven-unit interface and its native controls.
 
-The row is inside native `HUD_Buildings.RefBarracksPanel` (800×195). Card i is `(11+39*i,29)`, size 36×108, i=0..13. The seven native images share one scale, **34/133 logical pixels per extracted source pixel**, in a 34×82 viewport and one foot baseline. This preserves the original relative sizes; the narrow Pikeman no longer grows to fill its width. Ranger now measures **31×58** and shares the foot baseline. `ui-research/Assets/barracks-expanded-native.png` is the extracted native image cut, resized and tiled into fourteen arches from native art. The missing half-shadow in the first lower equipment recess was repaired by copying the adjacent native recess interior; all other pixels outside the slot area retain the original artwork. Expanded swaps the existing frame Image.Source; Standard restores it. Only the exact seven native recruit hitboxes, seven portraits and seven rally controls are suppressed. Live equipment/cost bindings remain. See ui-research/EUROPEAN_BARRACKS_MVP.md.
+The installed Hobilar route uses exact `sh2:hobilar` identity on a Knight carrier, a private file-44
+atlas, owner-aware GUI art, one spear, one leather armour, one stable horse and provisional 30 gold.
+`installed.json` records the complete atlas plus all twelve Barracks/editor/detail/selection neutral
+and mask PNGs. Invalid or incomplete runtime/art preflight fails closed, leaving the card disabled
+rather than buying an ordinary Knight.
 
-The Ranger card uses `ui-research/Assets/ranger-barracks-fullbody.png`: an AI-adjusted lower-angle version of the user's downloaded Ranger image, with sword, bow, hands and boots retained, real alpha, cleaned colored fringe, and a subtle warm-dark silhouette outline. It is a GUI illustration; exact camera geometry is not asserted. `ui-research/Assets/ranger-barracks-fullbody-hover.png` is a deterministic brighter variant with identical silhouette and alpha. Hover swaps to it and sets both native `Show_BarracksBows2` and `Show_BarracksSwords2`; Ranger leave, Archer transition and panel exit clear the flags. Native cards likewise use their Sprite2 hover portraits. Only GUI art changed, not world sprites. The card art is separate from the compact recruitment detail portrait and editor icon; the selected-unit portrait helper uses this same full-body art. Repro/provenance: `scripts/process-ranger-ai15-icon.py`, `output/ranger-user-icon/ranger-ai15-provenance.json`, `output/ranger-user-icon/ranger-ai15-native-comparison.png`, and `output/ui-capacity-review/native-expanded/provenance.json`. The offline preview is not an in-game screenshot.
+The compact editor popup remains restricted to the European **Units** tab. When Hobilar readiness
+passes it contains Ranger and Hobilar buttons. Each arms its native carrier mapper together with the
+exact variant key, and the installed private-sprite hook has separate Ranger and Hobilar placement-
+ghost routes. Ordinary Archer and Knight placement remain native. Headless `20260923-034631` PASS
+verifies the two-card Units popup before and after reload, typed Hobilar Knight-ghost arming, ordinary
+Knight disarm isolation and the established Ranger editor regressions. It does not place an actual
+Hobilar or inspect visible pixels; those editor checks remain pending.
 
-The installed `runtime-research/RangerSelectedUnitPortrait.cs` uses full-body art for exact Rangers in the selected-unit HUD and single-unit ChimpPanel. A mixed Ranger/ordinary Archer selection keeps the native aggregate category, count and command; native image bindings restore when Ranger-only selection ends. **Visible selected-unit behavior is unverified.** The optional batch audit had invalid native selection setup and is no longer chained to recruitment. See runtime-research/SELECTED_UNIT_PORTRAIT_AUDIT.md. User should check Ranger alone, Archer alone, mixed selection and the individual detail.
+## Evidence and pending acceptance
 
-## Installed build and evidence
+The completed Hobilar v2 bake contains 944 direct poses mapped to 2,080 Knight names; both full
+validators and the strict offline atlas pack passed. Headless run **`20260923-033459` PASS** proves
+the isolated native purchase receipt, exact gold/spear/leather/horse payment, bidirectional stable
+link, peasant-to-Knight transformation, exact Hobilar identity and private-sprite binding. It does
+not prove visible facing, cadence, scale, state transitions, team-colour appearance or editor UI.
 
-- Main workspace: `.` (not Git). Game: `C:\Program Files (x86)\Steam\steamapps\common\Stronghold Crusader Definitive Edition`.
-- Installed RangerPrototype **0.2.6 GuiOnly**. DLL SHA256 `FDDAB9F7F4CF6680AE0F547A32E451A2F950ADB9D625C3E3A53B25A3C5AB5B5F`, matching `runtime/bin/Release/net481/RangerPrototype.dll`. Frame SHA256 `F046F5C60DD9B255E5A1D4EFDC4D650CA798CDF520C2C054D496F0DFE24EA86F`; normal Ranger icon SHA256 `117103C6F103CAE8362AEE9C88DD142460BC8FA30B335BB615BA2C6C184392AE`; hover SHA256 `E9B4992C639020F8E6FC5119124067527C13EB88A7A807D91E5B0BD82FFA8BD0`.
-- Installer: `scripts/install-ranger-ai15-icon.ps1` guards the prior 0.2.5 install, backs up the DLL/info/icon pair, audits GuiOnly IL and installs the new art/layout. Final installed manifest: `output/ranger-ai15-icon-installed.json`. The full pre-change backup is `output/pre-ranger-ai15-icon-20260921-191031`; two intermediate DLL backups record test assertion repairs. Restore version-matched DLL/info/art only with game closed. Never combine the retired RangerEditorUiQA layer with 0.2.6.
-- Release build: zero warnings/errors.
-- `output/headless-tests/20260921-165347-result.json`: **PASS** integrated editor in the earlier 14-slot build: small Ranger popup on European Units only, exact Ranger/Archer identities, ordinary Barracks, save/load, native sprite/team palette cases and unsaved-editor steel sounds. Editor behavior did not change in 0.2.6; it was not rerun.
-- Current 0.2.6 `output/headless-tests/20260921-191501-result.json`: **overall FAIL in downstream headless visual-motion audit**. Before that, `RANGER_BARRACKS_UI_PASS` proves real Noesis one-row containment, shared native portrait scale and foot baseline, measured Ranger 31×58, frame swap/Standard restoration. `RANGER_BARRACKS_HOVER_PASS` verifies the Ranger hover portrait, simultaneous native bow/sword highlight flags, and cleanup on Archer transition and Ranger leave. Live price sorting, mission gate, actual paid Ranger/Archer purchases, resource rejection, rally, Swordsman melee equivalence, wound/save persistence, voice and natural combat sound stages passed. The final visual check again found `renders=0,bound=False` for both Ranger and ordinary Archer. No Unity framebuffer capture was produced. Two earlier 0.2.6 runs failed stale/inaccurate portrait-size assertions; code and test now match Noesis' measured aspect fit.
-- `output/headless-tests/20260921-165048-result.json` failed the earlier optional selected-portrait audit. Native `TroopSelectionChanged` only filters an existing selection, so the batch setup could not create its requested Ranger selection or troop HUD mode. The production portrait code is unchanged and needs manual QA. No selected portrait PASS is claimed.
-- No audible playback tested. The [offline preview](output/ui-capacity-review/native-expanded/native-expanded-preview.png) cannot replace the user's game view.
+`HOBILAR_STATUS.md` and `HOBILAR_CLAUDE_HANDOFF.md` own the changing Hobilar run state and exact next
+gate. `HOBILAR_KNIGHT_TARGET_RENDER.md` owns the frozen art contract. Record actual result stamps and
+the user's verdict in `ISSUES.md`; do not copy a transient running-test status into this handoff.
 
-## Runtime and constraints
+## Policies to preserve
 
-Ranger is a **native Archer carrier with a persistent exact Ranger identity by global unit ID**, not a new native unit enum. This broadly matches Serp's prototype based on rawra's idea; the user requested only a yes/no on that comparison. Ranger-specific graphics, voices, price, health, movement and melee are routed per exact identity. Current bow damage, range/schedule and incoming classification remain Archer behavior. Base cost: 24 gold + bow + sword + peasant; HP 1.5× Archer (base 15,000); movement 90% Archer; unit melee reads the live Swordsman-versus-defender row before shared modifiers. Structure damage stays Archer 4/1/2. See RANGER_STATS.md. Ranger custom purchase does not yet integrate Tweaker MakeTroop caps.
+Ranger remains an exact global-ID variant on the Archer carrier. Preserve its approved world atlas,
+audio and current policy: 24 gold + bow + sword + peasant, 1.5× live Archer health, speed 2, live
+Swordsman-versus-defender unit melee, inherited Archer bow behavior and Archer incoming-damage
+classification. Ordinary Archers remain unchanged. See `RANGER_STATS.md` for the measured details.
 
-Key code: `runtime/Plugin.cs`, `runtime/RangerPrototype.csproj`, `ui-research/RangerHudAdapter.cs`, `ui-research/EuropeanBarracksCatalog.cs`, `runtime-research/NativeRangerRecruitment.cs`, `runtime-research/NativeRangerPlacement.cs`, `runtime-research/RangerSelectedUnitPortrait.cs`. GuiOnly excludes AI class/settings bridge activation. Native paid reservation at RVA0x190CA0 tags only the exact reserved peasant global ID; temporary Archer costs restore in finally. Mission Archer permission gates Ranger. Ordinary Barracks uses native Archer rally/formation; legacy custom rally counters apply only to exact live tagged legacy buildings.
+Hobilar currently inherits provisional Knight-carrier combat health, damage, armour and speed. Do
+not tune the global Knight tables. AI hiring, final balance and mount/dismount remain separate work.
+The staged AI addon and CrusaderDETweaker bridge are inactive in GuiOnly builds.
 
-No desktop control, focus changes, keyboard/mouse input, audible playback or visible app/game launches. User does visible QA. Automated game checks only through `scripts/test-headless.ps1`; it refuses an existing game and stops only its owned batch PID. Blender only hidden `--background`, two threads, BelowNormal. Approved world atlas/editor icon/audio/Tweaker DLL and configs remain untouched. Singleplayer only. Overnight automation paused. Installed SE1.44; examined APIShared0.3.7 required SE2.3+, so do not silently upgrade.
+The user controls visible testing. Do not control the desktop or launch a visible game. Automated
+game checks use only `scripts/test-headless.ps1`, which refuses an existing game and owns its hidden
+batch process. `scripts/install.ps1` is the only installer. Blender runs hidden with two threads at
+BelowNormal priority. Current work targets SHCDE-SE 2.8.x and remains singleplayer-only.
 
-One cohesive change per user QA. Next fix only user-reported GUI issues. ISSUES.md and EXPANSION_ROADMAP.md retain the full expansion scope: Conscript, Men-at-Arms (spear+leather+sword while cheap Spearman stays useful), Sergeant, Hobilar, two mountable knight variants, Cataphract and other Arabic units, Brigand Camp, mounted hybrid, new AI lords/AIVs, economic buildings and later siege. Staged `runtime/RangerAiAddon.cs` and Tweaker Config/ModdedUnits are inactive. Art backlog: bow about12% larger/woodier/flex, sheath, ranged death/arrow/blood, crossed-arms idle, editor Archer placement ghost. The outlined **GUI icon** does not change the approved outline-free world sprites. See issue IDs for details.
-
-No PR or external message was sent. Next collaborator should read the user's visible QA feedback before changing more files.
+Make one cohesive change per user QA decision. The full expansion scope remains in
+`EXPANSION_ROADMAP.md`; do not fold another unit, AI feature or art revision into a Hobilar QA fix.
