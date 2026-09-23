@@ -20,6 +20,7 @@ namespace RangerPrototype
     {
         public const string Id = "RangerPrototype";
         private readonly VariantIdentities identities = new VariantIdentities();
+        private readonly VariantTransitionCleanup transitionCleanup = new VariantTransitionCleanup();
         private readonly List<IDisposable> subscriptions = new List<IDisposable>();
         private readonly System.Threading.ThreadLocal<Stack<KeyValuePair<int, int>>> buildingDeletes =
             new System.Threading.ThreadLocal<Stack<KeyValuePair<int, int>>>(() => new Stack<KeyValuePair<int, int>>());
@@ -97,9 +98,9 @@ namespace RangerPrototype
             }
             ModSaveDataAPI.Instance.RegisterModDataHandler(Id,
                 context => { var data = identities.Save(); Logger.LogInfo($"Saving Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); return data; },
-                (data, context) => { identities.Load(data); Logger.LogInfo($"Loaded Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); },
+                (data, context) => { identities.Load(data); transitionCleanup.Reset(); Logger.LogInfo($"Loaded Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); },
                 () => {
-                    identities.Clear(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); placement?.ClearPending(); meleeRecovery?.Reset();
+                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); placement?.ClearPending(); meleeRecovery?.Reset();
 #if !RANGER_GUI_QA
                     aiAddon?.ResetSession();
 #endif
@@ -367,15 +368,14 @@ namespace RangerPrototype
         private void OnTransition(UnitTransitionEventArgs args)
         {
             if (args.Phase != EventHookPhase.Pre || !CanInteract()) return;
-            if (!GameUnitManagerAPI.Instance.TryGetUnitById(args.UnitId, out GameUnit* unit)) return;
-            int global = (int)unit->r_GlobalId;
-            if (args.NextUnitType != eChimps.CHIMP_TYPE_ARCHER)
-            {
-                identities.RemoveUnit(global);
-                return;
-            }
-            // NativeRangerRecruitment tags the exact successful reservation after this hook.
-            // A generic Archer transition must never turn an unrelated recruit into a Ranger.
+            if (!GameUnitManagerAPI.Instance.TryGetUnitById(args.UnitId, out GameUnit* unit) ||
+                unit == null || unit->r_GlobalId == 0 || unit->r_GlobalId > int.MaxValue) return;
+            transitionCleanup.Apply(identities, args.UnitId, (int)unit->r_GlobalId,
+                (int)unit->r_UnitChimp, (int)args.NextUnitType,
+                (int)eChimps.CHIMP_TYPE_PEASANT, (int)eChimps.CHIMP_TYPE_ARCHER,
+                (int)eChimps.CHIMP_TYPE_KNIGHT);
+            // Exact Ranger/Hobilar reservation tagging occurs after the native purchase call;
+            // a generic transition never creates a variant identity here.
         }
         private void Tick()
         {

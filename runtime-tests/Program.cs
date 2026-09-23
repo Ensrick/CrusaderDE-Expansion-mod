@@ -139,6 +139,38 @@ Check(loaded.UnitCount == 0 && loaded.BuildingCount == 0 && loaded.GetOrigin(700
     "map unload clears all identities");
 Console.WriteLine("PASS: v3 typed identities, Ranger v1/v2 migration, deterministic saves, malformed input and map unload.");
 
+const int Peasant = 1, Archer = 22, Spearman = 24, Knight = 28;
+var transitionIds = new VariantIdentities();
+var transitionCleanup = new VariantTransitionCleanup();
+transitionIds.AddUnit(900, VariantIdentities.HobilarKey, 300);
+transitionCleanup.Apply(transitionIds, 17, 900, Peasant, Knight, Peasant, Archer, Knight);
+Check(transitionIds.IsUnit(900, VariantIdentities.HobilarKey) && transitionIds.GetOrigin(900) == 300,
+    "paid Hobilar survives peasant-to-Knight transition with origin intact");
+transitionCleanup.Apply(transitionIds, 17, 900, Knight, Knight, Peasant, Archer, Knight);
+Check(transitionIds.IsUnit(900, VariantIdentities.HobilarKey), "Knight-to-Knight state retains Hobilar");
+transitionCleanup.Apply(transitionIds, 17, 900, Knight, Spearman, Peasant, Archer, Knight);
+Check(transitionIds.GetVariantKey(900) == null, "incorrect Hobilar destination carrier removes tag");
+transitionIds.AddUnit(901, VariantIdentities.HobilarKey);
+transitionCleanup.Apply(transitionIds, 18, 901, Archer, Knight, Peasant, Archer, Knight);
+Check(!transitionIds.IsUnit(901, VariantIdentities.HobilarKey),
+    "wrong Hobilar source carrier cannot preserve tag merely by targeting Knight");
+transitionIds.AddUnit(902, VariantIdentities.HobilarKey);
+transitionCleanup.Apply(transitionIds, 19, 902, Knight, Knight, Peasant, Archer, Knight);
+transitionCleanup.Apply(transitionIds, 19, 903, Peasant, Knight, Peasant, Archer, Knight);
+Check(transitionIds.GetVariantKey(902) == null && transitionIds.GetVariantKey(903) == null,
+    "recycled native slot retires prior global tag and never transfers it to new global ID");
+transitionIds.AddUnit(700);
+transitionCleanup.Apply(transitionIds, 20, 700, Peasant, Archer, Peasant, Archer, Knight);
+Check(transitionIds.IsUnit(700), "Ranger peasant-to-Archer behavior unchanged");
+transitionCleanup.Apply(transitionIds, 20, 700, Archer, Knight, Peasant, Archer, Knight);
+Check(!transitionIds.IsUnit(700), "Ranger non-Archer cleanup unchanged");
+transitionCleanup.Apply(migratedV1, 21, 700, Peasant, Archer, Peasant, Archer, Knight);
+Check(migratedV1.IsUnit(700) && migratedV1.GetVariantKey(700) == VariantIdentities.RangerKey,
+    "v1 migrated Ranger follows original Archer transition rule");
+transitionCleanup.Apply(migratedV1, 21, 700, Archer, Knight, Peasant, Archer, Knight);
+Check(!migratedV1.IsUnit(700), "v1 migrated Ranger still drops on non-Archer transition");
+Console.WriteLine("PASS: key/carrier-aware transition cleanup, global-ID slot reuse and Ranger legacy behavior.");
+
 foreach (int start in new[] { 481, 1201 })
     for (int offset = 0; offset < 96; offset++)
         Check(HobilarSpriteSelection.AtlasIndex(3, start + offset) == start + offset - 1,
