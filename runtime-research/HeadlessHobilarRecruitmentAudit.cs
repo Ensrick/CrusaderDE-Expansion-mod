@@ -92,7 +92,11 @@ namespace RangerPrototype
                     return false;
                 }
                 if (!recruitment.CanRecruit(barracksId))
-                { diagnostic = "Native Knight availability query refused Hobilar price/equipment; no purchase requested."; return false; }
+                {
+                    diagnostic = "Knight availability rejected; no purchase requested. " +
+                        recruitment.DescribeAvailabilityFailure(barracksId);
+                    return false;
+                }
                 TraceSnapshot("before-request");
                 recruitment.RecruitmentReserved += OnReserved;
                 subscriptions.Add(UnitR3EventHooks.OnUnitTransition.Observable.Subscribe(OnTransition));

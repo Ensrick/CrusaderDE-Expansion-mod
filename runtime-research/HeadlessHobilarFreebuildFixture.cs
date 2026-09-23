@@ -27,6 +27,8 @@ namespace RangerPrototype
         private float deadline = float.MaxValue, nextStep, nextDiagnostic;
         private int stage, barracksId, stableId;
         private uint barracksGlobal, stableGlobal;
+        private byte[] missionPermissions;
+        private byte originalKnightPermission;
         private bool done;
 
         internal HeadlessHobilarFreebuildFixture(ManualLogSource log,
@@ -125,6 +127,7 @@ namespace RangerPrototype
                             TryFindOwnedBuilding(eStructs.STRUCT_STABLES, stableGlobal,
                             out stableId, out _),
                             "Exact Barracks or Stables global identity was lost on freebuild load.");
+                        PermitKnightForFixture();
                         SeedEquipmentAndGold();
                         log.LogInfo("HOBILAR_FIXTURE native freebuild ready: " + Describe());
                         Advance(8, 1); break;
@@ -202,6 +205,34 @@ namespace RangerPrototype
             }
         }
 
+        private void PermitKnightForFixture()
+        {
+            lock (engineLock)
+            {
+                byte[] available = GameData.Instance?.lastGameState?.troop_types_available;
+                Require(available != null && available.Length > 6,
+                    "Native freebuild has no managed Knight mission permission to scope.");
+                Require(missionPermissions == null, "Knight mission permission was already scoped.");
+                missionPermissions = available;
+                originalKnightPermission = available[6];
+                available[6] = 1;
+                log.LogInfo("HOBILAR_FIXTURE Knight mission permission " +
+                    originalKnightPermission + "->" + available[6] + " for batch fixture.");
+            }
+        }
+
+        private void RestoreKnightPermission()
+        {
+            lock (engineLock)
+            {
+                if (missionPermissions == null) return;
+                missionPermissions[6] = originalKnightPermission;
+                log.LogInfo("HOBILAR_FIXTURE Knight mission permission restored to " +
+                    originalKnightPermission + ".");
+                missionPermissions = null;
+            }
+        }
+
         private bool HasReadyPeasantAndHorse()
         {
             // As in HeadlessRecruitmentTest, a ready-peasant counter alone can include a
@@ -255,7 +286,8 @@ namespace RangerPrototype
         {
             if (done) return;
             done = true;
-            audit.Dispose();
+            try { audit.Dispose(); }
+            finally { RestoreKnightPermission(); }
             log.LogInfo("HOBILAR_FIXTURE_" + (pass ? "PASS " : "FAIL ") + details);
             complete(pass, details);
         }
@@ -263,7 +295,8 @@ namespace RangerPrototype
         public void Dispose()
         {
             done = true;
-            audit.Dispose();
+            try { audit.Dispose(); }
+            finally { RestoreKnightPermission(); }
         }
     }
 }

@@ -15,9 +15,9 @@ using System.Threading;
 namespace RangerPrototype
 {
     /// <summary>
-    /// Opt-in Knight-carrier purchase route for sh2:hobilar. No Plugin or HUD call site exists
-    /// yet. It reuses the audited native European Barracks purchase function, without detouring
-    /// it or changing Ranger recruitment.
+    /// Opt-in Knight-carrier purchase route for sh2:hobilar, used by the Plugin's Hobilar UI
+    /// and headless fixture. It reuses the audited native European Barracks purchase function,
+    /// without detouring it or changing Ranger recruitment.
     /// </summary>
     internal sealed unsafe class NativeHobilarRecruitment : IDisposable
     {
@@ -92,7 +92,7 @@ namespace RangerPrototype
             transitionSubscription = UnitR3EventHooks.OnUnitTransition.Observable.Subscribe(OnTransition);
             GameTimeManagerAPI.Instance.OnTick += OnTick;
             initialized = true;
-            log.LogInfo("Native Hobilar purchase resolved against audited European Barracks function; route remains unwired.");
+            log.LogInfo("Native Hobilar purchase resolved against audited European Barracks function.");
         }
 
         internal bool RequestRecruitment(int barracksId, int amount = 1)
@@ -117,6 +117,57 @@ namespace RangerPrototype
             if (!initialized || disposed) return false;
             int playerId = GamePlayerManagerAPI.Instance.GetLocalPlayerId();
             lock (engineLock) return CanRecruitForPlayer(barracksId, playerId, out _);
+        }
+
+        // Called only by the batch audit after CanRecruit returns false, under the same
+        // engine monitor. Native result fields are meaningful only if every wrapper gate passed.
+        internal string DescribeAvailabilityFailure(int barracksId)
+        {
+            lock (engineLock)
+            {
+                var players = GamePlayerManagerAPI.Instance;
+                int playerId = players.GetLocalPlayerId();
+                byte[] available = GameData.Instance?.lastGameState?.troop_types_available;
+                int knightPermission = available != null && available.Length > 6 ? available[6] : -1;
+                bool mutable = canMutate();
+                bool multiplayer = GameNetworkAPI.IsMultiplayerGame();
+                bool routeBarracks = isBarracks(barracksId);
+                bool validPlayer = playerId >= 1 && playerId <= 8;
+                bool foundBuilding = GameBuildingManagerAPI.Instance.TryGetBuildingById(
+                    barracksId, out GameBuilding* building) && building != null;
+                bool eligibleBuilding = foundBuilding &&
+                    building->r_AliveState == AliveState.IsAlive &&
+                    building->r_BuildingType == eStructs.STRUCT_BARRACKS_STONE &&
+                    building->r_PlayerIdOwner == playerId &&
+                    building->r_GlobalId > 0 && building->r_GlobalId <= int.MaxValue;
+                int cost = goldCost();
+                GameUnitManager* manager = GameUnitManagerAPI.Instance.GetUnitManager().Pointer;
+                bool nativeQueried = initialized && !disposed && mutable && !multiplayer &&
+                    knightPermission > 0 && routeBarracks && validPlayer && eligibleBuilding &&
+                    cost >= 0 && manager != null;
+                int gold = validPlayer ? players.GetPlayerGold(playerId) : -1;
+                int spears = validPlayer ? players.GetGoodAmount(playerId, eGoods.STORED_SPEARS) : -1;
+                int leather = validPlayer ? players.GetGoodAmount(playerId, eGoods.STORED_LEATHER_ARMOUR) : -1;
+                GamePlayerResources* resources = null;
+                bool hasResources = validPlayer && players.TryGetPlayerResourcesById(
+                    playerId, out resources) && resources != null;
+                int readyPeasants = hasResources ? (int)resources->r_ReadyPeasants : -1;
+                int unusedHorses = hasResources ? resources->r_UnusedHorsesTotal : -1;
+                string buildingState = foundBuilding
+                    ? "type=" + (int)building->r_BuildingType + ",alive=" + (int)building->r_AliveState +
+                        ",owner=" + building->r_PlayerIdOwner + ",global=" + building->r_GlobalId
+                    : "missing";
+                return "gates initialized=" + initialized + ",disposed=" + disposed +
+                    ",canMutate=" + mutable + ",multiplayer=" + multiplayer +
+                    ",KnightPermission=" + knightPermission + ",routeBarracks=" + routeBarracks +
+                    ",player=" + playerId + ",barracks=" + barracksId + "(" + buildingState + ")" +
+                    ",cost=" + cost + ",manager=" + (manager != null) +
+                    "; resources gold=" + gold + ",spears=" + spears + ",leather=" + leather +
+                    ",readyPeasants=" + readyPeasants + ",unusedHorses=" + unusedHorses +
+                    "; nativeQueryReached=" + nativeQueried +
+                    ",nativeReason=" + (nativeQueried ? manager->r_RecruitmentResultFailureReason : -1) +
+                    ",nativeMissingGood=" + (nativeQueried ? manager->r_RecruitmentResultMissingGoodId : -1) + ".";
+            }
         }
 
         private bool CanRecruitForPlayer(int barracksId, int playerId, out uint buildingGlobalId)
