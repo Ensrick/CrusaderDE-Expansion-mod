@@ -16,26 +16,34 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   remaining selection-bar naming (HUD-01/02), the shared rally point (RALLY-01), the recruit tic
   (AUDIO-02), and AI integration (AI-02/03/04).
 
-## 0.8.5 - 2026-09-23 - Dev candidate: Hobilar visual and recruitment QA (UNIT-05a/b/c)
+## 0.8.6 - 2026-09-23 - Headless Hobilar fixture permission (UNIT-05c)
 
-Prepared on `hobilar-integration-dev`; **not installed or merged**. `installed.json` still records
-Ranger 0.8.4. This version identifies the staged Hobilar integration for a later dev-only QA build;
-it is not a public release or an in-game acceptance claim.
+Installed as a dev GuiOnly build. The isolated freebuild fixture temporarily enables Knight
+permission and reports all recruitment gates if a native purchase cannot start. The
+`20260923-032137` hidden run found that the test map replaces its managed play state after setup,
+resetting permission to zero before the horse arrived. Its one horse, ten peasants, gold, spear and
+leather were present; no purchase was requested. This build makes no changes to the Ranger or
+Hobilar art and is not a successful recruitment proof or visible in-game acceptance.
+
+## 0.8.5 - 2026-09-23 - Dev Hobilar visual and recruitment candidate (UNIT-05a/b/c)
+
+Installed on `dev` as a GuiOnly user-QA candidate, not a public release. The validated v2 Knight
+atlas contains all 2,080 native names from 944 direct SH2 donor poses; the twelve neutral/mask
+Hobilar GUI images are installed. Live art, animation timing and gameplay still need the user's
+in-game verdict.
 
 - Typed `sh2:hobilar` identity selects a private Knight file-44 sprite route while ordinary Knights
   keep their own art. The existing fourteen-slot Barracks can show a live Hobilar card, and the editor
   Units popup can place one through a typed Knight route. Owner-aware neutral/mask portraits are staged
   for Barracks, editor, selected-unit detail and selection bar. All twelve UI PNGs are present in source;
   their appearance in game is unverified.
-- The candidate recruitment route uses one spear, one leather armour, one stable horse and a
-  **provisional 30 gold**. Its exact-global-ID receipt and horse-link fixture are wired in source,
-  but the native purchase/headless result has not been observed. The Hobilar still inherits Knight
+- The recruitment route uses one spear, one leather armour, one stable horse and a
+  **provisional 30 gold**. Its exact-global-ID receipt and horse-link fixture are wired in source.
+  The `20260923-030506` hidden run stopped before the native query because this test map did not
+  allow Knights; no purchase was requested. The Hobilar still inherits Knight
   combat health, damage, armour and speed; tune those by exact identity after visual/recruitment QA.
-- The frozen v2 render job and offline art proofs do not yet establish a complete validated
-  2,080-name atlas. Finish the full bake, independent validation and strict pack before installing
-  this candidate. Then run `scripts/test-headless.ps1 -HobilarRecruitment` and the editor/Ranger gates,
-  followed by the user's visible in-game check. Record result stamps and the user's verdict in
-  `ISSUES.md`. AI hiring, mount/dismount and final balance are later work.
+- Offline art/target validation and strict atlas packing pass. The exact render recipe is in
+  `HOBILAR_KNIGHT_TARGET_RENDER.md`. AI hiring, mount/dismount and final balance are later work.
 
 ## 0.8.4 - 2026-09-23 - GUI-10: Ranger portraits take the player's team colour
 
