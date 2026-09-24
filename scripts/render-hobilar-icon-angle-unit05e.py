@@ -268,7 +268,8 @@ def main() -> None:
     if (not 0 <= opt.yaw < 360 or not 4 <= opt.elevation <= 40 or
             not 0 <= opt.forward_lean <= 0.6 or not 0.5 <= opt.lance_length <= 1.0 or
             opt.flag_anchor != "opposite-surface" or
-            not 700 <= opt.camera_distance <= (1600 if opt.projection == "perspective" else 1000) or
+            not (600 if opt.projection == "perspective" else 700) <= opt.camera_distance <=
+                (1600 if opt.projection == "perspective" else 1000) or
             (opt.pose_clip == "lc_idle_1" and opt.phase > 11) or
             (opt.spear_mode == "native-carry" and opt.lance_length != 1.0) or
             not 140 <= opt.flag_anchor_z <= 200 or

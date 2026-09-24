@@ -444,3 +444,72 @@ portrait height to `296×34/133` ≈ **75.7 logical px** within the 34×82 card
 and move the 19 px Hobilar rally control into the band above it (around
 card-relative top **−22**). The compact editor and selected-unit portraits
 remain separate QA decisions.
+
+## ART-HOB-010 — wider-than-66° real lens comparison (2026-09-24)
+
+**Issue `UNIT-05e`; status: 75°/80°/85° offline art choices for author QA,
+not installed.** The author explicitly asked for a wider field of view than
+the 65.81° proof in `ART-HOB-009`. The perspective-only camera-distance guard
+now permits **600–1600** donor units while the orthographic 700–1000 range
+stays unchanged. Three hidden, one-thread, Idle-priority Blender proofs use
+the same actual Stronghold 2 idle rider/horse, full native carry spear, native
+shield offset 2, Z200 rear-mounted 0.65-scale pennant and +35°/6° camera.
+Only camera position and lens change. The game and world atlas were not run or
+modified.
+
+Review
+`output/sh2-hobilar/gui-icon-perspective-wide-review-unit05e-v1/perspective-comparison.png`
+and its `perspective-comparison-actual-1x.png`. Both compare the DE Knight,
+orthographic baseline, 65.81° baseline, and the 75°/80°/85° views at native
+source and **true 34×82** card size. Every new icon uses a **133×300** source
+canvas, 6 px padding, **121 px** complete-silhouette width (about 31 logical
+px), and the same foot baseline. This keeps the horse/rider at the previous
+accepted card scale rather than shrinking the whole unit to fit the spear.
+
+| Lens choice | Horizontal camera distance | Actual 36 mm-sensor lens | Actual square-frame FOV | Raw alpha bounds | Fitted silhouette |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Earlier baseline | 850 | 27.8163 mm | 65.814° | `(186,132,292,379)` | 121×282 |
+| 75° | 716.82206 | 23.4581 mm | 75.000° | `(183,127,291,381)` | 121×285 |
+| **Provisional QA choice: 80°** | **655.50846** | **21.4516 mm** | **80.000°** | `(181,124,291,382)` | **121×284** |
+| 85° | 600.25996 | 19.6436 mm | 85.000° | `(179,121,290,383)` | 121×286 |
+
+All four complete silhouettes and their pennants remain inside the 512 px
+raw frame and the 133×300 icon source, with no nontransparent cropping.
+At true card size **80°** produces a clear larger near horse head/forequarters
+and smaller far rump while retaining readable rider, shield and legs. At
+**85°** the horse head begins to look disproportionately large relative to
+its hindquarters; it remains a valid art alternative if the author prefers a
+stronger lens effect. The 75° view is subtler but still wider than requested.
+The preliminary choice is therefore 80°, pending author visual QA.
+
+Recommended 80° raw neutral/mask:
+`output/sh2-hobilar/portrait-pose-unit05e-idle-y035-e06-persp80-full-shield2-v1/`.
+Its SHA-256 pair is
+`F1F1ACBD9FD39D08326F0EF450FD9F23580AFB15FAA0CD5EEDBD527CE8727E98` /
+`B717D108C9A8CD4636B851FA06ED2C15237DAF92EEDBBDAFBEF1E0620DB48`.
+The corresponding finished Barracks neutral/R-only team-mask, hover and
+editor review files are in
+`output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y035-e06-persp80-full-canvas300-pad6-v1/`;
+the Barracks neutral/mask SHA-256 pair is
+`3183AAE45F28A7859B03F4A7EF53FD227D46C54E80D585D6094CD21E4F3D0E90` /
+`51A5D21D40EFFF7B78D06D9091C740F61477AA282F2A5917314AA90D6A165C0B`.
+The 75° and 85° candidate folders have parallel names ending
+`persp75-full-canvas300-pad6-v1` and `persp85-full-canvas300-pad6-v1`.
+All paired alpha and R-only-mask assertions passed. The lens does not alter
+the geometry: the pennant's root-edge endpoint errors remain below `3.9e-5`
+donor units and its four-pin baked shaft contact remains below `9.7e-5`.
+
+To reproduce the provisional 80° raw portrait, run
+`scripts/run-hobilar-icon-angle-unit05e.ps1` with a fresh `-Name`,
+`-PoseClip lc_idle_1 -Phase 0 -Yaw 35 -Elevation 6 -Projection perspective
+-CameraDistance 655.50846 -SpearMode native-carry -LanceLength 1
+-FlagAnchorZ 200 -FlagScale 0.65 -ShieldMount native-offset2 -Threads 1
+-Priority Idle -WaitForFree`. Use distances 716.82206 and 600.25996 for
+the other lens choices. Build each paired PNG with
+`scripts/build-hobilar-barracks-icon-candidate.py --canvas-height 300
+--body-pad 6 --runtime-art`, then run
+`scripts/preview-hobilar-perspective-icons.py --wide` for the review sheets.
+The necessary Hobilar GUI portrait height is `300×34/133` ≈ **76.7 logical
+px** in its 34×82 viewport; the 19 px rally button must move into the band
+above the card (about card-relative top **−22**) before any installation.
+The editor and selected-unit portraits require separate QA.

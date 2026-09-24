@@ -5,7 +5,7 @@ param(
     [ValidateSet('lc_stationary_attack', 'lc_idle_1')][string]$PoseClip = 'lc_stationary_attack',
     [ValidateRange(0, 359)][double]$Yaw = 330,
     [ValidateRange(4, 40)][double]$Elevation = 7,
-    [ValidateRange(700, 1600)][double]$CameraDistance = 750,
+    [ValidateRange(600, 1600)][double]$CameraDistance = 750,
     [ValidateSet('orthographic', 'perspective')][string]$Projection = 'orthographic',
     [ValidateRange(0, 0.6)][double]$ForwardLean = 0.2,
     [ValidateRange(0.5, 1.0)][double]$LanceLength = 1.0,
@@ -26,6 +26,9 @@ if ($SpearMode -eq 'native-carry' -and $LanceLength -ne 1.0) {
 }
 if ($Projection -eq 'orthographic' -and $CameraDistance -gt 1000) {
     throw 'Orthographic portrait distance must remain at or below 1000.'
+}
+if ($Projection -eq 'orthographic' -and $CameraDistance -lt 700) {
+    throw 'Orthographic portrait distance must remain at or above 700.'
 }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $candidatePath = (Resolve-Path -LiteralPath $Candidate).Path
