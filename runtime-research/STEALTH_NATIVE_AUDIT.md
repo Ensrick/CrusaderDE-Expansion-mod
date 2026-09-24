@@ -13,10 +13,25 @@ CrusaderDE.dll offsets; unit records are `manager(0x67E8400) + 0x65C + id * 0x49
 | +0x8A | `r_UnitChimp` | Type; `0x49` = `CHIMP_TYPE_ARAB_ASSASIN`, `0x51` = `CHIMP_TYPE_BEDOUIN_AMBUSHER` (second stealth type, thresholds 80/56, timer 120). |
 | +0x92 | `r_ControllableForPlayerId` | Owner; every viewer check reads it as a word and indexes the team table `0x37EDF3C[player]` (dword). |
 | +0x2BC | `r_AIState` | `(state - 0x6A) < 2`, i.e. 106/107 (melee attack) = "attacking" in every check. |
-| +0x434 | `r_NearestEnemyWorldTiles` | Nearest-enemy distance. Written for every unit by the unit loop `0x182B00` (`0x183AC5`) from `manager+0x1C` after the target scorer `0x18C160` (`0x183A99`); initialised to 32000 (`0x7D00`) by the type initialiser `0x19A240` (`0x19A4D5`); forced to 0 ("spotted") by the AI-lord detector `0x7B060` (`0x7B3F6`, `0x7B40C`). |
+| +0x434 | `r_NearestEnemyWorldTiles` | Nearest-enemy distance. Written for every unit by the unit loop `0x182B00` (`0x183AC5`) from `manager+0x1C` after the target scorer `0x18C160` (`0x183A99`), but the scorer sets `manager+0x1C = 100000` at entry and lowers it **only when the scanning unit is an Assassin or Ambusher** (`(type - 0x49) & 0xFFF7 == 0`, candidate loop `0x18C4C0..0x18C5A8`), so every other type keeps 100000 (the 0.8.45 defect). Initialised to 32000 (`0x7D00`) by the type initialiser `0x19A240` (`0x19A4D5`); forced to 0 ("spotted") by the AI-lord detector `0x7B060` (`0x7B3F6`, `0x7B40C`). |
 | +0x440 | `r_StealthTimer` | Assassin FSM `0x16CD70` increments it once per passive tick (cap 20000, `0x16CE93`...) and resets it to 0 in its action states (`0x16D03B`...); also reset by melee damage `0x199110` (`0x19924E`, `0x1992AB`) and projectile damage `0x192750` (`0x19313B`). |
 | +0x64 | `r_IsInvisible` | Draw pass: `== 0` normal entry; `== 1` no body entry at all; `> 1` drawn and decremented per frame. Not read by any target scan. |
 | +0x32A | (unnamed) | Unit transparency 0..32, copied into the draw entry (`GameMap.addUpdateChimp(_transparency)`, alpha = (32 - t) / 32 on the body and its overlays, not on the health bar). |
+
+## The scorer's distance (mirrored by the mod for Rangers)
+
+`0x18C160` walks the scanning unit's owner list `0x38C19E8 + owner*20000` (shorts, count at
+`0x379CE58 + owner*0x583C`) and, per candidate with +0x2A0 nonzero (healer-type chimps 0x27-0x29, 0x3A-0x3D,
+0x4D only while +0x3B0 >= 1), computes on the world positions `+0x70E/+0x710`:
+
+```
+dx = |cx - x|; dy = |cy - y|
+d  = dx < dy ? dy + ((dx*2)/5 * dx) / dy : (dx == 0 ? 0 : dx + ((dy*2)/5 * dy) / dx)
+manager+0x1C = min(manager+0x1C, d)      (only for an Assassin/Ambusher scanner)
+```
+
+The mod computes `d` to the nearest unit of another team (team table `0x37EDF3C[owner]`) for each exact
+Ranger every tick (`RangerStealthRuntime.NativeDistance`).
 
 ## The visibility rule (inlined, identical at every site)
 

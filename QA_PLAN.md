@@ -1,12 +1,14 @@
 # Ranger and Hobilar GUI QA plan
 
-## STEALTH-01 0.8.45 Ranger stealth (built; install pending)
+## STEALTH-01 0.8.46 Ranger stealth (0.8.45 reopened: never detected; fix built, install pending)
 
 In a skirmish against an AI lord, recruit two or three Rangers and one Assassin (mercenary post) and walk
 them one at a time toward an enemy tower with archers on it, along the same path.
 
 1. Log at load: `RANGER_STEALTH active: draw 0x41D60, search 0x18E9A0, AI 0xEE640/0x7B060; reveal radius
-   320 ...`. If any part says `off`, send the log.
+   320 ...`. If any part says `off`, send the log. Every 512 ticks `RANGER_STEALTH distance ... unit:nearest:mode`
+   lists each Ranger; with enemy units alive the nearest value must be a number that falls as the Ranger
+   walks in (0.8.45 always showed 100000 / `none`).
 2. The tower archers must not shoot the walking Ranger until it is about twice as close as the point where
    they start shooting the Assassin. The log prints `RANGER_STEALTH unit=.. Hidden->Ghost nearestEnemy=..`
    then `Ghost->Visible` as it closes; note the two nearestEnemy values, they calibrate

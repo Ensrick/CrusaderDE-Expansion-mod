@@ -5,6 +5,26 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.46 - 2026-09-23 - Rangers now get a real nearest-enemy distance; live Assassin constants (STEALTH-01 reopen)
+
+User on 0.8.45: "the Rangers are 100% invisible except when attacking and directly walked into. ... I
+wanted them to be detectable within double the distance the assassin is hidden from them in." Built
+only; not installed; not headless-tested.
+
+- Cause, from LogOutput.log: all 76 `RANGER_STEALTH` transitions carried `nearestEnemy=100000`. That is
+  the target scorer's no-candidate value: `0x18C160` starts `manager+0x1C` at 100000 and lowers it only
+  when the scanning unit is itself an Assassin or Ambusher (`(type - 0x49) & 0xFFF7 == 0`), so a
+  Ranger's +0x434 never held a distance and nothing but a shot could reveal it.
+- Fix: the mod computes the scorer's own distance for each exact Ranger every tick - the nearest unit of
+  another team, `max(dx,dy) + ((2*min/5)*min)/max` on the world positions `+0x70E/+0x710`, with the
+  scorer's candidate filters (+0x2A0 nonzero; healer-type units only while +0x3B0 >= 1). Hidden->Ghost
+  at <= 2x160, Ghost->Visible at <= 2x120 now fire as enemies approach.
+- The Assassin constants (160/120) are read live from the draw-pass immediates every tick, so SE's
+  `gAssassinDetectionRange` / `gAssassinTransparencyThreshold` and CrusaderDETweaker's `[Stealth]
+  StealthDetectionRange` / `StealthTransparencyThreshold` carry through at the multiplier; a change is
+  logged. Transitions log the real distance; `RANGER_STEALTH distance` lists every Ranger's nearest
+  enemy and mode every 512 ticks (`none` = no enemy unit alive).
+
 ## 0.8.45 - 2026-09-23 - Rangers hide like Assassins, spotted at twice the range, revealed by attacks (STEALTH-01)
 
 Author: "I'd like to give Rangers a stealth mechanic like assassins, but not nearly as effective, they

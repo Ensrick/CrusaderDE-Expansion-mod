@@ -156,7 +156,7 @@ heavy-armour 2.0x (800, 20 arrows). In melee the Ranger hits a Hobilar for 104 (
 the Hobilar's Camel Lancer column, x1.25 x0.83). The Ranger wins that 1v1 at 0.8.18 values and at
 plain 3.1x HP; the Hobilar wins narrowly under BAL-02 options A, B and C. Table in `HOBILAR_STATS.md`.
 
-## Stealth (STEALTH-01, 0.8.45, built, not installed)
+## Stealth (STEALTH-01, 0.8.46, built, not installed; 0.8.45 reopened)
 
 The author, 2026-09-23: "I'd like to give Rangers a stealth mechanic like assassins, but not nearly as
 effective, they should also be visible when attacking/shooting. Their visibility should fade at about
@@ -170,11 +170,15 @@ double the assassin range." Mechanism and RVAs in `runtime-research/STEALTH_NATI
 | Not drawn, not targeted | > 160 and not attacking | > 320 and not revealed |
 | Own team, or reveal-all global `0x3666080` | always fully | always fully |
 
-- "Nearest enemy" is the unit record's +0x434 distance the game keeps for every unit (unit loop `0x182B00`
-  after the target scorer `0x18C160`); the native constants 160/120 are the draw-pass immediates at
-  `0x43C7B`/`0x43CB9`, read live, so `[Stealth] RevealRadiusMultiplier` scales whatever the game (or SE's
-  `gAssassinDetectionRange`) holds. Units are the scorer's own world distance [not calibrated to map tiles;
-  the `RANGER_STEALTH` log line prints the value at each change].
+- "Nearest enemy" is the target scorer `0x18C160`'s distance: for the nearest unit of another team,
+  `max(dx,dy) + ((2*min/5)*min)/max` on the world positions `+0x70E/+0x710` (`r_CurrentWorldPositionX/Y`),
+  candidates filtered as the scorer does (+0x2A0 nonzero; healer-type units only while +0x3B0 >= 1). The
+  scorer stores that value into +0x434 only for Assassin/Ambusher scanners (0.8.45 read 100000 for every
+  Ranger), so the mod computes it itself each tick. The native constants 160/120 are the draw-pass
+  immediates at `0x43C7B`/`0x43CB9`, read live every tick, so `[Stealth] RevealRadiusMultiplier` scales
+  whatever SE's `gAssassinDetectionRange` or CrusaderDETweaker's `[Stealth] StealthDetectionRange` holds.
+  Units are world-position steps [not calibrated to map tiles; `RANGER_STEALTH distance` logs every
+  Ranger's value every 512 ticks].
 - "Attacking" = the Archer melee states 106/107 (the native rule) or an arrow spawned by the exact Ranger
   (`OnProjectileSpawn`), then `[Stealth] RevealGraceTicks` (60) game updates of grace. Native Assassins have
   no grace: they hide again the moment they leave the melee state.

@@ -23,9 +23,11 @@ namespace RangerPrototype
     /// Native mechanism (audited CrusaderDE.dll FBCB9319..., Ghidra 12.1.3 headless, 2026-09-23;
     /// full audit in runtime-research/STEALTH_NATIVE_AUDIT.md). Per unit record (stride 0x490):
     ///  - +0x434 <c>r_NearestEnemyWorldTiles</c>: distance to the nearest enemy, written by the unit
-    ///    loop 0x182B00 from the target scorer 0x18C160's output (manager+0x1C) for every unit type;
-    ///    initialised to 32000 by the type initialiser 0x19A240; set to 0 ("spotted") by the AI-lord
-    ///    detector 0x7B060.
+    ///    loop 0x182B00 from the target scorer 0x18C160's output (manager+0x1C). The scorer starts at
+    ///    100000 and lowers it only when the scanning unit is itself an Assassin/Ambusher, so a Ranger
+    ///    always reads 100000 there (0.8.45 defect); the mod computes the scorer's own metric instead
+    ///    (see <see cref="NativeDistance"/>). Initialised to 32000 by the type initialiser 0x19A240; set
+    ///    to 0 ("spotted") by the AI-lord detector 0x7B060.
     ///  - +0x440 <c>r_StealthTimer</c>: passive-tick counter of the Assassin FSM 0x16CD70 (reset to 0 by
     ///    its action states and by melee/projectile damage 0x199110/0x192750).
     ///  - +0x2BC <c>r_AIState</c> 106/107 = melee attack (state - 0x6A &lt; 2 in every check).
@@ -105,7 +107,15 @@ namespace RangerPrototype
         private const int UnitTransparencyOffset = 0x32A, UnitOwnerOffset = 0x92;
         private const ushort MeleeStateFirst = 106, MeleeStateLast = 107;
         private const uint FarDistance = 32000; // 0x7D00, the type initialiser's "no enemy" value
+        private const uint NoEnemy = 100000;    // the scorer's own "no candidate" value (0x18C160 entry)
         private const int MaxPlayer = 8;
+        // Scorer 0x18C160 candidate filters, mirrored: a candidate counts only while its +0x2A0 is nonzero,
+        // and these non-combat types (healer/engineer-style, 0x27-0x29, 0x3A-0x3D, 0x4D) only while their
+        // +0x3B0 counter is >= 1.
+        private const int UnitTargetableOffset = 0x2A0, UnitNonCombatCounterOffset = 0x3B0;
+        private static readonly HashSet<ushort> NonCombatTypes = new HashSet<ushort> { 0x27, 0x28, 0x29, 0x3A, 0x3B, 0x3C, 0x3D, 0x4D };
+
+        private struct Candidate { public int X, Y, Team; }
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void DrawDelegate(IntPtr manager, int a, int b, int c, int d, int e);
@@ -124,6 +134,7 @@ namespace RangerPrototype
             public uint GlobalId;
             public int LastAttackTick = int.MinValue / 2;
             public Concealment Mode;
+            public uint Nearest = NoEnemy;
             public int LastLogTick = int.MinValue / 2;
             // Swap bookkeeping for the call in flight.
             public bool RenderSwapped, SimSwapped;
@@ -141,7 +152,12 @@ namespace RangerPrototype
         private readonly List<Track> hidden = new List<Track>();
         private readonly List<Track> ghost = new List<Track>();
         private readonly List<Track> swapped = new List<Track>();
+        private readonly List<Track> rangersThisTick = new List<Track>();
+        private readonly List<Candidate> candidates = new List<Candidate>();
+        private readonly int[] teams = new int[MaxPlayer + 1];
         private readonly List<IDisposable> subscriptions = new List<IDisposable>();
+        private bool immediatesTrusted;
+        private int nextDistanceLogTick;
         private IntPtr module;
         private X64ManagedFunctionDetour<DrawDelegate> drawHook;
         private X64ManagedFunctionDetour<SearchDelegate> searchHook;
@@ -262,27 +278,60 @@ namespace RangerPrototype
         }
 
         /// <summary>
-        /// The two Assassin constants are compare immediates in the draw pass. Read them from the live
-        /// module (SE's gAssassinDetectionRange / gAssassinTransparencyThreshold patch these bytes) after
-        /// checking the opcodes in the load-time image; fall back to 160 / 120 when the code differs.
+        /// The two Assassin constants are compare immediates in the draw pass. SE's gAssassinDetectionRange /
+        /// gAssassinTransparencyThreshold (and CrusaderDETweaker's [Stealth] StealthDetectionRange /
+        /// StealthTransparencyThreshold through them) patch those bytes, so they are read from the live module
+        /// every tick after the opcodes were checked once against the load-time image; the audited 160 / 120
+        /// are the fallback when the code differs.
         /// </summary>
         private void ReadNativeRadii(ReadOnlySpan<byte> image)
         {
-            int reveal = NativeDetectionRange, ghostBand = NativeTransparencyThreshold;
+            immediatesTrusted = image.Length > TransparencyThresholdImmediateRva + 3 && image[DetectionRangeImmediateRva] == 0x3D &&
+                image[TransparencyThresholdImmediateRva] == 0x83 && image[TransparencyThresholdImmediateRva + 1] == 0xF8;
+            if (!immediatesTrusted)
+                log.LogWarning("RANGER_STEALTH draw-pass immediates differ from the audited build; using Assassin constants 160/120.");
+            ReadLiveRadii(true);
+        }
+
+        private void ReadLiveRadii(bool announce)
+        {
+            if (!immediatesTrusted) { ApplyRadii(NativeDetectionRange, NativeTransparencyThreshold); return; }
             try
             {
-                if (image.Length > TransparencyThresholdImmediateRva + 3 && image[DetectionRangeImmediateRva] == 0x3D &&
-                    image[TransparencyThresholdImmediateRva] == 0x83 && image[TransparencyThresholdImmediateRva + 1] == 0xF8)
+                int liveReveal = Marshal.ReadInt32(IntPtr.Add(module, DetectionRangeImmediateRva + 1));
+                int liveGhost = (sbyte)Marshal.ReadByte(IntPtr.Add(module, TransparencyThresholdImmediateRva + 2));
+                if (liveReveal <= 0 || liveReveal >= (int)NoEnemy || liveGhost < 0 || liveGhost > liveReveal)
                 {
-                    int liveReveal = Marshal.ReadInt32(IntPtr.Add(module, DetectionRangeImmediateRva + 1));
-                    int liveGhost = (sbyte)Marshal.ReadByte(IntPtr.Add(module, TransparencyThresholdImmediateRva + 2));
-                    if (liveReveal > 0 && liveReveal < 100000 && liveGhost >= 0 && liveGhost <= liveReveal) { reveal = liveReveal; ghostBand = liveGhost; }
-                    else log.LogWarning($"RANGER_STEALTH native Assassin constants look wrong ({liveReveal}/{liveGhost}); using 160/120.");
+                    if (announce) log.LogWarning($"RANGER_STEALTH native Assassin constants look wrong ({liveReveal}/{liveGhost}); using 160/120.");
+                    ApplyRadii(NativeDetectionRange, NativeTransparencyThreshold);
+                    return;
                 }
-                else log.LogWarning("RANGER_STEALTH draw-pass immediates differ from the audited build; using Assassin constants 160/120.");
+                bool changed = liveReveal != NativeRevealRadius || liveGhost != NativeGhostRadius;
+                ApplyRadii(liveReveal, liveGhost);
+                if (changed && !announce)
+                    log.LogInfo($"RANGER_STEALTH native Assassin constants now {liveReveal}/{liveGhost}: Ranger reveal {RevealRadius}, ghost above {GhostRadius}.");
             }
-            catch (Exception error) { log.LogWarning("RANGER_STEALTH could not read the native Assassin constants; using 160/120: " + error.Message); }
-            ApplyRadii(reveal, ghostBand);
+            catch (Exception error)
+            {
+                if (announce) log.LogWarning("RANGER_STEALTH could not read the native Assassin constants; using 160/120: " + error.Message);
+                ApplyRadii(NativeDetectionRange, NativeTransparencyThreshold);
+            }
+        }
+
+        /// <summary>
+        /// The target scorer 0x18C160's distance (its candidate loop, 0x18C4C0..0x18C5A8): for dx, dy on the
+        /// world positions +0x70E/+0x710, max + ((2 * min / 5) * min) / max in integer arithmetic. The scorer
+        /// only stores it into +0x434 when the scanning unit is itself an Assassin or Ambusher
+        /// ((type - 0x49) &amp; 0xFFF7 == 0), so every other type, the Ranger included, keeps its 100000
+        /// "no candidate" value; the mod therefore computes the same distance for exact Rangers itself.
+        /// </summary>
+        internal static uint NativeDistance(int dx, int dy)
+        {
+            if (dx < 0) dx = -dx;
+            if (dy < 0) dy = -dy;
+            if (dx < dy) return (uint)(dy + ((dx * 2) / 5 * dx) / dy);
+            if (dx == 0) return 0;
+            return (uint)(dx + ((dy * 2) / 5 * dy) / dx);
         }
 
         private static void Audit(ReadOnlySpan<byte> image, int rva, int length, string expected, string what)
@@ -333,23 +382,67 @@ namespace RangerPrototype
                     lastTick = tick;
                     hidden.Clear(); ghost.Clear();
                     if (!enabled) { tracks.Clear(); return; }
+                    ReadLiveRadii(false);
+                    IntPtr teamTable = IntPtr.Add(module, TeamTableRva);
+                    for (int player = 0; player <= MaxPlayer; player++) teams[player] = Marshal.ReadInt32(IntPtr.Add(teamTable, player * 4));
                     Span<GameUnit> units = GameUnitManagerAPI.Instance.GetUnitsAsSpan();
                     HashSet<uint> seen = (tick & 255) == 0 ? new HashSet<uint>() : null;
-                    for (int index = 0; index < units.Length; index++)
+                    candidates.Clear(); rangersThisTick.Clear();
+                    fixed (GameUnit* first = units)
                     {
-                        ref GameUnit unit = ref units[index];
-                        if (unit.r_AliveState == 0 || unit.r_GlobalId == 0 || unit.r_UnitChimp != eChimps.CHIMP_TYPE_ARCHER) continue;
-                        int id = index + 1; // Native IDs are one-based; GetUnitsAsSpan is zero-based.
-                        if (!isRanger(id)) continue;
-                        seen?.Add(unit.r_GlobalId);
-                        if (!tracks.TryGetValue(unit.r_GlobalId, out Track track))
+                        // Pass 1: every alive unit is a detection candidate (the scorer's filters), and
+                        // exact Rangers are tracked.
+                        for (int index = 0; index < units.Length; index++)
                         {
-                            track = new Track { GlobalId = unit.r_GlobalId };
-                            tracks.Add(unit.r_GlobalId, track);
+                            GameUnit* unit = first + index;
+                            if (unit->r_AliveState == 0) continue;
+                            byte* record = (byte*)unit;
+                            int owner = *(ushort*)(record + UnitOwnerOffset);
+                            if (owner < 1 || owner > MaxPlayer) continue;
+                            if (*(short*)(record + UnitTargetableOffset) != 0 &&
+                                (!NonCombatTypes.Contains((ushort)unit->r_UnitChimp) || *(short*)(record + UnitNonCombatCounterOffset) >= 1))
+                                candidates.Add(new Candidate { X = unit->r_CurrentWorldPositionX, Y = unit->r_CurrentWorldPositionY, Team = teams[owner] });
+                            if (unit->r_GlobalId == 0 || unit->r_UnitChimp != eChimps.CHIMP_TYPE_ARCHER) continue;
+                            int id = index + 1; // Native IDs are one-based; GetUnitsAsSpan is zero-based.
+                            if (!isRanger(id)) continue;
+                            seen?.Add(unit->r_GlobalId);
+                            if (!tracks.TryGetValue(unit->r_GlobalId, out Track track))
+                            {
+                                track = new Track { GlobalId = unit->r_GlobalId };
+                                tracks.Add(unit->r_GlobalId, track);
+                            }
+                            track.UnitId = id;
+                            if (IsMeleeState(unit->r_AIState)) track.LastAttackTick = tick;
+                            rangersThisTick.Add(track);
                         }
-                        track.UnitId = id;
-                        if (IsMeleeState(unit.r_AIState)) track.LastAttackTick = tick;
-                        Classify(ref unit, track, tick);
+                        // Pass 2: the scorer's distance to the nearest unit of another team, per Ranger.
+                        foreach (Track track in rangersThisTick)
+                        {
+                            GameUnit* unit = first + (track.UnitId - 1);
+                            int owner = *(ushort*)((byte*)unit + UnitOwnerOffset);
+                            int team = teams[owner], x = unit->r_CurrentWorldPositionX, y = unit->r_CurrentWorldPositionY;
+                            uint nearest = NoEnemy;
+                            for (int i = 0; i < candidates.Count; i++)
+                            {
+                                Candidate candidate = candidates[i];
+                                if (candidate.Team == team) continue;
+                                uint distance = NativeDistance(candidate.X - x, candidate.Y - y);
+                                if (distance < nearest) nearest = distance;
+                            }
+                            Classify(ref *unit, track, tick, nearest);
+                        }
+                    }
+                    if (tick < nextDistanceLogTick - 8192) nextDistanceLogTick = 0;
+                    if (tick >= nextDistanceLogTick && rangersThisTick.Count > 0)
+                    {
+                        nextDistanceLogTick = tick + 512;
+                        var parts = new List<string>();
+                        foreach (Track track in rangersThisTick)
+                        {
+                            if (parts.Count == 12) { parts.Add("..."); break; }
+                            parts.Add($"{track.UnitId}:{(track.Nearest == NoEnemy ? "none" : track.Nearest.ToString())}:{track.Mode}");
+                        }
+                        log.LogInfo($"RANGER_STEALTH distance candidates={candidates.Count} reveal>{RevealRadius} ghost>{GhostRadius} unit:nearest:mode {string.Join(" ", parts)}");
                     }
                     if (seen != null)
                     {
@@ -375,9 +468,9 @@ namespace RangerPrototype
             }
         }
 
-        private void Classify(ref GameUnit unit, Track track, int tick)
+        private void Classify(ref GameUnit unit, Track track, int tick, uint nearest)
         {
-            uint nearest = unit.r_NearestEnemyWorldTiles;
+            track.Nearest = nearest;
             bool revealed = unchecked(tick - track.LastAttackTick) <= settings.RevealGraceTicks;
             Concealment mode;
             if (revealed)
@@ -397,8 +490,9 @@ namespace RangerPrototype
                 if (unchecked(tick - track.LastLogTick) >= 64 || mode == Concealment.Revealed)
                 {
                     track.LastLogTick = tick;
-                    log.LogInfo($"RANGER_STEALTH unit={track.UnitId} global={track.GlobalId} {previous}->{mode} nearestEnemy={nearest} " +
-                        $"state={unit.r_AIState} owner={unit.r_ControllableForPlayerId} (reveal>{RevealRadius}, ghost>{GhostRadius}).");
+                    log.LogInfo($"RANGER_STEALTH unit={track.UnitId} global={track.GlobalId} {previous}->{mode} " +
+                        $"nearestEnemy={(nearest == NoEnemy ? "none" : nearest.ToString())} state={unit.r_AIState} owner={unit.r_ControllableForPlayerId} " +
+                        $"(reveal>{RevealRadius}, ghost>{GhostRadius}, native {NativeRevealRadius}/{NativeGhostRadius}).");
                 }
             }
         }
@@ -419,7 +513,7 @@ namespace RangerPrototype
                     {
                         // Reveal now rather than on the next tick: the shot is the give-away.
                         hidden.Remove(track);
-                        if (shooter->r_NearestEnemyWorldTiles > (uint)GhostRadius && !ghost.Contains(track)) ghost.Add(track);
+                        if (track.Nearest > (uint)GhostRadius && !ghost.Contains(track)) ghost.Add(track);
                         track.Mode = Concealment.Revealed;
                         log.LogInfo($"RANGER_STEALTH unit={track.UnitId} global={track.GlobalId} revealed by shot for {settings.RevealGraceTicks} ticks.");
                     }
