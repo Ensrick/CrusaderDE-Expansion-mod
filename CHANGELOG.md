@@ -5,6 +5,20 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.47 - 2026-09-24 - Art install for morning QA: Ranger light-02, Hobilar v5
+
+Code unchanged; installs two offline-reviewed atlases for the author's in-game verdict (the author
+asked to "assume what you made works well enough for now" and give the final say in the morning).
+- Ranger `output/candidates/ranger-bowdraw-light-02/atlas`: ART-15 upper-left light matched to native
+  (LIGHTING.md), ART-14 bow thicker and brighter with 15% less depth along the draw axis and no
+  thickening at full draw, 7 string-pull poses, ART-13 brighter/larger quiver and brighter sword,
+  ART-16 sword centred and seated in the scabbard. Previous approved atlas: ranger-atlas-approved-0.8.4.
+- Hobilar `output/sh2-hobilar/candidates/hobilar-knight-atlas-rebake-v5-two-attacks-v1`: UNIT-05j two
+  procedural straight-line thrusts (A underhand, B overhand, by attack parity), UNIT-05r shield on the
+  forearm (author approved the position), UNIT-05s shaded banner, ART-15 matched light; approved
+  upright carry unchanged. Previous: hobilar-knight-atlas-carry-upright-rear-v1.
+Rollback: `scripts/install.ps1 -Rollback` with the backup named in installed.json.
+
 ## 0.8.46 - 2026-09-23 - Rangers now get a real nearest-enemy distance; live Assassin constants (STEALTH-01 reopen)
 
 User on 0.8.45: "the Rangers are 100% invisible except when attacking and directly walked into. ... I
