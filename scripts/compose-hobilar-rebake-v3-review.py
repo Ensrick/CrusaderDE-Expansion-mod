@@ -97,6 +97,7 @@ def main() -> None:
     parser.add_argument("--new", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--label-new", default="v3")
+    parser.add_argument("--peak-phase", type=int, default=7)
     opt = parser.parse_args()
     old = AtlasSource(opt.old)
     new = RebakeSource(opt.new, old) if (opt.new / "finished").is_dir() else AtlasSource(opt.new)
@@ -149,7 +150,29 @@ def main() -> None:
         gif[0].save(opt.out / f"attack-d{facing}.gif", save_all=True, append_images=gif[1:],
                     duration=90, loop=0)
     lighting_review(old, new, name, opt.out, opt.label_new)
+    peak_review(old, new, name, opt.out, opt.label_new, opt.peak_phase)
     print(opt.out)
+
+
+def peak_review(old, new, name, out: Path, label_new: str, phase: int) -> None:
+    """Native Knight attack vs installed vs new Hobilar at the thrust peak, every facing,
+    equal world scale (Hobilar x64/82), 3x nearest, common ground line."""
+    scale = 3
+    small, big = font(16), font(20)
+    cols, cell_w, cell_h = 3, 190 * scale, 175 * scale
+    sheet = Image.new("RGBA", (40 + cols * cell_w, 50 + 8 * cell_h), BG + (255,))
+    d = ImageDraw.Draw(sheet)
+    d.text((8, 8), f"Attack peak, native phase {phase}/17: native DE Knight | installed 0.8.32 | {label_new}. "
+           "Equal world scale, 3x.", fill="white", font=big)
+    for facing in range(8):
+        sprite = name[("attack_odd", phase, facing)]
+        y0 = 50 + facing * cell_h
+        d.text((4, y0 + 10), f"f{facing}", fill="white", font=big)
+        for c, (label, item) in enumerate((("native Knight", native(sprite)), ("installed", old.get(sprite)),
+                                           (label_new, new.get(sprite)))):
+            place(sheet, item, (40 + c * cell_w + cell_w // 2, y0 + cell_h - 20), scale)
+            d.text((40 + c * cell_w + 6, y0 + 4), label, fill="white", font=small)
+    sheet.convert("RGB").save(out / f"attack-peak-p{phase}-knight-vs-hobilar.png")
 
 
 def lighting_review(old, new, name, out: Path, label_new: str) -> None:
@@ -186,7 +209,7 @@ def lighting_review(old, new, name, out: Path, label_new: str) -> None:
     sheet = Image.new("RGBA", (max(widths) + 20, sum(heights) + 60), bg + (255,))
     draw = ImageDraw.Draw(sheet)
     draw.text((8, 10), "ART-15/UNIT-05j/UNIT-05s Hobilar: native Knight (lance family)* | installed 0.8.32 | "
-              f"rebake {label_new} (native-v7c light, new attack, shaded pennant). 2x tiles, 1x inset bottom left; "
+              f"rebake {label_new} (native-v7c light, attack, shaded pennant, shield). 2x tiles, 1x inset bottom left; "
               "*native height-matched (PPU64 vs 82).", fill="black", font=big)
     y = 50
     for facing, (row, h) in enumerate(zip(rows, heights)):

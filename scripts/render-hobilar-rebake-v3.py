@@ -67,6 +67,14 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--lighting", type=Path, default=None)
     parser.add_argument("--pennant-style", choices=("v2", "cloth"), default="cloth")
     parser.add_argument("--pennant-albedo", type=float, default=0.72)
+    parser.add_argument("--attack-retarget", choices=("none", "level-gaze"), default="none",
+                        help="v4 (UNIT-05j): level the thrust at horse-head height and lift the gaze")
+    parser.add_argument("--shield", choices=("installed", "native"), default="installed",
+                        help="v4 (UNIT-05r): native = shield-local == Bip01 L Forearm frame")
+    parser.add_argument("--shield-offset", type=float, default=0.0,
+                        help="Outward offset (donor units) along the shield normal, native mode")
+    parser.add_argument("--closeup-phases", default="",
+                        help="Attack phases that also get 4x head/gaze close-ups (e.g. 5,7)")
     return parser.parse_args(argv)
 
 
@@ -225,6 +233,54 @@ def blend_matrices(a: Matrix, b: Matrix, t: float) -> Matrix:
     return Matrix.Translation(loc) @ q.to_matrix().to_4x4()
 
 
+GAZE_BONES = {"Bip01 Spine": 0.5, "Bip01 Spine1": 0.8, "Bip01 Spine2": 0.8,
+              "Bip01 Neck": 0.9, "Bip01 Head": 1.0}
+LEVEL_CLAMP = (-20.0, 0.0)
+FOREARM_SHARE = 0.5
+TIP_LENGTH = 286.79254
+
+
+def rotate_bone_world(rig, name: str, rotation: Quaternion) -> None:
+    """Rotate one pose bone by a WORLD rotation about its own head (children follow)."""
+    pb = rig.pose.bones[name]
+    world = rig.matrix_world @ pb.matrix
+    head = world.translation.copy()
+    new = Matrix.Translation(head) @ rotation.to_matrix().to_4x4() @ Matrix.Translation(-head) @ world
+    pb.matrix = rig.matrix_world.inverted() @ new
+    bpy.context.view_layer.update()
+
+
+def blend_bones(rig, reference: dict, weights: dict) -> None:
+    for name, weight in weights.items():
+        pb = rig.pose.bones.get(name)
+        if pb is None or weight <= 0:
+            continue
+        pb.rotation_quaternion = pb.rotation_quaternion.slerp(reference[name][1], weight)
+    bpy.context.view_layer.update()
+
+
+def horse_head_z(horse_rig) -> float:
+    heads = [b for b in horse_rig.pose.bones if "head" in b.name.lower()]
+    return sum((horse_rig.matrix_world @ b.head).z for b in heads) / len(heads)
+
+
+def place_native_shield(scene, offset: float) -> dict:
+    """UNIT-05r: SH2-native shield frame (shield-local == Bip01 L Forearm), pushed `offset`
+    along its own outward normal (local thin axis, sign away from the chest)."""
+    world = scene.bone_world("Bip01 L Forearm")
+    local = [v.co for v in scene.shield_mesh.data.vertices]
+    ext = [max(q[i] for q in local) - min(q[i] for q in local) for i in range(3)]
+    thin = ext.index(min(ext))
+    axis = Vector([1.0 if i == thin else 0.0 for i in range(3)])
+    centre_world = world @ (sum(local, Vector()) / len(local))
+    chest = scene.bone_head("Bip01 Spine1")
+    normal_world = (world.to_3x3() @ axis).normalized()
+    sign = 1.0 if normal_world.dot(centre_world - chest) > 0 else -1.0
+    scene.shield_mesh.matrix_world = world @ Matrix.Translation(axis * sign * offset)
+    bpy.context.view_layer.update()
+    return {"mode": "native", "offset": offset, "thinLocalAxis": "XYZ"[thin], "sign": sign}
+
+
 def elevation(matrix: Matrix) -> float:
     d = (matrix.to_3x3() @ Vector((0, 0, 1))).normalized()
     return math.degrees(math.asin(max(-1, min(1, d.z))))
@@ -280,8 +336,8 @@ def main() -> None:
     opt = arguments()
     out = opt.out.resolve()
     if not out.is_relative_to((ROOT / "output/sh2-hobilar").resolve()) or \
-            not out.name.startswith("rebake-v3-"):
-        raise ValueError("Use an output/sh2-hobilar/rebake-v3-* directory")
+            not out.name.startswith(("rebake-v3-", "rebake-v4-")):
+        raise ValueError("Use an output/sh2-hobilar/rebake-v3-*/rebake-v4-* directory")
     if opt.mode == "full" and opt.samples != 64:
         raise ValueError("Full rebake is pinned to 64 Cycles samples")
     manifest_path = out / f"manifest-{opt.action}.json"
@@ -346,6 +402,19 @@ def main() -> None:
         bpy.context.view_layer.update()
         scene.remount_installed()
         set_tracks_muted(attack_rigs, False)
+    shield_info = {"mode": "installed"}
+    if opt.shield == "native":
+        if is_attack:
+            set_tracks_muted(attack_rigs, True)
+            apply_pose(scene.rig, reference_pose)
+        else:
+            bpy.context.scene.frame_set(1)
+        bpy.context.view_layer.update()
+        # Bone-parented: setting the world matrix once fixes the bone-space relation for all frames.
+        shield_info = place_native_shield(scene, opt.shield_offset)
+        if is_attack:
+            set_tracks_muted(attack_rigs, False)
+    closeup_phases = {int(v) for v in opt.closeup_phases.split(",") if v.strip()}
     registration = FlagRegistration(scene.flag, scene.lance,
                                     anchor_local=(idle.shaft_edge_anchor(scene.lance, carry.FLAG_SIDE)
                                                   if opt.action != "lc_death" else
@@ -396,6 +465,43 @@ def main() -> None:
             apply_pose(flag_rig, flag_poses[phase])
             bpy.context.view_layer.update()
             native = native_lance_matrix(scene)
+            retarget = {}
+            if opt.attack_retarget == "level-gaze":
+                # UNIT-05j v4: the spear rides rigidly in the right hand (rel); lift the gaze
+                # (spine/neck/head toward the idle pose, which looks ahead), then level the
+                # thrust at horse-head height by turning forearm + hand, not the wrist alone.
+                el0 = elevation(native)
+                hand0 = scene.bone_world("Bip01 R Hand")
+                rel = hand0.inverted() @ native
+                gaze = 0.85 * (1 - smoothstep(el0 / 40.0)) * (1 - weight)
+                if gaze > 0:
+                    blend_bones(scene.rig, reference_pose, {n: w * gaze for n, w in GAZE_BONES.items()})
+                native = scene.bone_world("Bip01 R Hand") @ rel
+                d1 = (native.to_3x3() @ Vector((0, 0, 1))).normalized()
+                el1 = math.degrees(math.asin(max(-1, min(1, d1.z))))
+                grip1 = native.translation
+                head_z = horse_head_z(scene.horse_rig)
+                level_el = max(LEVEL_CLAMP[0], min(LEVEL_CLAMP[1], math.degrees(math.asin(
+                    max(-1.0, min(1.0, (head_z - grip1.z) / TIP_LENGTH))))))
+                if el1 >= 30:
+                    target_el = el1
+                elif el1 <= 0:
+                    target_el = level_el
+                else:
+                    target_el = level_el + (el1 - level_el) * smoothstep(el1 / 30.0)
+                heading = Vector((d1.x, d1.y, 0)).normalized()
+                aim = (heading * math.cos(math.radians(target_el)) +
+                       Vector((0, 0, math.sin(math.radians(target_el))))).normalized()
+                delta = d1.rotation_difference(aim)
+                if delta.angle > 1e-4:
+                    axis, angle = delta.to_axis_angle()
+                    rotate_bone_world(scene.rig, "Bip01 R Forearm", Quaternion(axis, angle * FOREARM_SHARE))
+                    rotate_bone_world(scene.rig, "Bip01 R Hand", Quaternion(axis, angle * (1 - FOREARM_SHARE)))
+                native = scene.bone_world("Bip01 R Hand") @ rel
+                retarget = {"gazeWeight": gaze, "elevationAfterGaze": el1, "horseHeadZ": head_z,
+                            "levelElevation": level_el, "targetElevation": target_el,
+                            "correctionDegrees": math.degrees(delta.angle),
+                            "headWorld": list(scene.bone_head("Bip01 Head"))}
             carry.set_carry(scene.lance)  # installed mount (pose-driven) -> approved carry
             carry_matrix = scene.lance_mesh.matrix_world.copy()
             el = elevation(native)
@@ -407,7 +513,8 @@ def main() -> None:
             extra = {"donorFraction": [donor.numerator, donor.denominator], "poseBlendToIdle": weight,
                      "spearBlendToCarry": s, "nativeElevationDegrees": el,
                      "finalElevationDegrees": elevation(scene.lance_mesh.matrix_world),
-                     "grip": list(grip), "tip": list(tip), "gripToRHand": (grip - hand).length}
+                     "grip": list(grip), "tip": list(tip), "gripToRHand": (grip - hand).length,
+                     "retarget": retarget}
             if tip.z < 45:
                 raise RuntimeError(f"Attack spear tip below Z45: {key} {tip.z}")
             forward, horse_axes = carry.horse_forward(scene.horse_rig)
@@ -458,7 +565,12 @@ def main() -> None:
         shadow = base.projected_shadow_triangles(scene.groups, scene.camera, size, direction)
         frozen_shadow = json.loads((frozen_raw / "shadow" / f"{key}.json").read_text(encoding="utf-8"))
         shadow_identical = shadow == frozen_shadow["triangles"]
-        if not is_attack and not shadow_identical:
+        rider_horse = base.projected_shadow_triangles({**scene.groups, "shield": []}, scene.camera,
+                                                      size, direction)
+        rider_horse_identical = rider_horse == frozen_shadow["triangles"][:len(rider_horse)]
+        if not is_attack and not rider_horse_identical:
+            raise RuntimeError(f"Rider/horse geometry differs from frozen v2: {key}")
+        if not is_attack and opt.shield == "installed" and not shadow_identical:
             raise RuntimeError(f"Rider/horse/shield geometry differs from frozen v2: {key}")
         shadow_path = raw / "shadow" / f"{key}.json"
         target.write_json_atomic(shadow_path, {"groups": ["rider", "horse", "shield"], "triangles": shadow,
@@ -473,6 +585,18 @@ def main() -> None:
                 polygon.use_smooth = opt.pennant_style == "cloth"
         bscene.view_settings.view_transform, bscene.view_settings.look = "Standard", job["settings"]["look"]
         base.render_png(color)
+        if is_attack and record["targetPhaseIndex"] in closeup_phases:
+            cam = scene.camera
+            saved, ortho = cam.matrix_world.copy(), cam.data.ortho_scale
+            focus = scene.bone_head("Bip01 Neck")
+            tgt = Vector(target.camera_settings(plan)["settings"]["cameraTargetWorld"])
+            cam.matrix_world = Matrix.Translation(focus - tgt) @ cam.matrix_world
+            cam.data.ortho_scale = 244.0
+            bpy.context.view_layer.update()
+            (out / "closeups").mkdir(exist_ok=True)
+            base.render_png(out / "closeups" / f"{key}-head4x.png")
+            cam.matrix_world, cam.data.ortho_scale = saved, ortho
+            bpy.context.view_layer.update()
         base.restore_materials(scene.groups, masks)
         if baked is not None:
             baked.data.materials.clear()
@@ -493,6 +617,7 @@ def main() -> None:
                 "targetPhaseFraction": record["targetPhaseFraction"], "sourceFrames": record["sourceFrames"],
                 "pivotBottomOrigin": [pivot.x, pivot.y], "shadowGroups": ["rider", "horse", "shield"],
                 "shadowTriangleCount": len(shadow), "shadowIdenticalToFrozenV2": shadow_identical,
+                "riderHorseShadowIdenticalToFrozenV2": rider_horse_identical, "shield": shield_info,
                 "lighting": lighting, "pennantStyle": opt.pennant_style,
                 "pennantAlbedo": opt.pennant_albedo, "flagMinWorldZ": flag_min_z,
                 "projectedBounds": limits, "detail": extra,

@@ -56,6 +56,8 @@ def arguments() -> argparse.Namespace:
                         help="native = SH2 prop frame == Bip01 L Forearm frame (identity); "
                              "centred = heuristic boss-over-forearm placement")
     parser.add_argument("--no-render", action="store_true", help="Measure only")
+    parser.add_argument("--native-offsets", default="0",
+                        help="native mode: outward offsets along the shield normal to try, e.g. 0,2,4")
     return parser.parse_args(argv)
 
 
@@ -200,7 +202,7 @@ def main() -> None:
     if hs.base.game_running():
         raise RuntimeError("SHCDE is running")
     out.mkdir(parents=True)
-    rows, correction, correction_info = [], None, None
+    rows, correction, correction_info, corrections = [], None, None, []
     for action_name in dict.fromkeys(name for name, _ in POSES):
         if hs.base.game_running():
             raise RuntimeError("SHCDE started")
@@ -211,10 +213,19 @@ def main() -> None:
         if action_name == "lc_idle_1" and opt.correction:
             scene.set_phase(Fraction(0))
             if opt.correction_mode == "native":
-                correction = Matrix.Identity(4)
-                correction_info = {"mode": "native", "forearmRadius": None,
+                local = [v.co for v in scene.shield_mesh.data.vertices]
+                ext = [max(q[i] for q in local) - min(q[i] for q in local) for i in range(3)]
+                thin = ext.index(min(ext))
+                axis = Vector([1.0 if i == thin else 0.0 for i in range(3)])
+                world = scene.bone_world(ELBOW)
+                centre = world @ (sum(local, Vector()) / len(local))
+                sign = 1.0 if (world.to_3x3() @ axis).dot(centre - scene.bone_head("Bip01 Spine1")) > 0 else -1.0
+                offsets = [float(v) for v in opt.native_offsets.split(",")]
+                corrections = [(f"native+{o:g}", Matrix.Translation(axis * sign * o)) for o in offsets]
+                correction = corrections[0][1]
+                correction_info = {"mode": "native", "forearmRadius": None, "offsets": offsets,
                                    "description": "shield-local frame == Bip01 L Forearm bone frame, "
-                                                  "as the lance-local frame == Bip01 Prop1 (UNIT-05j finding)"}
+                                                  "pushed out along the shield normal by each offset"}
             else:
                 correction, correction_info = proposed_bone_space(scene)
                 correction_info["mode"] = "centred"
@@ -227,7 +238,14 @@ def main() -> None:
             else:
                 spear = hs.carry.set_carry(scene.lance)
             label = f"{action_name.removeprefix('lc_')}-q{fraction.numerator:02d}-{fraction.denominator:02d}"
-            variants = [("installed", None)] + ([("corrected", correction)] if correction else [])
+            if correction is None:
+                variants = [("installed", None)]
+            elif opt.correction_mode == "native":
+                variants = [("installed", None)] + [
+                    ("corrected" if i == len(corrections) - 1 else name, m)
+                    for i, (name, m) in enumerate(corrections)]
+            else:
+                variants = [("installed", None), ("corrected", correction)]
             for variant, bone_space in variants:
                 if bone_space is not None:
                     apply_bone_space(scene, bone_space)

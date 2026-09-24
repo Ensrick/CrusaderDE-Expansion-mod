@@ -83,6 +83,9 @@ def main() -> None:
     parser.add_argument("--rebake", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--audit-only", action="store_true")
+    parser.add_argument("--gate", choices=("installed-identical", "shield-moved"), default="installed-identical",
+                        help="shield-moved (v4, UNIT-05r): non-attack rider+horse projected geometry must equal "
+                             "the frozen v2 (raw meta flag); alpha/mask differences are reported, not failed")
     args = parser.parse_args()
     root, output = args.rebake.resolve(), args.output.resolve()
     require(output.is_relative_to(cp.CANDIDATES.resolve()) and not output.exists(),
@@ -115,8 +118,21 @@ def main() -> None:
                                         "alphaMismatchCount": len(geometry["alphaMismatchSources"]),
                                         "maskMismatchCount": len(geometry["maskMismatchSources"]),
                                         "pivotMismatchCount": len(geometry["pivotMismatchSources"])}}
-    gate_ok = not (geometry["alphaMismatchSources"] or geometry["maskMismatchSources"] or
-                   geometry["pivotMismatchSources"])
+    if args.gate == "shield-moved":
+        bad = []
+        for key, item in sources.items():
+            if item["clip"] == "lc_stationary_attack":
+                continue
+            raw_meta = read_json(root / "raw/meta" / f"{key}.json")
+            if not raw_meta.get("riderHorseShadowIdenticalToFrozenV2") or \
+                    raw_meta.get("shield", {}).get("mode") != "native":
+                bad.append(key)
+        geometry["riderHorseNotIdentical"] = bad
+        gate_ok = not bad and not geometry["pivotMismatchSources"]
+    else:
+        gate_ok = not (geometry["alphaMismatchSources"] or geometry["maskMismatchSources"] or
+                       geometry["pivotMismatchSources"])
+    report["gateMode"] = args.gate
     report["nonAttackGeometryGate"]["pass"] = gate_ok
     if args.audit_only or not gate_ok:
         print(json.dumps({**report, "mode": "audit-only; no files written"}, indent=2, default=str))
