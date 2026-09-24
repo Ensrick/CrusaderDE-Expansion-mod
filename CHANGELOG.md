@@ -5,6 +5,13 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.39 - 2026-09-23 - Assassin beats the Ranger, not easily (BAL-02)
+
+- New `[Balance] MeleeDamageVsAssassin` **0.46**. Native Assassin: 15,000 HP, 80 melee vs Archer
+  (x1.55 = 124 on the Ranger), Swordsman row vs Assassin 100. Before: Ranger won, 150 vs 250
+  updates. Now the Ranger hits for 46 and needs 327; the Assassin needs 250: ratio 1.31.
+  Zero warnings; not installed.
+
 ## 0.8.38 - 2026-09-23 - EDITOR-01 reopened: the editor cursor is matched before unit bindings; ghost diagnostics
 
 User on 0.8.32: "When going to place the ranger in the map editor, the placement preview still

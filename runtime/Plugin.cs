@@ -260,6 +260,9 @@ namespace RangerPrototype
             RangerModdedUnitSettings.OverrideArabianSwordsmanScale(Config.Bind("Balance", "MeleeDamageVsArabianSwordsman", 0.5,
                 "Ranger melee against an Arabian Swordsman as a multiple of the Swordsman row (100 -> 50), so the Arabian " +
                 "Swordsman wins 1v1 fairly easily (about 2x). Range 0.001-100.").Value, Logger);
+            RangerModdedUnitSettings.OverrideAssassinScale(Config.Bind("Balance", "MeleeDamageVsAssassin", 0.46,
+                "Ranger melee against an Assassin as a multiple of the Swordsman row (100 -> 46), so the Assassin wins 1v1 " +
+                "but not easily (about 1.3). Range 0.001-100.").Value, Logger);
             // BAL-03: a Hobilar is a Knight carrier in leather; keep it out of the Ranger's heavy-armour arrow bonus.
             RangerModdedUnitSettings.HeavyArmourExcludesHobilar = Config.Bind("Balance", "HeavyArmourExcludesHobilar", true,
                 "Hobilars are Knight carriers but wear leather. true = Ranger arrows use ArrowDamageMultiplier against them, " +

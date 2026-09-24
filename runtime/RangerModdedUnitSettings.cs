@@ -58,7 +58,12 @@ namespace RangerPrototype
         public static double MeleeScaleAgainst(eChimps defender) =>
             defender == eChimps.CHIMP_TYPE_MACEMAN ? MeleeDamageVsMaceman :
             defender == eChimps.CHIMP_TYPE_PIKEMAN ? MeleeDamageVsPikeman :
-            defender == eChimps.CHIMP_TYPE_ARAB_SWORDSMAN ? MeleeDamageVsArabianSwordsman : 1.0;
+            defender == eChimps.CHIMP_TYPE_ARAB_SWORDSMAN ? MeleeDamageVsArabianSwordsman :
+            defender == eChimps.CHIMP_TYPE_ARAB_ASSASIN ? MeleeDamageVsAssassin : 1.0;
+        /// <summary>BAL-02: the Assassin should beat the Ranger "but not super easily" (about 1.3).</summary>
+        public static double MeleeDamageVsAssassin { get; private set; } = 0.46;
+        internal static void OverrideAssassinScale(double value, ManualLogSource log) =>
+            MeleeDamageVsAssassin = ValidMultiplier(value, 0.46, "MeleeDamageVsAssassin", log);
         internal static void OverrideArabianSwordsmanScale(double value, ManualLogSource log) =>
             MeleeDamageVsArabianSwordsman = ValidMultiplier(value, 0.5, "MeleeDamageVsArabianSwordsman", log);
         internal static void OverrideMeleeScales(double vsMaceman, double vsPikeman, ManualLogSource log)
