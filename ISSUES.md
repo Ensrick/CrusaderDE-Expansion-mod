@@ -109,6 +109,8 @@ not installed**; review sheet `output/candidates/ranger-bowdraw-01/review/bow-dr
 | ART-14 | **Candidate baked; awaiting the author's visual verdict; not installed** | "The bow is a bit thin and lacking visibility ... more attack frames for drawing the bow ... with a bit more bend." Revised: keep the length ("actually pretty long"), "a tad too bowed from the start", bend more on the draw, thicker and brighter. **Candidate:** limbs x1.70 cross (was 1.22), grip x1.45, measured stave width 2.91 -> 4.22 px (idle front); strung span 212.5 -> 212.6 (unchanged); rest bend 18.1 -> 13.7 deg; full-draw bend 31.5 -> 52.7 deg (`ranger_bow_flex` `draw_gain` 2.4 on top of the physical solve); wood x1.2. **Draw frames:** the native Archer shot is 17 slots per facing (draw 8 + aim 1 + release 8; tables `0x32D298/0x32D478/0x32D860`, projectile at release phase 6; traces `observed-ranger-frames.csv`, `20260922-133746`). The old sampling used 9 distinct pre-loose poses, only 2 of them in the actual string pull, and repeated one full-draw pose over 6 slots. Now 14 distinct pre-loose poses, 7 in the pull, paced by pose arc then by string draw (`scripts/build-draw-pacing-plan.py`). More than 17 slots would need a private selector track like the melee one (runtime change). Also fixed: the old solver strung the bow to the arrow while it was pulled from the back quiver (0-0.65 s bent up to 74 deg); a draw-axis gate stops that. Known gap: volley aim f00 (unobserved in traces) now shows the rest brace instead of a slight draw. |
 | ART-13 | **Candidate baked (same candidate); awaiting verdict; not installed** | Sheathed sword (hilt and scabbard) and quiver arrows a little too dark; back quiver ~15% larger and more visible, attached, no clipping. Render-time material multipliers only, no texture edits (`ranger_gear_readability.py`). Quiver + arrows x1.15 anchored at its bottom, 0.6 units off the back. Measured luminance old -> new: quiver back 91.2 -> 110.0, side 38.4 -> 44.2; sheathed sword 58.2 -> 63.2 (front), 35.4 -> 38.3 (side). Clipping audit (`scripts/probe-quiver-clipping.py`, 16 poses x 11 clips): one vertex 0.56 donor units (~0.3 px) into the left arm in `run_01`, otherwise no penetration beyond the donor's own. |
 
+| ART-15 | **Measured; relit candidate baking on top of ART-13/14; not installed** | "The lighting on units actually seems to come from up and to the right a bit. So moving the light position ... for all frames on the Ranger and Hobilar is now necessary." **The measurement disagrees on the side:** native DE sprites are lit from screen upper-LEFT, about 135 deg (rim-fit across 6 families x 8 facings; Swordsman/Maceman head left third brighter in 7/8 and 8/8 facings). The installed Ranger measures 93 deg, close to straight overhead, because its fill light comes from screen right. Candidate rig `native-v7` measures 132.6 deg with body brightness held (99.3 vs 101.1). Candidate `ranger-bowdraw-light-01`. Details, numbers and Hobilar instructions are in `LIGHTING.md`. Before moving the light again, ask the author which unit and facing reads "up and to the right". |
+
 ### What the three FIX NOW measurements found
 
 Each of these was a wrong diagnosis on my side in 0.5.0, corrected by measuring instead of assuming.
@@ -270,7 +272,8 @@ raise/hold/recover block in spear and sword modes; the Swordsman's large root
 dodge is not copied. Guarded full-color render `equipment-action-review-v13/`
 shows both block modes and two separate SC2 Swordsman sword-attack comparators;
 `equipment-grip-block-v12/` tightens the tilt cap after rear-view review.
-The raised neutral left-arm guard remains a separate pending pose change.
+The neutral left-arm guard is now a separate offline candidate; its visual
+proof and author review are still pending.
 The block, sword attacks and forearm fit need author visual QA; none is installed.
 
 **UNIT-02 left-arm mount correction (2026-09-23):** The author's latest review
@@ -287,6 +290,22 @@ block donor now turns the rigidly carried shield ~81° from vertical, exposing
 an incorrect left-arm pose. Re-author that pose (and later attack/throw poses)
 before any final atlas or in-game Men-at-Arms build. Approved shield size is
 unchanged; no runtime files or installed game assets were touched.
+
+**UNIT-02 bent-guard and scabbard candidate (2026-09-23):** The author clarified
+that the arm should bend across the back of the kite shield, with less shield-
+arm swing during movement, and the sword/scabbard should lean farther forward
+for a draw. The offline renderer now targets a near-horizontal left forearm,
+holds the shield upright via one fixed forearm-local mount, preserves the
+cuff/hand-loop strap design, and blends only 12% of native left-arm swing into
+walk frames. The scabbard's backward rake is 27° versus 15° previously; the
+sheathed sword shares that transform. The scabbard is now one continuous
+open-mouth tapered body, replacing the two rectangular filler pieces.
+Guarded offline proofs: `equipment-sheath-forward-v20/`,
+`equipment-sheath-side-v21/`, `guard-walk-front-v22/`, and
+`guard-walk-rear-v23/`. The mouth covers the blade shoulder by 0.5
+model unit; the shield tilts 8 degrees at neutral and stays under 16
+degrees in sampled walking. **Author visual QA pending; not installed.**
+Attack, throw and block arm poses still require separate work.
 
 ## Evidence links
 

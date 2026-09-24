@@ -291,6 +291,11 @@ Built only; not installed.
   `probe-quiver-clipping.py`, `render-part-masks.py`, `make-bow-draw-review.py`, and the module
   `ranger_gear_readability.py`. `render-balanced.ps1` gains the matching switches and refuses to
   render while the game runs.
+- Offline, nothing installed: `ART-15` lighting. The light measured in native DE sprites comes from
+  the screen's upper-left at about 135°. The installed Ranger measures 93°. Candidate rig
+  `native-v7` measures 132.6° at the same brightness. `ranger-bowdraw-light-01` is ART-13/14 plus
+  this light; both validators pass. Findings are in `LIGHTING.md`, and the sheet is at
+  `review/lighting-review.png`.
 - Docs only, no build: `LEGAL-01` opened. Firefly's published asset policy located and quoted in
   `FIREFLY_PERMISSION.md`; permission request sent to pr@fireflyworlds.com 2026-09-22. Public
   release is gated on their written answer. ASSETS.md corrected to point at the policy.

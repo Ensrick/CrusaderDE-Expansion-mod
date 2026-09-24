@@ -25,7 +25,14 @@ p.add_argument('--preview', action='store_true')
 p.add_argument('--resume', action='store_true')
 p.add_argument('--keys', nargs='+', help='Render only these semantic frames, for bounded padding corrections')
 p.add_argument('--canvas-size', type=int, help='Larger transparent canvas, preserving pixel/world ratio')
-p.add_argument('--lighting', choices=('refined-v1','bright-v2','contrast-v3','overhead-v4','overhead-v5','balanced-v6'), default='bright-v2')
+p.add_argument('--lighting', choices=('refined-v1','bright-v2','contrast-v3','overhead-v4','overhead-v5','balanced-v6','native-v7'), default='bright-v2')
+# ART-15: native-v7 = balanced-v6 energies with key/fill moved to match the light measured in native
+# DE sprites (LIGHTING.md, scripts/measure-native-light.py). Both lights are RE-AIMED at the target.
+p.add_argument('--key-location', type=lambda v: tuple(float(x) for x in v.split(',')))
+p.add_argument('--fill-location', type=lambda v: tuple(float(x) for x in v.split(',')))
+p.add_argument('--key-energy', type=float)
+p.add_argument('--fill-energy', type=float)
+p.add_argument('--ambient', type=float)
 p.add_argument('--reuse-geometry', type=Path, help='Validated prior frames.json: reuse unchanged masks/shadows; blade-profile geometry changes still regenerate both passes')
 p.add_argument('--reuse-shadows', type=Path, help='Reuse prior canvas/pivot/shadow geometry for matching keys, but render fresh color and mask data')
 p.add_argument('--samples',type=int,default=16)
@@ -334,7 +341,7 @@ if args.lighting in ('bright-v2', 'contrast-v3', 'overhead-v4', 'overhead-v5', '
         key.data.size=180
         fill.data.energy=600000
         scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value=.22
-    elif args.lighting == 'balanced-v6':
+    elif args.lighting in ('balanced-v6', 'native-v7'):
         # User-selected midpoint between the installed frontal rig and65-degree
         # overhead preview, with restrained fill for deeper outfit folds.
         key.location=(-195,-280,615);key.data.energy=3250000;key.data.size=160
@@ -353,6 +360,15 @@ if args.lighting in ('bright-v2', 'contrast-v3', 'overhead-v4', 'overhead-v5', '
             fill.data.energy=600000
             scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value=.14
         key.rotation_euler=(target-key.location).to_track_quat('-Z','Y').to_euler()
+if args.lighting == 'native-v7':
+    if args.key_location: key.location = args.key_location
+    if args.fill_location: fill.location = args.fill_location
+    if args.key_energy: key.data.energy = args.key_energy
+    if args.fill_energy is not None: fill.data.energy = args.fill_energy
+    if args.ambient is not None:
+        scene.world.node_tree.nodes.get('Background').inputs['Strength'].default_value = args.ambient
+    key.rotation_euler = (target-key.location).to_track_quat('-Z','Y').to_euler()
+    fill.rotation_euler = (target-fill.location).to_track_quat('-Z','Y').to_euler()
 scene.camera.location = target+Vector((0,-600,600*math.tan(math.radians(30))))
 scene.camera.rotation_euler = (target-scene.camera.location).to_track_quat('-Z','Y').to_euler()
 

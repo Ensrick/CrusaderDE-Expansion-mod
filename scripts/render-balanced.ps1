@@ -30,6 +30,12 @@ param(
     [double]$BowDrawAxisMax = 0,
     [double]$BowMaxDraw = 0,
     [double]$BowWoodGain = 1.0,
+    # ART-15: light rig. balanced-v6 is the approved rig; native-v7 moves key/fill to the light
+    # measured in native DE sprites (LIGHTING.md). Locations are 'x,y,z' in Blender units.
+    [ValidateSet('balanced-v6', 'native-v7')]
+    [string]$Lighting = 'balanced-v6',
+    [string]$KeyLocation, [string]$FillLocation,
+    [double]$KeyEnergy = 0, [double]$FillEnergy = -1, [double]$Ambient = -1,
     # ART-13: larger/brighter back quiver, brighter sheathed hilt and scabbard.
     [switch]$GearReadable,
     # ART-01d: thicken and lighten the drawn arrow, the sword treatment applied to the shaft.
@@ -53,8 +59,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 # HOBILAR_ART_COORDINATION.md: never render while the author's game is running.
-if (Get-Process | Where-Object { $_.ProcessName -like 'Stronghold Crusader*' }) {
-    throw 'Stronghold Crusader is running; Blender must not render during play. Try again after it closes.'
+if (Get-Process | Where-Object { $_.ProcessName -like 'Stronghold Crusader*' -or $_.ProcessName -eq 'blender' }) {
+    throw 'Stronghold Crusader or another Blender is running; do not render now. Try again after it closes.'
 }
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
 $root = Split-Path $PSScriptRoot -Parent
@@ -95,7 +101,7 @@ if ($Resume) {
 $renderArgs = @('--background','--factory-startup','--threads',"$Threads",'--python','render_ranger_refinement.py','--',
     '--output',$raw,'--mapping',$mapping,'--extra-plan',$extraPlan,
     '--reuse-geometry',$geometry,'--render-threads',"$Threads",
-    '--samples','64','--no-denoise','--pixel-filter','.75','--lighting','balanced-v6',
+    '--samples','64','--no-denoise','--pixel-filter','.75','--lighting',$Lighting,
     '--colour-texture',$cloth,'--sword-profile','readable-v3')
 if ($BowFlex) {
     $renderArgs += @('--bow-flex',
@@ -122,6 +128,13 @@ if ($SwordSheathed) {
     $renderArgs += '--sword-sheathed'
 }
 if ($GearReadable) { $renderArgs += '--gear-readable' }
+if ($Lighting -eq 'native-v7') {
+    if ($KeyLocation) { $renderArgs += "--key-location=$KeyLocation" }
+    if ($FillLocation) { $renderArgs += "--fill-location=$FillLocation" }
+    if ($KeyEnergy -gt 0) { $renderArgs += @('--key-energy', $KeyEnergy.ToString($inv)) }
+    if ($FillEnergy -ge 0) { $renderArgs += @('--fill-energy', $FillEnergy.ToString($inv)) }
+    if ($Ambient -ge 0) { $renderArgs += @('--ambient', $Ambient.ToString($inv)) }
+}
 if ($Resume) { $renderArgs += '--resume' }
 if ($DryRun) {
     Write-Output ("Blender: $blenderPath " + ($renderArgs -join ' '))
