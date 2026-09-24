@@ -32,6 +32,12 @@ them in a new commit would **not** be enough, because a public repository expose
 neither remote may be made public.** The end state is a public repository of code and docs with no
 donor-derived art in it or behind it - which is only useful to anyone once the generator exists.
 
+**2026-09-24 re-inventory (`HISTORY_PURGE_PLAN.md`, plan only):** the author has decided that Firefly
+assets never go in git. The art is now 33 paths in **6 of 206** commits, 19.1 MB packed (27
+`ui-research/Assets/*.png` including the Hobilar GUI art). A second category was found: **74 Ghidra
+listings of Firefly's `CrusaderDE.dll`** (`runtime-research/native-*.txt`), recommended for the same
+purge. Measured on a throwaway mirror clone, the pack shrinks from 21.08 MiB to 1.85 MiB.
+
 ## What is in this repository
 
 | Tracked | Why it is allowed |

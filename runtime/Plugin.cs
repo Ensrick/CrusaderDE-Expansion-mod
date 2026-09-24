@@ -29,48 +29,55 @@ namespace RangerPrototype
         private PrivateSpriteRuntime sprites;
         private RangerHudAdapter hud;
         private RangerSelectedUnitPortrait selectedPortrait;
+#if !RANGER_RELEASE
         private VariantSelectedUnitDetailPortrait hobilarSelectedPortrait;
-        private NativeRangerRecruitment recruitment;
         private NativeHobilarRecruitment hobilarRecruitment;
         private HobilarStableLinkGuard hobilarStableGuard;
         private Action<int> hobilarStableGuardTick;
+#endif
+        private NativeRangerRecruitment recruitment;
 #if !RANGER_GUI_QA
         private RangerAiAddon aiAddon;
 #endif
         private NativeRangerPlacement placement;
         private readonly VariantRallyPoints rallyPoints = new VariantRallyPoints();
         private NativeVariantRally variantRally;
+#if !RANGER_RELEASE
         private HeadlessNativeUnitTrace nativeTrace;
         private HeadlessTickPacingProbe pacingProbe;
-        private RangerUnitBalanceRuntime balance;
         private HobilarSpeedRuntime hobilarSpeed;
+        private HobilarCombatRuntime hobilarCombat;
+#endif
+        private RangerUnitBalanceRuntime balance;
         private RangerStealthRuntime stealth;
         private RangerStealthRuntime.Settings stealthSettings;
-        private HobilarCombatRuntime hobilarCombat;
         private RangerAudioRuntime voices;
         private RangerCombatAudioRuntime combatAudio;
         private VariantMeleeSoundRuntime variantMeleeSounds;
         private RangerMeleeRecoveryRuntime meleeRecovery;
         private VariantDoubleClickRuntime doubleClick;
         private VariantSelectionBar selectionBar;
-        private bool hobilarSelectionArtConfigured;
         private TeamColourIcons teamIcons;
+#if !RANGER_RELEASE
+        private bool hobilarSelectionArtConfigured;
         private HeadlessVoiceAudit voiceAudit;
         private HeadlessCombatAudioAudit combatAudit;
         private HeadlessVisualMotionAudit visualAudit;
+#endif
         private bool initialized;
         private bool initializing;
         private bool inMap;
         private int unitPlacementDepth;
-        private int hobilarPlacementDepth;
         private string assetDirectory;
+        private RuntimeDriver driver;
+#if !RANGER_RELEASE
+        private int hobilarPlacementDepth;
         private string hobilarAtlasDirectory;
         private int hobilarGoldCost;
         private int hobilarSpeedPercent;
         private bool headlessSmoke;
         private float startedAt;
         private string smokeResult;
-        private RuntimeDriver driver;
         private bool headlessEditor;
         private bool headlessHobilarEditor;
         private HeadlessEditorTest editorTest;
@@ -83,10 +90,16 @@ namespace RangerPrototype
         private bool hobilarHeadlessResultReady;
         private bool hobilarHeadlessResultPass;
         private string hobilarHeadlessResultDetails;
+#else
+        // REL-01: the public build compiles out every headless stage and diagnostic; this
+        // constant keeps the shared code below unchanged and is never true.
+        private const bool headlessSmoke = false;
+#endif
 
         private void Awake()
         {
             UnityEngine.Object.DontDestroyOnLoad(gameObject);
+#if !RANGER_RELEASE
             startedAt = UnityEngine.Time.realtimeSinceStartup;
             headlessSmoke = Array.IndexOf(Environment.GetCommandLineArgs(), "-ranger-smoke-test") >= 0;
             if (headlessSmoke && !UnityEngine.Application.isBatchMode)
@@ -105,6 +118,7 @@ namespace RangerPrototype
                 throw new InvalidOperationException("Hobilar horse receipt audit must run without another headless fixture.");
             int resultArg = Array.IndexOf(args, "-ranger-smoke-result");
             smokeResult = resultArg >= 0 && resultArg + 1 < args.Length ? args[resultArg + 1] : null;
+#endif
             var runtimeObject = new UnityEngine.GameObject("RangerPrototype.Runtime");
             runtimeObject.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
             UnityEngine.Object.DontDestroyOnLoad(runtimeObject);
@@ -112,6 +126,7 @@ namespace RangerPrototype
             driver.Tick = Tick;
             UnityEngine.Application.quitting += DisposeRuntime;
             assetDirectory = Path.Combine(Path.GetDirectoryName(Info.Location), "RangerAtlas");
+#if !RANGER_RELEASE
             hobilarAtlasDirectory = Path.Combine(Path.GetDirectoryName(Info.Location), "HobilarAtlas");
             // UNIT-05f: new key so an existing cfg holding the old 30-gold "GoldCost" is not reused.
             hobilarGoldCost = Config.Bind("Hobilar", "RecruitGoldCost", HobilarRecruitmentContract.GoldCost,
@@ -132,6 +147,7 @@ namespace RangerPrototype
             HobilarCombatSettings.Bind(Config, Logger);
             // UNIT-05m/p: coat + pennant rolled once per exact Hobilar global ID, saved with its identity.
             HobilarAppearanceConfig.Bind(Config, identities, Logger);
+#endif
             // STEALTH-01: Assassin-style concealment for exact Rangers (lever in RangerStealthRuntime).
             stealthSettings = RangerStealthRuntime.Settings.Bind(Config, Logger);
             // SE 2.8.0 passes a load context instead of (handle, image). Its Memory is the load-time
@@ -144,6 +160,7 @@ namespace RangerPrototype
         {
             if (initialized || initializing) return;
             initializing = true;
+#if !RANGER_RELEASE
             nativeTrace = HeadlessNativeUnitTrace.CreateForHeadless(Logger, handle);
             if (headlessNativeControl)
             {
@@ -151,11 +168,15 @@ namespace RangerPrototype
                 Logger.LogInfo("RANGER_NATIVE_CONTROL: no Ranger native, sprite, identity or HUD hooks installed.");
                 return;
             }
+#endif
             ModSaveDataAPI.Instance.RegisterModDataHandler(Id,
                 context => { var data = identities.Save(); Logger.LogInfo($"Saving Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); return data; },
                 (data, context) => { identities.Load(data); transitionCleanup.Reset(); Logger.LogInfo($"Loaded Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); },
                 () => {
-                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); hobilarRecruitment?.ClearPending(); hobilarStableGuard?.Reset(); hobilarSpeed?.Reset(); hobilarCombat?.Reset(); stealth?.Reset(); placement?.ClearPending(); meleeRecovery?.Reset();
+                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); stealth?.Reset(); placement?.ClearPending(); meleeRecovery?.Reset();
+#if !RANGER_RELEASE
+                    hobilarRecruitment?.ClearPending(); hobilarStableGuard?.Reset(); hobilarSpeed?.Reset(); hobilarCombat?.Reset();
+#endif
 #if !RANGER_GUI_QA
                     aiAddon?.ResetSession();
 #endif
@@ -178,11 +199,16 @@ namespace RangerPrototype
                 if (args.Phase != EventHookPhase.Post || args.ReturnValue <= 0 ||
                     args.ReturnValue > int.MaxValue) return;
                 bool rangerPlacement = unitPlacementDepth > 0 && args.UnitType == eChimps.CHIMP_TYPE_ARCHER;
+#if RANGER_RELEASE
+                if (!rangerPlacement) return;
+#else
                 bool hobilarPlacement = hobilarPlacementDepth > 0 && args.UnitType == eChimps.CHIMP_TYPE_KNIGHT;
                 if (!rangerPlacement && !hobilarPlacement) return;
+#endif
                 int id = (int)args.ReturnValue;
                 int global = GameUnitManagerAPI.Instance.GetGlobalId(id);
                 if (global <= 0) return;
+#if !RANGER_RELEASE
                 if (hobilarPlacement)
                 {
                     if (!GameUnitManagerAPI.Instance.TryGetUnitById(id, out GameUnit* unit) ||
@@ -193,6 +219,7 @@ namespace RangerPrototype
                     Logger.LogInfo($"Hobilar editor unit placed id={id} global={global} world={args.WorldTileX},{args.WorldTileY}");
                 }
                 else
+#endif
                 {
                     identities.AddUnit(global);
                     Logger.LogInfo($"Ranger editor unit placed id={id} global={global} world={args.WorldTileX},{args.WorldTileY}");
@@ -231,8 +258,12 @@ namespace RangerPrototype
                         identities.RemoveBuilding(deleted.Value);
                 }
             }));
+#if RANGER_RELEASE
+            sprites = new PrivateSpriteRuntime(Logger, IsRanger);
+#else
             sprites = new PrivateSpriteRuntime(Logger, IsRanger, IsHobilar);
             sprites.HobilarAppearance = identities.TryGetHobilarAppearance;
+#endif
             // BAL-01. Movement on the game's own 0-6 scale, lower is faster. Tunable without a rebuild.
             RangerModdedUnitSettings.OverrideSpeed(Config.Bind("Balance", "Speed", 2,
                 "Ranger movement on the game's own speed scale, 0-6, LOWER IS FASTER. The fastest real " +
@@ -269,10 +300,12 @@ namespace RangerPrototype
             RangerModdedUnitSettings.OverrideAssassinScale(Config.Bind("Balance", "MeleeDamageVsAssassin", 0.46,
                 "Ranger melee against an Assassin as a multiple of the Swordsman row (100 -> 46), so the Assassin wins 1v1 " +
                 "but not easily (about 1.3). Range 0.001-100.").Value, Logger);
+#if !RANGER_RELEASE
             // BAL-03: a Hobilar is a Knight carrier in leather; keep it out of the Ranger's heavy-armour arrow bonus.
             RangerModdedUnitSettings.HeavyArmourExcludesHobilar = Config.Bind("Balance", "HeavyArmourExcludesHobilar", true,
                 "Hobilars are Knight carriers but wear leather. true = Ranger arrows use ArrowDamageMultiplier against them, " +
                 "not ArrowHeavyArmourMultiplier.").Value;
+#endif
             // ART-11. The one visual constant worth tuning in game: donor strides per native gait
             // cycle. 2.0 was the old fixed cadence; the author found the feet too fast. Lives in
             // BepInEx/config/RangerPrototype.cfg, read at startup.
@@ -282,6 +315,9 @@ namespace RangerPrototype
             sprites.GaitStridesPerNativeCycle = rangerGaitStrides;
             if (Directory.Exists(assetDirectory))
             {
+#if RANGER_RELEASE
+                sprites.Initialize(assetDirectory);
+#else
                 if (Directory.Exists(hobilarAtlasDirectory))
                 {
                     try { sprites.Initialize(assetDirectory, hobilarAtlasDirectory); }
@@ -301,9 +337,12 @@ namespace RangerPrototype
                 string traceName = headlessSmoke && !string.IsNullOrEmpty(smokeResult)
                     ? Path.GetFileNameWithoutExtension(smokeResult) + "-frames.csv" : "ranger-frames.csv";
                 sprites.EnableFrameTrace(Path.Combine(traceDirectory, traceName), headlessSmoke);
+#endif
             }
             else Logger.LogWarning("RangerAtlas not rendered yet; identity/recruitment tests use the carrier artwork.");
-#if RANGER_GUI_QA
+#if RANGER_RELEASE
+            Logger.LogInfo("Ranger public release build: the Ranger only; AI addon, modded-unit configuration bridge, diagnostics and test stages are not compiled in.");
+#elif RANGER_GUI_QA
             Logger.LogInfo("RANGER_GUI_QA: ordinary Barracks/editor GUI only; accepted Ranger balance defaults retained; AI addon and modded-unit configuration bridge inactive.");
 #else
             RangerModdedUnitSettings.Initialize(Logger);
@@ -314,8 +353,11 @@ namespace RangerPrototype
             hud = new RangerHudAdapter(Logger, IsRecruitmentBarracks, RunRecruitment, RunPlacement, CanInteract,
                 RunUnitPlacement, () => CanEdit() && RangerModdedUnitSettings.Enabled,
                 canRecruitRanger: id => recruitment != null && RangerModdedUnitSettings.Enabled && recruitment.CanRecruit(id),
-                rangerRecruitmentIconPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png"),
-                hobilarRoute: BuildHobilarUiRoute());
+                rangerRecruitmentIconPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-recruitment-icon.png")
+#if !RANGER_RELEASE
+                , hobilarRoute: BuildHobilarUiRoute()
+#endif
+                );
             // EDITOR-01. The map editor's placement ghost is a pooled cursor sprite, not a unit,
             // so the sprite runtime cannot recognise it by unit identity the way it does every
             // spawned Ranger. These two lines are the whole contract: the runtime asks the HUD
@@ -325,7 +367,9 @@ namespace RangerPrototype
             if (sprites != null)
             {
                 sprites.EditorGhostArmed = () => hud != null && hud.RangerGhostArmed;
+#if !RANGER_RELEASE
                 sprites.HobilarEditorGhostArmed = () => hud != null && hud.HobilarGhostArmed;
+#endif
                 hud.ReleaseEditorGhost = sprites.ReleaseEditorGhost;
                 hud.EditorGhostSessionSummary = sprites.TakeEditorGhostSessionSummary;
             }
@@ -349,6 +393,7 @@ namespace RangerPrototype
                 shieldNormalPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-normal.png"),
                 shieldHoverPath: Path.Combine(Path.GetDirectoryName(Info.Location), "Assets", "ranger-troop-hover.png"));
             selectedPortrait.TeamIcons = teamIcons;
+#if !RANGER_RELEASE
             string uiAssets = Path.Combine(Path.GetDirectoryName(Info.Location), "Assets");
             string hobilarDetailNeutral = Path.Combine(uiAssets, "hobilar-detail-neutral.png");
             string hobilarDetailMask = Path.Combine(uiAssets, "hobilar-detail-mask.png");
@@ -369,10 +414,12 @@ namespace RangerPrototype
                 {
                     Logger.LogWarning("Hobilar detail neutral/mask pair rejected; recruit card remains disabled: " + error.Message);
                 }
+#endif
             // UNIT_FRAMEWORK.md: the Ranger is the first registered variant. Surfaces built from here
             // on read the registry rather than naming the Ranger or the Archer.
             if (UnitVariants.All.Count == 0)
                 UnitVariants.Register(new UnitVariant(RangerModdedUnitSettings.UnitKey, eChimps.CHIMP_TYPE_ARCHER, IsRanger, "Rangers"));
+#if !RANGER_RELEASE
             bool hasHobilarVariant = false;
             foreach (UnitVariant variant in UnitVariants.All)
                 if (variant.Key == VariantIdentities.HobilarKey) hasHobilarVariant = true;
@@ -381,6 +428,7 @@ namespace RangerPrototype
                     eChimps.CHIMP_TYPE_KNIGHT, IsHobilar, "Hobilars")
                     // UNIT-05k: the author: "they need the melee sound effects that the camel lancers have."
                     { MeleeSoundsAs = eChimps.CHIMP_TYPE_BEDOUIN_CAMEL_LANCER });
+#endif
             // HUD-01/02: own group, tooltip and clicks on the selection bar. When it is active the
             // portrait helper no longer repaints the Archer's button - the Ranger has its own now.
             try
@@ -395,6 +443,7 @@ namespace RangerPrototype
                             new TeamIcon(Path.Combine(assets, "ranger-troop-normal.png"), Path.Combine(assets, "ranger-troop-normal-neutral.png"), team),
                             new TeamIcon(Path.Combine(assets, "ranger-troop-hover.png"), Path.Combine(assets, "ranger-troop-hover-neutral.png"), team));
                     }
+#if !RANGER_RELEASE
                     else if (variant.Key == VariantIdentities.HobilarKey &&
                         File.Exists(hobilarTroopNormalNeutral) && File.Exists(hobilarTroopNormalMask) &&
                         File.Exists(hobilarTroopHoverNeutral) && File.Exists(hobilarTroopHoverMask))
@@ -412,6 +461,7 @@ namespace RangerPrototype
                             Logger.LogWarning("Hobilar Knight-shield art rejected; recruit card remains disabled: " + error.Message);
                         }
                     }
+#endif
                 selectionBar.UseTeamColours(teamIcons);
                 selectedPortrait.ManageTroopButton = false;
             }
@@ -433,6 +483,7 @@ namespace RangerPrototype
                 recruitment.Initialize(handle, image);
             }
             catch (Exception error) { Logger.LogError("Native Ranger recruitment unavailable: " + error); recruitment?.Dispose(); recruitment = null; }
+#if !RANGER_RELEASE
             if (sprites?.HasHobilarAtlas == true)
             {
                 try
@@ -454,6 +505,7 @@ namespace RangerPrototype
                     hobilarRecruitment = null;
                 }
             }
+#endif
             // RALLY-01: each registered variant owns a Barracks assembly point, distinct from its
             // carrier's, saved under its own key. Auxiliary: any failure here logs and leaves the
             // pre-0.8.30 shared carrier flag; recruitment never depends on it.
@@ -473,18 +525,25 @@ namespace RangerPrototype
             }
             catch (Exception error)
             {
+#if RANGER_RELEASE
+                Logger.LogError("Variant rally points unavailable; the Ranger flag button keeps moving the Archer flag: " + error);
+#else
                 Logger.LogError("Variant rally points unavailable; the Ranger and Hobilar flag buttons keep moving their carrier's flag: " + error);
+#endif
                 variantRally?.Dispose();
                 variantRally = null;
             }
             balance = new RangerUnitBalanceRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), Id + ".balance");
+#if !RANGER_RELEASE
             hobilarSpeed = new HobilarSpeedRuntime(Logger, IsHobilar, () => CanInteract() || CanEdit(), hobilarSpeedPercent);
+#endif
             try
             {
                 stealth = new RangerStealthRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), stealthSettings);
                 stealth.Initialize(handle, image);
             }
             catch (Exception error) { Logger.LogError("Ranger stealth unavailable; Rangers stay visible like Archers: " + error); stealth?.Dispose(); stealth = null; }
+#if !RANGER_RELEASE
             try
             {
                 hobilarCombat = new HobilarCombatRuntime(Logger, IsHobilar, () => CanInteract() || CanEdit(), Id + ".hobilarbalance");
@@ -494,6 +553,7 @@ namespace RangerPrototype
                 balance.MeleeDamage.IsPennantHobilar = IsPennantHobilar;
             }
             catch (Exception error) { Logger.LogError("Hobilar combat balance unavailable; Knight-carrier values remain: " + error); hobilarCombat = null; }
+#endif
             if (recruitment != null)
             {
 #if !RANGER_GUI_QA
@@ -504,7 +564,11 @@ namespace RangerPrototype
                 aiAddon.Initialize();
 #endif
                 meleeRecovery = new RangerMeleeRecoveryRuntime(Logger, recruitment, IsRanger,
+#if RANGER_RELEASE
+                    () => CanInteract() || CanEdit(), collectDiagnostics: false);
+#else
                     () => CanInteract() || CanEdit(), collectDiagnostics: UnityEngine.Application.isBatchMode);
+#endif
                 try
                 {
                     combatAudio = new RangerCombatAudioRuntime(Logger, recruitment, IsRanger,
@@ -530,6 +594,7 @@ namespace RangerPrototype
                 // UNIT-05d: the per-variant voice registry. Each registered unit variant with a
                 // voice definition gets its own bank on the same speech hooks; the Ranger's is
                 // built in. Only a Hobilar whose atlas registered it gets the SH2 cavalry voice.
+#if !RANGER_RELEASE
                 foreach (UnitVariant variant in UnitVariants.All)
                 {
                     if (!string.Equals(variant.Key, VariantVoiceTable.HobilarKey, StringComparison.OrdinalIgnoreCase)) continue;
@@ -540,17 +605,20 @@ namespace RangerPrototype
                     voices.AddVariant(VariantVoiceTable.Hobilar(hobilarRecruitClip), variant.Carrier, variant.Owns,
                         Path.Combine(Path.GetDirectoryName(Info.Location), "HobilarAudio"));
                 }
+#endif
                 voices.Initialize(handle, image);
                 // GUI-08: DE plays no Archer voice when a troop is hired, so there is no native
                 // call to substitute - the hire line has to be raised by us. Subscribed here,
                 // after both the recruiter and the voice pack exist.
                 if (recruitment != null)
                     recruitment.RecruitmentCompleted += (buildingId, reserved) => voices?.PlayRecruitAcknowledgement();
+#if !RANGER_RELEASE
                 // UNIT-05q: the Hobilar's hire line, once per completed batch, same channel and debounce.
                 if (hobilarRecruitment != null)
                     hobilarRecruitment.RecruitmentCompleted += (buildingId, reserved) =>
                         voices?.PlayRecruitAcknowledgement(VariantVoiceTable.HobilarKey);
                 if (headlessSmoke && headlessRecruitment) voiceAudit = new HeadlessVoiceAudit(Logger, voices, IsRanger, handle, image);
+#endif
             }
             catch (Exception error) { Logger.LogError("Ranger speech unavailable: " + error); voices?.Dispose(); voices = null; }
             // AUDIO-02. Every native unit makes a short "tic" when recruited: native DLL_GameAction's
@@ -560,9 +628,11 @@ namespace RangerPrototype
             // the voice pack, so a missing or broken voice pack cannot also silence the tic. Uses
             // SFXManager.playUISound, which respects the player's "UI sounds" setting like native.
             if (recruitment != null) recruitment.RecruitmentCompleted += (buildingId, reserved) => PlayRecruitTic();
+#if !RANGER_RELEASE
             // UNIT-05q: the Hobilar is bought through the same direct native purchase, so it misses
             // the same MakeTroop tic; one per completed batch, exactly like the Ranger.
             if (hobilarRecruitment != null) hobilarRecruitment.RecruitmentCompleted += (buildingId, reserved) => PlayRecruitTic();
+#endif
             try { doubleClick = new VariantDoubleClickRuntime(Logger, () => CanInteract() || CanEdit()); }
             catch (Exception error) { Logger.LogError("Double-click variant filter unavailable: " + error); doubleClick = null; }
             initialized = true;
@@ -618,6 +688,7 @@ namespace RangerPrototype
                 && unit->r_UnitChimp == eChimps.CHIMP_TYPE_ARCHER
                 && identities.IsUnit((int)unit->r_GlobalId);
         }
+#if !RANGER_RELEASE
         private bool IsHobilar(int id)
         {
             if (!initialized || id <= 0) return false;
@@ -666,6 +737,7 @@ namespace RangerPrototype
             try { nativePlacement(); }
             finally { hobilarPlacementDepth--; }
         }
+#endif
         private bool IsRangerBarracks(int id)
         {
             if (!initialized || id <= 0) return false;
@@ -716,6 +788,14 @@ namespace RangerPrototype
         }
         private void Tick()
         {
+#if RANGER_RELEASE
+            if (initialized) hud?.Update();
+            if (initialized) selectedPortrait?.Update();
+            if (initialized) selectionBar?.RefreshTeamArt();
+            if (initialized) voices?.Tick();
+            if (initialized && (inMap || CanEdit())) sprites?.Refresh();
+        }
+#else
             if (headlessSmoke)
             {
                 // A one-native-update visual phase can be skipped by a 30 FPS observer.
@@ -907,6 +987,7 @@ namespace RangerPrototype
             if (global <= 0) throw new InvalidOperationException("Fixture unit has no global identity.");
             identities.AddUnit(global);
         }
+#endif
         private void OnDestroy()
         {
             Logger.LogInfo("Ranger bootstrap component removed; persistent runtime remains active until game exit.");
@@ -917,31 +998,37 @@ namespace RangerPrototype
             doubleClick?.Dispose();
             selectionBar?.Dispose();
             teamIcons?.Dispose();
+#if !RANGER_RELEASE
             nativeTrace?.Dispose();
             pacingProbe?.Dispose();
             hobilarRecruitmentTest?.Dispose();
             combatAudit?.Dispose();
             visualAudit?.Dispose();
+#endif
             voices?.Dispose();
             combatAudio?.Dispose();
             variantMeleeSounds?.Dispose();
             meleeRecovery?.Dispose();
             balance?.Dispose();
             stealth?.Dispose();
+#if !RANGER_RELEASE
             hobilarSpeed?.Dispose();
             hobilarCombat?.Dispose();
+#endif
 #if !RANGER_GUI_QA
             aiAddon?.Dispose();
 #endif
             recruitment?.Dispose();
             variantRally?.Dispose();
+#if !RANGER_RELEASE
             if (hobilarStableGuardTick != null) GameTimeManagerAPI.Instance.OnTick -= hobilarStableGuardTick;
             hobilarStableGuardTick = null;
             hobilarStableGuard = null;
             hobilarRecruitment?.Dispose();
+            hobilarSelectedPortrait?.Dispose();
+#endif
             placement?.Dispose();
             selectedPortrait?.Dispose();
-            hobilarSelectedPortrait?.Dispose();
             hud?.Dispose();
             sprites?.Dispose();
             foreach (var subscription in subscriptions) subscription.Dispose();

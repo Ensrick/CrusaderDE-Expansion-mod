@@ -703,10 +703,16 @@ namespace RangerPrototype
             gold = -1; goods = default(UnitGoodCosts);
             if (!HobilarUiReady) return false;
             gold = _hobilarRoute.GetGoldCost();
-            goods = NativeHobilarRecruitment.HobilarGoods;
+            goods = HobilarGoods;
             return gold >= 0;
         }
 
+        // REL-01: the public build has no Hobilar recruitment; its (never shown) card prices read nothing.
+#if RANGER_RELEASE
+        private static UnitGoodCosts HobilarGoods => default(UnitGoodCosts);
+#else
+        private static UnitGoodCosts HobilarGoods => NativeHobilarRecruitment.HobilarGoods;
+#endif
         private bool HobilarUiReady
         {
             get
@@ -1040,7 +1046,7 @@ namespace RangerPrototype
             {
                 // Same config delegate and goods table NativeHobilarRecruitment.WithKnightCosts pays with.
                 gold = _hobilarRoute.GetGoldCost();
-                goods = NativeHobilarRecruitment.HobilarGoods;
+                goods = HobilarGoods;
                 return gold >= 0;
             }
             return false;
@@ -1086,7 +1092,7 @@ namespace RangerPrototype
             string cost = string.Empty;
             if (entry.Kind == BarracksEntryKind.Ranger) cost = GetRecruitmentCostText();
             else if (entry.Kind == BarracksEntryKind.Hobilar && HobilarUiReady)
-                cost = FormatRecruitmentCosts(_hobilarRoute.GetGoldCost(), NativeHobilarRecruitment.HobilarGoods);
+                cost = FormatRecruitmentCosts(_hobilarRoute.GetGoldCost(), HobilarGoods);
             else if (entry.Kind == BarracksEntryKind.Native)
             {
                 var type = (eChimps)(int)MainViewModel.Instance.getChimpEnum(entry.NativeCommand);

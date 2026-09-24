@@ -9,7 +9,10 @@
   3. Requires the version to be NEWER than the installed one (every installed change is a bump).
   4. dotnet build Release; fails on errors and on warnings (the project standard is zero).
   5. IL audit (Mono.Cecil): BepInPlugin attribute version == PluginInfo.Version; for the GuiOnly
-     scope, no RangerAiAddon type and no RangerModdedUnitSettings::Initialize call.
+     scope, no RangerAiAddon type and no RangerModdedUnitSettings::Initialize call. For the REL-01
+     public scope (-Scope Release) additionally scripts/audit-release-dll.ps1: no headless stage,
+     no diagnostics, no Hobilar runtime and nothing Hobilar wired by Plugin. A Release install
+     carries no hobilar-*.png and refuses -HobilarAtlasDirectory.
   6. Validates the approved atlas (native body_archer frame names) and audio pack (65 hashed clips).
   7. Backs up every installed file that will change to output/backups/<oldVersion>-<stamp>/,
      copies the full file set, verifies every hash, restores the backup on any failure.
@@ -18,6 +21,7 @@
 .EXAMPLE
   .\scripts\install.ps1 -Change "GUI-01: restore selected-unit shield background"
   .\scripts\install.ps1 -DryRun            # build + audit + diff report, copy nothing
+  .\scripts\install.ps1 -Scope Release -Change "REL-01: public build QA"   # the Ranger-only public build
   .\scripts\install.ps1 -Rollback 'output\backups\0.2.6-20260921-201500'
 #>
 [CmdletBinding()]
@@ -125,6 +129,7 @@ if ($Rollback) {
 
 # ---------------------------------------------------------------- inputs
 if (-not $Change -and -not $DryRun) { throw 'Pass -Change "<ISSUE-ID>: <one line>" (it is recorded in installed.json and the history).' }
+if ($Scope -eq 'Release' -and $HobilarAtlasDirectory) { throw 'REL-01: the Release scope is the Ranger alone; it never installs a HobilarAtlas.' }
 Assert-GameClosed 'start'
 
 $pluginInfo = Get-Content -LiteralPath (Join-Path $root 'runtime\PluginInfo.cs') -Raw
@@ -165,7 +170,7 @@ try {
     $attr = $pluginType.CustomAttributes | Where-Object { $_.AttributeType.Name -eq 'BepInPlugin' }
     $attrVersion = [string]$attr.ConstructorArguments[2].Value
     if ($attrVersion -ne $version) { throw "DLL BepInPlugin version '$attrVersion' != PluginInfo.Version '$version' (stale build?)." }
-    if ($Scope -eq 'GuiOnly') {
+    if ($Scope -eq 'GuiOnly' -or $Scope -eq 'Release') {
         if ($assembly.MainModule.Types | Where-Object FullName -eq 'RangerPrototype.RangerAiAddon') { throw 'GuiOnly audit: DLL contains RangerAiAddon.' }
         $initialize = $pluginType.Methods | Where-Object Name -eq 'Initialize'
         if ($initialize.Body.Instructions | Where-Object { $_.Operand -and $_.Operand.ToString() -match 'RangerModdedUnitSettings::Initialize' }) {
@@ -174,6 +179,10 @@ try {
     }
 }
 finally { $assembly.Dispose() }
+if ($Scope -eq 'Release') {
+    # REL-01: the public build. Throws on any headless stage, diagnostic, AI addon or wired Hobilar code.
+    & (Join-Path $PSScriptRoot 'audit-release-dll.ps1') -Dll $dll
+}
 
 # ---------------------------------------------------------------- approved asset packs
 if (-not $AtlasDirectory) { $AtlasDirectory = Join-Path $root 'output\ranger-atlas-balanced' }
@@ -195,7 +204,10 @@ $fileSet = [ordered]@{
     'RangerPrototype.dll' = $dll
     'info.json'           = $infoPath
 }
-foreach ($png in Get-ChildItem -LiteralPath $assetsDir -Filter *.png) { $fileSet["Assets\$($png.Name)"] = $png.FullName }
+foreach ($png in Get-ChildItem -LiteralPath $assetsDir -Filter *.png) {
+    if ($Scope -eq 'Release' -and $png.Name -like 'hobilar-*') { continue }   # REL-01: one unit per release
+    $fileSet["Assets\$($png.Name)"] = $png.FullName
+}
 foreach ($f in 'atlas.json', 'atlas.png', 'atlas_m.png') { $fileSet["RangerAtlas\$f"] = Join-Path $AtlasDirectory $f }
 if ($HobilarAtlasDirectory) {
     $hobilarUiFiles = @(

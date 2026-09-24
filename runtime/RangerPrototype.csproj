@@ -10,10 +10,15 @@
     <!-- The current user-authorized QA scope is the Barracks/editor GUI only. -->
     <RangerBuildScope Condition="'$(RangerBuildScope)' == ''">GuiOnly</RangerBuildScope>
     <DefineConstants Condition="'$(RangerBuildScope)' == 'GuiOnly'">$(DefineConstants);RANGER_GUI_QA</DefineConstants>
+    <!-- REL-01: the public Ranger-only build. It keeps every GuiOnly exclusion (RANGER_GUI_QA: no AI
+         addon, no modded-unit settings bridge) and additionally defines RANGER_RELEASE, which compiles
+         out the Hobilar and every headless test/diagnostic stage. scripts/package-release.ps1 builds it;
+         scripts/install.ps1 -Scope Release audits it. The dev default above is unchanged. -->
+    <DefineConstants Condition="'$(RangerBuildScope)' == 'Release'">$(DefineConstants);RANGER_GUI_QA;RANGER_RELEASE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
-    <Compile Remove="RangerAiAddon.cs" Condition="'$(RangerBuildScope)' == 'GuiOnly'" />
+    <Compile Remove="RangerAiAddon.cs" Condition="'$(RangerBuildScope)' == 'GuiOnly' or '$(RangerBuildScope)' == 'Release'" />
     <Compile Include="..\ui-research\RangerHudAdapter.cs" Condition="Exists('..\ui-research\RangerHudAdapter.cs')" />
     <Compile Include="..\ui-research\EuropeanBarracksCatalog.cs" />
     <Compile Include="..\ui-research\EuropeanBarracksCatalogModel.cs" />
@@ -50,6 +55,23 @@
     <Compile Include="..\runtime-research\HeadlessCombatAudioAudit.cs" />
     <Compile Include="..\runtime-research\HeadlessVisualMotionAudit.cs" />
     <Compile Include="..\runtime-research\HeadlessEditorCombatAudit.cs" />
+  </ItemGroup>
+  <!-- REL-01 Release scope: one unit per release (the Ranger), no headless stages, no diagnostics.
+       Removed here: every Hobilar runtime service (recruitment, combat, speed, appearance config,
+       stable guard, selected-unit detail portrait, horse audit) and every headless test stage.
+       Kept, dormant and never wired by Plugin in this scope: shared data/UI types that
+       VariantIdentities (save format), PrivateSpriteRuntime, VariantSelectionBar and RangerHudAdapter
+       compile against (HobilarAppearance, HobilarSpriteSelection, HobilarUiPolicy, HobilarNoesisTeam*,
+       HobilarTeamIcon*). RangerVoiceDiagnostics compiles to a no-op under RANGER_RELEASE.
+       scripts/install.ps1 -Scope Release and scripts/package-release.ps1 re-check all of it in the DLL
+       (scripts/audit-release-dll.ps1). -->
+  <ItemGroup Condition="'$(RangerBuildScope)' == 'Release'">
+    <Compile Remove="HobilarAppearanceConfig.cs;HobilarCombatRuntime.cs;HobilarSpeedRuntime.cs" />
+    <Compile Remove="..\ui-research\HeadlessEditorTest.cs;..\ui-research\HeadlessRecruitmentTest.cs" />
+    <Compile Remove="..\runtime-research\NativeHobilarRecruitment.cs;..\runtime-research\HobilarRecruitmentContract.cs;..\runtime-research\HobilarStableLinkGuard.cs;..\runtime-research\HobilarHorseAuditLogic.cs;..\runtime-research\VariantSelectedUnitDetailPortrait.cs" />
+    <Compile Remove="..\runtime-research\Headless*.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="BepInEx"><HintPath>$(GameDir)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="MonoMod.RuntimeDetour"><HintPath>$(GameDir)\BepInEx\core\MonoMod.RuntimeDetour.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="MonoMod.Utils"><HintPath>$(GameDir)\BepInEx\core\MonoMod.Utils.dll</HintPath><Private>false</Private></Reference>

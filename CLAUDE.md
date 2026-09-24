@@ -156,6 +156,16 @@ modded-unit settings bridge (MVP-05, `runtime/RangerModdedUnitSettings.cs` + the
 `Config/ModdedUnits/` in `repos/crusader-de-tweaker`). The installer's IL audit enforces that neither
 ships in a GuiOnly build; when one is activated, change `-Scope` deliberately and update the audit.
 
+**Public build (REL-01, 0.8.52): `RangerBuildScope=Release`** = GuiOnly + `RANGER_RELEASE`, the Ranger
+alone. It compiles out every headless stage, the voice diagnostics (a no-op), the AI addon (until
+AI-02 lands) and every Hobilar runtime service; `Plugin` wires nothing Hobilar. Shared Hobilar data/UI
+types that Ranger code compiles against stay in, dormant, on an explicit allow-list in
+`scripts/audit-release-dll.ps1`, which `install.ps1 -Scope Release` and `scripts/package-release.ps1`
+both run. New Hobilar-named types fail that audit until someone places them. The dev default stays
+GuiOnly. Only `scripts/package-release.ps1` makes a public package (Nexus zip + Workshop layout under
+`output/release/`; it never uploads). The history must be purged before either remote goes public:
+`HISTORY_PURGE_PLAN.md`. Description draft: `RELEASE_NOTES_DRAFT.md`.
+
 ## Evidence standard
 
 Claims in replies and docs name their artefact: an `installed.json` hash, a headless result stamp, a

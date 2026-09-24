@@ -27,6 +27,28 @@ namespace RangerPrototype
     /// under <see cref="sync"/>. Every Unity object (AudioSource, AudioClip, MyAudioManager) is
     /// read only from main-thread callers: the managed PlaySpeech/LoadClip detours and Tick.
     /// </summary>
+#if RANGER_RELEASE
+    /// <summary>
+    /// REL-01: the public build compiles AUDIO-03 diagnostics out. This no-op keeps every call
+    /// site in RangerAudioRuntime unchanged; it records, logs and allocates nothing. The installer's
+    /// Release IL audit rejects a build in which any of these bodies makes a call.
+    /// </summary>
+    internal sealed class RangerVoiceDiagnostics
+    {
+        internal sealed class VoiceEvent { }
+        internal RangerVoiceDiagnostics(ManualLogSource log, bool silent, Func<string> contextProbe) { }
+        internal void OnSelect(int unit, int player, string variant) { }
+        internal VoiceEvent OnDecision(string carrier, int category, int target, int scope, int speaker, int localPlayer,
+            string reason, bool resolved, string speakerInfo, string selectedCarriers) => null;
+        internal void OnDecisionReturned(VoiceEvent ev, string carrier, bool queued) { }
+        internal void OnQueue(VoiceEvent ev, string source, string clip, string reason) { }
+        internal VoiceEvent OnConsume(int channel, string clip) => null;
+        internal void OnLoad(string name, UnityEngine.AudioClip clip, string cacheState) { }
+        internal void AfterPlay(VoiceEvent ev, bool silentRoute, Exception failure) { }
+        internal void Tick() { }
+        internal void LogStats() { }
+    }
+#else
     internal sealed class RangerVoiceDiagnostics
     {
         internal sealed class VoiceEvent
@@ -563,4 +585,5 @@ namespace RangerPrototype
             return peak == 0f ? "0" : peak.ToString("0.###");
         }
     }
+#endif
 }

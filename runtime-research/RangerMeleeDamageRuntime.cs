@@ -150,6 +150,7 @@ namespace RangerPrototype
                             IncomingMeleeHits++;
                         }
                     }
+#if !RANGER_RELEASE
                     // BAL-03. Exact-ID Hobilar melee, both directions. The defender column is the
                     // Hobilar's IncomingMeleeAs type instead of the Knight carrier's; the attacker row is
                     // the attacker's own (a Ranger's is its Swordsman source). A Hobilar attacker scales
@@ -187,6 +188,7 @@ namespace RangerPrototype
                             }
                         }
                     }
+#endif
                 }
                 catch (Exception error)
                 {

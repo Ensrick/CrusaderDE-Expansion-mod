@@ -5,6 +5,25 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.52 - 2026-09-24 - Public Ranger-only build scope and release packaging (REL-01)
+
+No change to what a dev (GuiOnly) build does: the new code is behind `RANGER_RELEASE`, which only the
+new `Release` scope defines. Built only; not installed, not headless-tested, and nothing uploaded.
+- `RangerBuildScope=Release` (`RANGER_GUI_QA` + `RANGER_RELEASE`): the Ranger alone. Compiled out:
+  every headless stage (`Headless*`), the AUDIO-03 voice diagnostics (a no-op under the flag), the AI
+  addon, and every Hobilar runtime service (recruitment, combat, speed, appearance config, stable
+  guard, detail portrait); `Plugin` constructs, registers and binds nothing Hobilar. DLL 322 KB vs
+  568 KB for GuiOnly. The GuiOnly and Full scopes still build with 0 warnings.
+- `scripts/audit-release-dll.ps1`: the Cecil IL audit for that scope, run by `install.ps1 -Scope
+  Release` and by the packager. It passes on the Release DLL and fails on the GuiOnly one, as it
+  should. A Release install carries no `hobilar-*.png` and refuses `-HobilarAtlasDirectory`.
+- `scripts/package-release.ps1`, rewritten (the old one shipped 65 loose `.wav` files, which ASSET-01
+  retired): builds the Release scope in isolation, audits it, and writes the Nexus drag-and-drop zip
+  and the SHCDE-SE Workshop package layout (`info.json` Manifest 1, the logo at
+  `Override/Assets/GUI/Sprites/RangerPrototype.png`, which silences SE's "Mod has no sprite logo")
+  to `output/release/<version>/`. It uses `RangerVoices.dat` only. No upload.
+- `HISTORY_PURGE_PLAN.md` (plan only, nothing rewritten) and `RELEASE_NOTES_DRAFT.md`.
+
 ## 0.8.51 - 2026-09-24 - Headless tick-pacing witness (SE-01 diagnosis build)
 
 No gameplay change: the probe exists only under `-ranger-smoke-test`. Purpose: prove why the headless
