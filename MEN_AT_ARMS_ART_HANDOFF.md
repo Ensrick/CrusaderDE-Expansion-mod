@@ -255,6 +255,25 @@ white under the same proof lighting. The earlier tint trials are v25/v26.
 Compare this to native swords at game sprite scale before accepting the
 material change.
 
+**Larger sword and sheath candidate (2026-09-24):** The author found the
+raised left-hip fit good but a little small, and said the sword looked white.
+`scripts/maa_props_setup.py` now enlarges the arming sword and the scabbard's
+cross-section by **8% together**; the scabbard length continues to follow the
+blade's measured inserted length. The steel alone receives a darker neutral
+tint. One broad bevel plane receives deeper steel shading to make the blade
+ridge visible; both steel values retain the supplied color, roughness,
+metalness, and normal maps. The donor color map is intrinsically pale and
+nearly uniform, so this is a legibility adjustment, not a replacement
+texture. Full-color offline proofs are `sword-larger-bevel-steel-v40/` (drawn
+sword) and `sheath-larger-side-v37/` (left-hip idle and walk); v36/v38/v39
+were intermediate metal comparisons. Their manifests report a
+108.054-unit sword, 79.18 units of inserted blade, an 84.18-unit cavity,
+5.0 units of tip space, 0.10 unit of blade-shoulder cover at the mouth, and
+0.47 unit of width margin around the rolled blade. The walking side view
+shows a continuous sheath with no obvious thigh intersection. These are
+review images only; actual DE sprite-scale color, draw/sheath motion, and
+game placement still require author QA.
+
 **Swordsman sword-melee comparators:** `sword_swing_swordsman` and
 `sword_stab_swordsman` use SC2 `soldier.swordsman.attack_side_01` and
 `attack_front_01` as upper-body rotation donors while retaining Men-at-Arms

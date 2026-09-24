@@ -34,9 +34,12 @@ SWORD_TEXTURES = SOURCE / "sword-source-v1/textures"
 
 # Model units: SC2 man_of_arms.high.model measures Z=0..221. The shield's
 # first proof was 84 high and 33 wide; the author's requested 2.25x makes it
-# ~189 high and ~75 wide. The arming sword grows 15% from the 87-unit proof.
+# ~189 high and ~75 wide. The arming sword was previously 15% larger than the
+# 87-unit proof; enlarge that sword and its fitted scabbard together a further
+# 8% for the author's close-up review.
 SHIELD_SCALE = 8.0 * 2.25
-SWORD_LENGTH = 87.0 * 1.15
+SWORD_EQUIPMENT_SCALE = 1.08
+SWORD_LENGTH = 87.0 * 1.15 * SWORD_EQUIPMENT_SCALE
 SHEATH_TOP_Z = 113.0
 # The scabbard's up axis leans slightly toward the three-quarter proof camera
 # (+X, -Y) while its mouth remains fixed at the anatomical left hip.
@@ -256,7 +259,7 @@ def _sword_materials():
         if not path.is_file():
             raise FileNotFoundError(path)
 
-    def make(name, path, metallic, roughness, *, steel=False):
+    def make(name, path, metallic, roughness, *, steel=False, steel_tint=None):
         mat = _principled(name, (1, 1, 1, 1), metallic, roughness)
         image = mat.node_tree.nodes.new("ShaderNodeTexImage")
         image.image = bpy.data.images.load(str(path), check_existing=True)
@@ -269,7 +272,7 @@ def _sword_materials():
             tint = nodes.new("ShaderNodeMixRGB")
             tint.blend_type = "MULTIPLY"
             tint.inputs[0].default_value = 1.0
-            tint.inputs[2].default_value = (0.62, 0.66, 0.70, 1.0)
+            tint.inputs[2].default_value = steel_tint
             links.new(image.outputs["Color"], tint.inputs[1])
             links.new(tint.outputs[0], shader.inputs["Base Color"])
             rough = nodes.new("ShaderNodeTexImage")
@@ -291,8 +294,11 @@ def _sword_materials():
             links.new(image.outputs["Color"], shader.inputs["Base Color"])
         return mat
 
-    return (make("MAA_ArmingSword_Steel", metal_path, 0.90, 0.21, steel=True),
-            make("MAA_ArmingSword_LeatherGrip", leather_path, 0.02, 0.61))
+    return (make("MAA_ArmingSword_Steel", metal_path, 0.90, 0.21,
+                 steel=True, steel_tint=(0.50, 0.54, 0.59, 1.0)),
+            make("MAA_ArmingSword_LeatherGrip", leather_path, 0.02, 0.61),
+            make("MAA_ArmingSword_ShadowSteel", metal_path, 0.90, 0.21,
+                 steel=True, steel_tint=(0.27, 0.31, 0.36, 1.0)))
 
 
 def _import_sword():
@@ -335,12 +341,14 @@ def _import_sword():
     grip_projected = (lows[axis] if hilt_low else highs[axis]) + tip_sign * 0.16 * ranges[axis]
     origin = Vector(tuple(grip_projected if i == axis else (lows[i] + highs[i]) / 2 for i in range(3)))
     scale = SWORD_LENGTH / ranges[axis]
-    steel, leather = _sword_materials()
+    steel, leather, shadow_steel = _sword_materials()
     meshes = []
     material_choices = {}
+    shadow_blade_face_count = 0
     for index, (name, baked) in enumerate(geometry):
         for vert in baked.vertices:
             vert.co = (rotation @ (vert.co - origin)) * scale
+        baked.update()
         # FBX Box1399 is the short grip body. The long blade, wide crossguard,
         # pommel and end fitting are all steel. This fixed donor is hash-pinned
         # in the proof manifest; audit names to catch a changed import order.
@@ -348,8 +356,18 @@ def _import_sword():
         material_choices[name] = choice.name
         baked.materials.clear()
         baked.materials.append(choice)
+        is_blade = name.startswith("Box1400")
+        if is_blade:
+            baked.materials.append(shadow_steel)
         for poly in baked.polygons:
-            poly.material_index = 0
+            # The donor color map is almost flat. Its blade has two broad
+            # bevel planes split along the ridge. Darken the plane sloping
+            # away from the (-X) key, while the other bevel, edge, guard, and
+            # pommel retain a brighter metal response. Both steel variants
+            # retain all of the donor PBR maps.
+            shadow_face = is_blade and poly.normal.x > 0.08 and abs(poly.normal.y) > 0.5
+            poly.material_index = 1 if shadow_face else 0
+            shadow_blade_face_count += int(shadow_face)
         obj = bpy.data.objects.new(f"MAA_Sword_{index:02d}_{name[:18]}", baked)
         bpy.context.collection.objects.link(obj)
         meshes.append(obj)
@@ -371,6 +389,7 @@ def _import_sword():
         "parts": [name for name, _ in geometry],
         "partBounds": part_bounds,
         "assignedMaterials": material_choices,
+        "shadowBladeFaceCount": shadow_blade_face_count,
     }
     return meshes, audit
 
@@ -430,18 +449,20 @@ def _make_sheath(cavity_length: float, collar_top_z: float):
     # tongue meshes disguised the gap and looked like separate added blocks.
     # Independent X/Y radii fit the sword's rolled broad face without a large
     # square collar, and the interior stays open at the top.
-    profiles = [(-cavity_length, 1.05, 1.10),
-                (-cavity_length + 6.0, 1.45, 1.40),
-                (-0.55 * cavity_length, 3.00, 2.90),
-                (-12.0, 3.70, 3.60),
-                (-2.0, 4.10, 3.85),
-                (2.0, 3.80, 3.95),
-                (collar_top_z, 3.20, 4.00)]
-    main = _elliptic_tube("MAA_Sheath_ContinuousLeather", profiles, 0.55, leather)
+    width = SWORD_EQUIPMENT_SCALE
+    profiles = [(-cavity_length, 1.05 * width, 1.10 * width),
+                (-cavity_length + 6.0 * width, 1.45 * width, 1.40 * width),
+                (-0.55 * cavity_length, 3.00 * width, 2.90 * width),
+                (-12.0 * width, 3.70 * width, 3.60 * width),
+                (-2.0 * width, 4.10 * width, 3.85 * width),
+                (2.0 * width, 3.80 * width, 3.95 * width),
+                (collar_top_z, 3.20 * width, 4.00 * width)]
+    main = _elliptic_tube("MAA_Sheath_ContinuousLeather", profiles, 0.55 * width, leather)
     # Thin flush rim, not a second capped solid sitting on the sheath.
     mouth = _elliptic_tube("MAA_Sheath_MouthRim",
-                           [(collar_top_z - 0.9, 3.38, 4.18),
-                            (collar_top_z + 0.1, 3.38, 4.18)], 0.36, metal)
+                           [(collar_top_z - 0.9 * width, 3.38 * width, 4.18 * width),
+                            (collar_top_z + 0.1 * width, 3.38 * width, 4.18 * width)],
+                           0.36 * width, metal)
     # Two unobtrusive suspension straps run from under the waist belt to the
     # scabbard's upper body. The whole group follows the pelvis socket.
     hangers = []
@@ -702,9 +723,11 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                                     abs(blade_bounds["max"][0]))
     rolled_blade_half_thickness_x = max(abs(blade_bounds["min"][1]),
                                         abs(blade_bounds["max"][1]))
-    if 4.00 - 0.55 < rolled_blade_half_width_y + 0.25:
+    mouth_depth = (4.00 - 0.55) * SWORD_EQUIPMENT_SCALE
+    mouth_width = (3.20 - 0.55) * SWORD_EQUIPMENT_SCALE
+    if mouth_depth < rolled_blade_half_width_y + 0.25:
         raise RuntimeError("Continuous scabbard mouth is too shallow for the rolled blade")
-    if 3.20 - 0.55 < rolled_blade_half_thickness_x + 0.25:
+    if mouth_width < rolled_blade_half_thickness_x + 0.25:
         raise RuntimeError("Continuous scabbard mouth is too narrow for the rolled blade")
     sheath = _group("MAA_Sheath", _make_sheath(cavity_length, collar_top_z))
     bpy.context.view_layer.update()
@@ -792,10 +815,10 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                                  "swordAxialRotationDegrees": SWORD_SHEATH_AXIAL_ROTATION_DEGREES,
                                  "rolledBladeHalfWidthAlongY": rolled_blade_half_width_y,
                                  "rolledBladeHalfThicknessAlongX": rolled_blade_half_thickness_x,
-                                 "mouthInnerHalfDepthY": 4.00 - 0.55,
-                                 "mouthInnerHalfWidthX": 3.20 - 0.55,
-                                 "mouthDepthMargin": 4.00 - 0.55 - rolled_blade_half_width_y,
-                                 "mouthWidthMargin": 3.20 - 0.55 - rolled_blade_half_thickness_x,
+                                 "mouthInnerHalfDepthY": mouth_depth,
+                                 "mouthInnerHalfWidthX": mouth_width,
+                                 "mouthDepthMargin": mouth_depth - rolled_blade_half_width_y,
+                                 "mouthWidthMargin": mouth_width - rolled_blade_half_thickness_x,
                                  "continuousOpenMouth": True,
                                  "separateTonguesOrUpperBand": False,
                                  "hipAngleDegrees": -SHEATH_ANGLE_DEGREES,
