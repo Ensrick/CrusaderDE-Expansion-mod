@@ -1,65 +1,60 @@
 # Ranger and Hobilar GUI QA plan
 
-## STEALTH-02 0.8.50 Hidden Rangers off the enemy minimap (built; install pending)
+## Morning QA for 0.8.50 - everything installed, not yet verified
 
-Use the STEALTH-01 map setup (an enemy-owned Ranger placed for player 2 in the editor, played as player 1).
+One line each: the one thing to look at. Ranger first (the release blocker - REL-01 ships the
+Ranger alone); Hobilar is ongoing `dev`-only work. Full evidence, log lines and history for every
+ID are in `ISSUES.md`; the older 0.2-0.7 GUI/art issues are not relisted here - none has been
+reopened since they installed, and their checklists remain further down this file.
 
-1. Log at load: `RANGER_STEALTH active: ... minimap 0xF4DF0/0xF5A40; ...` and
-   `RANGER_STEALTH selftest PASS 17/17`. If minimap says `off`, send the log.
-2. While the enemy Ranger is hidden (not drawn, more than about 320 from your nearest unit) it has **no
-   dot on the minimap**. Walk a unit toward it: the dot appears when the Ranger becomes half transparent
-   in the world, and stays while it is fully visible or has just shot.
-3. Your own Rangers always keep their minimap dots, far from enemies or not.
+**Ranger:**
 
-## STEALTH-01 0.8.46 Ranger stealth (0.8.45 reopened: never detected; fix built, install pending)
+1. **STEALTH-01/STEALTH-02 (0.8.46/0.8.50)** - STEALTH-01 is already verified (Rangers hide like a
+   weaker Assassin, revealed by attacking). New this build: an enemy-owned Ranger also has no
+   minimap dot while hidden. Place one for player 2 in the editor, play as player 1, watch the dot.
+2. **RALLY-01 / GUI-07 (0.8.32/0.8.49)** - the flag button above the Ranger card sets only the
+   Ranger's own rally point (Archer badge for now), and above the Hobilar card only its own,
+   without moving the Archer's/Knight's flag.
+3. **EDITOR-01 (0.8.43)** - the map-editor placement preview under the cursor shows the Ranger or
+   Hobilar, not the Archer, when their card is armed.
+4. **HUD-01/02 (0.8.3)** - Rangers get their own selection-bar group/shield, tooltip
+   "Select/Deselect Rangers", and double-click selects only Rangers (same for Hobilar/Archer-Knight).
+5. **AUDIO-02 (0.8.3)** - the native recruit "tic" plays alongside the Ranger's hire voice line.
+6. **AUDIO-03 (0.8.29)** - Ranger/Hobilar voice no longer goes silent after a mixed-type selection.
+7. **BAL-01 (0.8.3)** - Ranger movement reads as Crossbowman/Pikeman pace, not Archer pace.
+8. **ART-11 (0.8.3)** - walking feet cycle at 1.5 strides per native cycle, not double-time.
+9. **BAL-02 (0.8.43 final)** - 40 gold; noticeably tankier than an Archer (3.1x vs ranged, 2x in
+   melee); loses to a Maceman/Pikeman but beats an Assassin and an Arabian Swordsman.
+10. **GUI-10 (0.8.4)** - Barracks/HUD/editor portraits follow the player's team colour; red is
+    unchanged.
+11. **GUI-11 (0.8.24)** - hovering the Ranger or Hobilar card shows the native name/cost popup.
+12. **GUI-13 (0.8.24)** - left-click a Ranger (or Hobilar) group selects only that group;
+    right-click drops only that group.
+13. **ART-13/14/15/16 (0.8.47)** - bow thicker and brighter with visible bend on every frame;
+    quiver and sheathed sword brighter, sword seated in the scabbard; light matched to native
+    upper-left.
 
-In a skirmish against an AI lord, recruit two or three Rangers and one Assassin (mercenary post) and walk
-them one at a time toward an enemy tower with archers on it, along the same path.
+**Hobilar (dev-only, not a release gate):**
 
-1. Log at load: `RANGER_STEALTH active: draw 0x41D60, search 0x18E9A0, AI 0xEE640/0x7B060; reveal radius
-   320 ...`. If any part says `off`, send the log. Every 512 ticks `RANGER_STEALTH distance ... unit:nearest:mode`
-   lists each Ranger; with enemy units alive the nearest value must be a number that falls as the Ranger
-   walks in (0.8.45 always showed 100000 / `none`).
-2. The tower archers must not shoot the walking Ranger until it is about twice as close as the point where
-   they start shooting the Assassin. The log prints `RANGER_STEALTH unit=.. Hidden->Ghost nearestEnemy=..`
-   then `Ghost->Visible` as it closes; note the two nearestEnemy values, they calibrate
-   `[Stealth] RevealRadiusMultiplier`.
-3. Stop the Ranger while still hidden and order it to shoot: the log says `revealed by shot`, the archers
-   answer, and about 60 game updates after its last arrow (`[Stealth] RevealGraceTicks`) it hides again if
-   still far enough (`Revealed->Hidden`).
-4. Melee: let an enemy unit reach a hidden Ranger; once it swings (state 106/107) it is revealed the same way.
-5. Rendering can only be seen with an enemy-owned Ranger: in the editor place a Ranger for player 2, save,
-   play the map as player 1. Beyond 320 it must not be drawn at all; between 241 and 320 it is half
-   transparent; your own Rangers are always drawn normally. Known: it still shows on the minimap.
-6. Ordinary Archers, both sides, must behave exactly as before.
+14. **UNIT-05d/UNIT-05q (0.8.24, hire line 0.8.28)** - Hobilar speaks SH2 cavalry lines, plays the
+    recruit tic and hire line `Cavalry_S5.wav`.
+15. **BAL-03/UNIT-05f (0.8.28)** - 15 gold, no Stable; 1v1 combat vs Maceman/Arabian
+    Swordsman/Camel Lancer/Archers/Horse Archers per `QA_PLAN.md` BAL-03 detail below.
+16. **UNIT-05k (0.8.43)** - Hobilar melee sounds like a Camel Lancer (axe-death, no swing/clang),
+    not a Knight.
+17. **UNIT-05o (0.8.43)** - a Hobilar ordered beside a Knight pulls about 20% ahead, in the editor
+    too.
+18. **BAL-04 (0.8.43)** - a pennant Hobilar is noticeably tougher and hits harder than a plain one.
+19. **UNIT-05j/UNIT-05r/UNIT-05s (0.8.48)** - two straight spear-thrust attacks (no flick/aim-low),
+    shield strapped to the forearm not the elbow, shaded (not flat white) pennant.
 
-## UNIT-05k 0.8.40 Hobilar melee sounds (built; install pending)
+Not yet visually checkable: **UNIT-05m/UNIT-05p** (0.8.43/0.8.45 installed the coat/pennant cycling
+logic and counters) have no coloured-coat atlas installed yet, so every Hobilar still renders from
+the single base atlas - nothing to look at until that bake ships.
 
-Have Hobilars fight enemy infantry beside ordinary Knights. A Hobilar's attack should no longer make
-the Knight's sword swish or steel clang, as the native Camel Lancer makes neither. Its kills should
-make the Camel Lancer's axe-death sound, not the sword death. Ordinary Knights, Rangers and Camel
-Lancers must sound exactly as before. In `LogOutput.log` look for `Variant melee sounds enabled:
-sh2:hobilar CHIMP_TYPE_KNIGHT->CHIMP_TYPE_BEDOUIN_CAMEL_LANCER`. If it ends with "Knight state
-detour unavailable", the swing and clang will still be the Knight's.
+## Per-issue detail (superseded by the checklist above; kept for log lines and exact wording)
 
-## EDITOR-01 0.8.38 editor placement preview (built; install pending)
-
-In the map editor Units tab, pick the Ranger card and move the mouse over the map: the preview
-under the cursor should be the Ranger, not the Archer. Pick the Hobilar card: the preview should
-be the Hobilar. Then pick the stock Archer and Knight: their previews must stay native. The pose
-("walking up to the right") is native for every unit and is not part of this fix. Whatever you
-see, send `LogOutput.log`: the `EDITOR_GHOST armed / cursor paint / disarmed` lines say whether
-the preview reached the mod (`cursorPaints=0` means it did not) and which route it took.
-
-## GUI-07 0.8.49 per-card rally control
-
-Open a Barracks in the Expanded panel. Every live card (the 7 natives, the Ranger and the Hobilar)
-should show the native flag button centred in the gap between the arch top and the portrait,
-without covering the unit. The 5 planned cards should show none. Click one native card's flag
-and drop it: that unit's flag moves the way it does in the Standard panel. The Ranger and Hobilar
-flags follow the RALLY-01 checks below.
-
-## RALLY-01 0.8.32 own rally flags (installed; QA pending)
+### RALLY-01 0.8.32 own rally flags
 
 In a skirmish, open a Barracks (Expanded panel): click the flag button above the **Ranger** card
 and drop the flag somewhere; then the flag button above the **Archer** card and drop it somewhere
@@ -70,27 +65,19 @@ honoured. Log evidence: `VARIANT_RALLY active` at load, `VARIANT_RALLY set: vari
 on the drop, `VARIANT_RALLY route: ... flag=x,y destination=...` on the recruit. If the log says
 `VARIANT_RALLY degraded`, send it: the flag button then still moves the carrier's flag.
 
-## UNIT-05l 0.8.32 upright-carry Hobilar (installed; QA pending)
+### UNIT-05l 0.8.32 upright-carry Hobilar (verified 0.8.32)
 
 Place or recruit a Hobilar and watch him stand, walk and canter in several facings: the spear
 should stay upright (62 deg, like a Knight's lance) in all three, with no snap into a forward
 riding pose when he starts moving, and the pennant should hang or stream behind him. Attack and
 death are unchanged from the previous atlas (`UNIT-05j` is still open).
 
-**Previous one-issue QA:** installed `0.8.14 GuiOnly` changes `UNIT-05a` again: the Hobilar's
-idle pennant now attaches on the **back/6 o'clock side** of the upright spear's wooden shaft,
-below the tip. Inspect a stationary Hobilar from several directions, especially side views:
-the cloth should read behind the shaft, stay attached as it hangs and flutters, and loop without
-a snap. The 62° spear should stay in the rider's hand. Compare another action to confirm it is
-unchanged. The user confirmed the existing Ranger and Hobilar PPU82 sizes; the offline PPU70
-candidate must remain uninstalled. Rider-lance attacks are the later, separate `UNIT-05j` check.
+### UNIT-05d/05q 0.8.23-0.8.28 Hobilar voice and recruit sound
 
-## UNIT-05d/05q 0.8.23 Hobilar voice and recruit sound (built, install pending)
+With sound on:
 
-Once installed, with sound on:
-
-1. Recruit one Hobilar. You should hear the recruit tick, as a Ranger hire does, plus one cavalry
-   line (`Cavalry_S1`). If that line does not fit, set `[Hobilar] RecruitVoiceClip` in
+1. Recruit one Hobilar. You should hear the recruit tick, as a Ranger hire does, plus the hire
+   line `Cavalry_S5.wav`. If that line does not fit, set `[Hobilar] RecruitVoiceClip` in
    `RangerPrototype.cfg`.
 2. Click the Hobilar, move it and order an attack. Each should answer with a Stronghold 2 cavalry
    voice, not the DE Knight voice.
@@ -100,56 +87,55 @@ Once installed, with sound on:
 5. For AUDIO-03, say whether any voice goes silent afterwards, and send `LogOutput.log`. The
    `RANGER_VOICE_DECISION carrier=knight` and `HOBILAR_VOICE_READY` lines are the evidence.
 
-## GUI-13 0.8.24 selection-bar group clicks (built, install pending)
+### GUI-13 0.8.24 selection-bar group clicks
 
-Once installed: select Rangers, ordinary Archers and Spearmen together. Left-click the Ranger group:
+Select Rangers, ordinary Archers and Spearmen together. Left-click the Ranger group:
 only the Rangers stay selected. Reselect, right-click the Ranger group: the Rangers drop, Archers
 and Spearmen stay. Left-click the Archer group with Rangers in the selection: only ordinary Archers
 stay; right-click it: only ordinary Archers drop. Repeat with Hobilars and Knights. A plain
 Spearmen/Archers selection with no Ranger must behave exactly as before.
 
-## GUI-12 0.8.22 troop-bar hover glow (built, install pending)
+### GUI-12 0.8.22 troop-bar hover glow (verified 0.8.24)
 
-Once installed: select a few Rangers with some Archers, then a few Hobilars with some Knights. Hover
+Select a few Rangers with some Archers, then a few Hobilars with some Knights. Hover
 each group button on the selection bar. The Ranger and Hobilar shields should light up exactly like
 the Archer and Knight next to them: a thin cream outline hugging the figure, with no speckled
 dirt around the torso. Repeat as a non-red player (editor player switch): the tunic follows the
 team colour, the outline stays cream. Red must look exactly as before when not hovered.
 
-## GUI-11 0.8.19 Barracks hover name/cost popup (built, install pending)
+### GUI-11 0.8.19/0.8.24 Barracks hover name/cost popup
 
-Once installed: open an ordinary Barracks, expand the catalog and hover the Ranger card, then the
+Open an ordinary Barracks, expand the catalog and hover the Ranger card, then the
 Hobilar card. Each should show the same popup a native card shows: the unit name box with a small
 line under it, and the "Cost:" box with the gold amount and gold icon. Ranger gold must match the
 configured Ranger price (40 after BAL-02) with "1 bow + 1 sword + 1 peasant"; Hobilar gold must
 match `[Hobilar] RecruitGoldCost` with "1 spear + 1 set of leather armour + 1 peasant" and no
 horse. Moving to a native card must show that card's popup; moving off must hide it.
 
-## BAL-03 0.8.25 Hobilar combat (built, install pending)
+### BAL-03 0.8.25-0.8.28 Hobilar combat
 
-Once installed, 1v1 a Hobilar against a Maceman and an Arabian Swordsman (should narrowly lose),
+1v1 a Hobilar against a Maceman and an Arabian Swordsman (should narrowly lose),
 a Swordsman or Knight (should lose clearly), a Camel Lancer (narrow Hobilar win), a Heavy Camel,
 Archers and Horse Archers (clear wins). Order a Hobilar, a Knight and a Horse Archer together:
 the Hobilar should pull about 20% ahead. Send `LogOutput.log` (`Hobilar combat (BAL-03)` line).
 
-## BAL-02 0.8.18 Ranger balance (built, install pending)
+### BAL-02 0.8.18-0.8.43 Ranger balance
 
-Once installed: a new Ranger costs **40 gold**; a fresh Ranger shows 2.5x an Archer's HP. In a
+A new Ranger costs **40 gold**; a fresh Ranger shows 3.1x an Archer's HP vs ranged, 2x in melee. In a
 skirmish, have Rangers and ordinary Archers shoot the same Swordsmen/Knights and the same
 Spearmen: Rangers should kill noticeably faster (2x the Archer's damage per arrow on Swordsmen,
 Knights and Arabian Swordsmen, 1.5x on others), and ordinary Archers should behave exactly as
-before. Rangers should also shrug off arrows and melee far better than Archers. Tuning lives in
-`[Balance]` of `BepInEx/config/RangerPrototype.cfg`. Send `LogOutput.log`; the startup line
-`Ranger ranged balance (BAL-02)` shows the active values.
+before. Rangers should lose to a Maceman or Pikeman in melee but beat an Assassin or Arabian
+Swordsman. Tuning lives in `[Balance]` of `BepInEx/config/RangerPrototype.cfg`. Send
+`LogOutput.log`; the startup line `Ranger ranged balance (BAL-02)` shows the active values.
 
-## AUDIO-03 0.8.16 voice diagnostics (built, install pending)
+### AUDIO-03 0.8.16-0.8.29 voice fix
 
-Diagnostics only; nothing should sound different. Once installed, in the map editor select a
-Ranger together with other unit types (the known trigger), then keep selecting single Rangers and
-also a Swordsman or Knight. Note whether **other units** go silent too. Quit and send
-`BepInEx/LogOutput.log`. Look for `RANGER_VOICE_CHANNEL_STUCK`, `RANGER_VOICE_SPEECH_PAUSED`,
-`RANGER_VOICE_ANOMALY`, the `RANGER_VOICE_RING` dump after them, and any Unity error lines near
-the moment the voice stopped.
+In the map editor select a Ranger together with other unit types (the known former trigger), then
+keep selecting single Rangers and also a Swordsman or Knight. Say whether any unit's voice goes
+silent afterwards (it should not) and send `BepInEx/LogOutput.log` if it does. Diagnostics
+(`RANGER_VOICE_CHANNEL_STUCK`, `RANGER_VOICE_SPEECH_PAUSED`, `RANGER_VOICE_ANOMALY`) still fire if
+the channel gets stuck again.
 
 ## Installed Hobilar 0.8.14 dev candidate
 
