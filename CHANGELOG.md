@@ -5,6 +5,28 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.45 - 2026-09-23 - Rangers hide like Assassins, spotted at twice the range, revealed by attacks (STEALTH-01)
+
+Author: "I'd like to give Rangers a stealth mechanic like assassins, but not nearly as effective, they
+should also be visible when attacking/shooting. Their visibility should fade at about double the
+assassin range." Built only; not installed; not headless-tested.
+
+- Native Assassin concealment, keyed on the exact Ranger ID: an enemy sees a Ranger only within
+  `[Stealth] RevealRadiusMultiplier` (default **2.0**) times the Assassin distances - fully within 240
+  (Assassin 120), half-transparent 241-320 (Assassin 121-160), not drawn beyond 320 (Assassin 160). The
+  constants are read live from CrusaderDE.dll (SE's gAssassinDetectionRange/Threshold move them too).
+- Hidden Rangers are skipped by the native unit target search (`0x18E9A0`, every combat FSM) and by the
+  AI-lord visibility predicate/detector (`0xEE640`/`0x7B060`) exactly like a far Assassin: shaped as one
+  for the duration of each native call, restored after. Visible Rangers keep Archer priority.
+- Any arrow or melee state reveals the Ranger (drawn half-transparent beyond 240, targetable) for
+  `[Stealth] RevealGraceTicks` (default **60** game updates; native has no post-attack grace).
+- The owner (same team as the local player) always sees their Rangers; `[Stealth] Enabled` (true)
+  switches everything off; singleplayer only; ordinary Archers untouched.
+- Log: `RANGER_STEALTH active` at load, `RANGER_STEALTH unit=.. Visible->Hidden nearestEnemy=..` on
+  every change, `revealed by shot`, and a summary every 2048 ticks. Known gaps: enemy Rangers still
+  show on the minimap and hover (no AI recruits Rangers yet); the Assassin's 2400-tick idle reveal is
+  not mirrored. Native audit in `runtime-research/STEALTH_NATIVE_AUDIT.md`. Zero warnings.
+
 ## 0.8.42 - 2026-09-23 - Pennant Hobilars: +25% HP and melee damage (BAL-04)
 
 - Exact Hobilars whose saved appearance has a pennant get max HP x1.25 (once, proportional,

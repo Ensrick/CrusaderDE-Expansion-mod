@@ -1,0 +1,62 @@
+# Native Assassin stealth audit (STEALTH-01)
+
+Audited on CrusaderDE.dll SHA256 `FBCB93195FC7EFCA9BDAC5204852EFDD76F9818F59A6711750D77C9CEF2831E2` with Ghidra
+12.1.3 headless (project `C:\Tools\ghidra_projects\shcde`, scripts `XrefDecomp.java`, `FieldRefs.java`,
+`ScalarCmp.java`, `XrefList.java` in `C:\Tools\ghidra_projects\scripts`), capstone disassembly of the
+installed file, SHCDE-SE 2.8.0 sources and the ILSpy dump of `Assembly-CSharp.dll`, 2026-09-23. All RVAs are
+CrusaderDE.dll offsets; unit records are `manager(0x67E8400) + 0x65C + id * 0x490`.
+
+## Unit fields
+
+| Offset | SE name | Native meaning (verified) |
+|---|---|---|
+| +0x8A | `r_UnitChimp` | Type; `0x49` = `CHIMP_TYPE_ARAB_ASSASIN`, `0x51` = `CHIMP_TYPE_BEDOUIN_AMBUSHER` (second stealth type, thresholds 80/56, timer 120). |
+| +0x92 | `r_ControllableForPlayerId` | Owner; every viewer check reads it as a word and indexes the team table `0x37EDF3C[player]` (dword). |
+| +0x2BC | `r_AIState` | `(state - 0x6A) < 2`, i.e. 106/107 (melee attack) = "attacking" in every check. |
+| +0x434 | `r_NearestEnemyWorldTiles` | Nearest-enemy distance. Written for every unit by the unit loop `0x182B00` (`0x183AC5`) from `manager+0x1C` after the target scorer `0x18C160` (`0x183A99`); initialised to 32000 (`0x7D00`) by the type initialiser `0x19A240` (`0x19A4D5`); forced to 0 ("spotted") by the AI-lord detector `0x7B060` (`0x7B3F6`, `0x7B40C`). |
+| +0x440 | `r_StealthTimer` | Assassin FSM `0x16CD70` increments it once per passive tick (cap 20000, `0x16CE93`...) and resets it to 0 in its action states (`0x16D03B`...); also reset by melee damage `0x199110` (`0x19924E`, `0x1992AB`) and projectile damage `0x192750` (`0x19313B`). |
+| +0x64 | `r_IsInvisible` | Draw pass: `== 0` normal entry; `== 1` no body entry at all; `> 1` drawn and decremented per frame. Not read by any target scan. |
+| +0x32A | (unnamed) | Unit transparency 0..32, copied into the draw entry (`GameMap.addUpdateChimp(_transparency)`, alpha = (32 - t) / 32 on the body and its overlays, not on the health bar). |
+
+## The visibility rule (inlined, identical at every site)
+
+For a candidate of type `0x49`, viewer team `T`:
+
+```
+visible = team[owner] == T            (draw pass, minimap, hover: T = team[localPlayer 0x88E3D70])
+       || revealAll(0x3666080) != 0   (draw pass, minimap, hover only)
+       || nearest(+0x434) <= 160      (immediate at 0x43C7B; SE gAssassinDetectionRange)
+       || state in {106, 107}
+       || (mode(0x8574B90) == 0 && timer(+0x440) > 2400)
+ghostly (draw pass only) = 120 < nearest <= 160 (immediate at 0x43CB9; SE gAssassinTransparencyThreshold),
+       or attacking beyond 160 while (mode != 0 || timer <= 2400): transparency t -> 32 - (32 - t) / 2 (0x43D60).
+```
+
+Draw pass disassembly `0x43C33..0x43D76` confirms every operand (team table dword stride 4, local player
+`0x88E3D70`, globals `0x3666080` / `0x8574B90`, `[rbx+rbp+0xA90]` = +0x434, `[..+0x918]` = +0x2BC,
+`[..+0xA9C]` = +0x440). SE's byte patterns match only the two draw-pass immediates; the other sites carry
+their own copies of 160/120.
+
+## Sites and hook status
+
+| Function | Size / SHA256 (function bytes) | Role | STEALTH-01 |
+|---|---|---|---|
+| `0x41D60` | 0x39EA / `117ea99c...7266` | Draw pass, called once per frame from `DLL_RunTick`; per-unit body entry via `0x1A13C0`. Assassin path: `0x43C33` type check, skip = `jmp 0x1800443E8` (next unit). | Hooked: hidden Ranger -> +0x64 = 1 (native no-entry path); ghost -> native halved +0x32A. Owner/team rule applied by the mod from the same globals. |
+| `0x18E9A0` | 0xFEE / `033ea2a7...9e66` | Unit target search `(manager, unitId)`, 58 call sites: Archer FSM `0x13F540` (x6), Horse Archer `0x16E440`, Swordsman-family FSMs, Ambusher... Candidate check at `0x18F3BA`. | Hooked: hidden Rangers shaped as far Assassins (type 0x49, +0x434 = 32000, +0x440 = 0) for the call; the searching unit is never shaped. |
+| `0xEE640` | 0x1F6 / `1d2ddb19...565d` | AI-lord "visible enemy within radius" `(ctx, player, x, y, radius, flag)`; callers `0x6C540`, `0x6FE90`, `0x7A3B0`, `0x77E60`, `0x77CF0`, `0x5CA40`, `0x60CB0`. | Hooked, same shaping. |
+| `0x7B060` | 0x4B6 / `3e9479b1...afce` | AI-lord tile detector `(manager, a, player, b, mode)`, caller `0x77E60`; hidden 0x49 with mode != 2 gets +0x434 = 0 ("spotted"). | Hooked, same shaping; a native 0 written to +0x434 is kept (compare-and-restore). |
+| `0x18C160` | - | Target scorer from the unit loop (also produces +0x434). Filters only the Ambusher (`0x18C674`), never the Assassin. | Not hooked (native does not hide Assassins here). |
+| `0xF4DF0` | 0xC06 / `6093d433...b853` | Minimap dots (`DLL_GetSaveRadar`). | Not hooked (local viewer only; documented gap). |
+| `0xF5A40` | 0x139E / `f994daac...4dd2` | Hover / hit-test scan (`DLL_RunTick`). | Not hooked (local viewer only; documented gap). |
+| `0x1A13C0` | - | Draw-entry append; re-checks +0x434 for 0x49. | Unreached for a hidden Ranger (no entry). |
+
+Not mirrored on purpose: the `timer > 2400 -> visible` rule (an idle Assassin becomes visible after 2400
+passive ticks in mode 0); Rangers use distance and attacks only.
+
+## Why a swap and not a flag
+
+No per-unit "hidden" state exists that the scans consult: every site tests the chimp type first. Changing
+the Ranger's type permanently would change its sprite table, damage rows and FSM (dispatch table
+`0x321CB0[type]`: Archer `0x13F540`, Assassin `0x16CD70`). The swap is confined to one native call on the
+simulation thread and restored before returning; visible and revealed Rangers are never shaped, so they
+keep Archer targeting priority in the search's scoring switch.

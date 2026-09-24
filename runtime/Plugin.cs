@@ -43,6 +43,8 @@ namespace RangerPrototype
         private HeadlessNativeUnitTrace nativeTrace;
         private RangerUnitBalanceRuntime balance;
         private HobilarSpeedRuntime hobilarSpeed;
+        private RangerStealthRuntime stealth;
+        private RangerStealthRuntime.Settings stealthSettings;
         private HobilarCombatRuntime hobilarCombat;
         private RangerAudioRuntime voices;
         private RangerCombatAudioRuntime combatAudio;
@@ -129,6 +131,8 @@ namespace RangerPrototype
             HobilarCombatSettings.Bind(Config, Logger);
             // UNIT-05m/p: coat + pennant rolled once per exact Hobilar global ID, saved with its identity.
             HobilarAppearanceConfig.Bind(Config, identities, Logger);
+            // STEALTH-01: Assassin-style concealment for exact Rangers (lever in RangerStealthRuntime).
+            stealthSettings = RangerStealthRuntime.Settings.Bind(Config, Logger);
             // SE 2.8.0 passes a load context instead of (handle, image). Its Memory is the load-time
             // snapshot of CrusaderDE.dll - the same "original mapped image" every hook fingerprint
             // in this plugin is checked against - so nothing downstream changes.
@@ -150,7 +154,7 @@ namespace RangerPrototype
                 context => { var data = identities.Save(); Logger.LogInfo($"Saving Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); return data; },
                 (data, context) => { identities.Load(data); transitionCleanup.Reset(); Logger.LogInfo($"Loaded Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); },
                 () => {
-                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); hobilarRecruitment?.ClearPending(); hobilarStableGuard?.Reset(); hobilarSpeed?.Reset(); hobilarCombat?.Reset(); placement?.ClearPending(); meleeRecovery?.Reset();
+                    identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); hobilarRecruitment?.ClearPending(); hobilarStableGuard?.Reset(); hobilarSpeed?.Reset(); hobilarCombat?.Reset(); stealth?.Reset(); placement?.ClearPending(); meleeRecovery?.Reset();
 #if !RANGER_GUI_QA
                     aiAddon?.ResetSession();
 #endif
@@ -474,6 +478,12 @@ namespace RangerPrototype
             }
             balance = new RangerUnitBalanceRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), Id + ".balance");
             hobilarSpeed = new HobilarSpeedRuntime(Logger, IsHobilar, () => CanInteract() || CanEdit(), hobilarSpeedPercent);
+            try
+            {
+                stealth = new RangerStealthRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), stealthSettings);
+                stealth.Initialize(handle, image);
+            }
+            catch (Exception error) { Logger.LogError("Ranger stealth unavailable; Rangers stay visible like Archers: " + error); stealth?.Dispose(); stealth = null; }
             try
             {
                 hobilarCombat = new HobilarCombatRuntime(Logger, IsHobilar, () => CanInteract() || CanEdit(), Id + ".hobilarbalance");
@@ -904,6 +914,7 @@ namespace RangerPrototype
             variantMeleeSounds?.Dispose();
             meleeRecovery?.Dispose();
             balance?.Dispose();
+            stealth?.Dispose();
             hobilarSpeed?.Dispose();
             hobilarCombat?.Dispose();
 #if !RANGER_GUI_QA

@@ -156,6 +156,38 @@ heavy-armour 2.0x (800, 20 arrows). In melee the Ranger hits a Hobilar for 104 (
 the Hobilar's Camel Lancer column, x1.25 x0.83). The Ranger wins that 1v1 at 0.8.18 values and at
 plain 3.1x HP; the Hobilar wins narrowly under BAL-02 options A, B and C. Table in `HOBILAR_STATS.md`.
 
+## Stealth (STEALTH-01, 0.8.45, built, not installed)
+
+The author, 2026-09-23: "I'd like to give Rangers a stealth mechanic like assassins, but not nearly as
+effective, they should also be visible when attacking/shooting. Their visibility should fade at about
+double the assassin range." Mechanism and RVAs in `runtime-research/STEALTH_NATIVE_AUDIT.md`; lever
+`runtime/RangerStealthRuntime.cs`.
+
+| An enemy viewer sees an exact Ranger | Native Assassin | Ranger (x2.0 default) |
+|---|---|---|
+| Fully | nearest enemy <= 120 | <= 240 |
+| Half transparent ("ghostly") | 121-160, or attacking beyond 160 | 241-320, or revealed beyond 240 |
+| Not drawn, not targeted | > 160 and not attacking | > 320 and not revealed |
+| Own team, or reveal-all global `0x3666080` | always fully | always fully |
+
+- "Nearest enemy" is the unit record's +0x434 distance the game keeps for every unit (unit loop `0x182B00`
+  after the target scorer `0x18C160`); the native constants 160/120 are the draw-pass immediates at
+  `0x43C7B`/`0x43CB9`, read live, so `[Stealth] RevealRadiusMultiplier` scales whatever the game (or SE's
+  `gAssassinDetectionRange`) holds. Units are the scorer's own world distance [not calibrated to map tiles;
+  the `RANGER_STEALTH` log line prints the value at each change].
+- "Attacking" = the Archer melee states 106/107 (the native rule) or an arrow spawned by the exact Ranger
+  (`OnProjectileSpawn`), then `[Stealth] RevealGraceTicks` (60) game updates of grace. Native Assassins have
+  no grace: they hide again the moment they leave the melee state.
+- Fade: native visibility is three-state, not a gradient - one half-alpha band (transparency
+  `32 - (32 - t) / 2`, on the body and its overlays, not the health bar) and then no draw entry at all.
+  Mirrored as-is at the scaled radii.
+- Targeting: the unit target search `0x18E9A0` (Archer FSM x6, every other combat FSM) and the AI-lord
+  predicate `0xEE640` / detector `0x7B060` skip a hidden Ranger the way they skip a far Assassin. The melee
+  target scorer `0x18C160` never filters Assassins natively and is left alone.
+- Not mirrored: the Assassin's "visible after 2400 passive ticks" rule; the minimap (`0xF4DF0`) and hover
+  (`0xF5A40`) scans (local viewer only; matters only for AI-owned Rangers, which nothing recruits yet).
+- Cost: one field swap per hidden Ranger around each detoured call; visible Rangers are never touched.
+
 ## Verification
 
 - 2026-09-21 Swordsman melee: silent gameplay acceptance `20260921-144150` and editor acceptance `20260921-144341` passed; the native-damage audit measured equal HP loss against a real Swordsman.

@@ -1,5 +1,25 @@
 # Ranger and Hobilar GUI QA plan
 
+## STEALTH-01 0.8.45 Ranger stealth (built; install pending)
+
+In a skirmish against an AI lord, recruit two or three Rangers and one Assassin (mercenary post) and walk
+them one at a time toward an enemy tower with archers on it, along the same path.
+
+1. Log at load: `RANGER_STEALTH active: draw 0x41D60, search 0x18E9A0, AI 0xEE640/0x7B060; reveal radius
+   320 ...`. If any part says `off`, send the log.
+2. The tower archers must not shoot the walking Ranger until it is about twice as close as the point where
+   they start shooting the Assassin. The log prints `RANGER_STEALTH unit=.. Hidden->Ghost nearestEnemy=..`
+   then `Ghost->Visible` as it closes; note the two nearestEnemy values, they calibrate
+   `[Stealth] RevealRadiusMultiplier`.
+3. Stop the Ranger while still hidden and order it to shoot: the log says `revealed by shot`, the archers
+   answer, and about 60 game updates after its last arrow (`[Stealth] RevealGraceTicks`) it hides again if
+   still far enough (`Revealed->Hidden`).
+4. Melee: let an enemy unit reach a hidden Ranger; once it swings (state 106/107) it is revealed the same way.
+5. Rendering can only be seen with an enemy-owned Ranger: in the editor place a Ranger for player 2, save,
+   play the map as player 1. Beyond 320 it must not be drawn at all; between 241 and 320 it is half
+   transparent; your own Rangers are always drawn normally. Known: it still shows on the minimap.
+6. Ordinary Archers, both sides, must behave exactly as before.
+
 ## UNIT-05k 0.8.40 Hobilar melee sounds (built; install pending)
 
 Have Hobilars fight enemy infantry beside ordinary Knights. A Hobilar's attack should no longer make
