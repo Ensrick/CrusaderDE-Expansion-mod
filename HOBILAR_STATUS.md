@@ -36,6 +36,10 @@ is a real downward-forward thrust that starts and ends upright, and the shield s
 material. `scripts/render-hobilar-rebake-v3.py` bakes the new attack (blended from/to the approved
 carry), keeps idle/walk/canter/death geometry identical, adds cloth shading and takes the ART-15
 light from `LIGHTING.md`; see `ISSUES.md` UNIT-05j/05r/05s for numbers and paths.
+ART-15: `scripts/hobilar-lighting-native-v7c.json` (LIGHTING.md native-v7 with the key moved further
+screen-left) measures 129.5 deg on eight Hobilar walk facings (`measure-native-light.py`; native
+mean 135.4, installed Hobilar 88.3) at body luminance 85.6 vs 83.1. Full candidate atlas:
+`output/sh2-hobilar/candidates/hobilar-knight-atlas-rebake-v3-attack-light-v1`, not installed.
 
 Earlier visible QA on 2026-09-23 reopened the Hobilar art: the user saw the 0.8.12 idle spear nearly horizontal
 and the rider's attack-lance motion as incorrect. The installed `lc_stationary_attack` render
