@@ -192,6 +192,28 @@ idle/walk; spear, sword, throw and block poses still need their own continuous
 left-arm motion. The old SC2 Swordsman block remains a rejected comparator,
 not a finished block. Review the arm-to-strap contact and front shield
 readability before baking any production sprites.
+The author said the shield now looks good and requested a straight-on view;
+`guard-front-direct-v28/` contains front idle and walk frames. This proof was
+made with the shield rig unchanged.
+The front walk review then revealed that the shield tip clips through the
+moving legs. The offline renderer now records actual leg/shield triangle
+overlaps and sampled vertex clearance after skinning, including thigh/hip
+boundary faces. `guard-open-front-draft-v29/` (elbow X 19, wrist-from-elbow X
+-17) still intersected for two mid-stride frames. `v30/` (20.5, -15) had no
+intersections across 17 samples, but the 33-frame `v31/` check narrowed to only
+0.86 model units at t=0.50 s. The accepted **idle/walk-only offline pose** is
+(21.0, -13.5), retaining donor limb lengths and the same rigid forearm shield
+mount. `guard-open-front-draft-v32/` covers 33 walk frames: **zero triangle
+intersections**, minimum sampled leg/shield vertex distance **2.8682 model
+units**, cuff drift at most **0.000172**, and grip drift at most **0.000259**.
+`guard-open-side-draft-v33/` shows the shield held forward throughout the step
+without visibly passing through the leg. The older `guard-front-direct-v28/`
+remains a regression example, not an approved walk. Attack, throw, sword and
+block poses still need separate left-arm review before a production sprite
+bake or game install.
+`guard-open-front-full-v35/` repeats all 33 walk frames in the textured proof
+and reproduces the zero-overlap, 2.8682-unit minimum sampled gap. Its
+mid-stride frames 014–016 show the shield tip outside the stepping leg.
 
 The sheath/scabbard candidate separately increases its backward rake from
 15° to 27°, so the hilt leans forward for the draw while the tip stays nearer
@@ -210,6 +232,19 @@ shield tilt, with cuff/grip drift below 0.001. The older white rectangular
 pieces are gone in those images. The thin dark rim and long leather shell
 look continuous; final character-scale/animation review remains pending.
 No Men-at-Arms assets are installed in the game.
+
+**Raised sheath fit candidate:** After seeing the revised
+scabbard, the author asked for the sword hilt a little higher and the assembly
+turned a little more toward the front. The current offline constants raise the
+sheathed sword **1.25 model units** and change the sheath rake **27° → 32°**.
+The leather mouth now covers the blade shoulder by 0.10 rather than 0.50
+unit, so the hilt reads less buried without exposing the blade.
+`equipment-sheath-raised-side-v34/` is the full-color side/left-hip idle and
+walk proof. The sheath is one continuous tapered body, the guard is visibly
+clear of the mouth, and the walking leg does not visibly cut through it.
+Its manifest records 72.89 units of inserted blade, a 78-unit cavity, and
+5.11 units of tip clearance. These values are accepted as an offline fit
+candidate; draw/sheath animation and in-game scale remain unverified.
 
 The sword does have a loaded steel color texture. The old proof shader used a
 pale map with fixed glossy roughness under bright lighting, making it look

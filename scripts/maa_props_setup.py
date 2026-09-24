@@ -41,7 +41,8 @@ SHEATH_TOP_Z = 113.0
 # The scabbard's up axis leans slightly toward the three-quarter proof camera
 # (+X, -Y) while its mouth remains fixed at the anatomical left hip.
 SHEATH_ANGLE_DEGREES = -5.0  # negated below: +5 degrees about model Y
-SHEATH_BACKWARD_ANGLE_DEGREES = 27.0
+SHEATH_BACKWARD_ANGLE_DEGREES = 32.0
+SWORD_SHEATH_EXTRA_HILT_LIFT = 1.25
 SWORD_SHEATH_AXIAL_ROTATION_DEGREES = 90.0
 SHIELD_ARM_BACK_CLEARANCE = 12.0
 SHIELD_ARM_ATTACH_LOCAL_Z = 32.0
@@ -685,14 +686,18 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
         key=lambda item: item[1]["max"][2] - item[1]["min"][2],
     )
     guard_fit_reference_z = 1.5
-    hilt_lift = max(7.0, guard_high_z + guard_fit_reference_z + SWORD_GUARD_MOUTH_CLEARANCE)
+    hilt_lift = (max(7.0, guard_high_z + guard_fit_reference_z + SWORD_GUARD_MOUTH_CLEARANCE)
+                 + SWORD_SHEATH_EXTRA_HILT_LIFT)
     blade_tip_z = sword_audit["normalizedBounds"]["max"][2]
     inserted_length = blade_tip_z - hilt_lift
     if inserted_length < 50:
         raise RuntimeError(f"Arming sword grip/guard fit is implausible: {sword_audit['partBounds']}")
     cavity_length = max(78.0, inserted_length + 5.0)
     blade_base_z = hilt_lift - blade_bounds["min"][2]
-    collar_top_z = blade_base_z + 0.5
+    # A small visible guard-to-rim gap keeps the sword from looking buried.
+    # Cover the blade shoulder by 0.10 units rather than lifting the whole
+    # mouth with the hilt; the contiguous leather shell still hides the blade.
+    collar_top_z = blade_base_z + 0.10
     rolled_blade_half_width_y = max(abs(blade_bounds["min"][0]),
                                     abs(blade_bounds["max"][0]))
     rolled_blade_half_thickness_x = max(abs(blade_bounds["min"][1]),
@@ -774,6 +779,7 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                                  "guardHighZ": guard_high_z,
                                  "guardFitReferenceZ": guard_fit_reference_z,
                                  "hiltLift": hilt_lift,
+                                 "extraHiltLiftUnits": SWORD_SHEATH_EXTRA_HILT_LIFT,
                                  "guardNeckVerticalOverlapUnits": (collar_top_z -
                                                                     (hilt_lift - guard_high_z)),
                                  "bladeTipFromGrip": blade_tip_z,

@@ -18,6 +18,7 @@ import sys
 
 import bpy
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -54,11 +55,11 @@ GUARD_IDLE_ACTIONS = ("idle", "sword_idle")
 GUARD_WALK_ACTIONS = ("walk", "sword_walk")
 GUARD_WALK_NATIVE_SWING = 0.12
 # Relative to the animated left shoulder, in the SC2 model's armature axes.
-# The elbow remains out from the torso while the forearm crosses the shield
-# back at about six degrees above horizontal. Both vectors are renormalized
-# to the source clip's actual limb lengths in each sampled frame.
-GUARD_ELBOW_FROM_SHOULDER = Vector((14.675, -10.230, -19.824))
-GUARD_WRIST_FROM_ELBOW = Vector((-22.764, -17.815, 2.969))
+# Widen the elbow and open the forearm so the shield-bearing hand does not
+# fold back across the chest and the lower shield clears the walking legs.
+# Both vectors are renormalized to each sampled clip's actual limb lengths.
+GUARD_ELBOW_FROM_SHOULDER = Vector((21.000, -10.230, -19.824))
+GUARD_WRIST_FROM_ELBOW = Vector((-13.500, -17.815, 2.969))
 # Spine is deliberately excluded: both MAA thighs descend from it, so donor
 # spine rotation would drag the legs despite their own local poses staying put.
 SWORDSMAN_ATTACK_BONES = (
@@ -286,6 +287,71 @@ def left_arm_guard_audit(rig):
             "forearmLength": round(float(direction.length), 4)}
 
 
+def shield_leg_clearance_audit(body, props):
+    """Check actual shield shell triangles against skinned leg triangles.
+
+    The shield's leather cuff is deliberately excluded; the wooden shell and
+    rim are what could cross the moving thighs or calves. The vertex distance
+    is a sampled clearance, while BVH overlaps detect triangle intersections.
+    """
+    leg_names = {f"Bip01 {side} {part}" for side in ("L", "R")
+                 for part in ("Thigh", "Calf", "Foot")}
+    leg_group_ids = {group.index for group in body.vertex_groups
+                     if group.name in leg_names}
+    if len(leg_group_ids) != len(leg_names):
+        raise RuntimeError("Men-at-Arms leg groups missing from shield audit")
+    leg_vertices = {vertex.index for vertex in body.data.vertices
+                    if sum(group.weight for group in vertex.groups
+                           if group.group in leg_group_ids) >= 0.5}
+    # Include the thigh/pelvis boundary: a triangle can intersect the shield
+    # even if only one of its corners has a leg-majority weight.
+    leg_triangles = [tuple(poly.vertices) for poly in body.data.polygons
+                     if len(poly.vertices) == 3 and
+                     any(index in leg_vertices for index in poly.vertices)]
+    if not leg_triangles:
+        raise RuntimeError("No weighted Men-at-Arms leg triangles for shield audit")
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated_body = body.evaluated_get(depsgraph)
+    evaluated_mesh = evaluated_body.to_mesh()
+    try:
+        if len(evaluated_mesh.vertices) != len(body.data.vertices):
+            raise RuntimeError("Skinned body topology changed during shield audit")
+        if (len(evaluated_mesh.polygons) != len(body.data.polygons) or
+                any(tuple(a.vertices) != tuple(b.vertices)
+                    for a, b in zip(evaluated_mesh.polygons, body.data.polygons))):
+            raise RuntimeError("Skinned body faces changed during shield audit")
+        leg_points = [evaluated_body.matrix_world @ vertex.co
+                      for vertex in evaluated_mesh.vertices]
+        leg_tree = BVHTree.FromPolygons(leg_points, leg_triangles, all_triangles=True)
+        shell_points = []
+        shell_triangles = []
+        for obj in props["_roots"]["shield"].children:
+            if obj.type != "MESH":
+                continue
+            base = len(shell_points)
+            shell_points.extend(obj.matrix_world @ vertex.co for vertex in obj.data.vertices)
+            shell_triangles.extend(tuple(base + index for index in poly.vertices)
+                                   for poly in obj.data.polygons if len(poly.vertices) == 3)
+        if not shell_triangles:
+            raise RuntimeError("No shield shell triangles for leg audit")
+        shield_tree = BVHTree.FromPolygons(shell_points, shell_triangles, all_triangles=True)
+        overlaps = leg_tree.overlap(shield_tree)
+        leg_used = {index for triangle in leg_triangles for index in triangle}
+        shield_used = {index for triangle in shell_triangles for index in triangle}
+        distances = [shield_tree.find_nearest(leg_points[index])[3] for index in leg_used]
+        distances.extend(leg_tree.find_nearest(shell_points[index])[3]
+                         for index in shield_used)
+        if any(distance is None for distance in distances):
+            raise RuntimeError("Shield/leg BVH returned an empty nearest result")
+        return {"legTriangleCount": len(leg_triangles),
+                "shieldTriangleCount": len(shell_triangles),
+                "legShieldTriangleOverlapCount": len(overlaps),
+                "legShieldMinimumSampledVertexDistanceUnits":
+                    round(0.0 if overlaps else min(distances), 4)}
+    finally:
+        evaluated_body.to_mesh_clear()
+
+
 def swordsman_guard_bases(maa_idle_bases, swordsman_animation):
     """Apply bind-corrected donor left-arm rotation to MAA idle, never donor root.
 
@@ -497,7 +563,7 @@ def main():
         "previewView": args.view, "previewOrthoScale": args.ortho_scale,
         "previewFocus": args.focus,
         "hideShieldForDiagnostic": args.hide_shield,
-        "shieldPolicy": "Bent neutral guard; fixed left-forearm-local shell/cuff/handle; left fist held on the handle; walk uses 12% native arm swing",
+        "shieldPolicy": "Open bent guard for leg clearance; fixed left-forearm-local shell/cuff/handle; left fist held on the handle; walk uses 12% native arm swing",
         "limitations": ["Native donor poses with rigid attached props are unapproved candidates.",
                         "The generic stab has 0.45s blended entry and exit, but needs visual approval.",
                         "spear_thrust_native_alt is a short endpoint-matched comparator, not an approved spear motion.",
@@ -700,6 +766,8 @@ def main():
             }
             if name in GUARD_IDLE_ACTIONS + GUARD_WALK_ACTIONS:
                 record["leftArmGuard"] = left_arm_guard_audit(rig)
+            if name in GUARD_WALK_ACTIONS:
+                record["shieldLegClearance"] = shield_leg_clearance_audit(body, props)
             if transition_details is not None:
                 record["transition"] = transition_details
             frames.append(record)
