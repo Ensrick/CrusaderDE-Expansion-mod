@@ -67,8 +67,9 @@ For `UNIT-04` SC2 Templar and SH3 Champion mounted/foot source assets and rig ri
 read `KNIGHT_DONOR_HANDOFF.md`. For SC2 lords, castle XML and DE AIV feasibility,
 read `AI_LORD_CASTLE_PORT_HANDOFF.md` and `SC2_CASTLE_AIV_CONVERSION_FEASIBILITY.md`;
 `SC2_TEMPLAR_LORD_DONOR_INVENTORY.md` inventories one lord's portrait, speech,
-model and video donors. `AI_LORDS.md` covers native AI recruitment, roster and
-attack/defense policy.
+model and video donors; `SC2_TEMPLAR_AIC_CROSSWALK.md` maps his SC2 economy and
+troop policy to candidate DE fields. `AI_LORDS.md` covers native AI recruitment,
+roster and attack/defense policy.
 Everything else at root (`WORK_LOG_*`, `WORK_TRACKER`, `MORNING_REVIEW`, `FOLLOWUP_REVIEW`, `*_NOTES`,
 `*_RESEARCH`, `RUNTIME_FINDINGS`, `ASSET_PROGRESS`, `README`) is historical research: read when an issue
 points at it, never treat its "current state" lines as current.
