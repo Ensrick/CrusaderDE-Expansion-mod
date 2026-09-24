@@ -1220,15 +1220,37 @@ namespace RangerPrototype
                         if (!ReferenceEquals(pair.Value.Style, _cardRallyStyle))
                             pair.Value.Style = _cardRallyStyle;
             }
-            bool panelUsable = _expandedRecruitment && CanShowRecruitment(buildingId);
             foreach (var pair in _roster.RallyButtons)
             {
-                BarracksRosterEntry source = RallySource(EuropeanBarracksCatalog.Find(pair.Key));
-                bool usable = panelUsable && _cardRallyNormal != null &&
-                    source != null && source.Kind == BarracksEntryKind.Native && NativeTypeAllowed(source);
+                bool usable = CardRallyUsable(pair.Key, buildingId);
                 pair.Value.Visibility = usable ? Visibility.Visible : Visibility.Hidden;
                 pair.Value.IsEnabled = usable;
             }
+        }
+
+        /// <summary>GUI-07: the one availability rule for a per-card rally control - the native
+        /// artwork is harvested, the expanded panel is usable and the carrier's native row is
+        /// allowed by the mission (native Show_Barracks* plus troop_types_available).</summary>
+        private bool CardRallyUsable(string key, int buildingId)
+        {
+            if (_cardRallyNormal == null || !_expandedRecruitment || !CanShowRecruitment(buildingId)) return false;
+            BarracksRosterEntry source = RallySource(EuropeanBarracksCatalog.Find(key));
+            return source != null && source.Kind == BarracksEntryKind.Native && NativeTypeAllowed(source);
+        }
+
+        /// <summary>
+        /// GUI-07 headless fixture: press a card's rally control the way a click does, by raising
+        /// Click on the actual Button, so the test covers the control's own wiring rather than
+        /// calling <see cref="TrySetNativeRally"/> around it. False when the card has no usable
+        /// control.
+        /// </summary>
+        public bool TryPressCardRally(string key)
+        {
+            if (_disposed || _roster == null || key == null ||
+                !_roster.RallyButtons.TryGetValue(key, out Button button) ||
+                button.Visibility != Visibility.Visible || !button.IsEnabled) return false;
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, button));
+            return true;
         }
 
         public void SetExpandedRecruitment(bool expanded)
@@ -1376,6 +1398,19 @@ namespace RangerPrototype
                         entryState.PortraitScreenBottom = portraitY + portraitScreenHeight;
                         // Needed to convert logical layout values into this resolution's screen px.
                         entryState.PortraitScreenHeight = portraitScreenHeight;
+                        entryState.PortraitScreenTop = portraitY;
+                    }
+                    if (_roster.RallyButtons.TryGetValue(entry.Key, out Button rally))
+                    {
+                        entryState.RallyControl = true;
+                        entryState.RallyUsable = CardRallyUsable(entry.Key, state.SelectedBuildingId);
+                        entryState.RallyVisible = state.ExpandedVisible && rally.Visibility == Visibility.Visible;
+                        entryState.RallyEnabled = rally.IsEnabled;
+                        entryState.RallyNativeArt = _cardRallyNormal != null && _cardRallyStyle != null &&
+                            ReferenceEquals(rally.Style, _cardRallyStyle) &&
+                            Equals(PropEx.GetSprite1(rally), _cardRallyNormal);
+                        entryState.RallyMeasured = ReadScreenBounds(rally, out entryState.RallyScreenX,
+                            out entryState.RallyScreenY, out entryState.RallyScreenWidth, out entryState.RallyScreenHeight);
                     }
                 }
                 state.Entries.Add(entryState);

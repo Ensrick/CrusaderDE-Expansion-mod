@@ -51,7 +51,11 @@ namespace RangerPrototype
         private int ordinaryArcherGold, ordinaryArcherVisualGold, missingSwordTick, missingSwordReadyPeasants;
         private int stage, rangerBarracksId, ordinaryBarracksId, goldCost;
         private float nextStep, nextDiagnostic;
-        private float barracksSelectionDeadline, barracksScreenshotDeadline;
+        private float barracksSelectionDeadline, barracksScreenshotDeadline, rallyCheckDeadline;
+        // GUI-07: native row flags and variant flags as found, restored after the rally stages.
+        private int archerFlagBefore, knightFlagBefore;
+        private short rangerFlagX, rangerFlagY, hobilarFlagX, hobilarFlagY;
+        private bool rallyStateCaptured, hobilarRallyChecked;
         private int barracksUiFrame, barracksUiTick;
         private bool barracksScreenshotRequested;
         private bool liveSortCostChanged;
@@ -276,13 +280,79 @@ namespace RangerPrototype
                             }
                             catch (Exception error) { log.LogWarning("RANGER_BARRACKS_FRAMEBUFFER unavailable (visual review remains unverified): " + error.Message); }
                         }
-                        Advance(8, .1f); break;
+                        Advance(45, .1f); break;
                     case 42:
                         string screenshot = fixturePath + ".barracks.png";
                         if (File.Exists(screenshot) && new FileInfo(screenshot).Length > 0)
                             log.LogInfo("RANGER_BARRACKS_FRAMEBUFFER saved for manual visual inspection (file existence alone is not a visual PASS): " + screenshot);
                         else if (now < barracksScreenshotDeadline) return;
                         else log.LogWarning("RANGER_BARRACKS_FRAMEBUFFER did not complete; visual capture remains unverified.");
+                        Advance(45, .1f); break;
+                    case 45:
+                        // GUI-07 + RALLY-01: press the actual per-card rally controls and read the
+                        // flags back. Ranger -> its own variant flag, Archer card -> the native
+                        // Archer row, Hobilar (when live and Knights are allowed) -> its own flag.
+                        hud.Update();
+                        Require(recruitment?.VariantRally != null && recruitment.VariantRally.Active,
+                            "RALLY-01: variant rally is not active, so the Ranger flag cannot be proven: " +
+                            (recruitment?.VariantRally?.Diagnostic ?? "no runtime"));
+                        archerFlagBefore = recruitment.VariantRally.ReadCarrierFlag(1, 0);
+                        knightFlagBefore = recruitment.VariantRally.ReadCarrierFlag(1, 6);
+                        recruitment.VariantRally.TryGetFlag(UnitVariants.Find(EuropeanBarracksCatalog.RangerKey), 1, out rangerFlagX, out rangerFlagY);
+                        recruitment.VariantRally.TryGetFlag(UnitVariants.Find(EuropeanBarracksCatalog.HobilarKey), 1, out hobilarFlagX, out hobilarFlagY);
+                        rallyStateCaptured = true;
+                        PressCardRallyAndPlace(EuropeanBarracksCatalog.RangerKey, RangerRallyX, RangerRallyY, EuropeanBarracksCatalog.RangerKey);
+                        Advance(46, .1f); break;
+                    case 46:
+                        if (!VariantFlagAt(EuropeanBarracksCatalog.RangerKey, RangerRallyX, RangerRallyY))
+                        {
+                            Require(now < rallyCheckDeadline, "RALLY-01: the Ranger card's rally click did not set the Ranger flag; archer row=" +
+                                RallyText(recruitment.VariantRally.ReadCarrierFlag(1, 0)));
+                            return;
+                        }
+                        Require(recruitment.VariantRally.ReadCarrierFlag(1, 0) == archerFlagBefore,
+                            "RALLY-01: setting the Ranger flag moved the Archer row flag to " + RallyText(recruitment.VariantRally.ReadCarrierFlag(1, 0)));
+                        log.LogInfo("RANGER_BARRACKS_RALLY Ranger flag=" + RangerRallyX + "," + RangerRallyY + "; Archer row kept at " + RallyText(archerFlagBefore));
+                        PressCardRallyAndPlace("native:archer", ArcherRallyX, ArcherRallyY, null);
+                        Advance(47, .1f); break;
+                    case 47:
+                        if (recruitment.VariantRally.ReadCarrierFlag(1, 0) != PackRally(ArcherRallyX, ArcherRallyY))
+                        {
+                            Require(now < rallyCheckDeadline, "GUI-07: the native Archer card's rally click did not move the native Archer flag; row=" +
+                                RallyText(recruitment.VariantRally.ReadCarrierFlag(1, 0)));
+                            return;
+                        }
+                        Require(VariantFlagAt(EuropeanBarracksCatalog.RangerKey, RangerRallyX, RangerRallyY),
+                            "RALLY-01: setting the native Archer flag moved the Ranger flag.");
+                        log.LogInfo("RANGER_BARRACKS_RALLY native Archer flag=" + ArcherRallyX + "," + ArcherRallyY + "; Ranger flag unchanged");
+                        BarracksEntryUiState hobilarCard = hud.CaptureRecruitmentUiState().Entries
+                            .Find(e => e.Kind == BarracksEntryKind.Hobilar);
+                        hobilarRallyChecked = hobilarCard != null && hobilarCard.Implemented && hobilarCard.RallyUsable;
+                        if (!hobilarRallyChecked)
+                        {
+                            log.LogInfo("RANGER_BARRACKS_RALLY Hobilar flag not exercised: card live=" + (hobilarCard?.Implemented == true) +
+                                ", rally usable=" + (hobilarCard?.RallyUsable == true) + " (Knight row not allowed or Hobilar route not ready).");
+                            Advance(49, .1f); break;
+                        }
+                        PressCardRallyAndPlace(EuropeanBarracksCatalog.HobilarKey, HobilarRallyX, HobilarRallyY, EuropeanBarracksCatalog.HobilarKey);
+                        Advance(48, .1f); break;
+                    case 48:
+                        if (!VariantFlagAt(EuropeanBarracksCatalog.HobilarKey, HobilarRallyX, HobilarRallyY))
+                        {
+                            Require(now < rallyCheckDeadline, "RALLY-01: the Hobilar card's rally click did not set the Hobilar flag; knight row=" +
+                                RallyText(recruitment.VariantRally.ReadCarrierFlag(1, 6)));
+                            return;
+                        }
+                        Require(recruitment.VariantRally.ReadCarrierFlag(1, 6) == knightFlagBefore,
+                            "RALLY-01: setting the Hobilar flag moved the Knight row flag to " + RallyText(recruitment.VariantRally.ReadCarrierFlag(1, 6)));
+                        log.LogInfo("RANGER_BARRACKS_RALLY Hobilar flag=" + HobilarRallyX + "," + HobilarRallyY + "; Knight row kept at " + RallyText(knightFlagBefore));
+                        Advance(49, .1f); break;
+                    case 49:
+                        RestoreRallyFixtureState();
+                        log.LogInfo("RANGER_BARRACKS_RALLY_PASS (GUI-07): per-card rally controls pressed through their own Buttons; " +
+                            "Ranger set its own flag without moving the Archer row, the native Archer card moved only the Archer row" +
+                            (hobilarRallyChecked ? ", Hobilar set its own flag without moving the Knight row" : ", Hobilar not exercised") +
+                            "; all flags restored for the recruitment stages.");
                         Advance(8, .1f); break;
                     case 8:
                         if (!AreFixturePeasantsSettled(out string campPrerequisite))
@@ -1103,6 +1173,84 @@ namespace RangerPrototype
             log.LogInfo("RANGER_BARRACKS_HOVER_PASS: Ranger hover portrait, native name/cost popup (GUI-11) and both native bow/sword requirement highlights activate; Archer transition and Ranger leave clear stale highlights.");
         }
 
+        /// <summary>
+        /// GUI-07: every live card carries the per-card rally control, shown exactly when the
+        /// adapter's availability rule allows it, with the harvested native art, centred over the
+        /// card and entirely above the portrait. Planned cards have none (no unit to rally).
+        /// </summary>
+        private static void VerifyCardRallyControl(BarracksEntryUiState entry)
+        {
+            if (entry.Kind == BarracksEntryKind.Planned || (entry.Kind == BarracksEntryKind.Hobilar && !entry.Implemented))
+            {
+                Require(!entry.RallyControl || !entry.RallyVisible, "A card with no unit shows a rally control: " + entry.Key);
+                return;
+            }
+            if (!entry.Implemented) return;
+            Require(entry.RallyControl, "GUI-07: live card has no per-card rally control: " + entry.Key);
+            Require(entry.RallyVisible == entry.RallyUsable && entry.RallyEnabled == entry.RallyUsable,
+                "GUI-07: rally control visibility disagrees with its availability rule: " + entry.Key +
+                " usable=" + entry.RallyUsable + " visible=" + entry.RallyVisible + " enabled=" + entry.RallyEnabled);
+            if (entry.Key == "native:archer" || entry.Kind == BarracksEntryKind.Ranger)
+                Require(entry.RallyUsable, "GUI-07: the fixture allows Archers, yet this rally control is unusable: " + entry.Key);
+            if (!entry.RallyUsable) return;
+            Require(entry.RallyNativeArt && entry.RallyMeasured,
+                "GUI-07: rally control lacks the native rally art/style or has no measured bounds: " + entry.Key);
+            float rallyCentre = entry.RallyScreenX + entry.RallyScreenWidth / 2, cardCentre = entry.ScreenX + entry.ScreenWidth / 2;
+            Require(Math.Abs(rallyCentre - cardCentre) < 1f, "GUI-07: rally control is not centred over its card: " + entry.Key +
+                " rally=" + rallyCentre + " card=" + cardCentre);
+            Require(entry.RallyScreenY >= entry.ScreenY - .5f &&
+                (!entry.PortraitMeasured || entry.RallyScreenY + entry.RallyScreenHeight <= entry.PortraitScreenTop + .5f),
+                "GUI-07: rally control leaves its card or overlaps the portrait: " + entry.Key +
+                " rally=" + entry.RallyScreenY + "+" + entry.RallyScreenHeight + " portraitTop=" + entry.PortraitScreenTop);
+        }
+
+        // Open tiles east of the fixture Barracks (placed at 415,385); none is the Barracks itself,
+        // where native clears the flag to the training grounds instead.
+        private const int RangerRallyX = 440, RangerRallyY = 400, ArcherRallyX = 443, ArcherRallyY = 403,
+            HobilarRallyX = 446, HobilarRallyY = 406;
+
+        /// <summary>Puts every flag the rally stages touched back as found and leaves the cursor,
+        /// so the recruitment stages still route recruits to the training grounds.</summary>
+        private void RestoreRallyFixtureState()
+        {
+            if (!rallyStateCaptured || recruitment?.VariantRally == null || !recruitment.VariantRally.Active) return;
+            rallyStateCaptured = false;
+            recruitment.VariantRally.RestoreCarrierFlag(1, 0, archerFlagBefore);
+            recruitment.VariantRally.RestoreCarrierFlag(1, 6, knightFlagBefore);
+            recruitment.VariantRally.RestoreVariantFlag(UnitVariants.Find(EuropeanBarracksCatalog.RangerKey), 1, rangerFlagX, rangerFlagY);
+            recruitment.VariantRally.RestoreVariantFlag(UnitVariants.Find(EuropeanBarracksCatalog.HobilarKey), 1, hobilarFlagX, hobilarFlagY);
+            if (MainControls.instance != null && MainControls.instance.CurrentAction == 5) MainControls.instance.StopAllPlacement();
+        }
+
+        private static int PackRally(int x, int y) => (x & 0xFFFF) | ((y & 0xFFFF) << 16);
+        private static string RallyText(int flag) => (flag & 0xFFFF) + "," + ((flag >> 16) & 0xFFFF);
+
+        /// <summary>GUI-07/RALLY-01: press a card's rally control and drop the flag on a tile with
+        /// the same in-game mapper calls EditorDirector makes for a click (preview, then commit).</summary>
+        private void PressCardRallyAndPlace(string key, int x, int y, string expectedVariant)
+        {
+            Require(hud.TryPressCardRally(key), "GUI-07: the " + key + " card's rally control could not be pressed.");
+            Require(MainControls.instance.CurrentAction == 5 && MainControls.instance.CurrentSubAction > 0,
+                "GUI-07: pressing the " + key + " rally control did not arm the native flag cursor.");
+            Require(hud.ArmedRallyVariantKey == expectedVariant, "RALLY-01: the " + key + " rally armed variant '" +
+                hud.ArmedRallyVariantKey + "', expected '" + (expectedVariant ?? "none (native)") + "'.");
+            int mapper = MainControls.instance.CurrentSubAction;
+            lock (engineLock)
+            {
+                EngineInterface.PlaceMapperItem(mapper, x, y, 0, 1, true, true, 0);
+                EngineInterface.PlaceMapperItem(mapper, x, y, 0, 1, true, false, 1);
+            }
+            EditorDirector.instance.clearMouseStateForEngine();
+            rallyCheckDeadline = UnityEngine.Time.realtimeSinceStartup + 15;
+            log.LogInfo("RANGER_BARRACKS_RALLY pressed " + key + " rally control; mapper=" + mapper + ", flag queued at " + x + "," + y);
+        }
+
+        private bool VariantFlagAt(string key, int x, int y)
+        {
+            UnitVariant variant = UnitVariants.Find(key);
+            return recruitment.VariantRally.TryGetFlag(variant, 1, out short fx, out short fy) && fx == x && fy == y;
+        }
+
         private void VerifyExpandedBarracksUi()
         {
             BarracksUiState state = hud.CaptureRecruitmentUiState();
@@ -1155,6 +1303,7 @@ namespace RangerPrototype
                     Require(Math.Abs(entry.ScreenY - previous.ScreenY) < 1 && entry.ScreenX >= previous.ScreenX + previous.ScreenWidth - .5,
                         "Actual card bounds do not follow the nonoverlapping single native row: " + previous.Key + " -> " + entry.Key);
                 }
+                VerifyCardRallyControl(entry);
                 if (!entry.Implemented)
                 {
                     Require(entry.GoldCost == -1 && entry.EquipmentRequirementCount == -1 &&

@@ -321,6 +321,30 @@ namespace RangerPrototype
             return variant != null && points.TryGet(variant.Key, player, out x, out y);
         }
 
+        // ---- GUI-07 headless fixture: read the native per-row flag and restore state after ----
+
+        /// <summary>The native flag word (x | y &lt;&lt; 16, 0 = none) of one Barracks row for a player.</summary>
+        internal int ReadCarrierFlag(int player, int category)
+        {
+            if (!Active || player < 1 || player > 8 || category < 0 || category >= CategoryCount)
+                throw new InvalidOperationException("Variant rally is not active or the slot is out of range.");
+            return Marshal.ReadInt32(IntPtr.Add(SlotsOf(player), category * 4));
+        }
+
+        /// <summary>Puts a native row flag back exactly as read by <see cref="ReadCarrierFlag"/>.</summary>
+        internal void RestoreCarrierFlag(int player, int category, int flag)
+        {
+            if (!Active || player < 1 || player > 8 || category < 0 || category >= CategoryCount)
+                throw new InvalidOperationException("Variant rally is not active or the slot is out of range.");
+            Marshal.WriteInt32(IntPtr.Add(SlotsOf(player), category * 4), flag);
+        }
+
+        /// <summary>Restores a variant flag the fixture moved; (0,0) = training grounds.</summary>
+        internal void RestoreVariantFlag(UnitVariant variant, int player, short x, short y)
+        {
+            if (variant != null) points.Set(variant.Key, player, x, y);
+        }
+
         // ---- Dispatch: the variant's own formation counters for one state-machine step ----
 
         /// <summary>

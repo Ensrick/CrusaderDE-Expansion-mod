@@ -5,6 +5,34 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.49 - 2026-09-24 - Per-card rally control: native parity audit and headless proof (GUI-07)
+
+- The control the report asked for has been on every live card since 0.4.1 (19x19, 1px inset,
+  `BTN_Image`, from 0.4.2), and since 0.8.30 (RALLY-01) the Ranger and Hobilar cards set their
+  own flags. The tracker row was never moved off "Open". This build audits it against native and
+  adds the missing automated proof. The in-game controls do not change.
+- Native control, cited: `HUD_Buildings.xaml` "assembly points" block, seven 19x19 `Button`s,
+  `Style=BTN_Image`, `PropEx.Sprite1/4 = UI-Buttons L018`, `Sprite2/3 = L019`,
+  `Command={Binding ButtonCreateTroopCommand}`, `CommandParameter=MAPPER_PLACE_ASSEMBLY_POINT1..7`
+  (Archer = 1, Knight = 7). `MainViewModel.ButtonCreateTroop` sends mappers 332-338 to
+  `EditorDirector.placeBuildingInteraction`, which arms the flag cursor (`MainControls` action 5).
+  Mapper n maps to Barracks row n-1 (`Enums.eMappers`, `NativeVariantRally` slot table).
+- Our cards: all 7 natives, the Ranger and a live Hobilar each carry the control, centred above
+  the portrait and using the harvested native sprites and style. Planned cards get none because
+  they have no unit to rally. Natives fire their own command. The Ranger (Archer row 0) and the
+  Hobilar (Knight row 6) arm their carrier's cursor, and the click is captured into their own flag
+  (RALLY-01).
+- New headless stages 45-49 in `-Recruitment` (`RANGER_BARRACKS_RALLY_PASS`) run after the
+  Barracks UI stages. They press the real per-card `Button`s (`RangerHudAdapter.TryPressCardRally`
+  raises `Click`) and drop flags through the in-game `PlaceMapperItem` preview/commit pair. The
+  checks: the Ranger flag lands in the Ranger's own variant flag and the native Archer row does not
+  move. The Archer card moves only the native Archer row. When Knights are allowed, the Hobilar
+  flag lands in its own flag and the Knight row does not move. All flags are then restored.
+  `VerifyExpandedBarracksUi` also asserts that every live card has the control, that it is visible
+  exactly when usable, and that it uses native art, is centred and sits above the portrait.
+- Test-only helpers: `NativeVariantRally.ReadCarrierFlag` / `RestoreCarrierFlag` /
+  `RestoreVariantFlag`. No gameplay change.
+
 ## 0.8.48 - 2026-09-24 - Hobilar v5 art for morning QA (UNIT-05j/05r/05s, ART-15)
 
 Code unchanged; installs the Hobilar v5 atlas `output/sh2-hobilar/candidates/hobilar-knight-atlas-rebake-v5-two-attacks-v1`

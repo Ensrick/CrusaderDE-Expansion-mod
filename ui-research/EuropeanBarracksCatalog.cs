@@ -18,6 +18,12 @@ namespace RangerPrototype
         // that mixes the two must convert with PortraitScreenHeight / PortraitHeight rather than
         // assume 1:1 - at 4K that factor is about 2.2.
         public float PortraitWidth, PortraitHeight, PortraitScreenBottom, PortraitScreenHeight;
+        public float PortraitScreenTop;
+        // GUI-07: the per-card rally control. RallyUsable is the adapter's own availability rule
+        // (expanded panel usable, carrier row allowed by the mission); RallyNativeArt means it
+        // carries the sprites and BTN_Image style harvested from a native rally button.
+        public bool RallyControl, RallyUsable, RallyVisible, RallyEnabled, RallyNativeArt, RallyMeasured;
+        public float RallyScreenX, RallyScreenY, RallyScreenWidth, RallyScreenHeight;
     }
 
     /// <summary>Read-only runtime evidence for the ordinary-Barracks headless acceptance fixture.</summary>

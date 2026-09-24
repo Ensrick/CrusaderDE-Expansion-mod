@@ -40,6 +40,14 @@ be the Hobilar. Then pick the stock Archer and Knight: their previews must stay 
 see, send `LogOutput.log`: the `EDITOR_GHOST armed / cursor paint / disarmed` lines say whether
 the preview reached the mod (`cursorPaints=0` means it did not) and which route it took.
 
+## GUI-07 0.8.49 per-card rally control
+
+Open a Barracks in the Expanded panel. Every live card (the 7 natives, the Ranger and the Hobilar)
+should show the native flag button centred in the gap between the arch top and the portrait,
+without covering the unit. The 5 planned cards should show none. Click one native card's flag
+and drop it: that unit's flag moves the way it does in the Standard panel. The Ranger and Hobilar
+flags follow the RALLY-01 checks below.
+
 ## RALLY-01 0.8.32 own rally flags (installed; QA pending)
 
 In a skirmish, open a Barracks (Expanded panel): click the flag button above the **Ranger** card
