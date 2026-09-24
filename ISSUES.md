@@ -276,6 +276,7 @@ bridge the gap. The new offline candidate fixes the shield shell, forearm
 cuff and fist grip to one constant `Bip01 L Forearm` transform; the left wrist
 stays on the fixed handle. `forearm-mount-review-v18/` shows final rear
 idle/walk contact for this pass; `forearm-rigid-grip-v16/` includes the old block;
+`forearm-mount-detail-v19/` has close rear grip/cuff frames;
 `forearm-rigid-actions-v17/` records <0.001 donor-unit cuff/grip drift across
 sampled actions. **Attachment only is ready for visual review.** The previous
 block donor now turns the rigidly carried shield ~81° from vertical, exposing

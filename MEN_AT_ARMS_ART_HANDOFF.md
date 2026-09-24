@@ -162,7 +162,8 @@ the fist stays on the fixed handle; straps are not rebuilt per pose. The
 approved `SHIELD_SCALE=18` remains unchanged. The final idle/walk rear-view
 proof for this attachment pass is in ignored
 `output/shc2-men-at-arms/forearm-mount-review-v18/`; the wider action check
-is `forearm-rigid-actions-v17/`. Across sampled idle/walk/throw/attack/
+is `forearm-rigid-actions-v17/`, and the final close rear grip inspection is
+`forearm-mount-detail-v19/`. Across sampled idle/walk/throw/attack/
 block frames, measured cuff and grip drift stay below **0.001 donor units**.
 These are geometric mount checks, not visual approval or game installation.
 
