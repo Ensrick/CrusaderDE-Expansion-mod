@@ -13,7 +13,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "vendor/zhufile-release/io_scene_烛龙数据/文件"))
 from read_ranger_animations import read_animation
+from bpformat import bpnumpy
+from projectanarchy.anarchyfile import anarchyfile
+from projectanarchy.anarchymodel import modelclasses
 
 OUT = ROOT / "output/knight-donor-audit"
 PROBES = {
@@ -25,6 +29,27 @@ PROBES = {
             ("sword", "meshes/props/weapons/sword.high.MODEL", None),
             ("shield", "meshes/props/weapons/shield.high.MODEL", None)),
 }
+
+
+def material_segments(path: Path, total_faces: int):
+    bp = bpnumpy.类().filepath(str(path))
+    try:
+        model = anarchyfile(bp, {"MBUS": modelclasses["MBUS"]})
+        records = model.MBUS.顶点划分信息列表
+    finally:
+        bp.close()
+    segments = []
+    next_face = 0
+    for loop_start, loop_count, _vert_start, _vert_count, material_index in records:
+        if int(loop_start) % 3 or int(loop_count) % 3 or int(loop_start) // 3 != next_face:
+            raise ValueError(f"Invalid/noncontiguous submesh face range: {path}")
+        count = int(loop_count) // 3
+        segments.append({"firstFace": next_face, "faceCount": count,
+                         "materialIndex": int(material_index)})
+        next_face += count
+    if next_face != total_faces:
+        raise ValueError(f"Submesh faces do not cover mesh: {path}")
+    return segments
 
 
 def main():
@@ -50,6 +75,7 @@ def main():
                 check=True)
             stats = json.loads(process.stdout)
             model = json.loads(target.read_text(encoding="utf-8"))
+            segments = material_segments(source, stats["triangles"])
             names = {bone[0] for bone in model["bones"]}
             missing = []
             if bank:
@@ -58,6 +84,7 @@ def main():
             report["models"].append({"game": game, "label": label,
                                      "member": member, "sourceSha256": digest,
                                      "geometry": stats,
+                                     "materialSegments": segments,
                                      "animationBank": bank,
                                      "missingModelBonesInAnimationBank": missing})
             print(f"{game} {label}: {stats['vertices']} vertices, "

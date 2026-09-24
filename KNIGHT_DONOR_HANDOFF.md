@@ -87,6 +87,11 @@ plays `Animations.Knight.DISMOUNT_HORSE` and immediately calls
 `ReverseAnimation(true, true)`. That XML label points to the same `mount_horse`
 sequence as mounting. It holds a horse object, mounted/mounting flags and a
 mounted-only shield; `OnSerialize` writes horse, flags and shield references.
+Its `SetMounted(true)` positions the horse at the knight, adds the horse as a
+damage proxy, attaches the shield and switches to running gait; dismount
+reverses those choices. Non-gatehouse tunnel entry and ground-entity changes
+force a dismount in that donor script, while automatic remount on exit is still
+marked TODO there. These are observed SH3 mechanics, not yet DE capabilities.
 This is donor-game evidence for the visual transition and state design, **not an
 implementation in DE**. SC2 has the same XML mapping; reverse playback there is
 inferred from SH3, because no matching SC2 `knight.lua` appears in `assets.v`.
@@ -99,6 +104,36 @@ not yet visually proved** by model names. Check foot attack poses and grip befor
 calling it a two-handed sword or changing its silhouette. Similarly, SC2 mace
 attack clips must be checked for actual mace-to-hand alignment and readable
 weight, not merely accepted because they are in the Knight family.
+
+### Bounded static pose preview
+
+Once no game **or other Blender** process is running, this guarded wrapper
+produces four equal-scale original-donor stills and a labelled comparison:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-knight-donor-static.ps1 -Samples 8 -Size 448 -Output output/knight-donor-audit/static-preview-next -AttackCheck
+```
+
+The wrapper launches only hidden Blender (`--background`, two threads,
+BelowNormal priority), refuses an existing game or Blender job, and stops only
+its own worker if a game starts. It never installs a mod. The render script uses
+the decoded Knight/Horse idle clips, raw Prop1 weapon socket, and SH3's
+mounted-only Prop2 shield for first-pass attachment QA; `comparison.png` keeps
+the same camera and pixels-per-world-unit in its four core cells. The optional
+`-AttackCheck` also renders three SH3 foot hack moments for two-hand grip QA.
+Use a new output name for each run; the wrapper refuses to overwrite previews.
+SC2's horse animation bank root rests at the origin while its horse model root
+rests at `(0,160,177)`; the proof rig aligns these rest frames before sampling
+the native motion. This is a **pose
+proof**: it approximates SH3's reflective and fabric submeshes with the source
+reflection DDS, but does not reproduce the Vision material shader, donor normals,
+finished team colour, shadows, action timing or a DE atlas. The rider diffuse
+alpha marks head/crest UV regions, not a proved torso cross; both knight torsos
+need an authored team-colour mask. `manifest.json` beside the output records
+the hashes, pose times, camera, geometry bounds and known rig limitations.
+
+Blender occupancy from Claude's concurrent Hobilar render queue may postpone
+this proof. Do not bypass the wrapper's busy check to force it through.
 
 ## Voice and sound evidence
 
