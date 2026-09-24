@@ -1,7 +1,7 @@
 """Attach Men-at-Arms proof props to the SC2 23-bone character rig.
 
-For offline Blender background renders only. The shield has one cuff on the
-left forearm and a separate leather grip loop crossing Prop2 (left fist). The native spear and drawn arming sword use Prop1 (right
+For offline Blender background renders only. The shield has one rigid cuff on
+the left forearm and a separate leather grip loop crossing the left fist. The native spear and drawn arming sword use Prop1 (right
 hand); a second sword copy is visible inside an authored hip scabbard when the
 weapon is not drawn. The source models remain local under ignored output/.
 
@@ -46,9 +46,8 @@ SHEATH_CAVITY_DEPTH_RATIO = 0.88
 SWORD_SHEATH_AXIAL_ROTATION_DEGREES = 90.0
 SHIELD_ARM_BACK_CLEARANCE = 12.0
 SHIELD_ARM_ATTACH_LOCAL_Z = 32.0
-# The shield follows the animated left forearm, including its heading, while
-# its tilt is bounded so the tall kite does not become a horizontal shelf in a
-# spear thrust. The small pitch bias fits the shell to the forearm at rest.
+# The orientation limits below calibrate the neutral mount once. Every later
+# frame uses that one fixed transform relative to the left forearm bone.
 SHIELD_PITCH_BIAS_DEGREES = -3.5
 SHIELD_PITCH_LIMIT_DEGREES = (-42.0, -16.0)
 SHIELD_FACE_YAW_BASE_DEGREES = 15.0
@@ -454,11 +453,11 @@ def _position(root, desired_world: Matrix, rig, bone: str, offsets: dict):
 
 
 def _shield_world(rig, shield_back_y: float):
-    """Orient the kite from the live forearm without allowing an attack shelf.
+    """Fit the shield to the actual left forearm in the neutral pose only.
 
-    Its cuff follows a point on the elbow-to-hand segment. Pitch and outward
-    heading come from that segment, bounded for the tall plate. The small
-    forward safety shift keeps the fist behind the shield's back.
+    Once calibrated, the fixed forearm-local matrix drives all actions. A
+    block whose arm pose lays the shield flat must be fixed in the arm pose,
+    never by separately rotating or translating the shield each frame.
     """
     elbow = rig.matrix_world @ rig.pose.bones["Bip01 L Forearm"].head
     wrist = _socket(rig, "Bip01 L Hand").translation
@@ -469,17 +468,16 @@ def _shield_world(rig, shield_back_y: float):
     pitch += SHIELD_PITCH_BIAS_DEGREES
     pitch = max(SHIELD_PITCH_LIMIT_DEGREES[0],
                 min(SHIELD_PITCH_LIMIT_DEGREES[1], pitch))
-    # The left-arm plate faces outward as well as forward. Forearm heading
-    # adds a small, continuous change to that base angle as the arm moves.
+    # The left-arm plate faces outward as well as forward in this neutral fit.
     yaw = SHIELD_FACE_YAW_BASE_DEGREES + math.degrees(math.atan2(
         -forearm_up.x, max(12.0, abs(forearm_up.y))))
     yaw = max(SHIELD_YAW_LIMIT_DEGREES[0],
               min(SHIELD_YAW_LIMIT_DEGREES[1], yaw))
     desired_side = forearm_up.normalized().x
     pitch_radians, yaw_radians = map(math.radians, (pitch, yaw))
-    # Yaw itself leans the long axis outward. A bounded roll brings it back
-    # toward the actual forearm, without inheriting the donor's full wrist
-    # twist or letting a thrust lay the shield horizontal.
+    # Yaw itself leans the long axis outward. A bounded roll brings the
+    # neutral plate closer to the actual forearm. Actions subsequently inherit
+    # the full forearm transform and may need authored arm poses.
     roll_sine = ((desired_side - math.sin(yaw_radians) * math.sin(pitch_radians))
                  / max(0.5, math.cos(yaw_radians)))
     roll = math.degrees(math.asin(max(-1.0, min(1.0, roll_sine))))
@@ -527,13 +525,13 @@ def _append_strap_segment(verts, faces, start: Vector, end: Vector,
 
 
 def _forearm_strap_vertices(rig, shield_world: Matrix, shield_back_y: float):
-    """One arm cuff plus a distinct hand-gripped U-loop, both pose-following.
+    """Build a fixed arm cuff and distinct hand-gripped U-loop in shield space.
 
     The forearm slides through the upper cuff. The lower leather loop is fixed
     to the shield back at both ends and its crossbar enters the closed fist
-    located from the animated left-hand bone; the hand does not merely float
-    behind the shield. Donor fingers are
-    not independently rigged, so the bar intersects the palm by design.
+    located from the neutral left-hand bone. The loop is not rebuilt per frame;
+    the shield-bearing wrist is kept on this grip. Donor fingers are not
+    independently rigged, so the bar intersects the palm by design.
     """
     inverse = shield_world.inverted()
     forearm_socket = _socket(rig, "Bip01 L Forearm")
@@ -573,7 +571,8 @@ def _forearm_strap_vertices(rig, shield_world: Matrix, shield_back_y: float):
 
     # The second attachment is a real hand loop, not another arm cuff. Its
     # transverse bar passes through the fist/palm and both ends return to two
-    # separate anchor points on the shield back. It tracks the hand every frame.
+    # separate anchor points on the shield back. The rigid mount and wrist
+    # constraint keep this one physical handle in the closed hand.
     grip_center = fist.copy()
     grip_center.y -= SHIELD_HAND_GRIP_FIST_OFFSET
     grip_left = grip_center - side * SHIELD_HAND_GRIP_HALF_WIDTH
@@ -619,25 +618,14 @@ def _make_forearm_straps(rig, shield_world: Matrix, shield_back_y: float):
     mesh.update()
     obj = bpy.data.objects.new("MAA_Shield_ArmCuffAndHandGrip", mesh)
     bpy.context.collection.objects.link(obj)
-    # Soften the proof leather's rectangular edges without baking or changing
-    # the pose-updated source mesh. All edges are beveled consistently: an
-    # angle threshold could switch topology as donor actions flex the loops.
+    # Soften the proof leather's rectangular edges without baking the mesh.
+    # Fixed topology makes the handle remain rigid with the shell.
     bevel = obj.modifiers.new("MAA_LeatherLoopSoftEdges", "BEVEL")
     bevel.width = 0.55
     bevel.segments = 2
     bevel.limit_method = "NONE"
     obj.matrix_world = shield_world
     return obj
-
-
-def _update_forearm_straps(obj, rig, shield_world: Matrix, shield_back_y: float):
-    vertices, _ = _forearm_strap_vertices(rig, shield_world, shield_back_y)
-    if len(vertices) != len(obj.data.vertices):
-        raise RuntimeError("Shield strap topology changed between proof frames")
-    obj.matrix_world = shield_world
-    for vertex, point in zip(obj.data.vertices, vertices):
-        vertex.co = point
-    obj.data.update()
 
 
 def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
@@ -698,6 +686,16 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     shield_world, shield_forward_shift, shield_pitch, shield_yaw, shield_roll = _shield_world(rig, shield_back_y)
     shield.matrix_world = shield_world
     shield_straps = _make_forearm_straps(rig, shield_world, shield_back_y)
+    # The cuff, grip loop, and wooden shell share one immutable forearm-local
+    # mounting offset. An action may bend the arm but cannot leave the shield
+    # behind or stretch leather straps to conceal a socket mismatch.
+    shield_forearm_offset = _socket(rig, "Bip01 L Forearm").inverted() @ shield_world
+    forearm_to_hand_grip = (rig.pose.bones["Bip01 L Forearm"].matrix.inverted()
+                            @ rig.pose.bones["Bip01 L Hand"].matrix)
+    hand_to_prop2_grip = (rig.pose.bones["Bip01 L Hand"].matrix.inverted()
+                          @ rig.pose.bones["Bip01 Prop2"].matrix)
+    shield_fist_local_at_bind = shield_world.inverted() @ _fist_world(rig)
+    shield_cuff_local_at_bind = shield_world.inverted() @ _forearm_cuff_world(rig)
     # Wear the scabbard on the character's anatomical left (+X). The native
     # bind mesh left flank is X≈20..30 and Y≈-2.4..+5.5 at this height; the
     # mouth touches it at (+23,+4); a little outward slant and a backward
@@ -731,6 +729,11 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
         "_shield_last_pitch": shield_pitch,
         "_shield_last_yaw": shield_yaw,
         "_shield_last_roll": shield_roll,
+        "_shield_forearm_offset": shield_forearm_offset,
+        "_forearm_to_hand_grip": forearm_to_hand_grip,
+        "_hand_to_prop2_grip": hand_to_prop2_grip,
+        "_shield_fist_local_at_bind": shield_fist_local_at_bind,
+        "_shield_cuff_local_at_bind": shield_cuff_local_at_bind,
         "_audit": {"sword": sword_audit,
                    "sheathFit": {"guardPart": guard_name,
                                  "bladePart": blade_name,
@@ -784,7 +787,9 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                                        "handGripBarCenterToFist": SHIELD_HAND_GRIP_FIST_OFFSET,
                                        "gripHandBoneLocal": list(SHIELD_GRIP_HAND_LOCAL),
                                        "forearmCuffRadius": SHIELD_FOREARM_CUFF_RADIUS,
-                                       "forearmCuffBoneLocal": list(SHIELD_FOREARM_CUFF_BONE_LOCAL)},
+                                       "forearmCuffBoneLocal": list(SHIELD_FOREARM_CUFF_BONE_LOCAL),
+                                       "mount": "fixed left-forearm-local shell and straps after idle calibration",
+                                       "handGrip": "fixed hand-to-forearm wrist orientation while shield equipped"},
                    "rightSocket": list(right), "leftSocket": list(left), "pelvisSocket": list(pelvis)},
     }
     props["_audit"]["shieldFitIdle"] = audit_shield_fit(props, rig)
@@ -807,17 +812,21 @@ def set_loadout(props, mode: str):
 
 
 def update_props(props, rig):
-    """Apply socket props and keep the kite shield coupled to the left arm."""
+    """Apply socket props and one rigid left-forearm shield mount."""
+    # Keep the closed left fist on its fixed shield-back grip. Donor clips may
+    # articulate the wrist independently; that motion would let the hand slip
+    # out of a rigid shield handle during the walk/attack.
+    forearm = rig.pose.bones["Bip01 L Forearm"]
+    hand = rig.pose.bones["Bip01 L Hand"]
+    hand.matrix = forearm.matrix @ props["_forearm_to_hand_grip"]
+    rig.pose.bones["Bip01 Prop2"].matrix = hand.matrix @ props["_hand_to_prop2_grip"]
+    bpy.context.view_layer.update()
     for root_name, (bone, offset) in props["_offsets"].items():
         bpy.data.objects[root_name].matrix_world = _socket(rig, bone) @ offset
-    shield_world, shift, pitch, yaw, roll = _shield_world(rig, props["_shield_back_y"])
+    shield_world = _socket(rig, "Bip01 L Forearm") @ props["_shield_forearm_offset"]
     props["_roots"]["shield"].matrix_world = shield_world
-    _update_forearm_straps(props["_roots"]["shield_straps"], rig,
-                           shield_world, props["_shield_back_y"])
-    props["_shield_last_forward_shift"] = shift
-    props["_shield_last_pitch"] = pitch
-    props["_shield_last_yaw"] = yaw
-    props["_shield_last_roll"] = roll
+    props["_roots"]["shield_straps"].matrix_world = shield_world
+    props["_shield_last_forward_shift"] = 0.0
     bpy.context.view_layer.update()
 
 
@@ -837,9 +846,13 @@ def audit_shield_fit(props, rig):
     bounds = _local_bounds(root)
     back_y = bounds["max"][1]
     inverse = root.matrix_world.inverted()
+    rotation = root.matrix_world.to_quaternion()
+    world_up = rotation @ Vector((0, 0, 1))
+    world_face = rotation @ Vector((0, -1, 0))
     elbow = rig.matrix_world @ rig.pose.bones["Bip01 L Forearm"].head
     wrist = _socket(rig, "Bip01 L Hand").translation
     fist_local = inverse @ _fist_world(rig)
+    cuff_local = inverse @ _forearm_cuff_world(rig)
     samples = []
     for fraction in (0.0, 0.25, 0.5, 0.75, 1.0):
         point = elbow.lerp(wrist, fraction)
@@ -858,13 +871,16 @@ def audit_shield_fit(props, rig):
             "minimumForearmCenterlineBehindBack": min(s["centerlineBehindBack"] for s in samples),
             "maximumForearmCenterlineBehindBack": max(s["centerlineBehindBack"] for s in samples),
             "fistCenterShieldLocal": [round(float(v), 4) for v in fist_local],
+            "cuffCenterShieldLocal": [round(float(v), 4) for v in cuff_local],
+            "cuffMountDrift": float((cuff_local - props["_shield_cuff_local_at_bind"]).length),
+            "fistGripDrift": float((fist_local - props["_shield_fist_local_at_bind"]).length),
             "fistCenterlineBehindBack": float(fist_local.y - back_y),
             "fistRadiusAllowance": 5.0,
             "fistClearanceBehindBack": float(fist_local.y - back_y - 5.0),
             "forwardSafetyShift": props["_shield_last_forward_shift"],
-            "pitchDegrees": props["_shield_last_pitch"],
-            "yawDegrees": props["_shield_last_yaw"],
-            "rollDegrees": props["_shield_last_roll"],
+            "tiltFromVerticalDegrees": math.degrees(math.acos(max(-1.0, min(1.0, world_up.z)))),
+            "upWorld": [round(float(v), 4) for v in world_up],
+            "faceNormalWorld": [round(float(v), 4) for v in world_face],
             "worldHeight": {"min": min(world_z), "max": max(world_z)},
             "sourceScale": SHIELD_SCALE}
 

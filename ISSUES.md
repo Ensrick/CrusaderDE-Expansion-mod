@@ -254,11 +254,11 @@ sheath now hangs from the left belt at hip height with a collar over the exposed
 `equipment-arm-side-v8/`. **Author fit verdict pending.** No installed build or final
 atlas. Details: `MEN_AT_ARMS_ART_HANDOFF.md`.
 
-**UNIT-02 current animation candidate (2026-09-23):** The approved shield size
-remains locked. The next offline revision rotates the sheathed sword 90 degrees
+**UNIT-02 earlier animation candidate (2026-09-23):** The approved shield size
+remains locked. That offline revision rotates the sheathed sword 90 degrees
 about its long axis and tilts the hilt toward the three-quarter camera; the
-sheath cavity and collar are refitted around it. Shield position and bounded
-orientation now follow the actual left forearm and hand instead of holding a
+sheath cavity and collar were refitted around it. Shield position and bounded
+orientation followed the actual left forearm and hand instead of holding a
 fixed body-forward angle. `equipment-arm-follow-v10/` is a rendered four-action
 preview, with no in-game install or author verdict. SC2 Swordsman
 `defend_front_02` supplies a left-arm guard key for a stationary
@@ -268,6 +268,20 @@ shows both block modes and two separate SC2 Swordsman sword-attack comparators;
 `equipment-grip-block-v12/` tightens the tilt cap after rear-view review.
 The raised neutral left-arm guard remains a separate pending pose change.
 The block, sword attacks and forearm fit need author visual QA; none is installed.
+
+**UNIT-02 left-arm mount correction (2026-09-23):** The author's latest review
+found that the shield seemed to move without the arm. The v13 proof used a
+per-frame shield rotation and forward clearance shift with straps rebuilt to
+bridge the gap. The new offline candidate fixes the shield shell, forearm
+cuff and fist grip to one constant `Bip01 L Forearm` transform; the left wrist
+stays on the fixed handle. `forearm-mount-review-v18/` shows final rear
+idle/walk contact for this pass; `forearm-rigid-grip-v16/` includes the old block;
+`forearm-rigid-actions-v17/` records <0.001 donor-unit cuff/grip drift across
+sampled actions. **Attachment only is ready for visual review.** The previous
+block donor now turns the rigidly carried shield ~81° from vertical, exposing
+an incorrect left-arm pose. Re-author that pose (and later attack/throw poses)
+before any final atlas or in-game Men-at-Arms build. Approved shield size is
+unchanged; no runtime files or installed game assets were touched.
 
 ## Evidence links
 

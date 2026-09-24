@@ -87,22 +87,17 @@ islands were sideways and above the fist; an exact 10-component topology check
 removes only the five leather/backing islands, retaining all five shell/rim
 components and the front texture/UVs.
 
-The revised shield has exactly two pose-following attachments: a leather grip
+The shield has two attachments: a leather grip
 loop through the closed fist and a separate cuff around the left forearm. The
 actual fist center is `Bip01 L Hand` bone-local `(8.15, 2.42, 2.65)`, not the
 Prop2 socket at the wrist; that point follows skinned hand vertices across
 sampled clips. The forearm cuff centers at `Bip01 L Forearm` bone-local
-`(11.9, 2.5, -0.8)`, radius 10.2. The current candidate derives the shield's
-position, pitch and outward yaw from the elbow-to-hand direction each frame.
-Pitch is bounded to -42..-16 degrees, yaw to 15..45 degrees toward the
-wearer's left, and roll to 8 degrees. The fitted idle sample has 9.13..10.44
-units of forearm-centerline depth behind the shell, roughly matching the
-10.2-unit sleeve radius, with no forward safety shift. Grip and cuff update
-each frame. The sampled idle, walk, spear-thrust and sword-swing poses have
-at least 7 units of forearm-centerline depth behind the shield back. This is
-a geometric/visual candidate, not final
-collision or in-game proof; forearm contact and action quality still await the
-author's verdict.
+`(11.9, 2.5, -0.8)`, radius 10.2. The **earlier v13 candidate** recalculated
+shield position, pitch and yaw from the elbow-to-hand direction each frame.
+The fitted idle sample was close to the sleeve, but the author's block review
+showed that the shield still appeared to move independently. The later rigid
+mount below supersedes that placement method; the v13 figures are historical
+comparison evidence, not current attachment behavior.
 
 The arming sword is 15% longer than the first proof. Its authored sheath is
 dark leather with neutral steel fittings, now suspended by two belt hangers on
@@ -150,6 +145,36 @@ The author also requested a slightly raised, front-guarding **resting left
 arm**. That pose adjustment is still pending; a partial blend toward the
 Swordsman guard key is a candidate, but must be checked across idle, walk,
 thrust and throw before it replaces the native Men-at-Arms rest pose.
+
+### Rigid shield attachment after the author's arm-motion review
+
+The author reported that the preceding block showed the shield move without
+visible arm movement and asked to secure it to the correct body part first.
+The full-size shield hides much of the left arm in a front view, but the
+previous implementation also calculated a new shield rotation and forward
+safety shift every frame, stretching the procedural leather straps to reach
+the arm. That was not a rigid mount.
+
+`scripts/maa_props_setup.py` now calibrates one shield-to-`Bip01 L Forearm`
+matrix in idle, then reuses that exact offset for the shell, cuff and grip in
+every frame. The left wrist retains its fitted forearm-to-hand orientation so
+the fist stays on the fixed handle; straps are not rebuilt per pose. The
+approved `SHIELD_SCALE=18` remains unchanged. The final idle/walk rear-view
+proof for this attachment pass is in ignored
+`output/shc2-men-at-arms/forearm-mount-review-v18/`; the wider action check
+is `forearm-rigid-actions-v17/`. Across sampled idle/walk/throw/attack/
+block frames, measured cuff and grip drift stay below **0.001 donor units**.
+These are geometric mount checks, not visual approval or game installation.
+
+This attachment check also exposes an animation fault honestly: the old
+Swordsman-derived `shield_block` bends the left forearm forward, so the rigid
+shield tilts about **81° from vertical** in its held pose. Several unmodified
+throw/attack donor poses overturn it more. Do not bake these actions or call
+the block finished. Next, author an arm pose with elbow away from the torso
+and fist near the chest, keeping the forearm upright enough to carry the kite
+shield. The SC2 Swordsman `defend_front_02` key near **0.167 s** is a candidate
+starting point; it raises the fist more than the rejected 1.11 s key. Review
+side/rear arm-and-handle contact and front readability before production art.
 
 **Swordsman sword-melee comparators:** `sword_swing_swordsman` and
 `sword_stab_swordsman` use SC2 `soldier.swordsman.attack_side_01` and
