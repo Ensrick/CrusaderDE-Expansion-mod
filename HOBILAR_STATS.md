@@ -180,3 +180,5 @@ Default market prices (table RVA `0x310EB0`, buy / sell; lot size not verified):
 - The Hobilar's projectile rule scales native's final Knight damage by the live table ratio (as-row / Knight row), so the owner modifier and Tweaker's ranged multiplier still apply once.
 - Melee is resolved in the single managed melee dispatcher before SE's Pre event. Tweaker's melee multiplier applies once.
 - Hobilars saved before 0.8.25 have no balance record, so they get the 80% HP on their first tick after load.
+
+**Author decision, 2026-09-23:** pennant Hobilars beating Macemen and Arabian Swordsmen 1v1 is accepted ("Yes" to elite pennant variants). Plain Hobilars still lose narrowly to both.
