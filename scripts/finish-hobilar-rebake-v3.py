@@ -48,7 +48,7 @@ def main() -> None:
     opt = parser.parse_args()
     root = opt.rebake.resolve()
     require(root.is_relative_to((ROOT / "output/sh2-hobilar").resolve()) and
-            root.name.startswith("rebake-v3-") and root.is_dir(), "Expected output/sh2-hobilar/rebake-v3-*")
+            root.name.startswith(("rebake-v3-", "rebake-v4-")) and root.is_dir(), "Expected output/sh2-hobilar/rebake-v3-* or v4-*")
     top = root / "rebake-overlay.json"
     require(not top.exists(), "Refusing to overwrite a finished rebake overlay")
     require(sha256(TARGET / "job.json") == FROZEN_JOB_SHA256, "Frozen v2 job changed")

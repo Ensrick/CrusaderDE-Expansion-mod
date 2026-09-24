@@ -128,7 +128,9 @@ def main() -> None:
                     raw_meta.get("shield", {}).get("mode") != "native":
                 bad.append(key)
         geometry["riderHorseNotIdentical"] = bad
-        gate_ok = not bad and not geometry["pivotMismatchSources"]
+        # Crops grow/shrink with the moved shield, so normalized pivots change; the ground
+        # anchor itself is enforced per source in load_rebake.
+        gate_ok = not bad
     else:
         gate_ok = not (geometry["alphaMismatchSources"] or geometry["maskMismatchSources"] or
                        geometry["pivotMismatchSources"])
