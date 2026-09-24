@@ -63,6 +63,45 @@ def portrait_rear_shaft_anchor(lance: list[bpy.types.Object], z: float) -> Vecto
     return surface
 
 
+def place_native_forearm_shield(rig: bpy.types.Object,
+                                shield: list[bpy.types.Object],
+                                outward_offset: float = 2.0) -> dict:
+    """Use UNIT-05r's SH2-native forearm frame for this static UI portrait.
+
+    The frozen v2 aimed-X mount leaves the shield visibly detached from the arm.
+    This copies the approved v4 world transform without changing that world art:
+    shield-local axes follow `Bip01 L Forearm`, plus two donor units outward.
+    """
+    mesh = next(obj for obj in shield if obj.type == "MESH")
+    forearm = rig.pose.bones.get("Bip01 L Forearm")
+    hand = rig.pose.bones.get("Bip01 L Hand")
+    chest = rig.pose.bones.get("Bip01 Spine1")
+    if forearm is None or hand is None or chest is None:
+        raise RuntimeError("Native shield frame or arm/chest landmarks missing")
+    world = rig.matrix_world @ forearm.matrix
+    local = [vertex.co for vertex in mesh.data.vertices]
+    extents = [max(q[i] for q in local) - min(q[i] for q in local) for i in range(3)]
+    thin = extents.index(min(extents))
+    axis = Vector([1.0 if i == thin else 0.0 for i in range(3)])
+    centre_world = world @ (sum(local, Vector()) / len(local))
+    chest_world = rig.matrix_world @ chest.head
+    normal_world = (world.to_3x3() @ axis).normalized()
+    sign = 1.0 if normal_world.dot(centre_world - chest_world) > 0 else -1.0
+    mesh.matrix_world = world @ Matrix.Translation(axis * sign * outward_offset)
+    bpy.context.view_layer.update()
+    elbow_world = rig.matrix_world @ forearm.head
+    wrist_world = rig.matrix_world @ hand.head
+    strap_world = mesh.matrix_world @ Vector((0, 0, 0))
+    segment = wrist_world - elbow_world
+    t = max(0.0, min(1.0, (strap_world - elbow_world).dot(segment) / segment.length_squared))
+    strap_gap = (strap_world - (elbow_world + segment * t)).length
+    if strap_gap > 3.0:
+        raise RuntimeError(f"Native shield strap left rider forearm: {strap_gap:.3f}")
+    return {"mode": "native", "outwardOffset": outward_offset,
+            "thinLocalAxis": "XYZ"[thin], "sign": sign,
+            "strapToForearmAxis": strap_gap, "strapForearmParam": t}
+
+
 def icon_shaft_surface_strip(registration: FlagRegistration, length_factor: float,
                              side: str = "baseline") -> tuple[Vector, Vector, Vector]:
     """The approved wood-edge check with its 300-unit minimum scaled for this UI spear."""
@@ -211,6 +250,8 @@ def main() -> None:
                         help="Portrait-only tie height on the same opposite-surface shaft edge")
     parser.add_argument("--flag-scale", type=float, default=None,
                         help="Optional portrait-only cloth scale; default follows shortened spear")
+    parser.add_argument("--shield-mount", choices=("installed", "native-offset2"),
+                        default="installed")
     opt = parser.parse_args(argv)
     out = opt.out.resolve()
     allowed = (ROOT / "output/sh2-hobilar").resolve()
@@ -297,6 +338,8 @@ def main() -> None:
     whole = timeline.numerator // timeline.denominator
     bpy.context.scene.frame_set(whole, subframe=float(timeline - whole))
     hobilar_mount.mount(rig, shield, "Bip01 L Forearm", "X", log=lambda _: None)
+    shield_mount = ({"mode": "installed"} if opt.shield_mount == "installed" else
+                    place_native_forearm_shield(rig, shield, 2.0))
     spear = mount_upright_lance(rig, lance, opt.forward_lean, opt.lance_length)
     anchor = (idle.shaft_edge_anchor(lance, FLAG_SIDE)
               if opt.flag_anchor_z == idle.EDGE_ANCHOR_Z else
@@ -373,6 +416,7 @@ def main() -> None:
         "flagClip": "lc_idle_1", "flagTrailing": False,
         "flagAnchorPolicy": opt.flag_anchor, "flagAnchorLanceLocal": list(anchor),
         "flagAnchorLocalZ": opt.flag_anchor_z,
+        "shieldMount": shield_mount,
         "spear": spear, "pennant": pennant,
         "flagEdgeAlignment": edge_alignment, "flagWind": wind,
         "iconFlagScale": icon_flag_scale,

@@ -235,3 +235,63 @@ its 5 px UI neutral/mask pair is
 Each candidate's `manifest.json`/`provenance.json` pins the remaining hashes and
 measurements. **Author visual QA is still needed** to choose the shield/size tradeoff;
 none of these candidates has been copied into the GUI or selected-unit panel.
+
+## ART-HOB-007 — author-selected y35/e6 icon with native shield (2026-09-24)
+
+**Issue `UNIT-05e`; status: revised offline Barracks/editor art for author QA, not installed.**
+The author selected yaw **+35°**, elevation **6°**, and observed that the earlier
+shield appeared detached. This revision keeps the same neutral Stronghold 2
+`lc_idle_1` frame 0/12, shortened upright spear, and rear-side pennant, but places
+the real shield in its native `Bip01 L Forearm` frame with a two-donor-unit
+outward offset, matching the approved mounted-world shield transform. It does
+not move or repaint the rider's arm or independently rotate the shield.
+
+The review image is
+`output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y035-e06-native-shield2-pad6-v1/old-new-framing-comparison.png`.
+It shows the DE Knight, the previous narrow/floating-shield y35 portrait, and
+the new 5/6/8-source-pixel body-padding variants at source size, enlarged
+logical size, and true 34×56 size. **Pad 6** is the provisional QA choice:
+the complete silhouette occupies **119×208** pixels of the 133×220 source
+canvas (about **30.4×53.2** logical pixels). The pad-5 variant is slightly
+larger and the pad-8 variant leaves more breathing room. The revised shield
+reads as a broad team-colored face on the forearm at true 1×; with the same
+34×56 mask downsampling and visibility threshold, team-selected pixels rise
+from **52** on the earlier y35 icon to **103** on pad 6. The pennant is still
+small enough that its cross is hard to distinguish at true 1×, although the
+white cloth and R-only team mask are present in source art.
+
+Raw 3D source: `output/sh2-hobilar/portrait-pose-unit05e-idle-y035-e06-native-shield2-ortho1133-v1/`.
+Chosen 2D/runtime pair: `output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y035-e06-native-shield2-pad6-v1/`.
+The latter holds `hobilar-barracks-neutral.png`, `hobilar-barracks-mask.png`,
+matching hover and editor pairs, plus `icon-contact-sheet.png`,
+`icon-actual-1x.png`, and `provenance.json`. Its red-team preview is a
+simulation; the neutral/R-only pair is the runtime art. The raw neutral/mask
+SHA-256 pair is
+`05D3B44A99A79D90412A358D2BDC05FF654B9BD7DEDDD671E9286B4AF64D7F0F` /
+`3390FE3A056B88688F794CD75A8B1ACB4643CF952259407614C1D648E953E61F`;
+the chosen Barracks neutral/mask pair is
+`DA6FD7BA845FA839A2405C67182CAE0886D8E8C2DA92CB004F85666A47462C96` /
+`E70D5AE8FB6441A5C1EC6C54AD4A9301F7DB084996646DABFB740C2AFE7DFC3D`.
+
+The source manifest records shield strap-to-forearm-axis separation of **2.0**
+donor units. The opposite-surface pennant root stays at lance-local
+`[5.980748, -3.014274, 175]`; both root-edge endpoints are within
+`7.9e-6` donor units of the shaft after scaling, and baked contact error is
+below `1.6e-5`. The perspective is **orthographic**, scale **1106.13**
+(the `-CameraDistance 850` compatibility parameter multiplies the original
+orthographic window by 850/750). Body padding controls overall icon size
+after the alpha crop. Neither setting changes the near-front versus far-rump
+size *within* the horse at fixed yaw. A different horse flank view would
+require changing yaw; this revision preserves the author's +35° choice.
+
+To reproduce from the frozen v2 job, run the guarded
+`scripts/run-hobilar-icon-angle-unit05e.ps1` with a **fresh** `-Name` and
+`-PoseClip lc_idle_1 -Phase 0 -Yaw 35 -Elevation 6 -CameraDistance 850
+-LanceLength 0.5 -FlagAnchorZ 175 -FlagScale 0.75 -ShieldMount native-offset2
+-WaitForFree`, then use `scripts/build-hobilar-barracks-icon-candidate.py`
+on its paired `neutral-color.png`/`team-mask.png` with `--body-pad 6
+--runtime-art` and a fresh output folder. The guarded wrapper launches
+Blender hidden only when the game and other Blender workers are absent.
+This proof used a separate, one-thread Idle-priority worker in a known
+coexistence slot; it did not start the game. **Do not copy this candidate into
+the game before author QA.**

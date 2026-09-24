@@ -11,6 +11,7 @@ param(
     [ValidateSet('opposite-surface')][string]$FlagAnchor = 'opposite-surface',
     [ValidateRange(140, 200)][double]$FlagAnchorZ = 200,
     [ValidateRange(0, 0.85)][double]$FlagScale = 0,
+    [ValidateSet('installed', 'native-offset2')][string]$ShieldMount = 'installed',
     [switch]$WaitForFree,
     [ValidateRange(1, 3600)][int]$MaxWaitSeconds = 1200
 )
@@ -60,7 +61,7 @@ $renderArgs = @('--background', '--factory-startup', '--threads', '2',
     '--pose-clip', $PoseClip, '--yaw', "$Yaw", '--forward-lean', "$ForwardLean",
     '--lance-length', "$LanceLength")
 $renderArgs += @('--elevation', "$Elevation", '--camera-distance', "$CameraDistance",
-    '--flag-anchor', $FlagAnchor,
+    '--flag-anchor', $FlagAnchor, '--shield-mount', $ShieldMount,
     '--flag-anchor-z', "$FlagAnchorZ")
 if ($FlagScale -gt 0) { $renderArgs += @('--flag-scale', "$FlagScale") }
 $worker = Start-Process -FilePath $blender -ArgumentList $renderArgs -WorkingDirectory $repo `
