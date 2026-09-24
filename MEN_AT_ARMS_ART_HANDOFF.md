@@ -303,6 +303,31 @@ leather grip centered in the fist. A 1× native-scale proxy comparison is in
 `sword-crossguard-section-v47/guard-1x-comparison.png`; final production
 sprite readability remains an art QA step.
 
+**Selected larger sword and leg-clear sheath (2026-09-24):** After reviewing
+three guard versions, the author chose the middle, restrained crossguard and
+asked for another **10% increase to the whole sword and matching scabbard**.
+The sword target is now **118.8594 model units** (was 108.054). Scaling the
+selected guard with it gives a **3.158-unit** front-to-back depth and
+**2.890-unit** central vertical thickness; the crossbar width grows with
+the sword from 20.437 to 22.481 units. The stronger v51 guard shape was
+reviewed and rejected as warped. The leather midpoint remains centered on
+the right-hand `Prop1` socket, and the drawn blade keeps its +90° roll.
+The continuous scabbard grows to a **92.677-unit cavity** for 87.677 units
+of inserted blade, leaving 5.0 units at the tip; its mouth retains 0.513
+units of inner depth margin around the rolled blade and 0.10 unit of cover
+over the blade shoulder. The longer scabbard initially intersected the left
+leg. Its mouth now sits at the outer left hip `(28, 4, 113)` with the lower
+tip canted 5° outward; belt hangers still connect at the waist. A BVH audit
+of five idle and five walk samples reports **zero leg/scabbard triangle
+intersections**, at least **0.93 model units** of sampled surface clearance,
+and the scabbard tip at least **22.71 units** above world ground. The final
+offline proofs are `sword-plus10-clear-v57/` (drawn),
+`sheath-plus10-clear-side-v55/` and `sheath-plus10-clear-front-v56/`
+(close fit), and `sheath-plus10-clear-side-full-v58/` plus
+`sheath-plus10-clear-front-full-v59/` (full walking leg and tip). The joined
+front/side sheet is `front-side-walk-contact.png` in v58. These previews are
+not a production atlas or an installed game change.
+
 **Swordsman sword-melee comparators:** `sword_swing_swordsman` and
 `sword_stab_swordsman` use SC2 `soldier.swordsman.attack_side_01` and
 `attack_front_01` as upper-body rotation donors while retaining Men-at-Arms

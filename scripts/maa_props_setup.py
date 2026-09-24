@@ -35,21 +35,21 @@ SWORD_TEXTURES = SOURCE / "sword-source-v1/textures"
 # Model units: SC2 man_of_arms.high.model measures Z=0..221. The shield's
 # first proof was 84 high and 33 wide; the author's requested 2.25x makes it
 # ~189 high and ~75 wide. The arming sword was previously 15% larger than the
-# 87-unit proof; enlarge that sword and its fitted scabbard together a further
-# 8% for the author's close-up review.
+# 87-unit proof; the author then requested +8% and another +10% for both the
+# sword and its fitted scabbard. Keep the factors explicit for auditability.
 SHIELD_SCALE = 8.0 * 2.25
-SWORD_EQUIPMENT_SCALE = 1.08
+SWORD_EQUIPMENT_SCALE = 1.08 * 1.10
 SWORD_LENGTH = 87.0 * 1.15 * SWORD_EQUIPMENT_SCALE
 SHEATH_TOP_Z = 113.0
-# The scabbard's up axis leans slightly toward the three-quarter proof camera
-# (+X, -Y) while its mouth remains fixed at the anatomical left hip.
-SHEATH_ANGLE_DEGREES = -5.0  # negated below: +5 degrees about model Y
+# Keep the mouth against the anatomical left hip while canting the enlarged
+# lower tip outward, clear of the left thigh and calf during the native walk.
+SHEATH_ANGLE_DEGREES = 5.0  # negated below: -5 degrees about model Y
 SHEATH_BACKWARD_ANGLE_DEGREES = 32.0
 SWORD_SHEATH_EXTRA_HILT_LIFT = 1.25
 SWORD_SHEATH_AXIAL_ROTATION_DEGREES = 90.0
 SWORD_DRAW_AXIAL_ROTATION_DEGREES = 90.0
-SWORD_CROSSGUARD_DEPTH_SCALE = 1.12
-SWORD_CROSSGUARD_Z_SURFACE_PUSH = 0.35
+SWORD_CROSSGUARD_DEPTH_SCALE = 1.25
+SWORD_CROSSGUARD_Z_SURFACE_PUSH = 0.70
 SHIELD_ARM_BACK_CLEARANCE = 12.0
 SHIELD_ARM_ATTACH_LOCAL_Z = 32.0
 # Fit an upright plate once at the bent guard. Every later frame uses that one
@@ -842,9 +842,9 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     shield_cuff_local_at_bind = shield_world.inverted() @ _forearm_cuff_world(rig)
     # Wear the scabbard on the character's anatomical left (+X). The native
     # bind mesh left flank is X≈20..30 and Y≈-2.4..+5.5 at this height; the
-    # mouth touches it at (+23,+4); a little outward slant and a backward
-    # rake keep the long tip alongside the left thigh instead of floating.
-    hip = Vector((23, 4, SHEATH_TOP_Z))
+    # mouth touches it at (+28,+4); a small outward slant and backward rake
+    # keep the long tip beside the leg without cutting through its skin.
+    hip = Vector((28, 4, SHEATH_TOP_Z))
     sheath_world = (Matrix.Translation(hip)
                     @ Matrix.Rotation(math.radians(SHEATH_BACKWARD_ANGLE_DEGREES), 4, "X")
                     @ Matrix.Rotation(math.radians(-SHEATH_ANGLE_DEGREES), 4, "Y"))
