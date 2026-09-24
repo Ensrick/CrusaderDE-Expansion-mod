@@ -50,8 +50,11 @@ namespace RangerPrototype
     ///    native check hides (type 0x49, nearest 32000, timer 0), so the site skips it exactly as
     ///    it skips a far Assassin; the searching unit itself is never shaped.
     /// Visible and revealed Rangers are never touched, so they keep Archer targeting priority.
-    /// Not mirrored: the +0x440 "2400 passive ticks -> visible" rule, and the minimap/hover scans
-    /// (local-viewer only; no AI recruits Rangers yet).
+    ///  - minimap (STEALTH-02): the whole-map radar 0xF4DF0 (DLL_GetSaveRadar, save writer 0x52B0) and the
+    ///    live radar 0xF5A40 (DLL_RunTick; also fills the radar's per-pixel tile grid) get the same
+    ///    far-Assassin shaping, so a hidden Ranger has no enemy dot; native has no ghost band there, so a
+    ///    ghost-band Ranger keeps its dot, as a 121-160 Assassin does. The owner check is native.
+    /// Not mirrored: the +0x440 "2400 passive ticks -> visible" rule.
     /// </summary>
     public sealed unsafe class RangerStealthRuntime : IDisposable
     {
@@ -100,6 +103,10 @@ namespace RangerPrototype
         private const string AiPredicateSha256 = "1d2ddb19c37b3ec505d426272421e57fe4336caa2bf9fa80be6f1143282c565d";
         private const int AiDetectorRva = 0x7B060, AiDetectorLength = 0x4B6;
         private const string AiDetectorSha256 = "3e9479b11e94f87c74d37b29dd924fe6976d3459592945f20f7d418c5d3eafce";
+        private const int SaveRadarRva = 0xF4DF0, SaveRadarLength = 0xC06;
+        private const string SaveRadarSha256 = "6093d4338237f918f9efaa000c9d82e2f481ad8cacc438d1a66d6cf5cb32b853";
+        private const int LiveRadarRva = 0xF5A40, LiveRadarLength = 0x139E;
+        private const string LiveRadarSha256 = "f994daacc858fe6793d348dac5072a5b0630ef0b8a44d006fa71dcccd71c4dd2";
         private const int DetectionRangeImmediateRva = 0x43C7B;       // 3D A0 00 00 00  cmp eax, 160
         private const int TransparencyThresholdImmediateRva = 0x43CB9; // 83 F8 78        cmp eax, 120
         private const int NativeDetectionRange = 160, NativeTransparencyThreshold = 120;
@@ -125,6 +132,14 @@ namespace RangerPrototype
         private delegate long AiPredicateDelegate(IntPtr context, int player, uint x, uint y, int radius, byte flag);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate long AiDetectorDelegate(IntPtr manager, int a, int player, int b, int mode);
+        // 0xF4DF0(radar, flag): DLL_GetSaveRadar passes 0 in edx, the save writer a byte.
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate long SaveRadarDelegate(IntPtr radar, long flag);
+        // 0xF5A40: DLL_RunTick (call at 0x86B9B) passes 11 arguments (7 on the stack, rsp+0x20..0x50);
+        // forwarded as 64-bit slots so every bit reaches the trampoline unchanged.
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void LiveRadarDelegate(IntPtr radar, long a2, long a3, long a4, long a5, long a6, long a7,
+            long a8, long a9, long a10, long a11);
 
         public enum Concealment : byte { Visible, Ghost, Hidden, Revealed }
 
@@ -163,6 +178,12 @@ namespace RangerPrototype
         private X64ManagedFunctionDetour<SearchDelegate> searchHook;
         private X64ManagedFunctionDetour<AiPredicateDelegate> aiPredicateHook;
         private X64ManagedFunctionDetour<AiDetectorDelegate> aiDetectorHook;
+        private X64ManagedFunctionDetour<SaveRadarDelegate> saveRadarHook;
+        private X64ManagedFunctionDetour<LiveRadarDelegate> liveRadarHook;
+        private SaveRadarDelegate saveRadarCallback;
+        private LiveRadarDelegate liveRadarCallback;
+        private bool warnedMinimap;
+        private long minimapSwapCalls;
         private DrawDelegate drawCallback;
         private SearchDelegate searchCallback;
         private AiPredicateDelegate aiPredicateCallback;
@@ -178,7 +199,8 @@ namespace RangerPrototype
         public bool RenderingActive { get; private set; }
         public bool TargetingActive { get; private set; }
         public bool AiAwarenessActive { get; private set; }
-        public bool Active => RenderingActive || TargetingActive || AiAwarenessActive;
+        public bool MinimapActive { get; private set; }
+        public bool Active => RenderingActive || TargetingActive || AiAwarenessActive || MinimapActive;
 
         public RangerStealthRuntime(ManualLogSource log, Func<int, bool> isRanger, Func<bool> canMutate, Settings settings)
         {
@@ -249,6 +271,25 @@ namespace RangerPrototype
                 aiDetectorHook = null; aiDetectorCallback = null; aiPredicateHook = null; aiPredicateCallback = null;
                 log.LogWarning("RANGER_STEALTH AI-lord awareness unavailable (AI lords notice hidden Rangers): " + error.Message);
             }
+            try
+            {
+                Audit(originalMappedImage, SaveRadarRva, SaveRadarLength, SaveRadarSha256, "whole-map radar");
+                Audit(originalMappedImage, LiveRadarRva, LiveRadarLength, LiveRadarSha256, "live minimap");
+                saveRadarCallback = SaveRadar;
+                saveRadarHook = InstallDetour(SaveRadarRva, saveRadarCallback, "whole-map radar");
+                liveRadarCallback = LiveRadar;
+                liveRadarHook = InstallDetour(LiveRadarRva, liveRadarCallback, "live minimap");
+                MinimapActive = true;
+            }
+            catch (Exception error)
+            {
+                MinimapActive = false;
+                try { liveRadarHook?.Dispose(); } catch { }
+                try { saveRadarHook?.Dispose(); } catch { }
+                liveRadarHook = null; liveRadarCallback = null; saveRadarHook = null; saveRadarCallback = null;
+                log.LogWarning("RANGER_STEALTH minimap unavailable (hidden enemy Rangers show on the minimap): " + error.Message);
+            }
+            log.LogInfo(RangerStealthRules.SelfTest());
             if (!Active)
             {
                 log.LogWarning("RANGER_STEALTH inactive: no native hook installed; Rangers stay visible like Archers.");
@@ -263,7 +304,8 @@ namespace RangerPrototype
             GameTimeManagerAPI.Instance.OnTick += OnTick;
             log.LogInfo($"RANGER_STEALTH active: draw {(RenderingActive ? "0x" + DrawRva.ToString("X") : "off")}, " +
                 $"search {(TargetingActive ? "0x" + SearchRva.ToString("X") : "off")}, " +
-                $"AI {(AiAwarenessActive ? "0x" + AiPredicateRva.ToString("X") + "/0x" + AiDetectorRva.ToString("X") : "off")}; " +
+                $"AI {(AiAwarenessActive ? "0x" + AiPredicateRva.ToString("X") + "/0x" + AiDetectorRva.ToString("X") : "off")}, " +
+                $"minimap {(MinimapActive ? "0x" + SaveRadarRva.ToString("X") + "/0x" + LiveRadarRva.ToString("X") : "off")}; " +
                 $"reveal radius {RevealRadius} (native Assassin {NativeRevealRadius} x {settings.RevealRadiusMultiplier}), " +
                 $"ghost band above {GhostRadius} (native {NativeGhostRadius}), attack grace {settings.RevealGraceTicks} ticks; " +
                 "exact Ranger IDs only, Archers untouched.");
@@ -325,14 +367,7 @@ namespace RangerPrototype
         /// ((type - 0x49) &amp; 0xFFF7 == 0), so every other type, the Ranger included, keeps its 100000
         /// "no candidate" value; the mod therefore computes the same distance for exact Rangers itself.
         /// </summary>
-        internal static uint NativeDistance(int dx, int dy)
-        {
-            if (dx < 0) dx = -dx;
-            if (dy < 0) dy = -dy;
-            if (dx < dy) return (uint)(dy + ((dx * 2) / 5 * dx) / dy);
-            if (dx == 0) return 0;
-            return (uint)(dx + ((dy * 2) / 5 * dy) / dx);
-        }
+        internal static uint NativeDistance(int dx, int dy) => RangerStealthRules.NativeDistance(dx, dy);
 
         private static void Audit(ReadOnlySpan<byte> image, int rva, int length, string expected, string what)
         {
@@ -456,7 +491,7 @@ namespace RangerPrototype
                         nextSummaryTick = tick + 2048;
                         if (tracks.Count > 0)
                             log.LogInfo($"RANGER_STEALTH summary rangers={tracks.Count} hidden={hidden.Count} ghost={ghost.Count} " +
-                                $"ticks(hidden/ghost/revealed)={hiddenTicks}/{ghostTicks}/{revealedTicks} swaps(draw/search)={drawSwaps}/{searchSwaps} " +
+                                $"ticks(hidden/ghost/revealed)={hiddenTicks}/{ghostTicks}/{revealedTicks} swaps(draw/sim)={drawSwaps}/{searchSwaps} minimapCalls={minimapSwapCalls} " +
                                 $"radius={RevealRadius} ghostAbove={GhostRadius} grace={settings.RevealGraceTicks}.");
                     }
                 }
@@ -480,9 +515,12 @@ namespace RangerPrototype
                 // Native: an attacking Assassin beyond the ghost band is drawn ghostly, never hidden.
                 if (nearest > (uint)GhostRadius) ghost.Add(track);
             }
-            else if (nearest <= (uint)GhostRadius) mode = Concealment.Visible;
-            else if (nearest <= (uint)RevealRadius) { mode = Concealment.Ghost; ghost.Add(track); ghostTicks++; }
-            else { mode = Concealment.Hidden; hidden.Add(track); hiddenTicks++; }
+            else switch (RangerStealthRules.Classify(nearest, GhostRadius, RevealRadius))
+            {
+                case RangerStealthRules.Band.Visible: mode = Concealment.Visible; break;
+                case RangerStealthRules.Band.Ghost: mode = Concealment.Ghost; ghost.Add(track); ghostTicks++; break;
+                default: mode = Concealment.Hidden; hidden.Add(track); hiddenTicks++; break;
+            }
             if (mode != track.Mode)
             {
                 Concealment previous = track.Mode;
@@ -671,6 +709,24 @@ namespace RangerPrototype
             finally { if (applied) EndSimSwaps(ref warnedAi, "AI-lord detector"); }
         }
 
+        // ---- Minimap (STEALTH-02): same far-Assassin shaping; the native 0x49 case keeps own-team dots ----
+
+        private long SaveRadar(IntPtr radar, long flag)
+        {
+            bool applied = BeginSimSwaps(0, ref warnedMinimap, "whole-map radar");
+            if (applied) minimapSwapCalls++;
+            try { return saveRadarHook.Trampoline(radar, flag); }
+            finally { if (applied) EndSimSwaps(ref warnedMinimap, "whole-map radar"); }
+        }
+
+        private void LiveRadar(IntPtr radar, long a2, long a3, long a4, long a5, long a6, long a7, long a8, long a9, long a10, long a11)
+        {
+            bool applied = BeginSimSwaps(0, ref warnedMinimap, "live minimap");
+            if (applied) minimapSwapCalls++;
+            try { liveRadarHook.Trampoline(radar, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11); }
+            finally { if (applied) EndSimSwaps(ref warnedMinimap, "live minimap"); }
+        }
+
         private void WarnOnce(ref bool flag, string what, Exception error)
         {
             if (flag) return;
@@ -685,7 +741,9 @@ namespace RangerPrototype
             try { GameTimeManagerAPI.Instance.OnTick -= OnTick; } catch { }
             foreach (IDisposable subscription in subscriptions) { try { subscription.Dispose(); } catch { } }
             subscriptions.Clear();
-            RenderingActive = TargetingActive = AiAwarenessActive = false;
+            RenderingActive = TargetingActive = AiAwarenessActive = MinimapActive = false;
+            liveRadarHook?.Dispose(); liveRadarHook = null;
+            saveRadarHook?.Dispose(); saveRadarHook = null;
             aiDetectorHook?.Dispose(); aiDetectorHook = null;
             aiPredicateHook?.Dispose(); aiPredicateHook = null;
             searchHook?.Dispose(); searchHook = null;

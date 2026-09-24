@@ -5,6 +5,25 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.50 - 2026-09-24 - Hidden Rangers are off the enemy minimap too (STEALTH-02)
+
+STEALTH-01's documented gap: a hidden Ranger still showed on the enemy's minimap. Built only; not
+installed (lead installs); not headless-tested.
+
+- Native, verified in Ghidra/capstone: `0xF4DF0` renders the whole-map radar (`DLL_GetSaveRadar`, save
+  thumbnail writer `0x52B0`), `0xF5A40` the live minimap from `DLL_RunTick` (also its per-pixel tile
+  grid). Both drop an Assassin's (type 0x49) dot unless it is on the local player's team, within 160
+  (`+0x434 < 0xA1`), in melee (106/107) or idle past 2400 ticks; there is no ghost band on the minimap.
+- The mod now shapes hidden Rangers as far Assassins around both calls, the same swap used for the target
+  search and AI-lord sites (restored before return). Result: an enemy Ranger has no minimap dot beyond
+  2x the Assassin distance (320 at default constants and multiplier), keeps it in the ghost band and
+  while revealed by an attack; your own Rangers always keep their dots. Ordinary Archers untouched.
+- `RANGER_STEALTH active` names `minimap 0xF4DF0/0xF5A40` (or `off`, with a warning, if either
+  fingerprint differs); the 2048-tick summary counts `minimapCalls`; at load one line
+  `RANGER_STEALTH selftest PASS 17/17 ...` from the new `runtime/RangerStealthRules.cs`.
+- Offline test `scripts/test-stealth-rules.ps1` (no game): rules selftest plus the six hooked functions'
+  SHA256 against the installed CrusaderDE.dll. Zero warnings.
+
 ## 0.8.49 - 2026-09-24 - Per-card rally control: native parity audit and headless proof (GUI-07)
 
 - The control the report asked for has been on every live card since 0.4.1 (19x19, 1px inset,

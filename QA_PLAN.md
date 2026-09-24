@@ -1,5 +1,16 @@
 # Ranger and Hobilar GUI QA plan
 
+## STEALTH-02 0.8.50 Hidden Rangers off the enemy minimap (built; install pending)
+
+Use the STEALTH-01 map setup (an enemy-owned Ranger placed for player 2 in the editor, played as player 1).
+
+1. Log at load: `RANGER_STEALTH active: ... minimap 0xF4DF0/0xF5A40; ...` and
+   `RANGER_STEALTH selftest PASS 17/17`. If minimap says `off`, send the log.
+2. While the enemy Ranger is hidden (not drawn, more than about 320 from your nearest unit) it has **no
+   dot on the minimap**. Walk a unit toward it: the dot appears when the Ranger becomes half transparent
+   in the world, and stays while it is fully visible or has just shot.
+3. Your own Rangers always keep their minimap dots, far from enemies or not.
+
 ## STEALTH-01 0.8.46 Ranger stealth (0.8.45 reopened: never detected; fix built, install pending)
 
 In a skirmish against an AI lord, recruit two or three Rangers and one Assassin (mercenary post) and walk

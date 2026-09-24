@@ -61,9 +61,11 @@ their own copies of 160/120.
 | `0xEE640` | 0x1F6 / `1d2ddb19...565d` | AI-lord "visible enemy within radius" `(ctx, player, x, y, radius, flag)`; callers `0x6C540`, `0x6FE90`, `0x7A3B0`, `0x77E60`, `0x77CF0`, `0x5CA40`, `0x60CB0`. | Hooked, same shaping. |
 | `0x7B060` | 0x4B6 / `3e9479b1...afce` | AI-lord tile detector `(manager, a, player, b, mode)`, caller `0x77E60`; hidden 0x49 with mode != 2 gets +0x434 = 0 ("spotted"). | Hooked, same shaping; a native 0 written to +0x434 is kept (compare-and-restore). |
 | `0x18C160` | - | Target scorer from the unit loop (also produces +0x434). Filters only the Ambusher (`0x18C674`), never the Assassin. | Not hooked (native does not hide Assassins here). |
-| `0xF4DF0` | 0xC06 / `6093d433...b853` | Minimap dots (`DLL_GetSaveRadar`). | Not hooked (local viewer only; documented gap). |
-| `0xF5A40` | 0x139E / `f994daac...4dd2` | Hover / hit-test scan (`DLL_RunTick`). | Not hooked (local viewer only; documented gap). |
+| `0xF4DF0` | 0xC06 / `6093d433...b853` | Whole-map radar bitmap: `DLL_GetSaveRadar` (`0x842A9`) and the save writer `0x52B0` (`0x54C0`). Case 0x49 (and its copy in the second loop): dot only if own team (local `0x88E3D70`), `+0x434 < 0xA1`, 106/107, or mode 0 and `+0x440 > 0x960`. No reveal-all, no ghost band. | STEALTH-02 (0.8.50): hooked, same far-Assassin shaping. |
+| `0xF5A40` | 0x139E / `f994daac...4dd2` | Live minimap from `DLL_RunTick` (`0x86B9B`, 11 args: radar map, screen centre, tiles wide/high, radar width/height/zoom); also writes the radar's per-pixel tile grid at `radar+0x70`. Same 0x49 test in both of its loops (`DAT_18366a13c` branch included). | STEALTH-02 (0.8.50): hooked, same far-Assassin shaping. |
 | `0x1A13C0` | - | Draw-entry append; re-checks +0x434 for 0x49. | Unreached for a hidden Ranger (no entry). |
+
+Minimap note (STEALTH-02): the minimap sites carry their own 0xA1 compare, which SE's byte patterns do not move; a shaped Ranger carries +0x434 = 32000, so the minimap result follows the mod's live-radius classification regardless. The 0x49 dot colour is the default colour, so shaping never recolours a dot.
 
 Not mirrored on purpose: the `timer > 2400 -> visible` rule (an idle Assassin becomes visible after 2400
 passive ticks in mode 0); Rangers use distance and attacks only.
