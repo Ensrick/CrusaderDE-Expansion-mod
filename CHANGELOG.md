@@ -5,6 +5,13 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.37 - 2026-09-23 - Arabian Swordsman beats the Ranger fairly easily (BAL-02)
+
+- New `[Balance] MeleeDamageVsArabianSwordsman` **0.5**: Ranger melee on an Arabian Swordsman
+  100 -> 50 (native Swordsman row). Arabian Swordsman (20,000 HP, native 100 vs Archer x1.55 = 155)
+  kills the Ranger in 200 updates; the Ranger needs 400: ratio 2.0 (Swordsman 2.5). Without the
+  scale it was a 200-200 tie. Zero warnings; not installed.
+
 ## 0.8.35 - 2026-09-23 - Ranger final durability: 3.1x vs ranged, 2x in melee; loses to Maceman/Pikeman (BAL-02)
 
 Author: "The rangers are a bit too durable. Let's make it 3.1x against ranged, but only 2x the

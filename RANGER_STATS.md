@@ -22,10 +22,11 @@ Method: native per-update melee damage every update, updates-to-kill = ceil(HP /
 | Pikeman (50,000) | 45 (100 x 0.45) | 1,112 | 31 (20 x 1.55) | 1,000 | **Pikeman wins, 1.11** |
 | Spearman (10,000) | 100 | 100 | 31 (20 x 1.55) | 1,000 | Ranger wins easily |
 | Swordsman (25,000) | 50 | 500 | 155 (100 x 1.55) | 200 | Swordsman wins easily |
+| Arabian Swordsman (20,000) | 50 (100 x 0.5, 0.8.37) | 400 | 155 (native 100 vs Archer x 1.55) | 200 | **Arabian Swordsman wins, 2.0** |
 | Archer (10,000) | 100 | 100 | 16 (10 x 1.55) | 1,938 | Ranger wins easily |
 | Hobilar (16,000) | 58 (100 x 1.25 x 0.46) | 276 | 124 (80 x 1.55) | 250 | **Hobilar wins narrowly, 1.10** |
 
-Without the Maceman scale, the Ranger would have beaten the Maceman (150 vs 268 updates). Pikeman melee against an Archer is 20.
+Without the Maceman scale, the Ranger would have beaten the Maceman (150 vs 268 updates). Without `MeleeDamageVsArabianSwordsman` 0.5 the Arabian Swordsman duel was a 200-200 tie. Pikeman melee against an Archer is 20.
 
 ## Unit stats
 
