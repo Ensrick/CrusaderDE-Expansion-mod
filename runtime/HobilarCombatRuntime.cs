@@ -40,6 +40,9 @@ namespace RangerPrototype
         public static int IncomingJavelinDamage { get; private set; } = 400;
         /// <summary>BAL-03 rev. Extra scale on melee an exact Ranger deals to an exact Hobilar.</summary>
         public static double IncomingMeleeMultiplierFromRanger { get; private set; } = 0.46;
+        /// <summary>BAL-04 (author: "the ones with pennants do 25% more damage and have 25% more health").</summary>
+        public static double PennantHealthMultiplier { get; private set; } = 1.25;
+        public static double PennantDamageMultiplier { get; private set; } = 1.25;
 
         public const string DefaultDefenderMultipliers = "CHIMP_TYPE_ARAB_SWORDSMAN=1.75";
 
@@ -86,6 +89,12 @@ namespace RangerPrototype
                 fromRanger.Value = 0.46;
             }
             IncomingMeleeMultiplierFromRanger = Multiplier(fromRanger.Value, 0.46, "IncomingMeleeMultiplierFromRanger", log);
+            PennantHealthMultiplier = Multiplier(config.Bind("Hobilar", "PennantHealthMultiplier", 1.25,
+                "BAL-04. Extra maximum HP for Hobilars whose saved appearance has a pennant, applied once, preserving wounds. " +
+                "Range 0.001-100.").Value, 1.25, "PennantHealthMultiplier", log);
+            PennantDamageMultiplier = Multiplier(config.Bind("Hobilar", "PennantDamageMultiplier", 1.25,
+                "BAL-04. Extra melee damage dealt by Hobilars whose saved appearance has a pennant. Range 0.001-100.").Value,
+                1.25, "PennantDamageMultiplier", log);
         }
 
         private static int Damage(int value, int fallback, string key, ManualLogSource log)
@@ -136,13 +145,16 @@ namespace RangerPrototype
     /// </summary>
     public sealed unsafe class HobilarCombatRuntime : IDisposable
     {
-        private const int Magic = 0x48424C31, Version = 1;
+        private const int Magic = 0x48424C31, Version = 2; // v2 adds the BAL-04 pennant HP records
         private readonly ManualLogSource log;
         private readonly Func<int, bool> isHobilar;
         private readonly Func<bool> canMutate;
         private readonly object engineLock;
         private readonly string saveKey;
         private readonly HashSet<uint> applied = new HashSet<uint>();
+        private readonly HashSet<uint> pennantApplied = new HashSet<uint>();
+        /// <summary>BAL-04: true for an exact Hobilar whose saved appearance has a pennant. Set by the plugin.</summary>
+        public Func<int, bool> IsPennant { get; set; }
         private readonly HashSet<int> loggedShots = new HashSet<int>();
         private readonly IDisposable projectileSubscription;
         private bool disposed, warned;
@@ -157,7 +169,7 @@ namespace RangerPrototype
             this.saveKey = saveKey;
             engineLock = typeof(global::EngineInterface).GetField("threadLock", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
             ModSaveDataAPI.Instance.RegisterModDataHandler(saveKey, context => Save(), (bytes, context) => Load(bytes),
-                () => { lock (engineLock) applied.Clear(); });
+                () => { lock (engineLock) { applied.Clear(); pennantApplied.Clear(); } });
             try
             {
                 GameTimeManagerAPI.Instance.OnTick += OnTick;
@@ -190,7 +202,12 @@ namespace RangerPrototype
                     int id = index + 1; // native IDs are one-based
                     if (!isHobilar(id)) continue;
                     seen?.Add(unit.r_GlobalId);
-                    if (applied.Contains(unit.r_GlobalId) || unit.r_MaxHealth == 0) continue;
+                    if (unit.r_MaxHealth == 0) continue;
+                    if (applied.Contains(unit.r_GlobalId))
+                    {
+                        ApplyPennant(ref unit, id); // BAL-04: also reaches Hobilars balanced before 0.8.41
+                        continue;
+                    }
                     uint original = unit.r_MaxHealth;
                     uint maximum = (uint)Math.Max(1, Math.Min(int.MaxValue, (long)original * HobilarCombatSettings.HealthPercentOfKnight / 100));
                     uint health = (uint)Math.Min(maximum, (ulong)unit.r_CurrentHealth * maximum / original);
@@ -198,9 +215,29 @@ namespace RangerPrototype
                     unit.r_CurrentHealth = health; // preserve wounds; never refill
                     applied.Add(unit.r_GlobalId);
                     log.LogInfo($"Hobilar balance applied once: unit={id}, global={unit.r_GlobalId}, maxHP={original}->{maximum}, currentHP={health}.");
+                    ApplyPennant(ref unit, id);
                 }
-                if (seen != null) applied.RemoveWhere(global => !seen.Contains(global));
+                if (seen != null)
+                {
+                    applied.RemoveWhere(global => !seen.Contains(global));
+                    pennantApplied.RemoveWhere(global => !seen.Contains(global));
+                }
             }
+        }
+
+        /// <summary>BAL-04. Pennant Hobilars: max HP x PennantHealthMultiplier once, proportional, wounds kept.</summary>
+        private void ApplyPennant(ref GameUnit unit, int id)
+        {
+            Func<int, bool> pennant = IsPennant;
+            if (pennant == null || pennantApplied.Contains(unit.r_GlobalId) || !pennant(id)) return;
+            uint original = unit.r_MaxHealth;
+            uint maximum = (uint)Math.Max(1, Math.Min(int.MaxValue,
+                Math.Round(original * HobilarCombatSettings.PennantHealthMultiplier, MidpointRounding.AwayFromZero)));
+            uint health = (uint)Math.Min(maximum, (ulong)unit.r_CurrentHealth * maximum / original);
+            unit.r_MaxHealth = maximum;
+            unit.r_CurrentHealth = health;
+            pennantApplied.Add(unit.r_GlobalId);
+            log.LogInfo($"Hobilar pennant bonus applied once: unit={id}, global={unit.r_GlobalId}, maxHP={original}->{maximum}, currentHP={health}.");
         }
 
         private void OnProjectileDamage(UnitTakeDamageByProjectileExEventArgs args)
@@ -255,7 +292,7 @@ namespace RangerPrototype
             }
         }
 
-        public void Reset() { lock (engineLock) applied.Clear(); }
+        public void Reset() { lock (engineLock) { applied.Clear(); pennantApplied.Clear(); } }
 
         private byte[] Save()
         {
@@ -265,6 +302,8 @@ namespace RangerPrototype
             {
                 writer.Write(Magic); writer.Write(Version); writer.Write(applied.Count);
                 foreach (uint global in applied.OrderBy(g => g)) writer.Write(global);
+                writer.Write(pennantApplied.Count);
+                foreach (uint global in pennantApplied.OrderBy(g => g)) writer.Write(global);
                 return stream.ToArray();
             }
         }
@@ -272,21 +311,34 @@ namespace RangerPrototype
         private void Load(byte[] bytes)
         {
             var loaded = new HashSet<uint>();
+            var loadedPennant = new HashSet<uint>();
             using (var stream = new MemoryStream(bytes, false))
             using (var reader = new BinaryReader(stream))
             {
-                if (reader.ReadInt32() != Magic || reader.ReadInt32() != Version) throw new InvalidDataException("Unsupported Hobilar balance payload.");
-                int count = reader.ReadInt32();
-                if (count < 0 || count > 100000) throw new InvalidDataException("Invalid Hobilar balance record count.");
-                for (int i = 0; i < count; i++)
-                {
-                    uint global = reader.ReadUInt32();
-                    if (global == 0 || !loaded.Add(global)) throw new InvalidDataException("Invalid Hobilar balance record.");
-                }
+                int version;
+                if (reader.ReadInt32() != Magic || ((version = reader.ReadInt32()) != 1 && version != Version))
+                    throw new InvalidDataException("Unsupported Hobilar balance payload.");
+                ReadSet(reader, loaded);
+                if (version >= 2) ReadSet(reader, loadedPennant); // v1 saves predate BAL-04: bonus applies once on load
                 if (stream.Position != stream.Length) throw new InvalidDataException("Trailing Hobilar balance data.");
             }
-            lock (engineLock) { applied.Clear(); applied.UnionWith(loaded); }
+            lock (engineLock)
+            {
+                applied.Clear(); applied.UnionWith(loaded);
+                pennantApplied.Clear(); pennantApplied.UnionWith(loadedPennant);
+            }
             log.LogInfo($"Loaded {loaded.Count} Hobilar balance records without reapplying health.");
+        }
+
+        private static void ReadSet(BinaryReader reader, HashSet<uint> into)
+        {
+            int count = reader.ReadInt32();
+            if (count < 0 || count > 100000) throw new InvalidDataException("Invalid Hobilar balance record count.");
+            for (int i = 0; i < count; i++)
+            {
+                uint global = reader.ReadUInt32();
+                if (global == 0 || !into.Add(global)) throw new InvalidDataException("Invalid Hobilar balance record.");
+            }
         }
 
         public void Dispose()

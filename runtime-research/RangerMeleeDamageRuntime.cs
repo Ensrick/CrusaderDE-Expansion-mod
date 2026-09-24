@@ -38,6 +38,8 @@ namespace RangerPrototype
         public long IncomingMeleeHits { get; private set; }
         /// <summary>BAL-03: exact-ID Hobilar test (Knight carrier), set by the plugin; null = no Hobilar melee rules.</summary>
         public Func<int, bool> IsHobilar { get; set; }
+        /// <summary>BAL-04: exact Hobilar with a pennant (melee dealt x PennantDamageMultiplier).</summary>
+        public Func<int, bool> IsPennantHobilar { get; set; }
         public long HobilarMeleeHits { get; private set; }
         /// <summary>AUDIO-01: completed attacker carrier swaps, swapped and restored.</summary>
         public long MeleeCarrierSwaps { get; private set; }
@@ -169,7 +171,11 @@ namespace RangerPrototype
                             {
                                 double factor = 1.0;
                                 if (hobilarAttacker)
+                                {
                                     factor *= HobilarCombatSettings.MeleeDamageMultiplier * HobilarCombatSettings.DefenderMultiplier(defenderAs);
+                                    Func<int, bool> pennant = IsPennantHobilar;
+                                    if (pennant != null && pennant(attackerId)) factor *= HobilarCombatSettings.PennantDamageMultiplier;
+                                }
                                 if (hobilarVictim)
                                 {
                                     factor *= HobilarCombatSettings.IncomingMeleeMultiplier;

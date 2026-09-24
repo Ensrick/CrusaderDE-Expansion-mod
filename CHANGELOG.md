@@ -5,6 +5,14 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.42 - 2026-09-23 - Pennant Hobilars: +25% HP and melee damage (BAL-04)
+
+- Exact Hobilars whose saved appearance has a pennant get max HP x1.25 (once, proportional,
+  saved; `[Hobilar] PennantHealthMultiplier`) and melee dealt x1.25 (`PennantDamageMultiplier`).
+  Plain Hobilars unchanged. Pennant duels flip to wins against the Maceman (1.42) and the
+  Arabian Swordsman (1.39); table in `HOBILAR_STATS.md`. Nothing else retuned.
+- Zero warnings; not installed; not headless-tested.
+
 ## 0.8.40 - 2026-09-23 - Hobilar attacks with the Camel Lancer's melee sounds (UNIT-05k)
 
 - Author, 2026-09-23: "The sound effects for attack are still also Knights, they need the melee

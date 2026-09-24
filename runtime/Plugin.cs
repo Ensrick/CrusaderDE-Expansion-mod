@@ -479,6 +479,8 @@ namespace RangerPrototype
                 hobilarCombat = new HobilarCombatRuntime(Logger, IsHobilar, () => CanInteract() || CanEdit(), Id + ".hobilarbalance");
                 balance.MeleeDamage.IsHobilar = IsHobilar;
                 balance.RangedDamage.IsHobilar = IsHobilar;
+                hobilarCombat.IsPennant = IsPennantHobilar;         // BAL-04
+                balance.MeleeDamage.IsPennantHobilar = IsPennantHobilar;
             }
             catch (Exception error) { Logger.LogError("Hobilar combat balance unavailable; Knight-carrier values remain: " + error); hobilarCombat = null; }
             if (recruitment != null)
@@ -612,6 +614,13 @@ namespace RangerPrototype
                 unit != null && unit->r_GlobalId > 0 && unit->r_GlobalId <= int.MaxValue &&
                 unit->r_UnitChimp == eChimps.CHIMP_TYPE_KNIGHT &&
                 identities.IsUnit((int)unit->r_GlobalId, VariantIdentities.HobilarKey);
+        }
+        /// <summary>BAL-04: exact Hobilar whose saved appearance (VariantIdentities) has a pennant.</summary>
+        private bool IsPennantHobilar(int id)
+        {
+            if (!IsHobilar(id) || !GameUnitManagerAPI.Instance.TryGetUnitById(id, out GameUnit* unit) || unit == null) return false;
+            return identities.TryGetHobilarAppearance((int)unit->r_GlobalId, out byte appearance) &&
+                HobilarAppearance.IsValid(appearance) && HobilarAppearance.HasPennant(appearance);
         }
         private HobilarUiRoute BuildHobilarUiRoute()
         {

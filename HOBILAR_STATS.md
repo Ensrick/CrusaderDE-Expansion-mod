@@ -122,6 +122,29 @@ Duel notes:
 - **Camel Lancer comparison.** Against the Camel Lancer, the Hobilar has 16,000 HP versus 12,000, the same 80 damage against light units, and takes 1.25x the Lancer's damage. Its effective melee durability is 12,800 versus 12,000, slightly better overall.
 - **Closing under fire.** Against archers, the extra margin comes from the 30-arrow durability plus 0.90 steps per update. Archer rate of fire was not measured.
 
+## BAL-04 pennant Hobilars (0.8.42)
+
+The author: "we should have the ones with pennants do 25% more damage and have 25% more health to make it more interesting."
+
+Exact Hobilars whose saved appearance has a pennant (`VariantIdentities.TryGetHobilarAppearance` + `HobilarAppearance.HasPennant`) get the following; plain Hobilars are unchanged:
+- **Max HP x1.25** (`[Hobilar] PennantHealthMultiplier`): 16,000 becomes 20,000. It is applied once and proportionally, preserving wounds, in a separate saved record (payload v2, and v1 saves still load).
+- **Melee dealt x1.25** (`PennantDamageMultiplier`).
+
+Duel method as above (updates-to-kill, equal-cadence assumption). The Ranger is at its 0.8.39 values.
+
+| Opponent | Plain: Hobilar kills in | Plain: opponent kills in | Plain result | Pennant: Hobilar kills in | Pennant: opponent kills in | Pennant result |
+|---|---:|---:|---|---:|---:|---|
+| Maceman | 188 | 171 | Close loss (0.91) | 150 | 213 | **FLIPS to a win (1.42)** |
+| Arabian Swordsman | 143 | 128 | Close loss (0.90) | 115 | 160 | **FLIPS to a win (1.39)** |
+| Swordsman | 500 | 128 | Easy loss (0.26) | 397 | 160 | Loss (0.40) |
+| Knight | 400 | 160 | Easy loss (0.40) | 318 | 200 | Loss (0.63) |
+| Camel Lancer | 150 | 160 | Narrow win (1.07) | 120 | 200 | Clear win (1.67) |
+| Heavy Camel | 138 | 320 | Clear win (2.32) | 110 | 400 | Clear win (3.64) |
+| Ranger | 250 | 276 | Narrow win (1.10) | 200 | 345 | Clear win (1.73); no longer the closest ranged matchup |
+| Archer | 125 | 1,231 | Easy win (9.85) | 100 | 1,539 | Easy win (15.39) |
+
+Pennant hits: 100 (Knight row x1.25), 175 against the Arabian Swordsman, 63 against the Swordsman and Knight, and 155 against the Ranger. No other value was retuned; the author decides.
+
 ## Gold cost suggestion (not implemented; 15 gold stays until the author decides)
 
 Native defaults, from the installed `CrusaderDETweaker_Units.toml` `# Default` values:
