@@ -7,6 +7,32 @@ Ranger alone); Hobilar is ongoing `dev`-only work. Full evidence, log lines and 
 ID are in `ISSUES.md`; the older 0.2-0.7 GUI/art issues are not relisted here - none has been
 reopened since they installed, and their checklists remain further down this file.
 
+## 0.8.54 morning decision: AI lords fielding Rangers and Hobilars (AI-05..AI-09, OFF by default)
+
+Built overnight from `AI_LORDS.md` design A; not installed (lead installs 0.8.54); not headless-tested.
+Nothing changes in game until you switch it on, and the hook is not even installed while it is off.
+
+1. **Enable:** in `BepInEx/config/RangerPrototype.cfg` (the `[AI]` keys appear on the first run of
+   0.8.54) set `Enabled = true` and `RangerShares = SK_WOLF=0.5, SK_RICHARD=0.5` (any lords you want;
+   unlisted lords never convert, so the Arabic lords stay out unless you list them). Optional:
+   `HobilarShares = SK_FREDERICK=0.5, SK_MARSHAL=0.5` (only lords whose AIC buys Knights), and for
+   Bullseye, who has no Archer in any roster,
+   `RosterEdits = SK_BULLSEYE.defensive_troops2=22;SK_BULLSEYE.blacksmiths_make=-999;SK_BULLSEYE.fletchers_make=-999`.
+   Restart the game: the section is read at startup.
+2. **Load:** `LogOutput.log` shows `AI_VARIANTS active: detour on RVA 0x190CA0 ... policy enabled;
+   shc2:ranger: ... SK_WOLF=0.5(V-)` (or `AI_VARIANTS disabled: [AI] Enabled=false`). With
+   `RosterEdits`, `AI_ROSTER_EDIT map start: SK_BULLSEYE.defensive_troops2 (+0x18C) 0 -> 22` at map start.
+3. **Play a skirmish** against a listed lord (Wolf or Richard) for 10-15 minutes at normal speed.
+   Expect `AI_VARIANT_CONVERTED lord=SK_WOLF player=2 ... gold=40/40 goods=STORED_BOWS:1,STORED_SWORDS:1
+   paidExactly=True` and, in game, Rangers (our sprite, 3.1x HP, stealthy) standing on that lord's walls
+   and patrols among his ordinary Archers, later in his raids and sieges. `AI_VARIANT_REFUSED ... reason=2
+   missingGood=22` means he had no sword and kept the Archer; `reason=1` no gold for a Ranger.
+4. **Your own units unchanged:** buy a Ranger and a Hobilar from your Barracks; the usual
+   `Ranger reservation exact` / `Hobilar reservation exact` lines, same price, no `AI_VARIANT_*` line.
+5. **Save and reload** mid-game: the AI's Rangers stay Rangers (identity by global ID, same as yours).
+6. **Off again:** `Enabled = false` (or empty shares); AIC edits are restored when the game exits.
+   If anything looks wrong, send `LogOutput.log`; every decision is on an `AI_VARIANT_*` line.
+
 **Ranger:**
 
 1. **STEALTH-01/STEALTH-02 (0.8.46/0.8.50)** - STEALTH-01 is already verified (Rangers hide like a

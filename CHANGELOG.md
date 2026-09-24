@@ -5,6 +5,49 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.54 - 2026-09-24 - AI lords can field Rangers and Hobilars: purchase-level conversion (AI-05/06/08/09)
+
+AI_LORDS.md design A, built overnight. Everything lives under `[AI]` in `BepInEx/config/RangerPrototype.cfg`
+and is **off by default** (`Enabled = false` installs no hook and edits nothing); the author decides in the
+morning (`QA_PLAN.md`). Built only; not installed (lead installs); not headless-tested (blender was running
+all night and the new stage needs this build installed).
+
+- Mechanism: one detour on the European Barracks purchase `c_game_player_buy_eu_mercenary` (RVA `0x190CA0`,
+  0x3AA bytes, fingerprint `8f397249...`, the function both player cards already call). Every AI recruiter
+  ends there: bodyguard `0x40230`, economy guard `0x40430`, defend/raid/siege recruiter `0x40740` (decomp
+  37050/37113/37448, `queryOnly` 0). For an AI player (never the local player, never the mod's own guarded
+  calls, never a `queryOnly` query) buying an Archer or Knight, the lord's share decides; a conversion runs
+  the same native call under the variant's price tables (Ranger: `[Balance]`/Tweaker gold + bow + sword;
+  Hobilar: `[Hobilar] RecruitGoldCost` + spear + leather, no horse), captures the unit from SE's transition
+  event inside that call and tags it by exact global ID (`identities.AddUnit`), so sprite, balance, stealth,
+  speed, voice, selection bar and the per-player pennant/coat cycle apply unchanged. The AI assigns role and
+  tribe itself afterwards (`0x291F0` walls, `0x29430` patrol, `0x292F0` raid, `0x294B0` siege; decomp
+  37470-37486): placement and attacks are native.
+- Cannot pay the variant price: retried once at the native price, so the lord keeps its Archer/Knight and
+  never loses a recruit. Optional `ReportMissingGoods` instead hands the reason-2 refusal back so the AI's own
+  `buy_weapons` market order fires for the sword/leather (decomp 37451-37466).
+- Shares are exact repeating cycles per player and variant (the pennant-split generator), not random:
+  `RangerShares = SK_WOLF=0.5, SK_RICHARD=1/3`, `HobilarShares`, `DefaultRangerShare`/`DefaultHobilarShare`
+  (unlisted lords, 0), `RangerMaxAlive`/`HobilarMaxAlive` (0 = none), `CustomLordsFollowParent` (SK_X slots
+  use `extendedLordParent`, +0x450). Lord names are the `AILords` enum names; SK_NULL/SK_X*/SK_TEMP refused.
+- AI-08 `RosterEdits`: per-lord `InternalAIC` field edits through `GameAIManagerAPI.GetAICArray()`
+  (`gAILordManager`, RVA `0x404C950`, 0x5E4 bytes per lord), applied at map start and save load, original
+  snapshotted, written only while the field still holds it, restored at unload (AIAttackTest cooperative
+  rule). Documented example: Bullseye has no Archer in any roster, so
+  `SK_BULLSEYE.defensive_troops2=22;SK_BULLSEYE.blacksmiths_make=-999;SK_BULLSEYE.fletchers_make=-999`.
+- Log lines: `AI_VARIANTS active|disabled`, `AI_VARIANTS policy`, `AI_VARIANT_CONVERTED` (player, lord, unit
+  id/global, gold and goods paid, `paidExactly`), `AI_VARIANT_REFUSED`, `AI_VARIANT_SHORTAGE`,
+  `AI_VARIANT_MISMATCH` (paid recruit stays native), `AI_ROSTER_EDIT`, per-map `AI_VARIANTS session` totals.
+- Player cards unchanged: `NativeRangerRecruitment`/`NativeHobilarRecruitment` mark their calls with
+  `NativePurchaseGuard` and the detour passes them through; the hook installs after both adapters (their
+  pre-hook guard) and fails closed if another mod already hooked the entry.
+- Not done: which of the three AI callers bought is not attributed (no return address in a managed detour),
+  so a share applies to defenders, raiders, siege troops, bodyguards and economy guards alike (AI-07 open).
+- New headless stage `scripts/test-headless-ai.ps1` (`-ranger-ai-conversion-test`, scope
+  `ai-carrier-conversion`; Richard + Rat, Ranger share 0.5 forced in-process): a separate runner, the SE-01
+  harness untouched. Offline `runtime-tests` PASS (new AI group: shares, cycles, caps, roster-edit parsing).
+  Zero warnings in the GuiOnly and Release scopes; Release carries the Ranger conversion only.
+
 ## 0.8.53 - 2026-09-24 - Headless gates run at full speed again under SE 2.8.0 (SE-01)
 
 No gameplay change; everything here is compiled out of the Release scope and inert outside

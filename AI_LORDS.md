@@ -1,6 +1,9 @@
 # AI lords: configuration, controls and modded-unit integration
 
-Research and design only (2026-09-24). No runtime code was changed. Scope: the author's question
+Research and design (2026-09-24). **Status:** design A (section 3.4) is built in 0.8.54, off by
+default under `[AI]` in the cfg: `runtime/AiCarrierConversionRuntime.cs` (the 0x190CA0 detour, AI-05/06/09),
+`runtime/AiRosterEdits.cs` (AI-08), `runtime/AiVariantPolicy.cs` + `AiVariantConfig.cs` (shares, cycles,
+parsing); issues AI-05..AI-12 in `ISSUES.md`; how to enable in `QA_PLAN.md`. Scope: the author's question
 "Can you modify how many archers and things the AI puts in their castles and what units they
 produce and send in attack waves? How much they store/buy for units?", plus AI-02 / MVP-04
 (AI lords hiring Rangers and Hobilars).

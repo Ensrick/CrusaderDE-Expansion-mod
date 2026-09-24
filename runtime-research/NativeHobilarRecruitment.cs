@@ -238,10 +238,12 @@ namespace RangerPrototype
             // synchronous; ordinary Knights get their live gold/goods table back in finally.
             var units = GameUnitManagerAPI.Instance;
             const eChimps knight = eChimps.CHIMP_TYPE_KNIGHT;
+            // NativePurchaseGuard: the mod's own call, so the AI-09 conversion detour on the same
+            // entry point (AiCarrierConversionRuntime) passes it straight through.
             return HobilarRecruitmentContract.WithTemporaryCosts(
                 () => units.GetUnitGoldCost(knight), value => units.SetUnitGoldCost(knight, value),
                 () => units.GetUnitGoodCosts(knight), value => units.SetUnitGoodCosts(knight, value),
-                customGold, HobilarGoods, action);
+                customGold, HobilarGoods, () => NativePurchaseGuard.Run(action));
         }
 
         private void OnTick(int tick)

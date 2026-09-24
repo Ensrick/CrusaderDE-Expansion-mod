@@ -59,6 +59,11 @@ namespace RangerPrototype
         private VariantDoubleClickRuntime doubleClick;
         private VariantSelectionBar selectionBar;
         private TeamColourIcons teamIcons;
+        // AI-06/AI-08/AI-09: AI lords' own carrier purchases become variants ([AI] cfg, default off).
+        private AiVariantPolicy aiPolicy;
+        private List<AiRosterEdit> aiRosterEditSpecs;
+        private AiCarrierConversionRuntime aiConversion;
+        private AiRosterEdits aiRosterEdits;
 #if !RANGER_RELEASE
         private bool hobilarSelectionArtConfigured;
         private HeadlessVoiceAudit voiceAudit;
@@ -91,6 +96,8 @@ namespace RangerPrototype
         private bool hobilarHeadlessResultReady;
         private bool hobilarHeadlessResultPass;
         private string hobilarHeadlessResultDetails;
+        private bool headlessAiConversion;
+        private HeadlessAiConversionFixture aiConversionTest;
 #else
         // REL-01: the public build compiles out every headless stage and diagnostic; this
         // constant keeps the shared code below unchanged and is never true.
@@ -111,6 +118,9 @@ namespace RangerPrototype
             headlessRecruitment = Array.IndexOf(args, "-ranger-recruitment-test") >= 0;
             headlessHobilarRecruitment = headlessSmoke && Array.IndexOf(args, "-hobilar-recruitment-test") >= 0;
             headlessNativeControl = headlessSmoke && Array.IndexOf(args, "-ranger-native-control") >= 0;
+            headlessAiConversion = headlessSmoke && Array.IndexOf(args, HeadlessAiConversionFixture.Argument) >= 0;
+            if (headlessAiConversion && (headlessEditor || headlessHobilarEditor || headlessRecruitment || headlessHobilarRecruitment || headlessNativeControl))
+                throw new InvalidOperationException("AI conversion stage must run without another headless fixture.");
             if (headlessHobilarEditor && (!headlessSmoke || !UnityEngine.Application.isBatchMode))
                 throw new InvalidOperationException("Hobilar editor audit requires the headless smoke driver in Unity batch mode.");
             if (headlessHobilarEditor && (headlessEditor || headlessRecruitment || headlessHobilarRecruitment || headlessNativeControl))
@@ -151,6 +161,19 @@ namespace RangerPrototype
 #endif
             // STEALTH-01: Assassin-style concealment for exact Rangers (lever in RangerStealthRuntime).
             stealthSettings = RangerStealthRuntime.Settings.Bind(Config, Logger);
+            // AI-06/AI-08/AI-09: the [AI] section (AI_LORDS.md design A), every key off by default.
+            aiPolicy = AiVariantConfig.Bind(Config, Logger, out aiRosterEditSpecs);
+#if !RANGER_RELEASE
+            if (headlessAiConversion)
+            {
+                // The stage proves the mechanism whatever the author's cfg says: Richard and Rat
+                // convert every second Archer purchase; no roster edits.
+                aiPolicy = new AiVariantPolicy(true, false, true);
+                aiPolicy.SetVariant(VariantIdentities.RangerKey, "SK_RICHARD=0.5,SK_RAT=0.5", 0, 0, AiVariantConfig.IsLordName, null);
+                aiRosterEditSpecs = new List<AiRosterEdit>();
+                Logger.LogInfo("AI_VARIANTS headless override: " + aiPolicy.Describe());
+            }
+#endif
             // SE 2.8.0 passes a load context instead of (handle, image). Its Memory is the load-time
             // snapshot of CrusaderDE.dll - the same "original mapped image" every hook fingerprint
             // in this plugin is checked against - so nothing downstream changes.
@@ -175,6 +198,7 @@ namespace RangerPrototype
                 (data, context) => { identities.Load(data); transitionCleanup.Reset(); Logger.LogInfo($"Loaded Ranger identities: {identities.UnitCount} units, {identities.BuildingCount} buildings"); },
                 () => {
                     identities.Clear(); transitionCleanup.Reset(); inMap = false; sprites?.ClearBindings(); hud?.ResetPlacement(); recruitment?.ClearPending(); stealth?.Reset(); placement?.ClearPending(); meleeRecovery?.Reset();
+                    aiConversion?.Reset();
 #if !RANGER_RELEASE
                     hobilarRecruitment?.ClearPending(); hobilarStableGuard?.Reset(); hobilarSpeed?.Reset(); hobilarCombat?.Reset();
 #endif
@@ -507,6 +531,53 @@ namespace RangerPrototype
                 }
             }
 #endif
+            // AI-06/AI-08/AI-09 (AI_LORDS.md design A): an AI lord's own Archer/Knight purchases become
+            // Rangers/Hobilars per the [AI] policy, at the variant's real price, tagged by exact global
+            // ID so every existing variant system (sprite, balance, stealth, speed, voice, per-player
+            // appearance cycle) applies; the AI places and attacks with them natively. Installed AFTER
+            // both player adapters: they refuse a pre-hooked entry, and their guarded calls then pass
+            // through the detour untouched. [AI] Enabled=false installs nothing. Auxiliary: any
+            // failure here leaves AI lords recruiting natively.
+            try
+            {
+                aiRosterEdits = new AiRosterEdits(Logger, aiRosterEditSpecs);
+                aiConversion = new AiCarrierConversionRuntime(Logger, aiPolicy, CanInteract, identities.IsUnit, verbose: headlessSmoke);
+                aiConversion.AddCarrier(new AiVariantCarrier(RangerModdedUnitSettings.UnitKey, eChimps.CHIMP_TYPE_ARCHER,
+                    () => RangerBalancePolicy.GoldCost, () => RangerBalancePolicy.RecruitmentGoods,
+                    () => RangerModdedUnitSettings.Enabled,
+                    (unitId, unitGlobalId, playerId) => identities.AddUnit(unitGlobalId)));
+#if !RANGER_RELEASE
+                if (hobilarRecruitment != null)
+                    aiConversion.AddCarrier(new AiVariantCarrier(VariantIdentities.HobilarKey, eChimps.CHIMP_TYPE_KNIGHT,
+                        () => hobilarGoldCost, () => NativeHobilarRecruitment.HobilarGoods, () => true,
+                        (unitId, unitGlobalId, playerId) =>
+                        {
+                            // Same as a card purchase: the owner's pennant/coat cycle rolls the look, and
+                            // UNIT-05f keeps the stable-free Hobilar out of the Tweaker's Stables auto-link.
+                            identities.AddUnit(unitGlobalId, VariantIdentities.HobilarKey, 0, playerId);
+                            hobilarStableGuard?.Add(unitId, unitGlobalId);
+                        }));
+#endif
+                aiConversion.Initialize(handle, image);
+                if (aiPolicy.Enabled && aiRosterEdits.Count > 0)
+                {
+                    // AI-08: after the map (and any custom lords) exist, never inside custom-lord processing.
+                    subscriptions.Add(MapLoaderR3EventHooks.OnStartMap.Observable.Subscribe(args =>
+                    {
+                        if (args.Phase == EventHookPhase.Post && !GameNetworkAPI.IsMultiplayerGame()) aiRosterEdits?.Apply("map start");
+                    }));
+                    subscriptions.Add(MapLoaderR3EventHooks.OnLoadSave.Observable.Subscribe(args =>
+                    {
+                        if (args.Phase == EventHookPhase.Post && !GameNetworkAPI.IsMultiplayerGame()) aiRosterEdits?.Apply("save load");
+                    }));
+                }
+            }
+            catch (Exception error)
+            {
+                Logger.LogError("AI variant conversion unavailable; AI lords keep recruiting native units: " + error);
+                aiConversion?.Dispose(); aiConversion = null;
+                aiRosterEdits?.Dispose(); aiRosterEdits = null;
+            }
             // RALLY-01: each registered variant owns a Barracks assembly point, distinct from its
             // carrier's, saved under its own key. Auxiliary: any failure here logs and leaves the
             // pre-0.8.30 shared carrier flag; recruitment never depends on it.
@@ -832,6 +903,25 @@ namespace RangerPrototype
             if (initialized) selectionBar?.RefreshTeamArt();
             if (initialized) voices?.Tick();
             if (initialized && (inMap || CanEdit())) sprites?.Refresh();
+            if (headlessSmoke && headlessAiConversion && initialized)
+            {
+                if (aiConversionTest == null)
+                {
+                    try
+                    {
+                        if (aiConversion == null || !aiConversion.Active)
+                            throw new InvalidOperationException("AI carrier conversion hook is required: " + (aiConversion?.Diagnostic ?? "not created"));
+                        aiConversionTest = new HeadlessAiConversionFixture(Logger, aiConversion, IsRanger, FinishAiConversionTest);
+                    }
+                    catch (Exception error)
+                    {
+                        FinishAiConversionTest(false, "AI conversion fixture setup failed: " + error);
+                        return;
+                    }
+                }
+                aiConversionTest.Tick();
+                return;
+            }
             if (headlessSmoke && headlessHobilarRecruitment && initialized)
             {
                 if (hobilarRecruitmentTest == null)
@@ -969,6 +1059,16 @@ namespace RangerPrototype
                 scope = "hobilar-stable-free-recruitment", details }));
             UnityEngine.Application.Quit();
         }
+        private void FinishAiConversionTest(bool success, string details)
+        {
+            headlessSmoke = false;
+            headlessAiConversion = false;
+            Logger.LogInfo("AI_CONVERSION_HEADLESS_" + (success ? "PASS: " : "FAIL: ") + details);
+            WriteHeadlessResult(System.Text.Json.JsonSerializer.Serialize(new
+            { pass = success, batchMode = UnityEngine.Application.isBatchMode,
+                scope = HeadlessAiConversionFixture.Scope, details }));
+            UnityEngine.Application.Quit();
+        }
         private void RecordHobilarHeadlessResult(bool success, string details)
         {
             // The native tick may finish the horse audit on its simulation thread. Publish
@@ -1010,6 +1110,7 @@ namespace RangerPrototype
 #if !RANGER_RELEASE
             nativeTrace?.Dispose();
             pacingProbe?.Dispose();
+            aiConversionTest?.Dispose();
             hobilarRecruitmentTest?.Dispose();
             combatAudit?.Dispose();
             visualAudit?.Dispose();
@@ -1027,6 +1128,8 @@ namespace RangerPrototype
 #if !RANGER_GUI_QA
             aiAddon?.Dispose();
 #endif
+            aiConversion?.Dispose();
+            aiRosterEdits?.Dispose();
             recruitment?.Dispose();
             variantRally?.Dispose();
 #if !RANGER_RELEASE

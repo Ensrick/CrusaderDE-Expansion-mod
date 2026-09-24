@@ -164,6 +164,13 @@ modded-unit settings bridge (MVP-05, `runtime/RangerModdedUnitSettings.cs` + the
 `Config/ModdedUnits/` in `repos/crusader-de-tweaker`). The installer's IL audit enforces that neither
 ships in a GuiOnly build; when one is activated, change `-Scope` deliberately and update the audit.
 
+The AI-lord purchase conversion (AI-05..AI-09, 0.8.54: `runtime/AiCarrierConversionRuntime.cs`,
+`AiRosterEdits.cs`, `AiVariantPolicy.cs`, `AiVariantConfig.cs`; design in `AI_LORDS.md`) is a different
+kind of thing: it is compiled in every scope (the Hobilar carrier only outside Release) and is inert
+unless `[AI] Enabled = true` in the cfg, which is the author's decision, never a build's. It supersedes
+the MVP-04 timer addon (retirement is AI-10). Its headless stage has its own runner,
+`scripts/test-headless-ai.ps1`, so the SE-01 harness stays untouched.
+
 **Public build (REL-01, 0.8.52): `RangerBuildScope=Release`** = GuiOnly + `RANGER_RELEASE`, the Ranger
 alone. It compiles out every headless stage, the voice diagnostics (a no-op), the AI addon (until
 AI-02 lands) and every Hobilar runtime service; `Plugin` wires nothing Hobilar. Shared Hobilar data/UI

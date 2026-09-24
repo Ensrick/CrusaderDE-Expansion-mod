@@ -523,6 +523,71 @@ rally.Clear();
 Check(rally.Count == 0 && rally.GetCounter(VariantIdentities.RangerKey, 1) == 0, "map unload clears flags and counters");
 Console.WriteLine("PASS: RALLY-01 per-variant rally points: isolation, save/load, clear and malformed input.");
 
+// AI-06/AI-08/AI-09: [AI] policy parsing and the exact per-lord conversion cycles (no game types).
+{
+    string[] lords = { "SK_RAT", "SK_WOLF", "SK_RICHARD", "SK_BULLSEYE", "SK_MARSHAL", "SK_NULL", "SK_X1", "SK_TEMP" };
+    Func<string, bool> isLord = name => Array.IndexOf(lords, name) >= 0;
+    var problems = new List<string>();
+    var shares = AiVariantPolicy.ParseShares("SK_WOLF=0.5, sk_richard=1/3; SK_RAT=25%\nSK_MARSHAL=1", isLord, problems);
+    Check(problems.Count == 0 && shares.Count == 4 && shares["SK_WOLF"] == 0.5 && Math.Abs(shares["SK_RICHARD"] - 1.0 / 3) < 1e-12 &&
+        shares["SK_RAT"] == 0.25 && shares["SK_MARSHAL"] == 1, "shares parse decimals, fractions, percents, any separator, any case");
+    problems.Clear();
+    var rejected = AiVariantPolicy.ParseShares("SK_NULL=1, SK_X1=1, SK_TEMP=1, SK_NOBODY=1, SK_WOLF=abc, SK_WOLF, =0.5, SK_RAT=2, SK_RAT=0.5", isLord, problems);
+    Check(rejected.Count == 1 && rejected["SK_RAT"] == 0.5 && problems.Count == 9,
+        "unusable lords, unknown names, bad numbers and shapes are reported and skipped; out-of-range clamps; the later duplicate wins");
+    Check(AiVariantPolicy.CycleText(AiVariantPolicy.CycleFor(0.5)) == "V-" && AiVariantPolicy.CycleText(AiVariantPolicy.CycleFor(1.0 / 3)) == "-V-" &&
+        AiVariantPolicy.CycleText(AiVariantPolicy.CycleFor(0.25)) == "-V--" && AiVariantPolicy.CycleText(AiVariantPolicy.CycleFor(1)) == "V" &&
+        AiVariantPolicy.CycleText(AiVariantPolicy.CycleFor(0)) == "-" && AiVariantPolicy.CycleFor(0.4).Length == 5,
+        "shares become the smallest exact repeating cycle (same generator as the pennant split)");
+    var policy = new AiVariantPolicy(true, false, true);
+    problems.Clear();
+    policy.SetVariant("shc2:ranger", "SK_WOLF=0.5, SK_RICHARD=1/3", 0, 0, isLord, problems);
+    policy.SetVariant("sh2:hobilar", "", 0.25, 3, isLord, problems);
+    Check(problems.Count == 0 && policy.ShareFor("shc2:ranger", "SK_WOLF") == 0.5 && policy.ShareFor("shc2:ranger", "SK_RAT") == 0 &&
+        policy.ShareFor("sh2:hobilar", "SK_RAT") == 0.25 && policy.ShareFor("unknown", "SK_RAT") == 0 && policy.MaxAliveFor("sh2:hobilar") == 3 &&
+        policy.MaxAliveFor("shc2:ranger") == 0 && policy.HasAnyShare("shc2:ranger") && policy.HasAnyShare("sh2:hobilar") && !policy.HasAnyShare("unknown"),
+        "listed shares, defaults and caps per variant");
+    string Walk(string variant, string lord, int count)
+    {
+        var text = new StringBuilder();
+        for (int i = 0; i < count; i++) text.Append(policy.WantsVariant(variant, lord, i) ? 'V' : '-');
+        return text.ToString();
+    }
+    Check(Walk("shc2:ranger", "SK_WOLF", 6) == "V-V-V-", "Wolf converts every second Archer purchase, exactly");
+    Check(Walk("shc2:ranger", "SK_RICHARD", 6) == "-V--V-", "Richard converts one Archer purchase in three");
+    Check(Walk("shc2:ranger", "SK_RAT", 6) == "------", "a lord without a share never converts");
+    Check(Walk("sh2:hobilar", "SK_MARSHAL", 8) == "-V---V--", "the default share applies to unlisted lords");
+    Expect<ArgumentOutOfRangeException>(() => policy.WantsVariant("shc2:ranger", "SK_WOLF", -1), "negative cycle position refused");
+    var off = new AiVariantPolicy(false, true, false);
+    off.SetVariant("shc2:ranger", "SK_WOLF=1", 1, 0, isLord, null);
+    Check(!off.Enabled && off.ReportMissingGoods && !off.CustomLordsFollowParent && off.WantsVariant("shc2:ranger", "SK_WOLF", 0) &&
+        off.Describe().StartsWith("disabled"), "master switch is separate from the shares (the runtime installs nothing while disabled)");
+    var clamped = new AiVariantPolicy(true, false, true);
+    problems.Clear();
+    clamped.SetVariant("shc2:ranger", "", 1.5, -2, isLord, problems);
+    Check(problems.Count == 2 && clamped.ShareFor("shc2:ranger", "SK_RAT") == 1 && clamped.MaxAliveFor("shc2:ranger") == 0,
+        "default share above 1 clamps and a negative cap becomes no cap, both reported");
+    Check(AiVariantPolicy.TryParseShare(" 1/4 ", out double quarter) && quarter == 0.25 &&
+        AiVariantPolicy.TryParseShare("40%", out double forty) && Math.Abs(forty - 0.4) < 1e-12 &&
+        !AiVariantPolicy.TryParseShare("1/0", out _) && !AiVariantPolicy.TryParseShare("", out _) && !AiVariantPolicy.TryParseShare("x", out _),
+        "share syntax: fraction, percent, invalid");
+    string[] fields = { "defensive_troops2", "blacksmiths_make", "fletchers_make" };
+    Func<string, bool> isField = name => Array.IndexOf(fields, name) >= 0;
+    problems.Clear();
+    var edits = AiVariantPolicy.ParseRosterEdits("SK_BULLSEYE.defensive_troops2=22;SK_BULLSEYE.blacksmiths_make=-999\n sk_bullseye.fletchers_make = 17 ", isLord, isField, problems);
+    Check(problems.Count == 0 && edits.Count == 3 && edits[0].Lord == "SK_BULLSEYE" && edits[0].Field == "defensive_troops2" && edits[0].Value == 22 &&
+        edits[1].Value == -999 && edits[2].Lord == "SK_BULLSEYE" && edits[2].Field == "fletchers_make" && edits[2].Value == 17,
+        "roster edits parse LORD.field=value with negative values, whitespace and lower-case lord names");
+    problems.Clear();
+    var badEdits = AiVariantPolicy.ParseRosterEdits("SK_X1.defensive_troops2=22; SK_BULLSEYE.free01=1; SK_BULLSEYE.blacksmiths_make=sword; SK_BULLSEYE=22; " +
+        "SK_BULLSEYE.defensive_troops2=22; SK_BULLSEYE.defensive_troops2=23", isLord, isField, problems);
+    Check(badEdits.Count == 1 && badEdits[0].Value == 22 && problems.Count == 5,
+        "custom-lord, unknown-field, non-integer, shapeless and duplicate roster edits are reported and skipped");
+    Check(AiVariantPolicy.ParseRosterEdits("", isLord, isField, null).Count == 0 && AiVariantPolicy.ParseShares(null, isLord, null).Count == 0,
+        "empty cfg values mean no edits and no shares");
+}
+Console.WriteLine("PASS: AI-06/08/09 [AI] shares, exact per-lord conversion cycles, caps, roster-edit parsing.");
+
 static byte[] Raw(Action<BinaryWriter> write)
 {
     using var stream = new MemoryStream();

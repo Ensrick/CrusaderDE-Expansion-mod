@@ -464,6 +464,8 @@ namespace RangerPrototype
         // Caller holds the same monitor as native simulation and normal UI queries. The
         // carrier table exists only for this synchronous query/purchase and is restored even
         // when another mod's callback throws. Ordinary Archer prices/equipment stay intact.
+        // NativePurchaseGuard marks the call as the mod's own so the AI-06 conversion detour on
+        // the same entry point (AiCarrierConversionRuntime) passes it straight through.
         private int WithRangerCosts(Func<int> action)
         {
             var units = GameUnitManagerAPI.Instance;
@@ -474,7 +476,7 @@ namespace RangerPrototype
             {
                 units.SetUnitGoldCost(carrier, RangerBalancePolicy.GoldCost);
                 units.SetUnitGoodCosts(carrier, RangerBalancePolicy.RecruitmentGoods);
-                return action();
+                return NativePurchaseGuard.Run(action);
             }
             finally
             {
