@@ -59,7 +59,50 @@ namespace RangerPrototype
 
         public void Reset()
         {
-            lock (engineLock) records.Clear();
+            lock (engineLock) { records.Clear(); motion.Clear(); nextSummaryTick = 0; ResetWindow(); }
+        }
+
+        // UNIT-05o reopen: read-only motion evidence. Each native sub-step moves +70E/+710
+        // (r_CurrentWorldPositionX/Y) by one on x and/or y (0x1855A0 direction switch), so
+        // max(|dx|,|dy|) per tick counts sub-steps; +9AC (r_AliveTicks2) is the unit clock
+        // that the step gate in 0x182B00 compares against. Ordinary Knights are only read.
+        private readonly Dictionary<uint, Motion> motion = new Dictionary<uint, Motion>();
+        private long hobilarSteps, hobilarUpdates, knightSteps, knightUpdates;
+        private readonly HashSet<uint> hobilarMovers = new HashSet<uint>(), knightMovers = new HashSet<uint>();
+        private void ResetWindow()
+        {
+            hobilarSteps = hobilarUpdates = knightSteps = knightUpdates = 0;
+            hobilarMovers.Clear(); knightMovers.Clear();
+        }
+
+        private void Measure(ref GameUnit unit, bool hobilar)
+        {
+            uint global = unit.r_GlobalId;
+            bool moving = IsMoving(ref unit);
+            if (!motion.TryGetValue(global, out Motion m))
+            {
+                motion.Add(global, new Motion { X = unit.r_CurrentWorldPositionX, Y = unit.r_CurrentWorldPositionY,
+                    Clock = unit.r_AliveTicks2, Moving = moving });
+                return;
+            }
+            uint elapsed = unchecked(unit.r_AliveTicks2 - m.Clock);
+            int dx = Math.Abs(unit.r_CurrentWorldPositionX - m.X), dy = Math.Abs(unit.r_CurrentWorldPositionY - m.Y);
+            int steps = Math.Max(dx, dy);
+            // Count only ticks that started and ended in a native moving path state; reject
+            // teleports, clock resets and load boundaries.
+            if (moving && m.Moving && elapsed > 0 && elapsed < 64 && steps <= 8 * (int)elapsed)
+            {
+                if (hobilar) { hobilarSteps += steps; hobilarUpdates += elapsed; hobilarMovers.Add(global); }
+                else { knightSteps += steps; knightUpdates += elapsed; knightMovers.Add(global); }
+            }
+            m.X = unit.r_CurrentWorldPositionX; m.Y = unit.r_CurrentWorldPositionY; m.Clock = unit.r_AliveTicks2; m.Moving = moving;
+        }
+
+        private sealed class Motion
+        {
+            public ushort X, Y;
+            public uint Clock;
+            public bool Moving;
         }
 
         private bool Enabled => !disposed && Percent > 100 && canMutate() && !GameNetworkAPI.IsMultiplayerGame();
@@ -80,8 +123,10 @@ namespace RangerPrototype
                     ref GameUnit unit = ref units[index];
                     if (unit.r_AliveState == 0 || unit.r_GlobalId == 0 || unit.r_UnitChimp != eChimps.CHIMP_TYPE_KNIGHT) continue;
                     int id = index + 1; // Native IDs are one-based; GetUnitsAsSpan is zero-based.
-                    if (!isHobilar(id)) continue;
+                    bool hobilar = isHobilar(id);
                     seen?.Add(unit.r_GlobalId);
+                    Measure(ref unit, hobilar);
+                    if (!hobilar) continue;
                     if (!records.TryGetValue(unit.r_GlobalId, out Record record))
                     {
                         record = new Record { LastMarker = unit.r_AliveTicks1 };
@@ -91,10 +136,24 @@ namespace RangerPrototype
                     Apply(ref unit, record);
                 }
                 if (seen != null)
-                    foreach (uint global in records.Keys.Where(g => !seen.Contains(g)).ToArray()) records.Remove(global);
-                if (tick >= nextSummaryTick && records.Count > 0)
                 {
-                    nextSummaryTick = tick + 4096;
+                    foreach (uint global in records.Keys.Where(g => !seen.Contains(g)).ToArray()) records.Remove(global);
+                    foreach (uint global in motion.Keys.Where(g => !seen.Contains(g)).ToArray()) motion.Remove(global);
+                }
+                if (tick < nextSummaryTick - 8192) nextSummaryTick = 0; // tick counter restarted (new map)
+                bool due = tick >= nextSummaryTick;
+                if (due && hobilarUpdates >= 200)
+                {
+                    double h = hobilarUpdates > 0 ? (double)hobilarSteps / hobilarUpdates : 0;
+                    double k = knightUpdates > 0 ? (double)knightSteps / knightUpdates : 0;
+                    log.LogInfo($"HOBILAR_SPEED measure hobilar={h:0.000} steps/update ({hobilarSteps}/{hobilarUpdates}, {hobilarMovers.Count} units) " +
+                        $"knight={k:0.000} steps/update ({knightSteps}/{knightUpdates}, {knightMovers.Count} units) " +
+                        $"ratio={(k > 0 && h > 0 ? (h / k).ToString("0.000") : "n/a")} target={Percent / 100.0:0.00}.");
+                    ResetWindow();
+                }
+                if (due && records.Count > 0)
+                {
+                    nextSummaryTick = tick + 2048;
                     long attempts = records.Values.Sum(r => r.Attempts), native = records.Values.Sum(r => r.NativeUpdates),
                         observed = records.Values.Sum(r => r.ObservedUpdates);
                     if (observed > 0)

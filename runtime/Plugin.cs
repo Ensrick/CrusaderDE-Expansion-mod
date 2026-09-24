@@ -456,7 +456,7 @@ namespace RangerPrototype
                 variantRally = null;
             }
             balance = new RangerUnitBalanceRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), Id + ".balance");
-            hobilarSpeed = new HobilarSpeedRuntime(Logger, IsHobilar, CanInteract, hobilarSpeedPercent);
+            hobilarSpeed = new HobilarSpeedRuntime(Logger, IsHobilar, () => CanInteract() || CanEdit(), hobilarSpeedPercent);
             try
             {
                 hobilarCombat = new HobilarCombatRuntime(Logger, IsHobilar, () => CanInteract() || CanEdit(), Id + ".hobilarbalance");

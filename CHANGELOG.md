@@ -5,6 +5,26 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.33 - 2026-09-23 - Hobilar speed now applies in the map editor; measured against Knights (UNIT-05o reopen)
+
+User on 0.8.32: "They also aren't noticeably faster than Knights. They should be just 20% faster."
+Built only; not installed.
+
+- Cause, from LogOutput.log session 20:41: 20 editor-placed Hobilars, speed runtime enabled at
+  120%, but no `HOBILAR_SPEED tracking` line. The runtime was gated on gameplay only
+  (`CanInteract`, false in the editor, `canEdit=True inMap=False`), unlike the Hobilar/Ranger
+  balance runtimes. It now uses the same gate (`CanInteract() || CanEdit()`, still singleplayer
+  only). Identity is checked every tick, so recruited, editor-placed, loaded and transitioned
+  Hobilars all qualify.
+- New `HOBILAR_SPEED measure` line (about every 2048 ticks once a Hobilar has moved 200 updates):
+  sub-steps per unit-clock update for exact Hobilars and, read-only, for ordinary Knights moving
+  in the same session, plus their ratio against the 1.20 target. Sub-steps come from
+  `r_CurrentWorldPositionX/Y` (+70E/+710, moved once per sub-step by `0x1855A0`), updates from
+  the unit clock +9AC (`r_AliveTicks2`) that the `0x182B00` step gate compares.
+- The periodic summary no longer stops after the first map (tick counter restarts per map).
+- Lever unchanged: shortening +9A2 by one update on 2 of 3 steps gives 3 sub-steps per 3.33
+  updates versus the Knight's 3 per 4 on flat ground (1.20x); the measure line is the proof.
+
 ## 0.8.32 - UNIT-05l upright-carry Hobilar atlas installed; RALLY-01 headless gate prices the live Hobilar card
 
 - **UNIT-05l.** The author approved the upright-carry pose ("By default ... the spear up like the
