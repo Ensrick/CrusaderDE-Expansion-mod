@@ -495,8 +495,9 @@ tunic. Red/blue are illustrative multipliers, **not proof of DE palette behavior
 chest laces visibly interrupt the cross's vertical bar, which might merit a later art
 revision after a real lighting/pose preview.
 
-Next, get the author's verdict on forearm contact and the right-hip sheath from the focused
-offline proof above. Then complete the animation-first gate,
+Next, get the author's verdict on the narrower **left-hip** scabbard from the
+focused offline proof above, and verify shield/forearm contact through moving
+actions. Then complete the animation-first gate,
 including throw, sword stab, draw/sheath and continuous transitions; inspect all eight
 facings under the established DE camera/light/PPU82 recipe. Check normal-map response,
 cross readability and sprite scale before these source masks feed a production atlas and

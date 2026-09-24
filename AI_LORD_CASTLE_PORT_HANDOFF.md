@@ -46,7 +46,10 @@ nine SC2-inspired custom lords through DE's official editor: [Slave King](https:
 These are redesigns using DE's available unit roster, not verified imports
 of the SC2 XML or integration with this mod's exact custom troops. Treat them
 as design references or optional user subscriptions; do not copy their files
-without the creator's permission. Shah is not in that nine-item series.
+without the creator's permission. [The creator says](https://www.reddit.com/r/stronghold/comments/1s5f12a/remake_of_all_9_unique_ais_from_stronghold/)
+they treat SC2 Shah as represented by DE's Sultan, so Shah is not in that
+nine-item series. Our local archive does contain separate Shah castle plans;
+whether to make him a distinct DE lord remains a design choice.
 
 ## DE interfaces already available
 
@@ -113,11 +116,13 @@ with native role assignment observed in a headless proof.
    check footprints, walls, gates, economic buildings, and defense positions
    in a controlled headless map. Unsupported features require an explicit
    substitute or omission record; no guess at mapper IDs.
-3. **Package one new lord** with the SE `extended_lord_example` pattern:
-   own `info.json`/`lordmeta.json`, portrait, speech, an AIC derived from a
-   suitable DE baseline, and the validated AIV. Confirm the custom slot
-   used at runtime so packages do not fight over `SK_Xn` overrides. Confirm
-   save/load and multiplayer determinism before wider distribution.
+3. **Package one new lord** with the official editor's `CustomLords`
+   `.lordjson` and the validated AIV, deriving the AI policy from a suitable
+   DE baseline. Add the SE `extended_lord_example` metadata and media overrides
+   where its portrait, voice, or Lua hooks are needed; a new stock-editor lord
+   otherwise uses generic voice/video. Confirm its per-player `SK_Xn` slot at
+   runtime so overrides do not collide. Prove singleplayer save/load first;
+   multiplayer determinism belongs to the later `NET-01` gate.
 4. **Integrate one existing lord's custom troops** separately, beginning
    with Wolf's native Archer purchases. Follow the purchase-level design in
    `AI_LORDS.md`: convert only a configured share into Rangers under their
