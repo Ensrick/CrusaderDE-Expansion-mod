@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][ValidatePattern('^scripts\\[a-z0-9-]+\.py$')][string]$Script,
     [Parameter(Mandatory = $true)][ValidatePattern('^[a-z0-9-]+$')][string]$LogName,
-    [string[]]$ScriptArgs = @()
+    [string[]]$ScriptArgs = @(),
+    [ValidateRange(0, 9)][int]$WaitMinutes = 0
 )
 
 # Generic guarded hidden Blender runner for bounded Hobilar diagnostics
@@ -14,6 +15,12 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $blender = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
 if (-not (Test-Path -LiteralPath $blender -PathType Leaf)) { throw "Missing Blender: $blender" }
 $game = 'Stronghold Crusader Definitive Edition'
+# Optionally wait (foreground, bounded) for SHCDE and any other Blender to exit.
+$deadline = (Get-Date).AddMinutes($WaitMinutes)
+while (((Get-Process -Name $game -ErrorAction SilentlyContinue) -or
+        (Get-Process -Name 'blender' -ErrorAction SilentlyContinue)) -and (Get-Date) -lt $deadline) {
+    Start-Sleep -Seconds 15
+}
 if (Get-Process -Name $game -ErrorAction SilentlyContinue) { throw 'SHCDE is running; defer.' }
 if (Get-Process -Name 'blender' -ErrorAction SilentlyContinue) { throw 'Another Blender is running; defer.' }
 $logs = Join-Path $repo 'output\sh2-hobilar\blender-logs'

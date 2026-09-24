@@ -66,7 +66,7 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--keys", default="")
     parser.add_argument("--lighting", type=Path, default=None)
     parser.add_argument("--pennant-style", choices=("v2", "cloth"), default="cloth")
-    parser.add_argument("--pennant-albedo", type=float, default=0.55)
+    parser.add_argument("--pennant-albedo", type=float, default=0.72)
     return parser.parse_args(argv)
 
 
