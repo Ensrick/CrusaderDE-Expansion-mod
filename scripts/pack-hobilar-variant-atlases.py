@@ -49,7 +49,9 @@ def require(condition: bool, message: str) -> None:
         raise SystemExit("REFUSED: " + message)
 
 
-def shelf_layout(sizes: dict[str, tuple[int, int]], max_size: int) -> tuple[int, int, dict]:
+def shelf_layout(sizes: dict[str, tuple[int, int]], max_size: int, pow2: bool = False) -> tuple[int, int, dict]:
+    """Shelf packing. Height is rounded to a multiple of 64 (non-power-of-two) unless pow2: the
+    runtime loads these PNGs as plain RGBA32 sprite textures, so a tight height cuts memory."""
     ordered = sorted(sizes, key=lambda key: (-sizes[key][1], -sizes[key][0], key))
     best = None
     for width in (256, 512, 1024, 2048, 4096, 8192, 16384):
@@ -69,7 +71,8 @@ def shelf_layout(sizes: dict[str, tuple[int, int]], max_size: int) -> tuple[int,
             row = max(row, h)
         if len(placements) != len(sizes):
             continue
-        height = 1 << (y + row + PADDING - 1).bit_length()
+        needed = y + row + PADDING
+        height = 1 << (needed - 1).bit_length() if pow2 else -(-needed // 64) * 64
         if height <= max_size and (best is None or width * height < best[0]):
             best = (width * height, width, height, placements)
     require(best is not None, f"shared variant geometry does not fit within {max_size}px")
@@ -91,7 +94,7 @@ def pivot_box(frame: dict, atlas_height: int) -> tuple[int, int, int, int, int, 
     return r["x"], top, r["w"], r["h"], round(p["x"] * r["w"]), round((1 - p["y"]) * r["h"])
 
 
-def pack(manifest: dict, output: Path, max_size: int, expected_frames: int | None) -> dict:
+def pack(manifest: dict, output: Path, max_size: int, expected_frames: int | None, pow2: bool = False) -> dict:
     require(set(manifest) == set(NAMES), f"manifest must name exactly {', '.join(NAMES)}")
     require(not output.exists(), f"refusing to overwrite {output}")
     variants = {name: load_variant(Path(path)) for name, path in manifest.items()}
@@ -106,55 +109,72 @@ def pack(manifest: dict, output: Path, max_size: int, expected_frames: int | Non
         for frame in names:
             require(variant["frames"][frame].get("sourceKey") == reference["frames"][frame].get("sourceKey"),
                     f"{name}: {frame} sourceKey differs")
-    images = {}
+    # Streamed: geometry from atlas.json + PNG headers only, then one input variant decoded at a
+    # time (8192^2 atlases are 256 MiB each decoded; all 16 at once would need ~4 GiB).
+    heights = {}
     for name, variant in variants.items():
-        color, mask = Image.open(variant["color"]).convert("RGBA"), Image.open(variant["mask"]).convert("RGBA")
-        require(color.size == mask.size, f"{name}: colour/mask size differs")
-        images[name] = (color, mask)
-    # One union box per sourceKey (aliases that share a render share a rect).
+        with Image.open(variant["color"]) as color, Image.open(variant["mask"]) as mask:
+            require(color.size == mask.size, f"{name}: colour/mask size differs")
+            heights[name] = color.height
     by_key: dict[str, list[str]] = {}
     for frame in names:
         by_key.setdefault(reference["frames"][frame].get("sourceKey") or frame, []).append(frame)
-    union, crops = {}, {}
+    union, boxes_by = {}, {}
     for key, frames in by_key.items():
         left = top = right = bottom = None
         for name, variant in variants.items():
-            boxes = {pivot_box(variant["frames"][frame], images[name][0].height) for frame in frames}
+            boxes = {pivot_box(variant["frames"][frame], heights[name]) for frame in frames}
             require(len({(b[2], b[3], b[4], b[5]) for b in boxes}) == 1,
                     f"{name}: aliases of {key} disagree on size/pivot")
             x, y, w, h, px, py = next(iter(boxes))
+            boxes_by[(name, key)] = (x, y, w, h, px, py)
             left = -px if left is None else min(left, -px)
             top = -py if top is None else min(top, -py)
             right = w - px if right is None else max(right, w - px)
             bottom = h - py if bottom is None else max(bottom, h - py)
-            color, mask = images[name]
-            crops[(name, key)] = (px, py, color.crop((x, y, x + w, y + h)), mask.crop((x, y, x + w, y + h)))
         union[key] = (left, top, right - left, bottom - top)
-    width, height, placements = shelf_layout({k: (v[2], v[3]) for k, v in union.items()}, max_size)
+    width, height, placements = shelf_layout({k: (v[2], v[3]) for k, v in union.items()}, max_size, pow2)
     output.mkdir(parents=True)
-    colours = {name: Image.new("RGBA", (width, height)) for name in NAMES}
-    masks = {state: Image.new("RGBA", (width, height)) for state in ("pennant", "plain")}
-    checks = {"alphaIdenticalWithinPennantState": 0, "maskIdenticalWithinPennantState": 0}
-    for key, (left, top, w, h) in union.items():
-        ox, oy = placements[key]
-        for state in ("pennant", "plain"):
-            state_alpha = state_mask = None
-            for coat in COATS:
-                name = f"{coat}-{state}"
-                px, py, color, mask = crops[(name, key)]
+    checks = {"alphaIdenticalWithinPennantState": 0, "maskIdenticalWithinPennantState": 0,
+              "colourAlphaEqualsMaskAlpha": 0}
+    hashes = {}
+    for state in ("pennant", "plain"):
+        state_mask = Image.new("RGBA", (width, height))
+        reference_digest: dict[str, tuple[str, str]] = {}
+        for coat in COATS:
+            name = f"{coat}-{state}"
+            out_color = Image.new("RGBA", (width, height))
+            with Image.open(variants[name]["color"]) as source_color, Image.open(variants[name]["mask"]) as source_mask:
+                color_img, mask_img = source_color.convert("RGBA"), source_mask.convert("RGBA")
+            for key, (left, top, w, h) in union.items():
+                x, y, cw, ch, px, py = boxes_by[(name, key)]
+                color = color_img.crop((x, y, x + cw, y + ch))
+                mask = mask_img.crop((x, y, x + cw, y + ch))
+                require(color.getchannel("A").tobytes() == mask.getchannel("A").tobytes(),
+                        f"{name}: colour and mask alpha differ in {key}")
+                checks["colourAlphaEqualsMaskAlpha"] += 1
+                ox, oy = placements[key]
                 at = (ox + (-left - px), oy + (-top - py))
-                colours[name].paste(color, at)
-                if state_alpha is None:
-                    masks[state].paste(mask, at)
-                    state_alpha, state_mask = color.getchannel("A"), mask
+                out_color.paste(color, at)
+                digest = (hashlib.sha256(color.getchannel("A").tobytes()).hexdigest() + str(color.size),
+                          hashlib.sha256(mask.tobytes()).hexdigest() + str(mask.size))
+                if key not in reference_digest:
+                    state_mask.paste(mask, at)
+                    reference_digest[key] = digest
                 else:
-                    require(color.size == state_alpha.size and
-                            ImageChops.difference(color.getchannel("A"), state_alpha).getbbox() is None,
-                            f"{name}: coat changed the silhouette of {key}")
-                    require(ImageChops.difference(mask, state_mask).getbbox() is None,
+                    require(digest[0] == reference_digest[key][0], f"{name}: coat changed the silhouette of {key}")
+                    require(digest[1] == reference_digest[key][1],
                             f"{name}: team mask of {key} differs from {COATS[0]}-{state}")
                     checks["alphaIdenticalWithinPennantState"] += 1
                     checks["maskIdenticalWithinPennantState"] += 1
+            del color_img, mask_img
+            out_color.save(output / f"{name}.png")
+            hashes[f"{name}.png"] = sha256(output / f"{name}.png")
+            del out_color
+            print(f"packed {name}", flush=True)
+        state_mask.save(output / f"mask-{state}.png")
+        hashes[f"mask-{state}.png"] = sha256(output / f"mask-{state}.png")
+        del state_mask
     frames = []
     for frame in names:
         key = reference["frames"][frame].get("sourceKey") or frame
@@ -166,13 +186,6 @@ def pack(manifest: dict, output: Path, max_size: int, expected_frames: int | Non
     atlas_json = {"pixelsPerUnit": ppu, "provisional": True, "nativeMappingProvided": True,
                   "schema": "hobilar-variant-shared-geometry-v1", "variants": list(NAMES), "frames": frames}
     (output / "atlas.json").write_text(json.dumps(atlas_json, indent=2) + "\n", encoding="utf-8")
-    hashes = {}
-    for name, image in colours.items():
-        image.save(output / f"{name}.png")
-        hashes[f"{name}.png"] = sha256(output / f"{name}.png")
-    for state, image in masks.items():
-        image.save(output / f"mask-{state}.png")
-        hashes[f"mask-{state}.png"] = sha256(output / f"mask-{state}.png")
     hashes["atlas.json"] = sha256(output / "atlas.json")
     result = {"schema": "hobilar-variant-atlas-pack-v1", "atlasSize": [width, height],
               "frames": len(frames), "uniqueRects": len(union), "checks": checks,
@@ -229,6 +242,7 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, help="JSON {appearanceName: finishedAtlasDir}")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--max-dimension", type=int, default=8192, choices=(4096, 8192, 16384))
+    parser.add_argument("--pow2", action="store_true", help="power-of-two height (default: multiple of 64)")
     parser.add_argument("--self-test", action="store_true")
     opt = parser.parse_args()
     if opt.self_test:
@@ -236,7 +250,7 @@ def main() -> None:
         return
     require(opt.manifest is not None and opt.output is not None, "--manifest and --output are required")
     manifest = json.loads(opt.manifest.read_text(encoding="utf-8"))
-    result = pack(manifest, opt.output.resolve(), opt.max_dimension, 2080)
+    result = pack(manifest, opt.output.resolve(), opt.max_dimension, 2080, opt.pow2)
     print(json.dumps({k: result[k] for k in ("atlasSize", "frames", "uniqueRects", "checks")}, indent=2))
 
 

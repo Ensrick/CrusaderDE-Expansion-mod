@@ -34,6 +34,7 @@ param(
     [string]$HobilarAtlasDirectory,
     [string]$AudioDirectory,
     [string]$HobilarAudioDirectory,
+    [string]$HobilarVariantDirectory,
     [switch]$DryRun,
     [switch]$SkipBuild,
     [switch]$AllowWarnings,
@@ -209,6 +210,9 @@ foreach ($png in Get-ChildItem -LiteralPath $assetsDir -Filter *.png) {
     $fileSet["Assets\$($png.Name)"] = $png.FullName
 }
 foreach ($f in 'atlas.json', 'atlas.png', 'atlas_m.png') { $fileSet["RangerAtlas\$f"] = Join-Path $AtlasDirectory $f }
+if ($HobilarVariantDirectory -and -not $HobilarAtlasDirectory) {
+    throw 'HobilarVariantDirectory requires HobilarAtlasDirectory (variants must match the base atlas).'
+}
 if ($HobilarAtlasDirectory) {
     $hobilarUiFiles = @(
         'hobilar-barracks-neutral.png', 'hobilar-barracks-mask.png',
@@ -268,6 +272,40 @@ if ($HobilarAtlasDirectory) {
     }
     foreach ($f in 'atlas.json', 'atlas.png', 'atlas_m.png') {
         $fileSet["HobilarAtlas\$f"] = Join-Path $HobilarAtlasDirectory $f
+    }
+    # UNIT-05m/p. Optional coat/pennant variants under HobilarAtlas\variants\ (loaded lazily by
+    # PrivateSpriteRuntime; absent = every Hobilar uses the base atlas). Only a shared-geometry pack
+    # from pack-hobilar-variant-atlases.py that validate-hobilar-variant-pack.py passed, whose frame
+    # names and sourceKeys equal the base atlas being installed, is accepted.
+    if ($HobilarVariantDirectory) {
+        $variantValidationPath = Join-Path $HobilarVariantDirectory 'validation.json'
+        if (-not (Test-Path -LiteralPath $variantValidationPath -PathType Leaf)) {
+            throw "Hobilar variants require validation.json: $variantValidationPath"
+        }
+        $variantValidation = Get-Content -LiteralPath $variantValidationPath -Raw | ConvertFrom-Json
+        $variantFull = $variantValidation.fullVariantValidation
+        if ($variantValidation.schema -ne 'hobilar-variant-atlas-pack-v1' -or $variantValidation.frames -ne 2080 -or
+            $variantFull.status -ne 'pass' -or $variantFull.errorCount -ne 0 -or $variantFull.framesChecked -ne 2080) {
+            throw 'Hobilar variant pack is not a fully validated 2,080-frame shared-geometry pack.'
+        }
+        $variantAtlas = Get-Content -LiteralPath (Join-Path $HobilarVariantDirectory 'atlas.json') -Raw | ConvertFrom-Json
+        $baseKeys = @{}
+        foreach ($frame in $hobilarAtlas.frames) { $baseKeys[$frame.name] = $frame.sourceKey }
+        if (@($variantAtlas.frames).Count -ne 2080 -or
+            @($variantAtlas.frames | Where-Object { $baseKeys[$_.name] -ne $_.sourceKey }).Count -ne 0) {
+            throw 'Hobilar variant frames do not match the base Hobilar atlas being installed.'
+        }
+        $variantFiles = @('atlas.json', 'mask-pennant.png', 'mask-plain.png') +
+            @(foreach ($state in 'pennant', 'plain') { foreach ($coat in 'brown', 'grey', 'white', 'black') { "$coat-$state.png" } })
+        foreach ($f in $variantFiles) {
+            $candidateFile = Join-Path $HobilarVariantDirectory $f
+            $expected = $variantValidation.outputs.$f
+            if (-not $expected -or -not (Test-Path -LiteralPath $candidateFile -PathType Leaf) -or
+                (Get-Sha $candidateFile) -ne $expected) {
+                throw "Hobilar variant file missing or differs from the validated pack: $f"
+            }
+            $fileSet["HobilarAtlas\variants\$f"] = $candidateFile
+        }
     }
     # UNIT-05d. A Hobilar install also carries its SH2 light-cavalry voice container. Same
     # ASSET-01 form as the Ranger's: one keystream container, never a loose clip, and its hash

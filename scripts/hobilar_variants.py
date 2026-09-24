@@ -63,8 +63,11 @@ def resolve(name: str) -> dict:
                        "source": "ART-HOB-004"}}
 
 
-def apply_variant(groups: dict, variant: dict) -> dict:
-    """Re-texture the horse and set flag visibility. Call after each material pass."""
+def apply_variant(groups: dict, variant: dict, manage_flag: bool = True) -> dict:
+    """Re-texture the horse and set flag visibility. Call after each material pass.
+
+    manage_flag=False leaves the flag's visibility to the caller for pennant variants (a renderer
+    that hides the donor flag in favour of a baked copy); plain variants are always hidden."""
     import bpy  # type: ignore  # noqa: F401 - only valid inside Blender
 
     horse_meshes = [obj for obj in groups["horse"] if obj.type == "MESH"]
@@ -88,8 +91,11 @@ def apply_variant(groups: dict, variant: dict) -> dict:
                     retextured += 1
     flag_meshes = [obj for obj in groups.get("flag", []) if obj.type == "MESH"]
     for obj in flag_meshes:
+        if variant["pennant"] and not manage_flag:
+            continue
         obj.hide_render = not variant["pennant"]
-        obj.hide_viewport = not variant["pennant"]
+        if manage_flag:  # a renderer that still evaluates the flag geometry keeps it in the viewport
+            obj.hide_viewport = not variant["pennant"]
     return {"variant": variant["name"], "horseTextureNodes": retextured,
             "flagMeshesHidden": 0 if variant["pennant"] else len(flag_meshes)}
 
