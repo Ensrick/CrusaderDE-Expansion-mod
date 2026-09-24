@@ -328,6 +328,24 @@ offline proofs are `sword-plus10-clear-v57/` (drawn),
 front/side sheet is `front-side-walk-contact.png` in v58. These previews are
 not a production atlas or an installed game change.
 
+**Narrower scabbard profile (2026-09-24):** The author found the selected
+scabbard slightly wide from the front and its opening too round. Its main
+leather shell now has **6% smaller local X radii** along the whole length,
+and the mouth rim has **8% smaller local X radii**. The front-view opening's
+outer X:Y aspect changes from **0.809 to 0.744**. Its Y radii, wall depth,
+length, left-hip anchor, and sword/guard geometry are unchanged. The mouth's
+inner X half-width is **2.920 units**, leaving **2.336 units** around the
+rolled blade's X half-thickness; the tighter Y margin remains **0.513 units**.
+The cavity still covers the blade shoulder and leaves **5.0 units** at the
+tip. A fresh ten-frame BVH audit finds **zero main-shell/leg triangle overlaps**
+in five idle and five walk samples, at least **1.2065 units** of sampled
+left-leg vertex-to-surface distance, and a lowest tip height of **22.712**.
+Full-quality front and side idle/walk proofs are in `sheath-narrow-front-close-v62/`
+and `sheath-narrow-side-close-v63/`; their old/new A/B contact sheets are
+`front-idle-walk-ab-full.png` and `side-idle-walk-ab-full.png` in
+`sheath-narrow-front-full-v60/`. Full-height views are v60 (front) and
+`sheath-narrow-side-full-v61/` (side). These remain offline review proofs.
+
 **Swordsman sword-melee comparators:** `sword_swing_swordsman` and
 `sword_stab_swordsman` use SC2 `soldier.swordsman.attack_side_01` and
 `attack_front_01` as upper-body rotation donors while retaining Men-at-Arms

@@ -50,6 +50,12 @@ SWORD_SHEATH_AXIAL_ROTATION_DEGREES = 90.0
 SWORD_DRAW_AXIAL_ROTATION_DEGREES = 90.0
 SWORD_CROSSGUARD_DEPTH_SCALE = 1.25
 SWORD_CROSSGUARD_Z_SURFACE_PUSH = 0.70
+# The front camera looks along -Y, so trim only the sheath's local X radii.
+# Preserve Y depth: the rolled blade already has a close Y fit.
+SHEATH_FRONT_WIDTH_SCALE = 0.94
+SHEATH_RIM_FRONT_WIDTH_SCALE = 0.92
+SHEATH_MOUTH_OUTER_HALF_X = 3.20 * SHEATH_FRONT_WIDTH_SCALE
+SHEATH_MAIN_WALL = 0.55
 SHIELD_ARM_BACK_CLEARANCE = 12.0
 SHIELD_ARM_ATTACH_LOCAL_Z = 32.0
 # Fit an upright plate once at the bent guard. Every later frame uses that one
@@ -509,18 +515,22 @@ def _make_sheath(cavity_length: float, collar_top_z: float):
     # Independent X/Y radii fit the sword's rolled broad face without a large
     # square collar, and the interior stays open at the top.
     width = SWORD_EQUIPMENT_SCALE
-    profiles = [(-cavity_length, 1.05 * width, 1.10 * width),
-                (-cavity_length + 6.0 * width, 1.45 * width, 1.40 * width),
-                (-0.55 * cavity_length, 3.00 * width, 2.90 * width),
-                (-12.0 * width, 3.70 * width, 3.60 * width),
-                (-2.0 * width, 4.10 * width, 3.85 * width),
-                (2.0 * width, 3.80 * width, 3.95 * width),
-                (collar_top_z, 3.20 * width, 4.00 * width)]
-    main = _elliptic_tube("MAA_Sheath_ContinuousLeather", profiles, 0.55 * width, leather)
+    front = SHEATH_FRONT_WIDTH_SCALE
+    profiles = [(-cavity_length, 1.05 * front * width, 1.10 * width),
+                (-cavity_length + 6.0 * width, 1.45 * front * width, 1.40 * width),
+                (-0.55 * cavity_length, 3.00 * front * width, 2.90 * width),
+                (-12.0 * width, 3.70 * front * width, 3.60 * width),
+                (-2.0 * width, 4.10 * front * width, 3.85 * width),
+                (2.0 * width, 3.80 * front * width, 3.95 * width),
+                (collar_top_z, SHEATH_MOUTH_OUTER_HALF_X * width, 4.00 * width)]
+    main = _elliptic_tube("MAA_Sheath_ContinuousLeather", profiles,
+                          SHEATH_MAIN_WALL * width, leather)
     # Thin flush rim, not a second capped solid sitting on the sheath.
     mouth = _elliptic_tube("MAA_Sheath_MouthRim",
-                           [(collar_top_z - 0.9 * width, 3.38 * width, 4.18 * width),
-                            (collar_top_z + 0.1 * width, 3.38 * width, 4.18 * width)],
+                           [(collar_top_z - 0.9 * width,
+                             3.38 * SHEATH_RIM_FRONT_WIDTH_SCALE * width, 4.18 * width),
+                            (collar_top_z + 0.1 * width,
+                             3.38 * SHEATH_RIM_FRONT_WIDTH_SCALE * width, 4.18 * width)],
                            0.36 * width, metal)
     # Two unobtrusive suspension straps run from under the waist belt to the
     # scabbard's upper body. The whole group follows the pelvis socket.
@@ -791,7 +801,7 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     rolled_blade_half_thickness_x = max(abs(blade_bounds["min"][1]),
                                         abs(blade_bounds["max"][1]))
     mouth_depth = (4.00 - 0.55) * SWORD_EQUIPMENT_SCALE
-    mouth_width = (3.20 - 0.55) * SWORD_EQUIPMENT_SCALE
+    mouth_width = (SHEATH_MOUTH_OUTER_HALF_X - SHEATH_MAIN_WALL) * SWORD_EQUIPMENT_SCALE
     if mouth_depth < rolled_blade_half_width_y + 0.25:
         raise RuntimeError("Continuous scabbard mouth is too shallow for the rolled blade")
     if mouth_width < rolled_blade_half_thickness_x + 0.25:
