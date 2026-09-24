@@ -41,18 +41,15 @@ SHEATH_TOP_Z = 113.0
 # The scabbard's up axis leans slightly toward the three-quarter proof camera
 # (+X, -Y) while its mouth remains fixed at the anatomical left hip.
 SHEATH_ANGLE_DEGREES = -5.0  # negated below: +5 degrees about model Y
-SHEATH_BACKWARD_ANGLE_DEGREES = 15.0
-SHEATH_CAVITY_DEPTH_RATIO = 0.88
+SHEATH_BACKWARD_ANGLE_DEGREES = 27.0
 SWORD_SHEATH_AXIAL_ROTATION_DEGREES = 90.0
 SHIELD_ARM_BACK_CLEARANCE = 12.0
 SHIELD_ARM_ATTACH_LOCAL_Z = 32.0
-# The orientation limits below calibrate the neutral mount once. Every later
-# frame uses that one fixed transform relative to the left forearm bone.
-SHIELD_PITCH_BIAS_DEGREES = -3.5
-SHIELD_PITCH_LIMIT_DEGREES = (-42.0, -16.0)
-SHIELD_FACE_YAW_BASE_DEGREES = 15.0
-SHIELD_YAW_LIMIT_DEGREES = (15.0, 45.0)
-SHIELD_ROLL_LIMIT_DEGREES = 8.0
+# Fit an upright plate once at the bent guard. Every later frame uses that one
+# fixed transform relative to the left forearm bone.
+SHIELD_GUARD_PITCH_DEGREES = -8.0
+SHIELD_GUARD_YAW_DEGREES = 15.0
+SHIELD_GUARD_ROLL_DEGREES = 0.0
 SHIELD_MIN_ARM_BACK_CLEARANCE = 7.0  # ~5-unit fist radius, plus 2 units air
 SHIELD_FOREARM_CUFF_RADIUS = 10.2
 SHIELD_FOREARM_CUFF_BONE_LOCAL = Vector((11.9, 2.5, -0.8))
@@ -250,20 +247,50 @@ def _sword_materials():
     only the staged local files.
     """
     metal_path = SWORD_TEXTURES / "MetalStainlessSteelBrushedWorn004_COL_4K_M.jpg"
+    metal_roughness = SWORD_TEXTURES / "MetalStainlessSteelBrushedWorn004_ROUGHNES.jpg"
+    metal_metalness = SWORD_TEXTURES / "MetalStainlessSteelBrushedWorn004_METALNES.jpg"
+    metal_normal = SWORD_TEXTURES / "MetalStainlessSteelBrushedWorn004_NRM16_4K.jpg"
     leather_path = SWORD_TEXTURES / "FabricLeatherBlack001_COL_4K.jpg"
-    for path in (metal_path, leather_path):
+    for path in (metal_path, metal_roughness, metal_metalness, metal_normal, leather_path):
         if not path.is_file():
             raise FileNotFoundError(path)
 
-    def make(name, path, metallic, roughness):
+    def make(name, path, metallic, roughness, *, steel=False):
         mat = _principled(name, (1, 1, 1, 1), metallic, roughness)
         image = mat.node_tree.nodes.new("ShaderNodeTexImage")
         image.image = bpy.data.images.load(str(path), check_existing=True)
-        mat.node_tree.links.new(image.outputs["Color"],
-                                mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"])
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        shader = nodes.get("Principled BSDF")
+        if steel:
+            # The pale color map plus fixed 0.21 roughness clipped almost white
+            # under the proof key light. Use the donor's real surface maps and
+            # a modest neutral tint; retain silver rather than painting it gray.
+            tint = nodes.new("ShaderNodeMixRGB")
+            tint.blend_type = "MULTIPLY"
+            tint.inputs[0].default_value = 1.0
+            tint.inputs[2].default_value = (0.62, 0.66, 0.70, 1.0)
+            links.new(image.outputs["Color"], tint.inputs[1])
+            links.new(tint.outputs[0], shader.inputs["Base Color"])
+            rough = nodes.new("ShaderNodeTexImage")
+            rough.image = bpy.data.images.load(str(metal_roughness), check_existing=True)
+            rough.image.colorspace_settings.name = "Non-Color"
+            links.new(rough.outputs["Color"], shader.inputs["Roughness"])
+            metal = nodes.new("ShaderNodeTexImage")
+            metal.image = bpy.data.images.load(str(metal_metalness), check_existing=True)
+            metal.image.colorspace_settings.name = "Non-Color"
+            links.new(metal.outputs["Color"], shader.inputs["Metallic"])
+            normal = nodes.new("ShaderNodeTexImage")
+            normal.image = bpy.data.images.load(str(metal_normal), check_existing=True)
+            normal.image.colorspace_settings.name = "Non-Color"
+            normal_map = nodes.new("ShaderNodeNormalMap")
+            normal_map.inputs["Strength"].default_value = 0.40
+            links.new(normal.outputs["Color"], normal_map.inputs["Color"])
+            links.new(normal_map.outputs["Normal"], shader.inputs["Normal"])
+        else:
+            links.new(image.outputs["Color"], shader.inputs["Base Color"])
         return mat
 
-    return (make("MAA_ArmingSword_Steel", metal_path, 0.90, 0.21),
+    return (make("MAA_ArmingSword_Steel", metal_path, 0.90, 0.21, steel=True),
             make("MAA_ArmingSword_LeatherGrip", leather_path, 0.02, 0.61))
 
 
@@ -347,21 +374,48 @@ def _import_sword():
     return meshes, audit
 
 
-def _frustum(name, z0, z1, radius0, radius1, mat, *, x0=0, x1=0,
-             sides=8, depth_ratio=0.55):
-    verts = []
-    for z, x, r in ((z0, x0, radius0), (z1, x1, radius1)):
-        for i in range(sides):
-            a = 2 * math.pi * i / sides
-            verts.append((x + math.cos(a) * r, math.sin(a) * r * depth_ratio, z))
-    faces = [tuple(range(sides - 1, -1, -1)), tuple(range(sides, sides * 2))]
-    faces += [(i, (i + 1) % sides, (i + 1) % sides + sides, i + sides) for i in range(sides)]
+def _elliptic_tube(name, profiles, wall, mat, *, sides=16):
+    """One tapered, hollow sheath surface; each ring has independent X/Y fit.
+
+    The scabbard mouth stays open around the blade. A profile is (Z, half X,
+    half Y), ordered from tip to mouth; the inner wall follows at fixed depth.
+    """
+    vertices, faces = [], []
+    count = len(profiles)
+    if count < 2 or any(profiles[i][0] >= profiles[i + 1][0]
+                        for i in range(count - 1)):
+        raise ValueError("Sheath profiles must ascend from tip to mouth")
+    if any(min(rx, ry) <= wall for _z, rx, ry in profiles):
+        raise ValueError("Sheath wall exceeds a profile radius")
+    for inner in (False, True):
+        for z, rx, ry in profiles:
+            if inner:
+                rx, ry = rx - wall, ry - wall
+            for j in range(sides):
+                angle = 2 * math.pi * j / sides
+                vertices.append((math.cos(angle) * rx, math.sin(angle) * ry, z))
+    inner_start = count * sides
+    for ring in range(count - 1):
+        for j in range(sides):
+            nxt = (j + 1) % sides
+            outer0 = ring * sides + j
+            outer1 = ring * sides + nxt
+            inner0 = inner_start + outer0
+            inner1 = inner_start + outer1
+            faces.append((outer0, outer1, outer1 + sides, outer0 + sides))
+            faces.append((inner0, inner0 + sides, inner1 + sides, inner1))
+    for j in range(sides):
+        nxt = (j + 1) % sides
+        top = (count - 1) * sides
+        faces.append((top + j, top + nxt,
+                      inner_start + top + nxt, inner_start + top + j))
+        faces.append((j, inner_start + j, inner_start + nxt, nxt))
     mesh = bpy.data.meshes.new(name + "Mesh")
-    mesh.from_pydata(verts, [], faces)
+    mesh.from_pydata(vertices, [], faces)
     mesh.materials.append(mat)
-    for index, poly in enumerate(mesh.polygons):
-        if index >= 2:
-            poly.use_smooth = True
+    mesh.update()
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
     return obj
@@ -369,41 +423,26 @@ def _frustum(name, z0, z1, radius0, radius1, mat, *, x0=0, x1=0,
 
 def _make_sheath(cavity_length: float, collar_top_z: float):
     leather = _principled("MAA_Sheath_DarkLeather", (0.075, 0.039, 0.022, 1), 0.0, 0.72)
-    metal = _principled("MAA_Sheath_NeutralSteel", (0.25, 0.27, 0.29, 1), 0.72, 0.42)
-    # Local origin = scabbard throat. Size the cavity from the actual normalized
-    # blade length and keep a little air below the tip. Fittings are neutral
-    # steel rather than the previous unwanted gold/brass.
-    # In the first light pass its ~3.7-unit deep side silhouette read as a
-    # flat stick. The 8.2-unit top width stays narrow; its ~7.2-unit depth
-    # now encloses the blade after its requested quarter-turn.
-    main = _frustum("MAA_Sheath", -cavity_length, -2, 1.05, 4.10, leather,
-                    sides=12, depth_ratio=SHEATH_CAVITY_DEPTH_RATIO)
-    mouth = _frustum("MAA_Sheath_Throat", -3, 1.5, 4.25, 4.45, metal,
-                     sides=12, depth_ratio=SHEATH_CAVITY_DEPTH_RATIO)
-    upper_band = _frustum("MAA_Sheath_UpperBand", -12, -9, 3.75, 3.85, metal,
-                          sides=12, depth_ratio=SHEATH_CAVITY_DEPTH_RATIO)
-    chape = _frustum("MAA_Sheath_Chape", -cavity_length - 1, -cavity_length + 6,
-                     1.1, 1.5, metal,
-                     sides=12, depth_ratio=SHEATH_CAVITY_DEPTH_RATIO)
-    # After the sheathed sword rolls 90 degrees about its blade axis, its broad
-    # face spans Y and its thin face spans X. Enclose the stem from both X
-    # sides so the raised blade base cannot poke above the metal mouth. The
-    # tongues remain below the guard and do not intrude into the blade's face.
-    tongues = []
-    for label, x in (("Left", -2.0), ("Right", 2.0)):
-        vertices, faces = [], []
-        _append_strap_segment(vertices, faces,
-                              Vector((x, 0, 1.3)), Vector((x, 0, collar_top_z)),
-                              Vector((0, 1, 0)), 6.6, 0.6)
-        mesh = bpy.data.meshes.new(f"MAA_Sheath_{label}TongueMesh")
-        mesh.from_pydata(vertices, [], faces)
-        mesh.materials.append(leather)
-        mesh.update()
-        tongue = bpy.data.objects.new(f"MAA_Sheath_{label}Tongue", mesh)
-        bpy.context.collection.objects.link(tongue)
-        tongues.append(tongue)
+    metal = _principled("MAA_Sheath_DarkSteelTrim", (0.12, 0.13, 0.14, 1), 0.52, 0.61)
+    # Extend the main sheath along its blade axis to the blade shoulder. The
+    # previous capped throat stopped 7.23 units too low; two rectangular
+    # tongue meshes disguised the gap and looked like separate added blocks.
+    # Independent X/Y radii fit the sword's rolled broad face without a large
+    # square collar, and the interior stays open at the top.
+    profiles = [(-cavity_length, 1.05, 1.10),
+                (-cavity_length + 6.0, 1.45, 1.40),
+                (-0.55 * cavity_length, 3.00, 2.90),
+                (-12.0, 3.70, 3.60),
+                (-2.0, 4.10, 3.85),
+                (2.0, 3.80, 3.95),
+                (collar_top_z, 3.20, 4.00)]
+    main = _elliptic_tube("MAA_Sheath_ContinuousLeather", profiles, 0.55, leather)
+    # Thin flush rim, not a second capped solid sitting on the sheath.
+    mouth = _elliptic_tube("MAA_Sheath_MouthRim",
+                           [(collar_top_z - 0.9, 3.38, 4.18),
+                            (collar_top_z + 0.1, 3.38, 4.18)], 0.36, metal)
     # Two unobtrusive suspension straps run from under the waist belt to the
-    # scabbard's upper band. The whole group follows the pelvis socket.
+    # scabbard's upper body. The whole group follows the pelvis socket.
     hangers = []
     for label, y in (("Front", -2.4), ("Back", 2.4)):
         vertices, faces = [], []
@@ -417,7 +456,7 @@ def _make_sheath(cavity_length: float, collar_top_z: float):
         hanger = bpy.data.objects.new(f"MAA_Sheath_{label}Hanger", mesh)
         bpy.context.collection.objects.link(hanger)
         hangers.append(hanger)
-    return [main, mouth, upper_band, chape, *tongues, *hangers]
+    return [main, mouth, *hangers]
 
 
 def _socket(rig, name: str) -> Matrix:
@@ -453,7 +492,7 @@ def _position(root, desired_world: Matrix, rig, bone: str, offsets: dict):
 
 
 def _shield_world(rig, shield_back_y: float):
-    """Fit the shield to the actual left forearm in the neutral pose only.
+    """Fit an upright shield to the authored bent guard, once at bind time.
 
     Once calibrated, the fixed forearm-local matrix drives all actions. A
     block whose arm pose lays the shield flat must be fixed in the arm pose,
@@ -463,26 +502,13 @@ def _shield_world(rig, shield_back_y: float):
     wrist = _socket(rig, "Bip01 L Hand").translation
     fist = _fist_world(rig)
     rig_rotation = rig.matrix_world.to_quaternion().to_matrix()
-    forearm_up = rig_rotation.inverted() @ (elbow - wrist)
-    pitch = math.degrees(math.atan2(-forearm_up.y, max(10.0, forearm_up.z)))
-    pitch += SHIELD_PITCH_BIAS_DEGREES
-    pitch = max(SHIELD_PITCH_LIMIT_DEGREES[0],
-                min(SHIELD_PITCH_LIMIT_DEGREES[1], pitch))
-    # The left-arm plate faces outward as well as forward in this neutral fit.
-    yaw = SHIELD_FACE_YAW_BASE_DEGREES + math.degrees(math.atan2(
-        -forearm_up.x, max(12.0, abs(forearm_up.y))))
-    yaw = max(SHIELD_YAW_LIMIT_DEGREES[0],
-              min(SHIELD_YAW_LIMIT_DEGREES[1], yaw))
-    desired_side = forearm_up.normalized().x
+    pitch = SHIELD_GUARD_PITCH_DEGREES
+    yaw = SHIELD_GUARD_YAW_DEGREES
+    roll = SHIELD_GUARD_ROLL_DEGREES
     pitch_radians, yaw_radians = map(math.radians, (pitch, yaw))
-    # Yaw itself leans the long axis outward. A bounded roll brings the
-    # neutral plate closer to the actual forearm. Actions subsequently inherit
-    # the full forearm transform and may need authored arm poses.
-    roll_sine = ((desired_side - math.sin(yaw_radians) * math.sin(pitch_radians))
-                 / max(0.5, math.cos(yaw_radians)))
-    roll = math.degrees(math.asin(max(-1.0, min(1.0, roll_sine))))
-    roll = max(-SHIELD_ROLL_LIMIT_DEGREES,
-               min(SHIELD_ROLL_LIMIT_DEGREES, roll))
+    # The forearm crosses the shield back nearly horizontally. The plate must
+    # therefore be fitted upright independently of the forearm's long axis;
+    # this orientation is then locked into one forearm-local mount.
     rotation = (rig_rotation
                 @ Matrix.Rotation(math.radians(yaw), 3, "Z")
                 @ Matrix.Rotation(pitch_radians, 3, "X")
@@ -658,8 +684,8 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
         sword_audit["partBounds"].items(),
         key=lambda item: item[1]["max"][2] - item[1]["min"][2],
     )
-    mouth_high_z = 1.5
-    hilt_lift = max(7.0, guard_high_z + mouth_high_z + SWORD_GUARD_MOUTH_CLEARANCE)
+    guard_fit_reference_z = 1.5
+    hilt_lift = max(7.0, guard_high_z + guard_fit_reference_z + SWORD_GUARD_MOUTH_CLEARANCE)
     blade_tip_z = sword_audit["normalizedBounds"]["max"][2]
     inserted_length = blade_tip_z - hilt_lift
     if inserted_length < 50:
@@ -667,6 +693,14 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     cavity_length = max(78.0, inserted_length + 5.0)
     blade_base_z = hilt_lift - blade_bounds["min"][2]
     collar_top_z = blade_base_z + 0.5
+    rolled_blade_half_width_y = max(abs(blade_bounds["min"][0]),
+                                    abs(blade_bounds["max"][0]))
+    rolled_blade_half_thickness_x = max(abs(blade_bounds["min"][1]),
+                                        abs(blade_bounds["max"][1]))
+    if 4.00 - 0.55 < rolled_blade_half_width_y + 0.25:
+        raise RuntimeError("Continuous scabbard mouth is too shallow for the rolled blade")
+    if 3.20 - 0.55 < rolled_blade_half_thickness_x + 0.25:
+        raise RuntimeError("Continuous scabbard mouth is too narrow for the rolled blade")
     sheath = _group("MAA_Sheath", _make_sheath(cavity_length, collar_top_z))
     bpy.context.view_layer.update()
 
@@ -680,8 +714,8 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     _position(spear, spear_world, rig, "Bip01 Prop1", offsets)
     sword_world = Matrix.Translation(right) @ Matrix.Rotation(math.radians(43), 4, "X")
     _position(sword, sword_world, rig, "Bip01 Prop1", offsets)
-    # Kite face is model -Y and the back/straps sit on +Y. Fit its upper back
-    # to the left forearm, but avoid inheriting a horizontal attack rotation.
+    # Kite face is model -Y and the back/straps sit on +Y. Calibrate the shell
+    # and its cuff/handle together at the bent guard; all later motion is rigid.
     shield_back_y = _local_bounds(shield)["max"][1]
     shield_world, shield_forward_shift, shield_pitch, shield_yaw, shield_roll = _shield_world(rig, shield_back_y)
     shield.matrix_world = shield_world
@@ -738,46 +772,45 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                    "sheathFit": {"guardPart": guard_name,
                                  "bladePart": blade_name,
                                  "guardHighZ": guard_high_z,
-                                 "mouthHighZ": mouth_high_z,
+                                 "guardFitReferenceZ": guard_fit_reference_z,
                                  "hiltLift": hilt_lift,
-                                 "guardClearanceAboveMouth": hilt_lift - guard_high_z - mouth_high_z,
+                                 "guardNeckVerticalOverlapUnits": (collar_top_z -
+                                                                    (hilt_lift - guard_high_z)),
                                  "bladeTipFromGrip": blade_tip_z,
                                  "bladeInsertedLength": inserted_length,
                                  "cavityLength": cavity_length,
                                  "tipClearanceInsideCavity": cavity_length - inserted_length,
-                                 "bladeBaseAboveMouth": blade_base_z - mouth_high_z,
+                                 "bladeShoulderZ": blade_base_z,
                                  "collarTopZ": collar_top_z,
-                                 "collarCoversBladeBaseBy": collar_top_z - blade_base_z,
-                                 "collarHalfWidthAlongY": 3.3,
-                                 "collarPanelsX": [-2.0, 2.0],
+                                 "mouthCoversBladeShoulderBy": collar_top_z - blade_base_z,
                                  "swordAxialRotationDegrees": SWORD_SHEATH_AXIAL_ROTATION_DEGREES,
-                                 "cavityDepthRatio": SHEATH_CAVITY_DEPTH_RATIO,
-                                 "rolledBladeHalfWidthAlongY": max(abs(blade_bounds["min"][0]),
-                                                                   abs(blade_bounds["max"][0])),
-                                 "cavityHalfDepthAtTop": 4.10 * SHEATH_CAVITY_DEPTH_RATIO,
-                                 "mouthHalfDepth": 4.45 * SHEATH_CAVITY_DEPTH_RATIO,
-                                 "topBladeHalfDepthMargin": (4.10 * SHEATH_CAVITY_DEPTH_RATIO
-                                                            - max(abs(blade_bounds["min"][0]),
-                                                                  abs(blade_bounds["max"][0]))),
-                                 "mouthBladeHalfDepthMargin": (4.45 * SHEATH_CAVITY_DEPTH_RATIO
-                                                              - max(abs(blade_bounds["min"][0]),
-                                                                    abs(blade_bounds["max"][0]))),
+                                 "rolledBladeHalfWidthAlongY": rolled_blade_half_width_y,
+                                 "rolledBladeHalfThicknessAlongX": rolled_blade_half_thickness_x,
+                                 "mouthInnerHalfDepthY": 4.00 - 0.55,
+                                 "mouthInnerHalfWidthX": 3.20 - 0.55,
+                                 "mouthDepthMargin": 4.00 - 0.55 - rolled_blade_half_width_y,
+                                 "mouthWidthMargin": 3.20 - 0.55 - rolled_blade_half_thickness_x,
+                                 "continuousOpenMouth": True,
+                                 "separateTonguesOrUpperBand": False,
                                  "hipAngleDegrees": -SHEATH_ANGLE_DEGREES,
                                  "backwardAngleDegrees": SHEATH_BACKWARD_ANGLE_DEGREES,
                                  "hiltUpAxisWorld": list(sheath_world.to_3x3() @ Vector((0, 0, 1))),
                                  "beltHangerCount": 2,
                                  "hipWorld": list(hip)},
                    "sourceFiles": {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-                                   for path in (SPEAR_JSON, SHIELD_OBJ, SHIELD_BASE, SHIELD_MASK, SWORD_FBX)},
+                                   for path in (SPEAR_JSON, SHIELD_OBJ, SHIELD_BASE, SHIELD_MASK,
+                                                SWORD_FBX,
+                                                SWORD_TEXTURES / "MetalStainlessSteelBrushedWorn004_COL_4K_M.jpg",
+                                                SWORD_TEXTURES / "MetalStainlessSteelBrushedWorn004_ROUGHNES.jpg",
+                                                SWORD_TEXTURES / "MetalStainlessSteelBrushedWorn004_METALNES.jpg",
+                                                SWORD_TEXTURES / "MetalStainlessSteelBrushedWorn004_NRM16_4K.jpg")},
                    "geometryBounds": {"spear": _local_bounds(spear),
                                       "shield": _local_bounds(shield),
                                       "sword": _local_bounds(sword),
                                       "sheath": _local_bounds(sheath)},
-                   "shieldFitPolicy": {"pitchBiasDegrees": SHIELD_PITCH_BIAS_DEGREES,
-                                       "pitchLimitDegrees": list(SHIELD_PITCH_LIMIT_DEGREES),
-                                       "faceYawBaseDegrees": SHIELD_FACE_YAW_BASE_DEGREES,
-                                       "yawLimitDegrees": list(SHIELD_YAW_LIMIT_DEGREES),
-                                       "rollLimitDegrees": SHIELD_ROLL_LIMIT_DEGREES,
+                   "shieldFitPolicy": {"guardPitchDegrees": SHIELD_GUARD_PITCH_DEGREES,
+                                       "guardYawDegrees": SHIELD_GUARD_YAW_DEGREES,
+                                       "guardRollDegrees": SHIELD_GUARD_ROLL_DEGREES,
                                        "armBackClearanceAtStrap": SHIELD_ARM_BACK_CLEARANCE,
                                        "minimumArmBackClearance": SHIELD_MIN_ARM_BACK_CLEARANCE,
                                        "strapLocalZ": SHIELD_ARM_ATTACH_LOCAL_Z,
@@ -788,7 +821,7 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                                        "gripHandBoneLocal": list(SHIELD_GRIP_HAND_LOCAL),
                                        "forearmCuffRadius": SHIELD_FOREARM_CUFF_RADIUS,
                                        "forearmCuffBoneLocal": list(SHIELD_FOREARM_CUFF_BONE_LOCAL),
-                                       "mount": "fixed left-forearm-local shell and straps after idle calibration",
+                                       "mount": "fixed left-forearm-local shell and straps after bent-guard calibration",
                                        "handGrip": "fixed hand-to-forearm wrist orientation while shield equipped"},
                    "rightSocket": list(right), "leftSocket": list(left), "pelvisSocket": list(pelvis)},
     }

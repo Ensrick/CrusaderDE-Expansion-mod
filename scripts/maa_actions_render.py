@@ -50,6 +50,15 @@ SWORDSMAN_ATTACK_ACTIONS = ("sword_swing_swordsman", "sword_stab_swordsman")
 SWORDSMAN_ATTACK_ENTRY_SECONDS = 0.18
 SWORDSMAN_ATTACK_RECOVERY_SECONDS = 0.22
 SWORDSMAN_ATTACK_BLEND_STEPS = 3
+GUARD_IDLE_ACTIONS = ("idle", "sword_idle")
+GUARD_WALK_ACTIONS = ("walk", "sword_walk")
+GUARD_WALK_NATIVE_SWING = 0.12
+# Relative to the animated left shoulder, in the SC2 model's armature axes.
+# The elbow remains out from the torso while the forearm crosses the shield
+# back at about six degrees above horizontal. Both vectors are renormalized
+# to the source clip's actual limb lengths in each sampled frame.
+GUARD_ELBOW_FROM_SHOULDER = Vector((14.675, -10.230, -19.824))
+GUARD_WRIST_FROM_ELBOW = Vector((-22.764, -17.815, 2.969))
 # Spine is deliberately excluded: both MAA thighs descend from it, so donor
 # spine rotation would drag the legs despite their own local poses staying put.
 SWORDSMAN_ATTACK_BONES = (
@@ -216,6 +225,65 @@ def blend_pose(rig, from_bases, to_bases, weight):
         result[name] = Matrix.LocRotScale(p0.lerp(p1, weight), q0.slerp(q1, weight),
                                           s0.lerp(s1, weight))
     apply_bases(rig, result)
+
+
+def fit_left_arm_to_guard(rig, native_swing=0.0):
+    """Pose the arm through the shield cuff and grip, keeping donor limb lengths.
+
+    The plate is mounted rigidly to the forearm. Moving that forearm toward a
+    near-horizontal guard while the plate remains upright requires a new
+    *fixed* shell-to-forearm offset, calibrated once by setup_props(). Walk
+    frames retain a small fraction of their native arm motion for natural bob.
+    """
+    if not 0.0 <= native_swing <= 1.0:
+        raise ValueError("native_swing must be between zero and one")
+    upper = rig.pose.bones["Bip01 L UpperArm"]
+    forearm = rig.pose.bones["Bip01 L Forearm"]
+    hand = rig.pose.bones["Bip01 L Hand"]
+    shoulder = upper.head.copy()
+    elbow = forearm.head.copy()
+    wrist = hand.head.copy()
+    native_upper = elbow - shoulder
+    native_lower = wrist - elbow
+    if min(native_upper.length, native_lower.length) < 1.0:
+        raise ValueError("Left-arm donor joint positions are degenerate")
+    desired_upper = GUARD_ELBOW_FROM_SHOULDER.lerp(native_upper, native_swing)
+    desired_upper.normalize()
+    desired_upper *= native_upper.length
+    upper_turn = native_upper.rotation_difference(desired_upper)
+    upper.matrix = (Matrix.Translation(shoulder)
+                    @ upper_turn.to_matrix().to_4x4()
+                    @ Matrix.Translation(-shoulder) @ upper.matrix)
+    bpy.context.view_layer.update()
+
+    # The parent turn carries the lower arm too. Aim from its NEW elbow to a
+    # wrist target while preserving the forearm length and current roll.
+    forearm = rig.pose.bones["Bip01 L Forearm"]
+    elbow = forearm.head.copy()
+    current_lower = hand.head - elbow
+    desired_lower = GUARD_WRIST_FROM_ELBOW.lerp(native_lower, native_swing)
+    desired_lower.normalize()
+    desired_lower *= current_lower.length
+    lower_turn = current_lower.rotation_difference(desired_lower)
+    forearm.matrix = (Matrix.Translation(elbow)
+                      @ lower_turn.to_matrix().to_4x4()
+                      @ Matrix.Translation(-elbow) @ forearm.matrix)
+    bpy.context.view_layer.update()
+
+
+def left_arm_guard_audit(rig):
+    upper = rig.pose.bones["Bip01 L UpperArm"]
+    forearm = rig.pose.bones["Bip01 L Forearm"]
+    hand = rig.pose.bones["Bip01 L Hand"]
+    shoulder, elbow, wrist = upper.head, forearm.head, hand.head
+    direction = wrist - elbow
+    return {"shoulder": [round(float(v), 4) for v in shoulder],
+            "elbow": [round(float(v), 4) for v in elbow],
+            "wrist": [round(float(v), 4) for v in wrist],
+            "forearmAngleAboveHorizontalDegrees": round(math.degrees(
+                math.atan2(direction.z, math.hypot(direction.x, direction.y))), 3),
+            "upperArmLength": round(float((elbow - shoulder).length), 4),
+            "forearmLength": round(float(direction.length), 4)}
 
 
 def swordsman_guard_bases(maa_idle_bases, swordsman_animation):
@@ -403,6 +471,7 @@ def main():
     scene.frame_set(1)
     idle = animation["clips"]["soldier.man_of_arms.attack_idle_01"]
     sample_pose(rig, model, animation, idle, 0.0)
+    fit_left_arm_to_guard(rig)
     props = props_setup.setup_props(rig, source_root=ROOT, team_color=TEAM_PREVIEW[args.team])
     if args.quality == "draft":
         # Workbench does not reproduce the PBR/team shaders. Distinct solid
@@ -428,7 +497,7 @@ def main():
         "previewView": args.view, "previewOrthoScale": args.ortho_scale,
         "previewFocus": args.focus,
         "hideShieldForDiagnostic": args.hide_shield,
-        "shieldPolicy": "Fixed left-forearm-local shell/cuff/handle; left fist held on the handle; action pose quality requires review",
+        "shieldPolicy": "Bent neutral guard; fixed left-forearm-local shell/cuff/handle; left fist held on the handle; walk uses 12% native arm swing",
         "limitations": ["Native donor poses with rigid attached props are unapproved candidates.",
                         "The generic stab has 0.45s blended entry and exit, but needs visual approval.",
                         "spear_thrust_native_alt is a short endpoint-matched comparator, not an approved spear motion.",
@@ -437,7 +506,7 @@ def main():
                         "Draw-sword preview assumes the right hand is empty after spear release; it is not a seamless spear-to-sword action.",
                         "The draw helper's transfer grip is reset before isolated sword attacks; draw-to-attack continuity is unproven.",
                         "The shield and sword block poses are stationary left-arm proofs only; defensive gameplay, hit response, and attack transitions are unimplemented.",
-                        "Under the rigid forearm mount, the current Swordsman block donor rotates the forearm and tall shield nearly horizontal. It is a rejected pose comparator, not an approved shield-block action.",
+                        "The Swordsman block donor has not yet been adapted to the new bent guard; it is a rejected pose comparator, not an approved shield-block action.",
                         "Other unmodified donor attack and throw poses can likewise overturn the rigid shield; their left-arm poses must be authored before final sprites.",
                         "Swordsman sword-attack comparators transfer bind-corrected upper-body rotations only; MAA root, pelvis, spine, legs, and limb lengths remain native, so donor footwork is omitted.",
                         "Swordsman attack_side_01 and attack_front_01 are candidate swing/stab mappings; weapon path, shield clearance, contact timing, and handoff from draw require visual and in-game approval.",
@@ -595,6 +664,10 @@ def main():
                 sample_pose(rig, model, animation, throw_end, state["sourceSeconds"])
             else:
                 sample_pose(rig, model, animation, clip, state["sourceSeconds"])
+            if name in GUARD_IDLE_ACTIONS:
+                fit_left_arm_to_guard(rig)
+            elif name in GUARD_WALK_ACTIONS:
+                fit_left_arm_to_guard(rig, GUARD_WALK_NATIVE_SWING)
             if name == "spear_throw":
                 # SC2 calls its spear-flight event at 0.56s. Remove the rigid
                 # hand prop then; put a fresh spear back once the hand returns.
@@ -625,6 +698,8 @@ def main():
                 "faceNormalWorld": shield_fit["faceNormalWorld"],
                 "worldHeight": shield_fit["worldHeight"],
             }
+            if name in GUARD_IDLE_ACTIONS + GUARD_WALK_ACTIONS:
+                record["leftArmGuard"] = left_arm_guard_audit(rig)
             if transition_details is not None:
                 record["transition"] = transition_details
             frames.append(record)
@@ -635,6 +710,9 @@ def main():
                                   "referenceIdleClip": (BLOCK_REFERENCE_IDLE
                                                         if is_block or is_swordsman_attack else None),
                                   "donorGuardSampleSeconds": BLOCK_DONOR_SECONDS if is_block else None,
+                                  "authoredGuardNativeSwing": (0.0 if name in GUARD_IDLE_ACTIONS else
+                                                                GUARD_WALK_NATIVE_SWING
+                                                                if name in GUARD_WALK_ACTIONS else None),
                                   "retargetedBones": (list(BLOCK_BONES) if is_block else
                                                       list(SWORDSMAN_ATTACK_BONES)
                                                       if is_swordsman_attack else None),

@@ -171,11 +171,54 @@ This attachment check also exposes an animation fault honestly: the old
 Swordsman-derived `shield_block` bends the left forearm forward, so the rigid
 shield tilts about **81° from vertical** in its held pose. Several unmodified
 throw/attack donor poses overturn it more. Do not bake these actions or call
-the block finished. Next, author an arm pose with elbow away from the torso
-and fist near the chest, keeping the forearm upright enough to carry the kite
-shield. The SC2 Swordsman `defend_front_02` key near **0.167 s** is a candidate
-starting point; it raises the fist more than the rejected 1.11 s key. Review
-side/rear arm-and-handle contact and front readability before production art.
+the block finished. The mount aligned the kite's long axis almost exactly
+with the downward forearm; merely bending the arm would lay the shield flat.
+
+**Bent-guard candidate, awaiting author review:** The next offline
+revision aims the left upper arm and forearm at an authored defensive pose:
+elbow out from the torso, forearm about 6° above horizontal across the shield
+back, and fist near the chest. The shell is fitted upright **once** in that
+pose; its existing cuff-and-hand-loop design is rebuilt at those contact
+points, then the whole shield/strap assembly stays rigidly forearm-mounted.
+Idle holds the guard; walking keeps only 12% of the donor's original left-arm
+swing. The approved shield size remains fixed. Guarded full-color proofs are
+`guard-walk-front-v22/` (three-quarter idle/walk),
+`guard-walk-rear-v23/` (close rear idle/walk), and `guard-arm-side-v24/`
+(close side idle). The plate tilts 8° at neutral
+and 9.8–15.5° in sampled walking; cuff/grip drift stays below 0.001 model
+unit. In the rear proof, the bent sleeve visibly approaches the shield back
+while the face stays upright. This pose changes only the offline preview for
+idle/walk; spear, sword, throw and block poses still need their own continuous
+left-arm motion. The old SC2 Swordsman block remains a rejected comparator,
+not a finished block. Review the arm-to-strap contact and front shield
+readability before baking any production sprites.
+
+The sheath/scabbard candidate separately increases its backward rake from
+15° to 27°, so the hilt leans forward for the draw while the tip stays nearer
+the left thigh. The author correctly identified a false length fix: the old
+mouth stopped 7.23 model units below the blade shoulder, and two rectangular
+leather tongues plus separate capped fittings made the top look like added
+blocks. The new candidate scales the **continuous hollow leather body along
+the blade axis** to the shoulder, removes those tongues and the extra upper
+band/chape, and uses one thin dark mouth rim. The sword and sheath share the
+same transform. Verify hilt/guard contact, full blade enclosure and thigh
+clearance in side/left-hip views before accepting it. The guarded offline
+left-hip proofs are `equipment-sheath-forward-v20/` (three-quarter) and
+`equipment-sheath-side-v21/` (side). Their manifest measures a 0.5-unit mouth
+overlap past the blade shoulder, 5 units of tip clearance, and an 8° neutral
+shield tilt, with cuff/grip drift below 0.001. The older white rectangular
+pieces are gone in those images. The thin dark rim and long leather shell
+look continuous; final character-scale/animation review remains pending.
+No Men-at-Arms assets are installed in the game.
+
+The sword does have a loaded steel color texture. The old proof shader used a
+pale map with fixed glossy roughness under bright lighting, making it look
+nearly white. The next candidate applies the supplied roughness, metalness and
+normal maps plus a cooler/darker neutral tint. The close drawn-blade proof is
+`sword-steel-close-v27/`; the blade reads light grey/silver rather than blank
+white under the same proof lighting. The earlier tint trials are v25/v26.
+Compare this to native swords at game sprite scale before accepting the
+material change.
 
 **Swordsman sword-melee comparators:** `sword_swing_swordsman` and
 `sword_stab_swordsman` use SC2 `soldier.swordsman.attack_side_01` and
