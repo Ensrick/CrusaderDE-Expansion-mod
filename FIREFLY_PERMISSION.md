@@ -230,3 +230,10 @@ Firefly's 2026-02-10 Steam announcement ("[FIREFLY] Sophie") allows custom lord 
 shared via "external sharing sites - for example, Nexus Mods", without saying whose media. Crusader DE
 Nexus mods #29, #73, #171, #265 and #266 port lords or media from other Firefly games; none cite
 permission.
+
+## 2026-09-24: Firefly replied - project paused
+
+Firefly answered the permission request with what the author reads as a canned response about
+using their art/assets. The author paused the project the same day ("the project is dead for now").
+All agent work and bakes were stopped. Nothing is released; the repos stay private. Archive the
+reply verbatim here (date, sender, text) if it is to be kept. Installed state at pause: 0.8.54.
