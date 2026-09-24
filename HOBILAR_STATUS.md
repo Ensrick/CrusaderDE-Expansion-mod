@@ -27,6 +27,16 @@ Duel table and citations in `HOBILAR_STATS.md`. Untested in game and headless.
 8000, sling 300, javelin 400), Ranger heavy-arrow bonus excluded for Hobilars, and Ranger melee on
 Hobilars x0.83 so the Hobilar narrowly beats the Ranger under BAL-02 options A/B/C.
 
+**UNIT-05l verified; UNIT-05j/05r/05s offline (2026-09-23, not installed).** The author approved
+the 0.8.32 upright carry and rear pennant ("The hobilar flag looks great!"). Offline findings: the
+frozen v2 prop mounts are the root of both the wrong attack and the floating shield. With the SH2
+prop frames (lance-local == `Bip01 Prop1`, shield-local == `Bip01 L Forearm`) `lc_stationary_attack`
+is a real downward-forward thrust that starts and ends upright, and the shield sits on the forearm
+(0 deg, 12.3u) instead of 37 deg off it and 39u away. The flat pennant is a clipped flat-white
+material. `scripts/render-hobilar-rebake-v3.py` bakes the new attack (blended from/to the approved
+carry), keeps idle/walk/canter/death geometry identical, adds cloth shading and takes the ART-15
+light from `LIGHTING.md`; see `ISSUES.md` UNIT-05j/05r/05s for numbers and paths.
+
 Earlier visible QA on 2026-09-23 reopened the Hobilar art: the user saw the 0.8.12 idle spear nearly horizontal
 and the rider's attack-lance motion as incorrect. The installed `lc_stationary_attack` render
 rotates the spear up to about 48° in some phases to clear the ground, so its clip and mounting
