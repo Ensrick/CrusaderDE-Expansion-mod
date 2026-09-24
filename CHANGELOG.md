@@ -316,6 +316,10 @@ Built only; not installed.
   `native-v7` measures 132.6° at the same brightness. `ranger-bowdraw-light-01` is ART-13/14 plus
   this light; both validators pass. Findings are in `LIGHTING.md`, and the sheet is at
   `review/lighting-review.png`.
+- Offline, nothing installed: `ranger-bowdraw-light-02` has the same light as -01. Bow depth is now
+  x1.445 against width x1.70 (ART-14 revision: limbs were too thick along the draw axis). The
+  sheathed sword is centred on the scabbard tube with the guard seated in the mouth (ART-16),
+  cutting visible blade from 529 to 17 px over 272 sampled poses.
 - Docs only, no build: `LEGAL-01` opened. Firefly's published asset policy located and quoted in
   `FIREFLY_PERMISSION.md`; permission request sent to pr@fireflyworlds.com 2026-09-22. Public
   release is gated on their written answer. ASSETS.md corrected to point at the policy.

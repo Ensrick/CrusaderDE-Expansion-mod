@@ -54,6 +54,10 @@ p.add_argument('--bow-grip-cross', type=float, default=1.0, help='grip ring cros
 p.add_argument('--bow-draw-gain', type=float, default=1.0, help='multiplies the bend a draw adds above the brace')
 p.add_argument('--bow-draw-axis-max', type=float, help='nock must sit within this cone behind the string to count as drawn')
 p.add_argument('--bow-max-draw', type=float, help='deepest nock distance that counts as drawn (module default 120)')
+p.add_argument('--bow-depth-ratio', type=float, default=1.0,
+               help='ART-14: limb/grip DEPTH (draw axis) relative to the cross factor; width unchanged')
+p.add_argument('--sword-seat', action='store_true',
+               help='ART-16: centre the sheathed blade on the scabbard tube and seat the guard at the mouth')
 p.add_argument('--bow-wood-gain', type=float, default=1.0, help='extra multiplier on the lightened wood colour')
 p.add_argument('--gear-readable', action='store_true',
                help='ART-13: 15%% larger, brighter back quiver (bottom-anchored, clipping-audited) and '
@@ -160,7 +164,7 @@ if args.bow_flex:
         limb_length=args.bow_limb_length, limb_cross=args.bow_limb_cross,
         brace_factor=args.bow_brace_factor, grip_cross=args.bow_grip_cross,
         draw_gain=args.bow_draw_gain, draw_axis_max_degrees=args.bow_draw_axis_max,
-        max_draw=args.bow_max_draw, wood_gain=args.bow_wood_gain)
+        max_draw=args.bow_max_draw, wood_gain=args.bow_wood_gain, depth_ratio=args.bow_depth_ratio)
 # ART-02. Applied to the rest pose before any frame is set, so the rig carries the enlarged
 # scabbard through every clip. Only component 10 moves; the module asserts the rest is untouched.
 sheath_report = None
@@ -186,7 +190,7 @@ if args.sword_sheathed:
     assert args.sheath_cross >= ranger_sword_sheath.SCABBARD_CROSS_FACTOR - 1e-9, (
         f'--sheath-cross {args.sheath_cross} is below the '
         f'{ranger_sword_sheath.SCABBARD_CROSS_FACTOR} the blade needs')
-    sword_sheath_matrix, sword_sheath = ranger_sword_sheath.measure(rig, body, sword)
+    sword_sheath_matrix, sword_sheath = ranger_sword_sheath.measure(rig, body, sword, seat=args.sword_seat)
 sword_settings = dict(profile=args.sword_profile)
 if args.sword_profile != 'original':
     assert sword is not None, 'Readable sword requires the donor sword scene'

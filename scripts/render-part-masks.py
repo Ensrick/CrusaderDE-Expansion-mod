@@ -23,7 +23,10 @@ sys.path.insert(0, str(ROOT))
 p = argparse.ArgumentParser()
 p.add_argument('--scene', type=Path, default=ROOT / 'output/ranger-sword-actions.blend')
 p.add_argument('--manifest', type=Path, required=True)
-p.add_argument('--keys', nargs='+', required=True)
+p.add_argument('--keys', nargs='+', help='explicit keys; or --all-sheathed')
+p.add_argument('--all-sheathed', action='store_true',
+               help='ART-16: non-melee poses; blade drawn yellow; count visible blade pixels afterwards')
+p.add_argument('--per-clip', type=int, default=4, help='with --all-sheathed: samples per clip and facing (0 = all)')
 p.add_argument('--out', type=Path, required=True)
 args = p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 args.out = args.out.resolve()
@@ -46,11 +49,14 @@ ranger_bow_flex.install(scene, str(ROOT / 'output/ranger-bow.json'), limb_length
                         limb_cross=b['limbCrossSectionFactor'], brace_factor=b['braceFactor'],
                         grip_cross=b.get('gripCrossSectionFactor', 1.0), draw_gain=b.get('drawGain', 1.0),
                         draw_axis_max_degrees=b.get('drawAxisMaxDegrees'), max_draw=b.get('maxDraw'),
+                        depth_ratio=b.get('depthRatio', 1.0),
                         log=lambda *x: None)
 sh = cfg['sheath']
 ranger_sheath.install(inspection, length_factor=sh['lengthFactor'], cross_factor=sh['crossSectionFactor'],
                       log=lambda *x: None)
-sheath_matrix, sheath_info = ranger_sword_sheath.measure(rig, body, sword, log=lambda *x: None)
+sheath_matrix, sheath_info = ranger_sword_sheath.measure(rig, body, sword, log=lambda *x: None,
+                                                         seat=bool(cfg['swordSheath'].get('seated')),
+                                                         standoff=cfg['swordSheath'].get('guardStandoff'))
 blade = set(range(156, 168))
 gear = cfg.get('gear')
 if gear:
@@ -77,11 +83,12 @@ def flat(name, rgb):
 
 black, red, green, blue = (flat('id-black', (0, 0, 0)), flat('id-bow', (1, 0, 0)),
                            flat('id-quiver', (0, 1, 0)), flat('id-sword', (0, 0, 1)))
+yellow = flat('id-blade', (1, 1, 0))
 
 
 def paint(obj, choose):
     obj.data.materials.clear()
-    for m in (black, red, green, blue):
+    for m in (black, red, green, blue, yellow):
         obj.data.materials.append(m)
     for poly in obj.data.polygons:
         poly.material_index = choose(poly)
@@ -91,7 +98,19 @@ paint(body, lambda p: 2 if set(p.vertices) <= quiver else 3 if set(p.vertices) <
 paint(bow, lambda p: 1)
 if arrow:
     paint(arrow, lambda p: 0)
-paint(sword, lambda p: 0 if p.index in blade else 3)
+# A sheathed blade inside the scabbard is hidden by it; any yellow pixel is blade showing outside.
+paint(sword, lambda p: (4 if args.all_sheathed else 0) if p.index in blade else 3)
+if args.all_sheathed:
+    groups = {}
+    for k, f in frames.items():
+        if 'attack_front' not in f.get('sourceClip', f['clip']):
+            groups.setdefault((f['clip'], f['direction']), []).append(k)
+    args.keys = []
+    for ks in groups.values():
+        ks.sort()
+        n = args.per_clip
+        args.keys += ks if not n or len(ks) <= n else [ks[round(i * (len(ks) - 1) / (n - 1))] for i in range(n)]
+report = {}
 scene.render.engine = 'CYCLES'
 scene.cycles.samples = 1
 scene.cycles.use_denoising = False
@@ -104,7 +123,8 @@ scene.camera.location = target + Vector((0, -600, 600 * math.tan(math.radians(30
 scene.camera.rotation_euler = (target - scene.camera.location).to_track_quat('-Z', 'Y').to_euler()
 for key in args.keys:
     f = frames[key]
-    clip = f['sourceClip'] if f['sourceClip'].startswith('soldier.') else 'soldier.ranger.' + f['sourceClip']
+    src = f.get('sourceClip', f['clip'])
+    clip = src if src.startswith('soldier.') else 'soldier.ranger.' + src
     rig.animation_data.action = bpy.data.actions[clip]
     rig.rotation_euler.z = math.pi * f['direction'] / 4
     melee = 'attack_front' in clip
@@ -123,3 +143,5 @@ for key in args.keys:
     scene.render.filepath = str(args.out / (key + '_id.png'))
     bpy.ops.render.render(write_still=True)
     print('PART_MASK', key, flush=True)
+# Visible-blade counting is done outside Blender (scripts/count-visible-blade.py): reading every
+# render back into bpy.data.images crashed a 776-pose sweep silently after 322 poses.

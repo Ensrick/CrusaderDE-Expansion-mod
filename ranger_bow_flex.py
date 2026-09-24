@@ -32,7 +32,7 @@ STRING_RADIUS = .8
 # wood does not go red, blue lowest so it does not go grey).
 WOOD_RGB_MULTIPLIER = (1.92, 2.05, 1.74)
 STRING_LINEAR_RGBA = [.57, .49, .36, 1]
-# Limb rings, tip-most first on each side. Ring 0 of each side is the grip and never moves.
+# Limb rings, GRIP FIRST on each side (ring 0 at z +-12, ring 4 at the tip, z +-90.7). Ring 0 never moves.
 RINGS = ([[16, 17, 18, 19], [12, 13, 14, 15], [8, 9, 10, 11], [4, 5, 6, 7], [0, 1, 2, 3]],
          [[36, 37, 38, 39], [32, 33, 34, 35], [28, 29, 30, 31], [24, 25, 26, 27], [20, 21, 22, 23]])
 ORIGINAL_VERTEX_COUNT, FLEXED_VERTEX_COUNT = 54, 78
@@ -75,7 +75,7 @@ BRACE_FACTOR = 0.93
 
 def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print,
             brace_factor=None, grip_cross=1.0, draw_gain=1.0, draw_axis_max_degrees=None,
-            wood_gain=1.0, max_draw=None):
+            wood_gain=1.0, max_draw=None, depth_ratio=1.0):
     """Rebuild the bow and install the flex handler. Returns a provenance dict.
 
     `brace_factor` overrides BRACE_FACTOR for this install (None keeps the module value, so an
@@ -96,11 +96,18 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print,
         up to the hand while the arrow is pulled from the back quiver overhead (shoot_bow_01
         0-0.65s bent to 74 degrees, deeper than full draw's 31.5), which a draw gain would then
         exaggerate. None keeps the old purely distance-based gate.
+      * `depth_ratio` scales only the limb and grip DEPTH (back-to-belly, bow-local X: the axis the
+        limbs bend along and the string/arrow lie in) relative to the cross factor, leaving the
+        WIDTH (bow-local Y, the broad face perpendicular to the draw plane) and the along-limb Z
+        at the cross factor. A real limb is wider than it is deep. 1.0 keeps the uniform scale
+        every earlier bake used; ART-14 revision uses 0.85.
       * `max_draw` lowers MAX_DRAW for this install. The deepest real nocked draw in the donor
         clips is 51 units (shoot_bow_end_01 at 0s); the quiver pull reads 94-127. None keeps 120.
       * `wood_gain` multiplies WOOD_RGB_MULTIPLIER for a brighter stave; the texture is untouched.
     """
     brace = BRACE_FACTOR if brace_factor is None else float(brace_factor)
+    limb_scale = np.array([limb_cross * depth_ratio, limb_cross, limb_cross])
+    grip_scale = np.array([grip_cross * depth_ratio, grip_cross, grip_cross])
     assert 0.5 < brace <= 1.0, f'brace factor {brace} out of range'
     bow = bpy.data.objects.get('RangerBow')
     if bow is None:
@@ -129,12 +136,12 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print,
             newcenters.append(c)
         for i, (side, j) in membership.items():
             if j == 0:
-                if grip_cross != 1.0:
-                    result[i] = centers[side][0] + (original[i] - centers[side][0]) * grip_cross
+                if grip_cross != 1.0 or depth_ratio != 1.0:
+                    result[i] = centers[side][0] + (original[i] - centers[side][0]) * grip_scale
                 continue
             sign = 1 if side == 0 else -1
             rotation = np.array(Matrix.Rotation(-sign * angle * j / 4, 3, 'Y'))
-            result[i] = newcenters[side][j] + rotation @ (original[i] - centers[side][j]) * limb_cross
+            result[i] = newcenters[side][j] + rotation @ ((original[i] - centers[side][j]) * limb_scale)
         return result, np.array([newcenters[0][-1], newcenters[1][-1]])
 
     # Unstrung span first, then the cord cut shorter than it, then the angle the limbs settle at
@@ -161,7 +168,7 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print,
     restcenter = resttips.mean(0)
     grip_ids = [i for i, (_, j) in membership.items() if j == 0]
     grip_ring_ids = [ids for side in RINGS for ids in [side[0]]]
-    if grip_cross == 1.0:
+    if grip_cross == 1.0 and depth_ratio == 1.0:
         assert np.array_equal(rest[grip_ids], original[grip_ids]), 'the grip must not move'
     else:
         # Thickened in place: every grip ring keeps its centre, so the hand still holds the bow
@@ -312,6 +319,8 @@ def install(scene, bow_json_path, limb_length=1.30, limb_cross=1.22, log=print,
         f'addedTriangles={len(faces) - old_face_count}')
     return {'limbLengthFactor': limb_length, 'limbCrossSectionFactor': limb_cross,
             'unstrungTipSpan': unstrung, 'braceFactor': brace, 'gripCrossSectionFactor': grip_cross,
+            'depthRatio': depth_ratio,
+            'limbSectionScale': {'depthX': float(limb_scale[0]), 'widthY': float(limb_scale[1])},
             'strungTipSpan': float(np.linalg.norm(resttips[0] - resttips[1])),
             'braceAngleDegrees': math.degrees(brace_angle), 'maxBendDegrees': MAX_BEND_DEGREES,
             'restStringLength': restlength, 'stringRadius': STRING_RADIUS,

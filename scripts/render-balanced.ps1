@@ -30,6 +30,9 @@ param(
     [double]$BowDrawAxisMax = 0,
     [double]$BowMaxDraw = 0,
     [double]$BowWoodGain = 1.0,
+    [double]$BowDepthRatio = 1.0,
+    # ART-16: seat the sheathed sword on the scabbard tube (guard at the mouth).
+    [switch]$SwordSeat,
     # ART-15: light rig. balanced-v6 is the approved rig; native-v7 moves key/fill to the light
     # measured in native DE sprites (LIGHTING.md). Locations are 'x,y,z' in Blender units.
     [ValidateSet('balanced-v6', 'native-v7')]
@@ -108,7 +111,7 @@ if ($BowFlex) {
         '--bow-limb-length', $BowLimbLength.ToString([System.Globalization.CultureInfo]::InvariantCulture),
         '--bow-limb-cross', $BowLimbCross.ToString([System.Globalization.CultureInfo]::InvariantCulture),
         '--bow-grip-cross', $BowGripCross.ToString($inv), '--bow-draw-gain', $BowDrawGain.ToString($inv),
-        '--bow-wood-gain', $BowWoodGain.ToString($inv))
+        '--bow-wood-gain', $BowWoodGain.ToString($inv), '--bow-depth-ratio', $BowDepthRatio.ToString($inv))
     if ($BowBraceFactor -gt 0) { $renderArgs += @('--bow-brace-factor', $BowBraceFactor.ToString($inv)) }
     if ($BowDrawAxisMax -gt 0) { $renderArgs += @('--bow-draw-axis-max', $BowDrawAxisMax.ToString($inv)) }
     if ($BowMaxDraw -gt 0) { $renderArgs += @('--bow-max-draw', $BowMaxDraw.ToString($inv)) }
@@ -126,6 +129,7 @@ if ($Sheath) {
 if ($SwordSheathed) {
     if (!$Sheath) { throw 'ART-07: -SwordSheathed needs -Sheath; the donor scabbard is shorter than the blade.' }
     $renderArgs += '--sword-sheathed'
+    if ($SwordSeat) { $renderArgs += '--sword-seat' }
 }
 if ($GearReadable) { $renderArgs += '--gear-readable' }
 if ($Lighting -eq 'native-v7') {

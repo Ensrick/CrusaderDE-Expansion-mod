@@ -45,6 +45,14 @@ SCABBARD_LENGTH_FACTOR = 1.20
 SCABBARD_CROSS_FACTOR = 1.22
 # How far the guard stands proud of the mouth, in donor units. The hilt must read as a hilt.
 GUARD_STANDOFF = 2.0
+# ART-16 seated fit: the guard's underside rests this far INTO the mouth (negative = deeper), so
+# the blade's shoulder is inside the scabbard lip rather than level with it. Measured with
+# scripts/render-part-masks.py --all-sheathed + count-visible-blade.py over 272 sampled non-melee
+# poses (4 per clip and facing): legacy 2.0 proud + SVD axis 529 blade pixels showing (max 6 in one
+# pose); tube-centred at 0.0 -> 123 (max 2); -1.5 -> 39; -3.0 -> 17 (max 2, 14 poses). Widening the
+# scabbard to x1.32 made it worse (65). Override with RANGER_SWORD_SEAT_STANDOFF for probes.
+import os
+SEATED_STANDOFF = float(os.environ.get('RANGER_SWORD_SEAT_STANDOFF', '-3.0'))
 
 
 def _principal(points):
@@ -54,8 +62,33 @@ def _principal(points):
     return centroid, vt[0], vt[1]
 
 
-def measure(rig, body, sword, log=print):
-    """Solve the sheathed placement. Returns (pelvis-local matrix, provenance dict)."""
+def rings(pts):
+    """The scabbard's own tube: mouth ring, body ring and tip, from its 11 vertices.
+
+    ART-16. The SVD centroid of all 11 vertices sits off the tube's centre line (the lone tip vertex
+    and the asymmetric diamond section pull it), so a blade centred on it rode 1.2 units to one side
+    of the mouth's centre and poked through there. The tube is three clusters along the axis: a
+    four-corner mouth ring, a four-corner body ring about 100 units down, and a single tip vertex.
+    """
+    centroid, axis, flat = _principal(pts)
+    if axis[2] > 0:
+        axis = -axis
+    proj = (pts - centroid) @ axis
+    uniq = lambda m: np.unique(np.round(pts[m], 4), axis=0)
+    mouth_ring = uniq(proj < proj.min() + 5)
+    body_ring = uniq((proj > proj.min() + 5) & (proj < proj.max() - 5))
+    return mouth_ring, body_ring, pts[int(np.argmax(proj))], flat
+
+
+def measure(rig, body, sword, log=print, seat=False, standoff=None):
+    """Solve the sheathed placement. Returns (pelvis-local matrix, provenance dict).
+
+    `seat=True` (ART-16) centres the blade on the scabbard tube (mouth ring -> body ring) instead of
+    the off-centre SVD fit, and seats the guard at the mouth (`standoff`, default 0.0) instead of
+    2 units proud, which left the blade's shoulder showing above the mouth - the "sword sits a bit
+    high" the author saw. seat=False reproduces every earlier bake.
+    """
+    standoff = (SEATED_STANDOFF if seat else GUARD_STANDOFF) if standoff is None else standoff
     bone_name = next((n for n in PELVIS_CANDIDATES if n in rig.pose.bones), None)
     if bone_name is None:
         raise RuntimeError(f'none of {PELVIS_CANDIDATES} on {rig.name}; the donor rig changed')
@@ -73,7 +106,13 @@ def measure(rig, body, sword, log=print):
         axis = -axis
     proj = (pts - centroid) @ axis
     mouth = centroid + axis * proj.min()
-    tip = centroid + axis * proj.max()
+    if seat:
+        mouth_ring, body_ring, _, flat = rings(pts)
+        mouth = mouth_ring.mean(0)
+        axis = body_ring.mean(0) - mouth
+        axis = axis / np.linalg.norm(axis)
+        proj = (pts - mouth) @ axis
+    tip = (mouth if seat else centroid) + axis * proj.max()
     scabbard_length = float(proj.max() - proj.min())
 
     local = np.array([list(v.co) for v in sword.data.vertices])
@@ -111,18 +150,18 @@ def measure(rig, body, sword, log=print):
     anchor[long_axis] = guard
     placement = np.eye(4)
     placement[:3, :3] = rotation
-    placement[:3, 3] = mouth - axis * GUARD_STANDOFF - rotation @ anchor
+    placement[:3, 3] = mouth - axis * standoff - rotation @ anchor
 
     world = Matrix([list(row) for row in placement])
     pelvis = rig.matrix_world @ rig.pose.bones[bone_name].matrix
     local_matrix = pelvis.inverted() @ world
 
     log(f'sword sheath solved on {bone_name!r}: scabbard length {scabbard_length:.2f}, blade '
-        f'{blade_length:.2f}, mouth {mouth.round(2)}, standoff {GUARD_STANDOFF}')
+        f'{blade_length:.2f}, mouth {mouth.round(2)}, standoff {standoff}, seated {seat}')
     return local_matrix, {
         'bone': bone_name, 'scabbardLength': scabbard_length, 'bladeLength': blade_length,
         'scabbardMouth': list(mouth), 'scabbardTip': list(tip), 'scabbardAxis': list(axis),
-        'guardLocal': guard, 'pointLocal': point, 'guardStandoff': GUARD_STANDOFF,
+        'guardLocal': guard, 'pointLocal': point, 'guardStandoff': standoff, 'seated': seat,
         'scabbardLengthFactor': SCABBARD_LENGTH_FACTOR,
         'scabbardCrossFactor': SCABBARD_CROSS_FACTOR,
     }
