@@ -287,6 +287,22 @@ skin centroid, versus 4.571 and 4.84–4.89 units for the former transform.
 The handle visibly passes through the closed fist. Draw/sheath transfer and
 game sprite-scale fit still need separate review.
 
+**Crossguard thickness candidate (2026-09-24):** The downloaded `Box1401`
+mesh holds a separate 10,352-vertex crossbar and 12,322 pommel vertices. Only
+the crossbar changes: its front-to-back depth increases **2.297 → 2.573
+model units** (+12%), and the vertical thickness of its central section
+increases **1.357 → 2.055 units** by moving its opposing surfaces apart.
+The bar remains 20.437 units wide; the curved tips still reach the same
+5.831-unit upper height. Blade, leather grip, pommel, 8% equipment size, and
+the drawn hand mount stay unchanged. Full-color drawn review is
+`sword-crossguard-section-v47/`; `sheath-crossguard-section-v48/` shows the
+shared guard seated above the accepted sheath through idle and walk. The
+proof manifests retain identical sheath insertion, mouth, and tip-clearance
+numbers to the earlier candidate, and the five drawn idle samples keep the
+leather grip centered in the fist. A 1× native-scale proxy comparison is in
+`sword-crossguard-section-v47/guard-1x-comparison.png`; final production
+sprite readability remains an art QA step.
+
 **Swordsman sword-melee comparators:** `sword_swing_swordsman` and
 `sword_stab_swordsman` use SC2 `soldier.swordsman.attack_side_01` and
 `attack_front_01` as upper-body rotation donors while retaining Men-at-Arms

@@ -48,6 +48,8 @@ SHEATH_BACKWARD_ANGLE_DEGREES = 32.0
 SWORD_SHEATH_EXTRA_HILT_LIFT = 1.25
 SWORD_SHEATH_AXIAL_ROTATION_DEGREES = 90.0
 SWORD_DRAW_AXIAL_ROTATION_DEGREES = 90.0
+SWORD_CROSSGUARD_DEPTH_SCALE = 1.12
+SWORD_CROSSGUARD_Z_SURFACE_PUSH = 0.35
 SHIELD_ARM_BACK_CLEARANCE = 12.0
 SHIELD_ARM_ATTACH_LOCAL_Z = 32.0
 # Fit an upright plate once at the bent guard. Every later frame uses that one
@@ -346,9 +348,62 @@ def _import_sword():
     meshes = []
     material_choices = {}
     shadow_blade_face_count = 0
+    crossguard_geometry = None
     for index, (name, baked) in enumerate(geometry):
         for vert in baked.vertices:
             vert.co = (rotation @ (vert.co - origin)) * scale
+        if name.startswith("Box1401"):
+            # This donor mesh has three disconnected islands. The actual
+            # crossbar is entirely above local Z=0; its two pommel islands
+            # occupy Z=-17.29..-10.09. Increase only the crossbar's front-to-
+            # back depth. The bar is quite thin along Z in each local cross-
+            # section, despite its curved tips spanning over five Z units.
+            # Push opposing Z-facing surfaces apart within the bar, tapering
+            # to zero at the tips. The highest tip, blade, leather, and pommel
+            # stay untouched, as does the approved scabbard hilt lift.
+            baked.update()
+            crossbar = [vert for vert in baked.vertices if vert.co.z > 0.0]
+            pommel = [vert for vert in baked.vertices if vert.co.z <= 0.0]
+            if len(crossbar) != 10352 or len(pommel) != 12322 or max(v.co.z for v in pommel) > -10.0:
+                raise RuntimeError("Arming sword guard/pommel islands changed; refusing crossguard scaling")
+
+            def bounds(vertices):
+                return {"min": [min(v.co[i] for v in vertices) for i in range(3)],
+                        "max": [max(v.co[i] for v in vertices) for i in range(3)]}
+
+            before_crossbar = bounds(crossbar)
+            before_pommel = bounds(pommel)
+            center_band = [vert for vert in crossbar if abs(vert.co.x) < 2.0]
+            before_center_band = bounds(center_band)
+            normal_z = {vert.index: float(vert.normal.z) for vert in crossbar}
+            y_center = (before_crossbar["min"][1] + before_crossbar["max"][1]) / 2
+            for vert in crossbar:
+                vert.co.y = y_center + (vert.co.y - y_center) * SWORD_CROSSGUARD_DEPTH_SCALE
+                taper = max(0.0, min(1.0, (8.5 - abs(vert.co.x)) / 1.5))
+                taper = taper * taper * (3.0 - 2.0 * taper)
+                vert.co.z += SWORD_CROSSGUARD_Z_SURFACE_PUSH * normal_z[vert.index] * taper
+            after_crossbar = bounds(crossbar)
+            after_center_band = bounds(center_band)
+            if bounds(pommel) != before_pommel:
+                raise RuntimeError("Pommel moved while thickening crossguard")
+            if abs((after_crossbar["max"][1] - after_crossbar["min"][1]) /
+                   (before_crossbar["max"][1] - before_crossbar["min"][1]) -
+                   SWORD_CROSSGUARD_DEPTH_SCALE) > 0.0001:
+                raise RuntimeError("Crossguard depth scaling missed its target")
+            if any(after_crossbar[edge][0] != before_crossbar[edge][0]
+                   for edge in ("min", "max")):
+                raise RuntimeError("Crossguard width moved while thickening its cross-section")
+            if abs(after_crossbar["max"][2] - before_crossbar["max"][2]) > 0.0001:
+                raise RuntimeError("Crossguard upper tip moved; sheathed hilt lift would change")
+            crossguard_geometry = {"part": name, "crossguardVertexCount": len(crossbar),
+                                   "pommelVertexCount": len(pommel),
+                                   "depthScale": SWORD_CROSSGUARD_DEPTH_SCALE,
+                                   "zFacingSurfacePush": SWORD_CROSSGUARD_Z_SURFACE_PUSH,
+                                   "beforeCrossguardBounds": before_crossbar,
+                                   "afterCrossguardBounds": after_crossbar,
+                                   "beforeCenterBandBounds": before_center_band,
+                                   "afterCenterBandBounds": after_center_band,
+                                   "unchangedPommelBounds": before_pommel}
         baked.update()
         # FBX Box1399 is the short grip body. The long blade, wide crossguard,
         # pommel and end fitting are all steel. This fixed donor is hash-pinned
@@ -380,6 +435,8 @@ def _import_sword():
             "min": [min(p[i] for p in points) for i in range(3)],
             "max": [max(p[i] for p in points) for i in range(3)],
         }
+    if crossguard_geometry is None:
+        raise RuntimeError("Arming sword crossguard part was not imported")
     audit = {
         "sourceBounds": {"min": lows, "max": highs},
         "longAxis": "XYZ"[axis], "hiltAtLowEnd": hilt_low,
@@ -391,6 +448,7 @@ def _import_sword():
         "partBounds": part_bounds,
         "assignedMaterials": material_choices,
         "shadowBladeFaceCount": shadow_blade_face_count,
+        "crossguardGeometry": crossguard_geometry,
     }
     return meshes, audit
 
