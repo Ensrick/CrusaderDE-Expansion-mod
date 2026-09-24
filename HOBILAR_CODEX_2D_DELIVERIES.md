@@ -114,3 +114,46 @@ The mane was left untouched to preserve that armor; Claude should confirm on the
 horse render whether any exposed mane is visible. Claude's next step is a bounded real-model
 turntable and normal-sprite-size preview for four coats, including tail seams/lighting, before
 any atlas or random-variant integration. `installed.json` remains the installation authority.
+
+## ART-HOB-005 — lower-angle Hobilar UI icon candidate (2026-09-23)
+
+**Issue `UNIT-05e`; status: offline review candidate only, not installed.** The installed
+Barracks portrait is still the earlier 30° elevation/yaw 300° art. This candidate uses the
+actual Stronghold 2 rider, horse, shield, lance and cloth meshes in stationary-attack phase
+4/17, with a **12° camera elevation**, **45° yaw** toward the native Knight's side, and an
+icon-only **0.50 lance-length factor** so the whole horse reads at the 34×82 logical card size.
+The pennant root is on the shaft's back edge below the tip (`shaft-back`), turned 90° around
+the shaft; the white pennant has a red-team-preview cross. This changes only the portrait
+render, not the installed world atlas, model or lance length in game.
+
+The versioned ignored render is
+`output/sh2-hobilar/portrait-pose-unit05e-y045-e12-l050-rear-v1/`.
+Its `neutral-color.png` SHA-256 is
+`81CC89E24742079E9C6B6FD71972409C6EC4EC211FC613241C2BF42C4110F515`;
+the paired `team-mask.png` is
+`ABDFD9452A8003079789E6512B5F7A0561BCB64317320AC3061CA2421080BE59`.
+Rebuild with the guarded `scripts/run-hobilar-v2-portrait-pose.ps1` using
+`-Name unit05e-y045-e12-l050-rear-v1 -Candidate output/sh2-hobilar/candidates/hobilar-knight-target-v2-20260923 -Phase 4 -Yaw 45 -Elevation 12 -ForwardLean 0.2 -LanceLength 0.5 -FlagTurnDegrees 90 -FlagAnchor shaft-back`.
+The worker completed and wrote both files and `manifest.json`; the PowerShell wrapper
+nevertheless reported a blank `ExitCode`, so inspect the manifest and output hashes rather
+than treating that wrapper message as a failed bake.
+
+The recommended untreated-neutral Barracks/editor normal, hover and R-only team-mask pairs
+are in `output/sh2-hobilar/gui-icon-candidate-unit05e-y045-e12-l050-rear-v1/`.
+The source canvas is 133×220; measured complete silhouette is 125×214 on it, displayed
+at about 32×55 logical pixels. `icon-contact-sheet.png` compares it with the DE Knight
+and Ranger, and `icon-actual-1x.png` shows the 34×82 card view. The normal Barracks
+neutral/mask hashes are `443667F77289B9EB944D331A53121B56BAF926C00F33002E6BEA3F68B63499EF`
+and `1BF8D6767323A09713DA45A5D82DA10A9AE370031660795DDB01D7011D85CA19`.
+The builder verified six matching-alpha neutral/R-only mask files; its
+`provenance.json` pins every output hash and the exact crop and scale. A separate
+`gui-icon-candidate-unit05e-y045-e12-l050-rear-tone-v1/` shows a modest
+gamma-0.88/60%-unsharp icon-only alternative from the same render; compare before choosing.
+
+An optional selected-unit proof is in
+`output/sh2-hobilar/selected-art-unit05e-y045-e12-l050-rear-v1/` with a
+native-Knight, red, blue and detail contact sheet. Its normal and detail masks passed the
+alpha/R-only checks. **Do not install its generated troop-hover PNG as-is:**
+`HOBILAR_SELECTED_ART_PIPELINE.md` requires the approved GUI-12 native glow pass after
+copying a chosen normal pair, and that should be a separate selected-unit QA change.
+The author has not yet judged this icon in game; keep `UNIT-05e` in review.
