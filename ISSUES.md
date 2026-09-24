@@ -263,9 +263,11 @@ fixed body-forward angle. `equipment-arm-follow-v10/` is a rendered four-action
 preview, with no in-game install or author verdict. SC2 Swordsman
 `defend_front_02` supplies a left-arm guard key for a stationary
 raise/hold/recover block in spear and sword modes; the Swordsman's large root
-dodge is not copied. That block still needs a guarded render and visual QA.
-The raised neutral left-arm guard and Swordsman sword-attack retargets remain
-separate offline candidates pending motion comparison; none is installed.
+dodge is not copied. Guarded full-color render `equipment-action-review-v13/`
+shows both block modes and two separate SC2 Swordsman sword-attack comparators;
+`equipment-grip-block-v12/` tightens the tilt cap after rear-view review.
+The raised neutral left-arm guard remains a separate pending pose change.
+The block, sword attacks and forearm fit need author visual QA; none is installed.
 
 ## Evidence links
 

@@ -20,12 +20,14 @@ ignored per `ASSETS.md`; do not commit the downloaded FBX or donor DDS files.
 - Hold a kite shield with a white face and team-coloured cross in **all animations**,
   including idle, walk, throw, spear stab and both sword attacks. It must be a real attached
   prop before sprite rendering, not painted onto frames.
+- Add a readable shield block with the spear and with the drawn sword. Keep the shield
+  attached through the raise, hold and recovery.
 
 ## Animation-first shield gate (author clarification 2026-09-23)
 
 Show the author the Men-at-Arms **model and animations before a production atlas**. The proof
-must include a continuous, legible **one-handed spear thrust**, **sword swing**, and **sword
-stab**, with the shield held in the off hand throughout. Show anticipation, contact and
+must include a continuous, legible **one-handed spear thrust**, **sword swing**, **sword
+stab**, and **shield block**, with the shield held in the off hand throughout. Show anticipation, contact and
 recovery, plus idle, walk and spear throw with continuous equipment attachments. The spear
 must return to the correct hand/pose after the throw; the sword must visibly leave and return
 to its physical sheath without a one-frame teleport. Check shield/body/weapon clipping and
@@ -78,8 +80,9 @@ clipping the fist; the gold-trimmed vertical sheath also crowded the sword
 guard. `scripts/maa_props_setup.py` now scales the shield 2.25x from that first
 proof (75.23 wide by 188.87 high in 221-unit body space). **The author approved
 this size on 2026-09-23: “That's perfect size!”** Keep `SHIELD_SCALE=18` locked.
-The near-vertical -12-degree pitch prevents the donor spear attack from
-turning the shield into a horizontal shelf. Its original shield-back leather
+The first fixed -12-degree pitch prevented the donor spear attack from
+turning the shield into a horizontal shelf, but left it too far from the arm
+and too square to the body. Its original shield-back leather
 islands were sideways and above the fist; an exact 10-component topology check
 removes only the five leather/backing islands, retaining all five shell/rim
 components and the front texture/UVs.
@@ -89,19 +92,25 @@ loop through the closed fist and a separate cuff around the left forearm. The
 actual fist center is `Bip01 L Hand` bone-local `(8.15, 2.42, 2.65)`, not the
 Prop2 socket at the wrist; that point follows skinned hand vertices across
 sampled clips. The forearm cuff centers at `Bip01 L Forearm` bone-local
-`(11.9, 2.5, -0.8)`, radius 10.2. The shield stays upright while its position,
-grip and cuff update each proof frame. Per-frame `shieldFit` samples the actual
-fist, forearm and forward safety shift. In the focused offline idle, walk,
-spear-thrust, spear-throw and sword-swing samples, the fist center remains at
-least 7 units behind the shield back, leaving 2 units beyond the current
-5-unit fist-radius estimate. This is a geometric/visual candidate, not final
+`(11.9, 2.5, -0.8)`, radius 10.2. The current candidate derives the shield's
+position, pitch and outward yaw from the elbow-to-hand direction each frame.
+Pitch is bounded to -42..-16 degrees, yaw to 15..45 degrees toward the
+wearer's left, and roll to 8 degrees. The fitted idle sample has 9.13..10.44
+units of forearm-centerline depth behind the shell, roughly matching the
+10.2-unit sleeve radius, with no forward safety shift. Grip and cuff update
+each frame. The sampled idle, walk, spear-thrust and sword-swing poses have
+at least 7 units of forearm-centerline depth behind the shield back. This is
+a geometric/visual candidate, not final
 collision or in-game proof; forearm contact and action quality still await the
 author's verdict.
 
 The arming sword is 15% longer than the first proof. Its authored sheath is
 dark leather with neutral steel fittings, now suspended by two belt hangers on
 the anatomical **left hip** at `(23, 4, 113)` instead of floating in front of
-the body. Its 5-degree outward/10-degree rearward lean keeps it near the thigh.
+the body. Its current 5-degree outward/15-degree rearward lean points the hilt
+slightly toward the three-quarter camera. The sheathed sword is rolled 90
+degrees about its long axis; the cavity is deeper around the rotated blade and
+the leather collar moved to the blade's narrow sides.
 Blade and guard bounds determine a 79.14-unit cavity, 5 units of tip space and
 3 units of guard clearance above its mouth; narrow leather tongues cover the
 7.23-unit exposed blade stem while leaving the hilt and crossguard visible.
@@ -115,7 +124,46 @@ for a sheath-only diagnostic add `-HideShield -Focus left_hip -OrthoScale 150`.
 Current ignored evidence is `output/shc2-men-at-arms/equipment-review-v8/`
 with close grip views in `equipment-loop-detail-v8/` and
 `equipment-arm-side-v8/`, plus the sheath detail in `equipment-sheath-detail-v7/`.
+The newer full-color arm-follow strip is `equipment-arm-follow-v10/` (idle,
+walk, spear thrust and sword swing); `equipment-sword-axis-v9/` shows the
+intermediate sword-axis adjustment. These are review candidates, not accepted
+art. The current sheath side/hip closeup is `equipment-sheath-detail-v12/`.
 No Men-at-Arms build was installed.
+
+**Blocking candidate:** SC2 Swordsman `soldier.swordsman.defend_front_02` at
+1.11 seconds has a raised left-arm guard, but its complete clip moves the root
+roughly 90 donor units backward. The offline proof therefore retargets only
+left clavicle/upper arm/forearm/hand rotation changes onto the Men-at-Arms
+idle and authors a stationary 0.15-second raise, 0.20-second hold, and
+0.20-second recovery. The left-hand-to-Prop2 grip transform is preserved;
+root, feet and right weapon remain Men-at-Arms. `shield_block` and
+`sword_block` are staged in `scripts/maa_actions_render.py`. This is **not yet
+an approved animation**, and it has no DE defensive gameplay hookup. A
+guarded full-color render is in ignored `equipment-action-review-v13/`, with
+four action GIFs, a contact sheet and a per-frame JSON manifest. Close arm
+views are in `equipment-arm-close-v11/` and the tighter upright-tilt
+candidate is in `equipment-grip-block-v12/`. The guard is a visible raise,
+hold and return; cuff/hand contact and visual quality still need the author's
+verdict. The tilt cap was tightened from -50 to -42 degrees after the first
+rear view made the shield look too shelf-like.
+The author also requested a slightly raised, front-guarding **resting left
+arm**. That pose adjustment is still pending; a partial blend toward the
+Swordsman guard key is a candidate, but must be checked across idle, walk,
+thrust and throw before it replaces the native Men-at-Arms rest pose.
+
+**Swordsman sword-melee comparators:** `sword_swing_swordsman` and
+`sword_stab_swordsman` use SC2 `soldier.swordsman.attack_side_01` and
+`attack_front_01` as upper-body rotation donors while retaining Men-at-Arms
+root/legs and hand-aligned weapon sockets. The current Men-at-Arms swing and
+generic sword stab remain available as comparison actions; no final action
+mapping was replaced. `equipment-action-review-v13/maa-actions-contact.png`
+contains the first side-by-side proof. The swings are legible but the large
+shield can obscure the head/weapon from some angles. Eight facings and
+transition continuity still need assessment before a production atlas.
+All 52 sampled `v13` frames have the forearm centerline at least 7 units
+behind the shield shell and estimated fist clearance of at least 2 units;
+pitch/yaw/roll remain within their configured limits. These geometric checks
+do not establish visual acceptance or game behavior.
 
 **Offline clip audit for the first test:** the donor's 23-bone Men-at-Arms mesh has `Bip01
 Prop1` adjacent to the right hand and `Bip01 Prop2` coincident with the left hand across

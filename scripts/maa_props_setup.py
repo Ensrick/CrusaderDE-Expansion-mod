@@ -38,14 +38,22 @@ SWORD_TEXTURES = SOURCE / "sword-source-v1/textures"
 SHIELD_SCALE = 8.0 * 2.25
 SWORD_LENGTH = 87.0 * 1.15
 SHEATH_TOP_Z = 113.0
-SHEATH_ANGLE_DEGREES = 5.0
-SHEATH_BACKWARD_ANGLE_DEGREES = 10.0
+# The scabbard's up axis leans slightly toward the three-quarter proof camera
+# (+X, -Y) while its mouth remains fixed at the anatomical left hip.
+SHEATH_ANGLE_DEGREES = -5.0  # negated below: +5 degrees about model Y
+SHEATH_BACKWARD_ANGLE_DEGREES = 15.0
+SHEATH_CAVITY_DEPTH_RATIO = 0.88
+SWORD_SHEATH_AXIAL_ROTATION_DEGREES = 90.0
 SHIELD_ARM_BACK_CLEARANCE = 12.0
 SHIELD_ARM_ATTACH_LOCAL_Z = 32.0
-# The donor actions are not shield-authored. Following the forearm's full
-# rotation makes this tall shield turn horizontal during the thrust, so keep
-# its long axis nearly vertical while its upper back follows the forearm.
-SHIELD_PITCH_DEGREES = -12.0
+# The shield follows the animated left forearm, including its heading, while
+# its tilt is bounded so the tall kite does not become a horizontal shelf in a
+# spear thrust. The small pitch bias fits the shell to the forearm at rest.
+SHIELD_PITCH_BIAS_DEGREES = -3.5
+SHIELD_PITCH_LIMIT_DEGREES = (-42.0, -16.0)
+SHIELD_FACE_YAW_BASE_DEGREES = 15.0
+SHIELD_YAW_LIMIT_DEGREES = (15.0, 45.0)
+SHIELD_ROLL_LIMIT_DEGREES = 8.0
 SHIELD_MIN_ARM_BACK_CLEARANCE = 7.0  # ~5-unit fist radius, plus 2 units air
 SHIELD_FOREARM_CUFF_RADIUS = 10.2
 SHIELD_FOREARM_CUFF_BONE_LOCAL = Vector((11.9, 2.5, -0.8))
@@ -367,27 +375,27 @@ def _make_sheath(cavity_length: float, collar_top_z: float):
     # blade length and keep a little air below the tip. Fittings are neutral
     # steel rather than the previous unwanted gold/brass.
     # In the first light pass its ~3.7-unit deep side silhouette read as a
-    # flat stick. The 8.2-unit top width / ~5.7-unit depth below is midway
-    # between that and the rejected broad ~11.4-unit early sheath.
+    # flat stick. The 8.2-unit top width stays narrow; its ~7.2-unit depth
+    # now encloses the blade after its requested quarter-turn.
     main = _frustum("MAA_Sheath", -cavity_length, -2, 1.05, 4.10, leather,
-                    sides=12, depth_ratio=0.70)
+                    sides=12, depth_ratio=SHEATH_CAVITY_DEPTH_RATIO)
     mouth = _frustum("MAA_Sheath_Throat", -3, 1.5, 4.25, 4.45, metal,
-                     sides=12, depth_ratio=0.70)
+                     sides=12, depth_ratio=SHEATH_CAVITY_DEPTH_RATIO)
     upper_band = _frustum("MAA_Sheath_UpperBand", -12, -9, 3.75, 3.85, metal,
-                          sides=12, depth_ratio=0.70)
+                          sides=12, depth_ratio=SHEATH_CAVITY_DEPTH_RATIO)
     chape = _frustum("MAA_Sheath_Chape", -cavity_length - 1, -cavity_length + 6,
                      1.1, 1.5, metal,
-                     sides=12, depth_ratio=0.70)
-    # The blade's base otherwise pokes above the steel mouth while the guard
-    # is correctly held clear of it. Two narrow leather tongues enclose that
-    # exposed stem from front/back; their ±2 Y offset leaves the guard's
-    # ±1.25 Y geometry untouched and their ±3.3 X width stays inside its arms.
+                     sides=12, depth_ratio=SHEATH_CAVITY_DEPTH_RATIO)
+    # After the sheathed sword rolls 90 degrees about its blade axis, its broad
+    # face spans Y and its thin face spans X. Enclose the stem from both X
+    # sides so the raised blade base cannot poke above the metal mouth. The
+    # tongues remain below the guard and do not intrude into the blade's face.
     tongues = []
-    for label, y in (("Front", -2.0), ("Back", 2.0)):
+    for label, x in (("Left", -2.0), ("Right", 2.0)):
         vertices, faces = [], []
         _append_strap_segment(vertices, faces,
-                              Vector((0, y, 1.3)), Vector((0, y, collar_top_z)),
-                              Vector((1, 0, 0)), 6.6, 0.6)
+                              Vector((x, 0, 1.3)), Vector((x, 0, collar_top_z)),
+                              Vector((0, 1, 0)), 6.6, 0.6)
         mesh = bpy.data.meshes.new(f"MAA_Sheath_{label}TongueMesh")
         mesh.from_pydata(vertices, [], faces)
         mesh.materials.append(leather)
@@ -446,18 +454,41 @@ def _position(root, desired_world: Matrix, rig, bone: str, offsets: dict):
 
 
 def _shield_world(rig, shield_back_y: float):
-    """Keep the kite shield upright, with an arm-fitted back in every pose.
+    """Orient the kite from the live forearm without allowing an attack shelf.
 
-    Its back strap follows a point on the elbow-to-wrist segment. The donor
-    forearm may swing nearly horizontal, but the shield must remain vertical
-    enough to cover the body instead of becoming a shelf across the torso.
-    The small forward safety shift keeps the fist behind the shield's back.
+    Its cuff follows a point on the elbow-to-hand segment. Pitch and outward
+    heading come from that segment, bounded for the tall plate. The small
+    forward safety shift keeps the fist behind the shield's back.
     """
     elbow = rig.matrix_world @ rig.pose.bones["Bip01 L Forearm"].head
-    wrist = _socket(rig, "Bip01 Prop2").translation
+    wrist = _socket(rig, "Bip01 L Hand").translation
     fist = _fist_world(rig)
-    rotation = (rig.matrix_world.to_quaternion().to_matrix()
-                @ Matrix.Rotation(math.radians(SHIELD_PITCH_DEGREES), 3, "X"))
+    rig_rotation = rig.matrix_world.to_quaternion().to_matrix()
+    forearm_up = rig_rotation.inverted() @ (elbow - wrist)
+    pitch = math.degrees(math.atan2(-forearm_up.y, max(10.0, forearm_up.z)))
+    pitch += SHIELD_PITCH_BIAS_DEGREES
+    pitch = max(SHIELD_PITCH_LIMIT_DEGREES[0],
+                min(SHIELD_PITCH_LIMIT_DEGREES[1], pitch))
+    # The left-arm plate faces outward as well as forward. Forearm heading
+    # adds a small, continuous change to that base angle as the arm moves.
+    yaw = SHIELD_FACE_YAW_BASE_DEGREES + math.degrees(math.atan2(
+        -forearm_up.x, max(12.0, abs(forearm_up.y))))
+    yaw = max(SHIELD_YAW_LIMIT_DEGREES[0],
+              min(SHIELD_YAW_LIMIT_DEGREES[1], yaw))
+    desired_side = forearm_up.normalized().x
+    pitch_radians, yaw_radians = map(math.radians, (pitch, yaw))
+    # Yaw itself leans the long axis outward. A bounded roll brings it back
+    # toward the actual forearm, without inheriting the donor's full wrist
+    # twist or letting a thrust lay the shield horizontal.
+    roll_sine = ((desired_side - math.sin(yaw_radians) * math.sin(pitch_radians))
+                 / max(0.5, math.cos(yaw_radians)))
+    roll = math.degrees(math.asin(max(-1.0, min(1.0, roll_sine))))
+    roll = max(-SHIELD_ROLL_LIMIT_DEGREES,
+               min(SHIELD_ROLL_LIMIT_DEGREES, roll))
+    rotation = (rig_rotation
+                @ Matrix.Rotation(math.radians(yaw), 3, "Z")
+                @ Matrix.Rotation(pitch_radians, 3, "X")
+                @ Matrix.Rotation(math.radians(roll), 3, "Y"))
     strap_point = Vector((0, shield_back_y + SHIELD_ARM_BACK_CLEARANCE,
                           SHIELD_ARM_ATTACH_LOCAL_Z))
     forearm_strap_target = _forearm_cuff_world(rig)
@@ -470,7 +501,7 @@ def _shield_world(rig, shield_back_y: float):
     if forward_shift:
         center -= rotation @ Vector((0, forward_shift, 0))
         world = Matrix.Translation(center) @ rotation.to_4x4()
-    return world, forward_shift
+    return world, forward_shift, pitch, yaw, roll
 
 
 def _append_strap_segment(verts, faces, start: Vector, end: Vector,
@@ -664,7 +695,7 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     # Kite face is model -Y and the back/straps sit on +Y. Fit its upper back
     # to the left forearm, but avoid inheriting a horizontal attack rotation.
     shield_back_y = _local_bounds(shield)["max"][1]
-    shield_world, shield_forward_shift = _shield_world(rig, shield_back_y)
+    shield_world, shield_forward_shift, shield_pitch, shield_yaw, shield_roll = _shield_world(rig, shield_back_y)
     shield.matrix_world = shield_world
     shield_straps = _make_forearm_straps(rig, shield_world, shield_back_y)
     # Wear the scabbard on the character's anatomical left (+X). The native
@@ -677,9 +708,12 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                     @ Matrix.Rotation(math.radians(-SHEATH_ANGLE_DEGREES), 4, "Y"))
     _position(sheath, sheath_world, rig, "Bip01 Pelvis", offsets)
     # Source blade points +Z. Raise the hilt until the widest guard geometry
-    # clears the top fitting, then turn the blade down the angled cavity.
+    # clears the top fitting, turn the blade down the angled cavity, then roll
+    # it 90 degrees about that same long axis. Rolling changes the blade's
+    # broad face and guard orientation without changing their insertion depth.
     sheathed_world = (sheath_world @ Matrix.Translation((0, 0, hilt_lift))
-                      @ Matrix.Rotation(math.pi, 4, "X"))
+                      @ Matrix.Rotation(math.pi, 4, "X")
+                      @ Matrix.Rotation(math.radians(SWORD_SHEATH_AXIAL_ROTATION_DEGREES), 4, "Z"))
     _position(sheathed, sheathed_world, rig, "Bip01 Pelvis", offsets)
     bpy.context.view_layer.update()
     props = {
@@ -694,6 +728,9 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
         "_offsets": offsets,
         "_shield_back_y": shield_back_y,
         "_shield_last_forward_shift": shield_forward_shift,
+        "_shield_last_pitch": shield_pitch,
+        "_shield_last_yaw": shield_yaw,
+        "_shield_last_roll": shield_roll,
         "_audit": {"sword": sword_audit,
                    "sheathFit": {"guardPart": guard_name,
                                  "bladePart": blade_name,
@@ -708,10 +745,23 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                                  "bladeBaseAboveMouth": blade_base_z - mouth_high_z,
                                  "collarTopZ": collar_top_z,
                                  "collarCoversBladeBaseBy": collar_top_z - blade_base_z,
-                                 "collarHalfWidth": 3.3,
-                                 "collarPanelsY": [-2.0, 2.0],
+                                 "collarHalfWidthAlongY": 3.3,
+                                 "collarPanelsX": [-2.0, 2.0],
+                                 "swordAxialRotationDegrees": SWORD_SHEATH_AXIAL_ROTATION_DEGREES,
+                                 "cavityDepthRatio": SHEATH_CAVITY_DEPTH_RATIO,
+                                 "rolledBladeHalfWidthAlongY": max(abs(blade_bounds["min"][0]),
+                                                                   abs(blade_bounds["max"][0])),
+                                 "cavityHalfDepthAtTop": 4.10 * SHEATH_CAVITY_DEPTH_RATIO,
+                                 "mouthHalfDepth": 4.45 * SHEATH_CAVITY_DEPTH_RATIO,
+                                 "topBladeHalfDepthMargin": (4.10 * SHEATH_CAVITY_DEPTH_RATIO
+                                                            - max(abs(blade_bounds["min"][0]),
+                                                                  abs(blade_bounds["max"][0]))),
+                                 "mouthBladeHalfDepthMargin": (4.45 * SHEATH_CAVITY_DEPTH_RATIO
+                                                              - max(abs(blade_bounds["min"][0]),
+                                                                    abs(blade_bounds["max"][0]))),
                                  "hipAngleDegrees": -SHEATH_ANGLE_DEGREES,
                                  "backwardAngleDegrees": SHEATH_BACKWARD_ANGLE_DEGREES,
+                                 "hiltUpAxisWorld": list(sheath_world.to_3x3() @ Vector((0, 0, 1))),
                                  "beltHangerCount": 2,
                                  "hipWorld": list(hip)},
                    "sourceFiles": {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -720,7 +770,11 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                                       "shield": _local_bounds(shield),
                                       "sword": _local_bounds(sword),
                                       "sheath": _local_bounds(sheath)},
-                   "shieldFitPolicy": {"pitchDegrees": SHIELD_PITCH_DEGREES,
+                   "shieldFitPolicy": {"pitchBiasDegrees": SHIELD_PITCH_BIAS_DEGREES,
+                                       "pitchLimitDegrees": list(SHIELD_PITCH_LIMIT_DEGREES),
+                                       "faceYawBaseDegrees": SHIELD_FACE_YAW_BASE_DEGREES,
+                                       "yawLimitDegrees": list(SHIELD_YAW_LIMIT_DEGREES),
+                                       "rollLimitDegrees": SHIELD_ROLL_LIMIT_DEGREES,
                                        "armBackClearanceAtStrap": SHIELD_ARM_BACK_CLEARANCE,
                                        "minimumArmBackClearance": SHIELD_MIN_ARM_BACK_CLEARANCE,
                                        "strapLocalZ": SHIELD_ARM_ATTACH_LOCAL_Z,
@@ -753,14 +807,17 @@ def set_loadout(props, mode: str):
 
 
 def update_props(props, rig):
-    """Apply socket props and keep the oversized kite shield upright on arm."""
+    """Apply socket props and keep the kite shield coupled to the left arm."""
     for root_name, (bone, offset) in props["_offsets"].items():
         bpy.data.objects[root_name].matrix_world = _socket(rig, bone) @ offset
-    shield_world, shift = _shield_world(rig, props["_shield_back_y"])
+    shield_world, shift, pitch, yaw, roll = _shield_world(rig, props["_shield_back_y"])
     props["_roots"]["shield"].matrix_world = shield_world
     _update_forearm_straps(props["_roots"]["shield_straps"], rig,
                            shield_world, props["_shield_back_y"])
     props["_shield_last_forward_shift"] = shift
+    props["_shield_last_pitch"] = pitch
+    props["_shield_last_yaw"] = yaw
+    props["_shield_last_roll"] = roll
     bpy.context.view_layer.update()
 
 
@@ -781,7 +838,7 @@ def audit_shield_fit(props, rig):
     back_y = bounds["max"][1]
     inverse = root.matrix_world.inverted()
     elbow = rig.matrix_world @ rig.pose.bones["Bip01 L Forearm"].head
-    wrist = _socket(rig, "Bip01 Prop2").translation
+    wrist = _socket(rig, "Bip01 L Hand").translation
     fist_local = inverse @ _fist_world(rig)
     samples = []
     for fraction in (0.0, 0.25, 0.5, 0.75, 1.0):
@@ -799,11 +856,15 @@ def audit_shield_fit(props, rig):
             "backPlaneLocalY": back_y,
             "forearm": samples,
             "minimumForearmCenterlineBehindBack": min(s["centerlineBehindBack"] for s in samples),
+            "maximumForearmCenterlineBehindBack": max(s["centerlineBehindBack"] for s in samples),
             "fistCenterShieldLocal": [round(float(v), 4) for v in fist_local],
             "fistCenterlineBehindBack": float(fist_local.y - back_y),
             "fistRadiusAllowance": 5.0,
             "fistClearanceBehindBack": float(fist_local.y - back_y - 5.0),
             "forwardSafetyShift": props["_shield_last_forward_shift"],
+            "pitchDegrees": props["_shield_last_pitch"],
+            "yawDegrees": props["_shield_last_yaw"],
+            "rollDegrees": props["_shield_last_roll"],
             "worldHeight": {"min": min(world_z), "max": max(world_z)},
             "sourceScale": SHIELD_SCALE}
 
