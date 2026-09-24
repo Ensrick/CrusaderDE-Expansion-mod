@@ -216,11 +216,23 @@ if ($HobilarAtlasDirectory) {
         throw "Hobilar atlas requires packer validation.json: $hobilarValidationPath"
     }
     $hobilarValidation = Get-Content -LiteralPath $hobilarValidationPath -Raw | ConvertFrom-Json
+    # A pack is either the plain 944-source mapping, or (UNIT-05j v5) the split-attack pack in
+    # which the odd attack block 1296-1439 has its own 144 overhand sources: 944 + 144 = 1,088,
+    # proven by scripts/validate-hobilar-rebake-pack.py (status pass, every alias and source).
+    $hobilarFull = $hobilarValidation.fullTargetValidation
+    $hobilarPlain = ($hobilarValidation.splitAttackVariants -ne $true -and
+        $hobilarFull.uniqueRendersChecked -eq 944)
+    $hobilarSplit = ($hobilarValidation.splitAttackVariants -eq $true -and
+        $hobilarValidation.uniqueSources -eq 1088 -and
+        $hobilarFull.splitAttackVariants -eq $true -and
+        $hobilarFull.status -eq 'pass' -and
+        @($hobilarFull.errors).Count -eq 0 -and
+        $hobilarFull.uniqueRendersChecked -eq 1088)
     if ($hobilarValidation.schema -ne 'hobilar-knight-atlas-pack-v1' -or
         $hobilarValidation.nativeFrames -ne 2080 -or
         $hobilarValidation.uniqueDirectRenders -ne 944 -or
-        $hobilarValidation.fullTargetValidation.uniqueRendersChecked -ne 944 -or
-        $hobilarValidation.fullTargetValidation.nativeAliasesChecked -ne 2080) {
+        -not ($hobilarPlain -or $hobilarSplit) -or
+        $hobilarFull.nativeAliasesChecked -ne 2080) {
         throw 'Hobilar atlas is not a fully validated 2,080-slot Knight pack.'
     }
     $hobilarAtlasPath = Join-Path $HobilarAtlasDirectory 'atlas.json'

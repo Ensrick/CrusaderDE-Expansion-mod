@@ -5,6 +5,19 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.48 - 2026-09-24 - Hobilar v5 art for morning QA (UNIT-05j/05r/05s, ART-15)
+
+Code unchanged; installs the Hobilar v5 atlas `output/sh2-hobilar/candidates/hobilar-knight-atlas-rebake-v5-two-attacks-v1`
+(Ranger light-02 atlas as in 0.8.47). What the author will see:
+- UNIT-05j: two new procedural spear attacks. A (underhand, even unit slots) and B (overhand, odd unit slots);
+  the spear lowers from the upright carry, then slides straight along one line to the horse head top and back,
+  twice per attack cycle, no twist, pennant never touching the horse.
+- UNIT-05r: shield strapped on the forearm (author approved the position).
+- UNIT-05s: shaded banner. ART-15: light matched to native (upper left).
+- Unchanged: the approved upright carry for idle/walk/canter and the death motion.
+Installer: the Hobilar gate now also accepts a split-attack pack (1,088 sources, odd attack block on
+its own overhand sources) proven by `scripts/validate-hobilar-rebake-pack.py`. QA pending (author's morning verdict).
+
 ## 0.8.47 - 2026-09-24 - Art install for morning QA: Ranger light-02 (Hobilar v5 held back)
 
 Code unchanged; installs two offline-reviewed atlases for the author's in-game verdict (the author
