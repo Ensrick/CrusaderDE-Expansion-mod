@@ -1,11 +1,12 @@
 # AI lords, SC2 castles, and custom-unit rosters — research handoff
 
-Status: **offline research and donor inventory only**, 2026-09-24. No lord,
-castle, AI-wave, or defense policy was installed or tested in game. Keep this
-separate from the selected Men-at-Arms art/audio work and the current GuiOnly
-build. Track implementation under `AI-01` (new lords), `AI-02` (castle/army
-integration), `AI-03` (equipment economy), and `MVP-04` (the staged
-Wolf/Bullseye Ranger addon) in `ISSUES.md`.
+Status: **SC2 castle/new-lord work is offline research; the existing-lord
+Ranger/Hobilar purchase conversion is installed but unverified**, 2026-09-24.
+`installed.json` records GuiOnly 0.8.54 installed at 04:02:15. Its `[AI]`
+feature is off by default. No SC2 castle or new lord was installed, and no
+AI attack-wave or defense behavior has been observed in the saved test logs.
+Keep this separate from the Men-at-Arms art/audio work. Track it under
+`AI-01`–`AI-12` in `ISSUES.md`; `MVP-04` is the superseded timer addon.
 
 ## Source evidence
 
@@ -90,16 +91,59 @@ prove serialization only, not that the AI can build or defend the result.
 
 An AIV specifies construction order; the AIC and runtime AI select troop
 types and attack behavior. Native AIC troop fields use native unit IDs, not
-the mod's exact Ranger/Hobilar/Men-at-Arms identities. The staged
-`runtime/RangerAiAddon.cs` has a named Wolf/Bullseye profile, affordability
-checks, and paid Ranger recruitment at an owned Barracks, but
-`runtime/RangerPrototype.csproj` excludes it from the default GuiOnly build.
-`AI_LORDS.md` traced the native AI recruit loop: it assigns a defense, raid,
-or siege role **after its own purchase returns a unit ID**. The staged timer
-addon buys separately, so its Rangers have no proven route into those roles.
-Treat it as an inactive prototype. The recommended route is exact, cost-correct
-conversion of selected native Archer/Knight purchases for configured lords,
-with native role assignment observed in a headless proof.
+the mod's exact Ranger/Hobilar/Men-at-Arms identities. The older
+`runtime/RangerAiAddon.cs` buys separately and is excluded from GuiOnly; it
+has no proven route into native defense/raid/siege roles. It is superseded
+by the installed 0.8.54 purchase-level conversion, not a second active path.
+
+In 0.8.54, `AiCarrierConversionRuntime` intercepts the native European troop
+purchase for an eligible AI lord. Its configured share of Archer buys uses
+the Ranger's live gold/bow/sword price; Knight buys can use the Hobilar's
+gold/spear/leather price without a Stable horse. The native purchase still
+returns a carrier unit to the AI, while an exact global-ID tag gives it
+the variant's art and behavior. A refused variant purchase normally retries
+once at the carrier's native price; optional `ReportMissingGoods` passes a
+missing-variant-good refusal to the AI's market logic instead. It skips
+multiplayer and the local player's purchases. `[AI] RosterEdits` can change
+selected native AIC fields, including adding an Archer slot to Bullseye.
+This mechanism is implemented and installed; whether the AI actually assigns
+a tagged variant to a wall post or attack tribe is still an acceptance test.
+
+### 0.8.54 evidence and remaining AI gates
+
+The saved `output/headless-tests` and `output/play-sessions` logs contain no
+`AI_VARIANT_*`, `AI_ROSTER_EDIT`, or `ai-carrier-conversion` markers. The
+separate `scripts/test-headless-ai.ps1` fixture is present but has no saved
+result. Its code tests **one Ranger purchase** by Richard or Rat: exact
+gold/goods receipt, global-ID tag after Archer transformation, and coexistence
+with one ordinary Archer. It does not test Hobilar purchases, AIC edits, wall
+posts, patrols, raid/siege orders, or save/load. The pure offline
+`runtime-tests` suite passed on 2026-09-24, including share cycles, caps and
+roster-edit parsing; that does not exercise the native AI.
+
+1. Run the guarded headless AI fixture only when the user's game and other
+   guarded workers are idle. Keep its result JSON and `AI_VARIANT_*` receipt
+   lines. A PASS establishes Ranger purchase/identity and ordinary-Archer
+   coexistence, **not** defense or attack integration.
+2. Extend the fixture to record the converted unit's native tribe/role and
+   a real defender post plus raid or siege order. Check both Ranger and
+   Hobilar, and that native Archers/Knights remain. Purchase shares currently
+   apply across all native AI recruit callers; there is no per-defense or
+   per-attack caller attribution.
+3. Prove actual AI economy under the intended AIC: bows **and swords** for
+   Rangers, spears and leather for Hobilars, price receipt, and the native
+   fallback or `ReportMissingGoods` market order. Test one AI lord lacking a
+   required good; a configured share alone does not supply it.
+4. Exercise `RosterEdits` in two consecutive matches in one process,
+   including a non-AI or multiplayer transition. `AiRosterEdits.Apply` runs
+   at map start and save load, while `Restore` currently runs only in
+   `Dispose` at plugin unload. The original AIC value is therefore **not
+   restored between matches** by the present code. Close that lifecycle gap
+   before claiming cooperative per-match AIC restoration.
+5. Save/reload a match with tagged AI Rangers/Hobilars and confirm exact
+   identity, owner, role, costs, art and audio persist. Then run the author's
+   visible QA for defender placement and attack behavior. Castle conversion
+   and new-lord packaging remain separate work.
 
 ## Smallest safe implementation sequence for Claude
 
@@ -123,20 +167,19 @@ with native role assignment observed in a headless proof.
    otherwise uses generic voice/video. Confirm its per-player `SK_Xn` slot at
    runtime so overrides do not collide. Prove singleplayer save/load first;
    multiplayer determinism belongs to the later `NET-01` gate.
-4. **Integrate one existing lord's custom troops** separately, beginning
-   with Wolf's native Archer purchases. Follow the purchase-level design in
-   `AI_LORDS.md`: convert only a configured share into Rangers under their
-   actual gold/bow/sword costs; leave ordinary Archers available. Assert exact
-   global-ID identity and native assignment to a defense, raid, or siege
-   tribe. Bullseye first needs an Archer carrier in its AIC roster. Check bows,
-   swords, peasants and gold under real AI production/trade; otherwise a
-   lord may be configured to want Rangers but be unable to buy them.
+4. **Verify the installed existing-lord conversion** separately, beginning
+   with Wolf's native Archer purchases. The purchase-level design in
+   `AI_LORDS.md` is now built and installed in 0.8.54 but default-off. Prove
+   exact global-ID identity, actual gold/bow/sword payment, an ordinary
+   Archer alongside the Ranger, and native assignment to a defense, raid,
+   or siege tribe. Bullseye first needs a verified Archer carrier AIC edit.
+   Check bows, swords, peasants and gold under real AI production/trade.
 5. Generalize the roster/profile schema to Hobilar, Men-at-Arms, Templar,
    and Champion only after each unit's own recruitment and mount-state
    contracts pass. Keep castle AIV, AIC economy, and exact-identity roster
    policies independently optional so other mods can combine them.
 
 Acceptance is a headless construction/recruitment/tribe-order/save-load
-proof plus the author's later visible game QA. The current evidence is the
-donor inventory and code audit alone. Do not install a combined AI change
-while another unit's art is awaiting its one-issue QA pass.
+proof plus the author's later visible game QA. Current evidence is donor
+inventory, code audit and an installed default-off AI build; no saved
+native-AI proof yet. Preserve the author's one-issue-at-a-time QA sequence.
