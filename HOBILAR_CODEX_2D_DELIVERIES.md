@@ -445,11 +445,14 @@ and move the 19 px Hobilar rally control into the band above it (around
 card-relative top **−22**). The compact editor and selected-unit portraits
 remain separate QA decisions.
 
+The author later selected the 75° lens from the wider comparison in
+`ART-HOB-010`; the 65.81° choice above is a historical A/B result.
+
 ## ART-HOB-010 — wider-than-66° real lens comparison (2026-09-24)
 
-**Issue `UNIT-05e`; status: 75°/80°/85° offline art choices for author QA,
-not installed.** The author explicitly asked for a wider field of view than
-the 65.81° proof in `ART-HOB-009`. The perspective-only camera-distance guard
+**Issue `UNIT-05e`; status: author selected the 75° art from the 75°/80°/85°
+offline comparison; not installed.** The author explicitly asked for a wider
+field of view than the 65.81° proof in `ART-HOB-009`. The perspective-only camera-distance guard
 now permits **600–1600** donor units while the orthographic 700–1000 range
 stays unchanged. Three hidden, one-thread, Idle-priority Blender proofs use
 the same actual Stronghold 2 idle rider/horse, full native carry spear, native
@@ -469,42 +472,43 @@ accepted card scale rather than shrinking the whole unit to fit the spear.
 | Lens choice | Horizontal camera distance | Actual 36 mm-sensor lens | Actual square-frame FOV | Raw alpha bounds | Fitted silhouette |
 | --- | ---: | ---: | ---: | --- | ---: |
 | Earlier baseline | 850 | 27.8163 mm | 65.814° | `(186,132,292,379)` | 121×282 |
-| 75° | 716.82206 | 23.4581 mm | 75.000° | `(183,127,291,381)` | 121×285 |
-| **Provisional QA choice: 80°** | **655.50846** | **21.4516 mm** | **80.000°** | `(181,124,291,382)` | **121×284** |
+| **Author-selected 75°** | **716.82206** | **23.4581 mm** | **75.000°** | `(183,127,291,381)` | **121×285** |
+| 80° comparison | 655.50846 | 21.4516 mm | 80.000° | `(181,124,291,382)` | 121×284 |
 | 85° | 600.25996 | 19.6436 mm | 85.000° | `(179,121,290,383)` | 121×286 |
 
 All four complete silhouettes and their pennants remain inside the 512 px
 raw frame and the 133×300 icon source, with no nontransparent cropping.
-At true card size **80°** produces a clear larger near horse head/forequarters
-and smaller far rump while retaining readable rider, shield and legs. At
-**85°** the horse head begins to look disproportionately large relative to
-its hindquarters; it remains a valid art alternative if the author prefers a
-stronger lens effect. The 75° view is subtler but still wider than requested.
-The preliminary choice is therefore 80°, pending author visual QA.
+At true card size all three create the requested larger near horse
+head/forequarters and smaller far rump. The author chose **75°** after
+reviewing the comparison; its full spear, rider, shield and legs remain
+readable. The 80° and 85° images remain A/B references, with the 85° horse
+head appearing increasingly large relative to its hindquarters.
 
-Recommended 80° raw neutral/mask:
-`output/sh2-hobilar/portrait-pose-unit05e-idle-y035-e06-persp80-full-shield2-v1/`.
+Selected 75° raw neutral/mask:
+`output/sh2-hobilar/portrait-pose-unit05e-idle-y035-e06-persp75-full-shield2-v1/`.
 Its SHA-256 pair is
-`F1F1ACBD9FD39D08326F0EF450FD9F23580AFB15FAA0CD5EEDBD527CE8727E98` /
-`B717D108C9A8CD4636B851FA06ED2C15237DAF92EEDBBDAFBEF1E0620DB48`.
+`4799BFA84FDDF6C20C186177CBD63133627A45558AD75148B0B7785FB20A760D` /
+`5361593E8BB4FD972B7F2B2F14187EA71F409ECAFE068C881FA86F0289B649BF`.
 The corresponding finished Barracks neutral/R-only team-mask, hover and
 editor review files are in
-`output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y035-e06-persp80-full-canvas300-pad6-v1/`;
+`output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y035-e06-persp75-full-canvas300-pad6-v1/`;
 the Barracks neutral/mask SHA-256 pair is
-`3183AAE45F28A7859B03F4A7EF53FD227D46C54E80D585D6094CD21E4F3D0E90` /
-`51A5D21D40EFFF7B78D06D9091C740F61477AA282F2A5917314AA90D6A165C0B`.
-The 75° and 85° candidate folders have parallel names ending
-`persp75-full-canvas300-pad6-v1` and `persp85-full-canvas300-pad6-v1`.
+`39E62DFF84EE75B76427242C6AE3F7AECD8AEEF5B2BBD3CC25C230B983BFA7AE` /
+`D4C1F5EDF46335AF0D774FB181B89C5C4941513EED5C0DEE1345440C1C82C5E1`.
+The chosen normal/hover team-preview icons are `hobilar-persp75-normal.png`
+and `hobilar-persp75-hover.png` in that folder; the 80° and 85° comparison
+candidate folders have parallel names ending `persp80-full-canvas300-pad6-v1`
+and `persp85-full-canvas300-pad6-v1`.
 All paired alpha and R-only-mask assertions passed. The lens does not alter
 the geometry: the pennant's root-edge endpoint errors remain below `3.9e-5`
 donor units and its four-pin baked shaft contact remains below `9.7e-5`.
 
-To reproduce the provisional 80° raw portrait, run
+To reproduce the selected 75° raw portrait, run
 `scripts/run-hobilar-icon-angle-unit05e.ps1` with a fresh `-Name`,
 `-PoseClip lc_idle_1 -Phase 0 -Yaw 35 -Elevation 6 -Projection perspective
--CameraDistance 655.50846 -SpearMode native-carry -LanceLength 1
+-CameraDistance 716.82206 -SpearMode native-carry -LanceLength 1
 -FlagAnchorZ 200 -FlagScale 0.65 -ShieldMount native-offset2 -Threads 1
--Priority Idle -WaitForFree`. Use distances 716.82206 and 600.25996 for
+-Priority Idle -WaitForFree`. Use distances 655.50846 and 600.25996 for
 the other lens choices. Build each paired PNG with
 `scripts/build-hobilar-barracks-icon-candidate.py --canvas-height 300
 --body-pad 6 --runtime-art`, then run
