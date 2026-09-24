@@ -83,6 +83,8 @@ def main() -> None:
     parser.add_argument("--rebake", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--audit-only", action="store_true")
+    parser.add_argument("--split-attack-variants", action="store_true",
+                        help="v5: attack_odd names (1296-1439) use their own '<key>-B' sources")
     parser.add_argument("--gate", choices=("installed-identical", "shield-moved"), default="installed-identical",
                         help="shield-moved (v4, UNIT-05r): non-attack rider+horse projected geometry must equal "
                              "the frozen v2 (raw meta flag); alpha/mask differences are reported, not failed")
@@ -91,10 +93,23 @@ def main() -> None:
     require(output.is_relative_to(cp.CANDIDATES.resolve()) and not output.exists(),
             "Output must be a fresh directory inside Hobilar candidates")
     base_atlas, base_validation, by_key, _ = cp.validated_base()
+    if args.split_attack_variants:
+        # Remap: the odd (lance/banner) attack block gets the overhand '-B' sources.
+        remapped = []
+        by_key = {}
+        for frame in base_atlas["frames"]:
+            index = int(frame["name"].split("-")[1].rstrip("x"))
+            key = frame["sourceKey"]
+            if key.startswith("lc_stationary_attack_") and index >= 1296:
+                frame = {**frame, "sourceKey": key + "-B"}
+            remapped.append(frame)
+            by_key.setdefault(frame["sourceKey"], []).append(frame)
+        base_atlas = {**base_atlas, "frames": remapped}
     manifest, sources = load_rebake(root, by_key)
     installed = installed_sources()
     geometry = {"checked": 0, "alphaMismatchSources": [], "maskMismatchSources": [], "pivotMismatchSources": []}
     attack = [k for k, v in sources.items() if v["clip"] == "lc_stationary_attack"]
+    report_split = bool(args.split_attack_variants)
     for key, item in sources.items():
         if item["clip"] == "lc_stationary_attack":
             continue
@@ -113,7 +128,8 @@ def main() -> None:
               "nativeAliasesSha256": base_validation["nativeAliasesSha256"],
               "rebakeOverlaySha256": sha256(root / "rebake-overlay.json"),
               "installedBaseline": {k: v for k, v in INSTALLED_SHAS.items()},
-              "attackSourcesNewMotion": len(attack),
+              "attackSourcesNewMotion": len(attack), "splitAttackVariants": report_split,
+              "uniqueSources": len(sources),
               "nonAttackGeometryGate": {**geometry,
                                         "alphaMismatchCount": len(geometry["alphaMismatchSources"]),
                                         "maskMismatchCount": len(geometry["maskMismatchSources"]),
@@ -123,7 +139,7 @@ def main() -> None:
         for key, item in sources.items():
             if item["clip"] == "lc_stationary_attack":
                 continue
-            raw_meta = read_json(root / "raw/meta" / f"{key}.json")
+            raw_meta = read_json(root / "raw/meta" / f"{key}.json")  # non-attack keys only
             if not raw_meta.get("riderHorseShadowIdenticalToFrozenV2") or \
                     raw_meta.get("shield", {}).get("mode") != "native":
                 bad.append(key)

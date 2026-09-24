@@ -48,7 +48,7 @@ def main() -> None:
     opt = parser.parse_args()
     root = opt.rebake.resolve()
     require(root.is_relative_to((ROOT / "output/sh2-hobilar").resolve()) and
-            root.name.startswith(("rebake-v3-", "rebake-v4-")) and root.is_dir(), "Expected output/sh2-hobilar/rebake-v3-* or v4-*")
+            root.name.startswith(("rebake-v3-", "rebake-v4-", "rebake-v5-")) and root.is_dir(), "Expected output/sh2-hobilar/rebake-v3-* or v4-*")
     top = root / "rebake-overlay.json"
     require(not top.exists(), "Refusing to overwrite a finished rebake overlay")
     require(sha256(TARGET / "job.json") == FROZEN_JOB_SHA256, "Frozen v2 job changed")
@@ -57,8 +57,8 @@ def main() -> None:
         by_key[frame["sourceKey"]].append(frame["name"])
     plan = read_json(Path(read_json(TARGET / "job.json")["plan"]))
     records = {r["renderKey"]: r for r in plan["records"]}
-    manifests = {clip: read_json(root / f"manifest-{clip}.json") for clip in CLIPS
-                 if (root / f"manifest-{clip}.json").is_file()}
+    manifests = {path.stem.removeprefix("manifest-"): read_json(path)
+                 for path in sorted(root.glob("manifest-*.json"))}
     require(bool(manifests), "No completed rebake manifests")
     raw, finished = root / "raw", root / "finished"
     for child in ("color", "mask", "meta"):
@@ -66,19 +66,25 @@ def main() -> None:
     entries = []
     modes = {m["mode"] for m in manifests.values()}
     samples = {m["samples"] for m in manifests.values()}
-    for clip, manifest in manifests.items():
+    for name, manifest in manifests.items():
+        clip = manifest["action"]
         keys = manifest["keys"]
+        suffix = "-B" if name.endswith("-B") else ""
         if manifest["mode"] == "full":
-            require(set(keys) == {k for k, r in records.items() if r["donorClip"] == clip} and
-                    len(set(keys)) == CLIPS[clip], f"{clip}: full manifest incomplete")
+            require(set(keys) == {k + suffix for k, r in records.items() if r["donorClip"] == clip} and
+                    len(set(keys)) == CLIPS[clip], f"{name}: full manifest incomplete")
         for key in sorted(keys):
-            record = records[key]
+            base_key = key.removesuffix("-B")
+            record = records[base_key]
             raw_meta_path = raw / "meta" / f"{key}.json"
             raw_meta = read_json(raw_meta_path)
+            variant = raw_meta.get("attackVariant")
+            expected_aliases = by_key[base_key] if variant in (None, "both") else [
+                n for n in by_key[base_key] if (int(n.split("-")[1].rstrip("x")) >= 1296) == (variant == "B")]
             require(raw_meta["schema"] == "hobilar-rebake-v3-raw-v1" and raw_meta["key"] == key and
-                    sorted(raw_meta["nativeAliases"]) == sorted(by_key[key]) and
+                    sorted(raw_meta["nativeAliases"]) == sorted(expected_aliases) and
                     raw_meta["pixelsPerUnit"] == 82.0, f"Raw rebake meta differs: {key}")
-            frozen_meta = read_json(TARGET / "finished/meta" / f"{key}.json")
+            frozen_meta = read_json(TARGET / "finished/meta" / f"{base_key}.json")
             require(all(abs(raw_meta["pivotBottomOrigin"][i] -
                             frozen_meta["originalPivotBottomOrigin"][i]) < 1e-7 for i in (0, 1)),
                     f"Ground pivot differs: {key}")
@@ -90,7 +96,8 @@ def main() -> None:
                                          sha256(raw_meta_path))
             meta.update({"schema": "hobilar-rebake-v3-source-v1", "sourceKey": key,
                          "baseJobSha256": FROZEN_JOB_SHA256, "pixelsPerUnit": 82.0,
-                         "nativeAliases": by_key[key], "donorClip": clip,
+                         "nativeAliases": raw_meta["nativeAliases"], "donorClip": clip,
+                         "attackVariant": variant,
                          "sourceRawMetaSha256": sha256(raw_meta_path)})
             meta_path = finished / "meta" / f"{key}.json"
             meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")

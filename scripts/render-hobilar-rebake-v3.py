@@ -38,6 +38,7 @@ from pathlib import Path
 import bpy  # type: ignore
 from bpy_extras.object_utils import world_to_camera_view  # type: ignore
 from mathutils import Matrix, Quaternion, Vector  # type: ignore
+from mathutils.bvhtree import BVHTree  # type: ignore
 
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("hobilar_scene", ROOT / "scripts/hobilar_scene.py")
@@ -73,6 +74,11 @@ def arguments() -> argparse.Namespace:
                         help="v4 (UNIT-05r): native = shield-local == Bip01 L Forearm frame")
     parser.add_argument("--shield-offset", type=float, default=0.0,
                         help="Outward offset (donor units) along the shield normal, native mode")
+    parser.add_argument("--attack-variant", choices=("both", "A", "B"), default="both",
+                        help="v5: A = underhand on the even attack block (576-719), B = overhand on "
+                             "the odd block (1296-1439, key suffix -B); both = one art for both")
+    parser.add_argument("--attack-mode", choices=("donor", "procedural"), default="donor",
+                        help="v5 (UNIT-05j): procedural spear-driven thrust with arm IK")
     parser.add_argument("--closeup-phases", default="",
                         help="Attack phases that also get 4x head/gaze close-ups (e.g. 5,7)")
     return parser.parse_args(argv)
@@ -281,6 +287,113 @@ def place_native_shield(scene, offset: float) -> dict:
     return {"mode": "native", "offset": offset, "thinLocalAxis": "XYZ"[thin], "sign": sign}
 
 
+# ---------------------------------------------------------------- v5 procedural attack
+# Native Knight lance attack (body_knight-1296..1439): upright, lower, level wind-back, thrust,
+# back up; twice in 18 phases (peaks p6-7 and p15-16). Keys per native phase:
+# (b = blend carry -> level, s = travel along the spear axis in donor units; + = forward).
+# Two strikes per 18 native phases, like the native Knight lance attack (peaks p6-7, p15-16).
+# (b, s): b = raise/lower blend carry -> strike frame; s = travel along the strike line
+# (donor units, + forward). While b == 1 the spear ONLY slides along its own axis, so the tip
+# stays on one straight line to one target point; raising/lowering happens only when b < 1.
+ATTACK_KEYS = [(0.0, 0), (0.333, 0), (0.5, 0), (0.667, 0), (1.0, -10), (1.0, -20), (1.0, 8),
+               (1.0, 28), (1.0, 12), (0.7, 0), (1.0, -18), (1.0, 10), (1.0, 28), (1.0, 12),
+               (0.667, 0), (0.5, 0), (0.333, 0), (0.0, 0)]
+PEAK_PHASES = (7, 12)
+PEAK_TRAVEL = 28.0
+TRAVEL_RANGE = (-20.0, 28.0)
+SPEAR_LENGTH = 286.79254
+# Grip offset of the strike frame from the carry grip (model units; -Y = horse front).
+VARIANT_GRIP_Z = {"A": 12.0,   # underhand: grip at the hip, driven forward and slightly up
+                  "B": 78.0}   # overhand: grip raised above the shoulder
+VARIANT_HAND_ROLL = {"A": 0.0, "B": 180.0}         # hand re-grips around the (roll-locked) shaft
+
+
+def ease(b: float) -> float:
+    return 0.5 - 0.5 * math.cos(math.pi * max(0.0, min(1.0, b)))
+
+
+def spear_axis(matrix: Matrix) -> Vector:
+    return (matrix.to_3x3() @ Vector((0, 0, 1))).normalized()
+
+
+def spear_roll_reference(matrix: Matrix) -> float:
+    """Roll of the spear's local X about its own axis, measured against the vertical plane
+    through the axis (0 = X lies in that plane)."""
+    axis = spear_axis(matrix)
+    x = (matrix.to_3x3() @ Vector((1, 0, 0))).normalized()
+    lateral = axis.cross(Vector((0, 0, 1)))
+    if lateral.length < 1e-6:
+        return 0.0
+    lateral.normalize()
+    up_in_plane = lateral.cross(axis)
+    return math.degrees(math.atan2(x.dot(lateral), x.dot(up_in_plane)))
+
+
+def strike_direction(grip: Vector, target_z: float) -> Vector:
+    """Straight ahead of the horse (-Y), pitched so the tip at peak travel is at target_z."""
+    s = max(-0.6, min(0.6, (target_z - grip.z) / (SPEAR_LENGTH + PEAK_TRAVEL)))
+    return Vector((0.0, -math.sqrt(1 - s * s), s))
+
+
+def procedural_spear(carry_matrix: Matrix, strike_grip: Vector, strike_dir: Vector,
+                     blend: float, travel: float) -> Matrix:
+    """Roll-locked spear: the carry frame turned by the minimal rotation from the carry axis
+    to an axis interpolated (eased elevation/azimuth) toward the strike axis; grip interpolated
+    carry -> strike grip, then slid `travel` along its own axis."""
+    b = ease(blend)
+    d0 = spear_axis(carry_matrix)
+    el0, az0 = math.asin(d0.z), math.atan2(d0.x, -d0.y)
+    el1, az1 = math.asin(strike_dir.z), math.atan2(strike_dir.x, -strike_dir.y)
+    el, az = el0 + (el1 - el0) * b, az0 + (az1 - az0) * b
+    d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
+    if blend >= 1.0:
+        d = strike_dir.copy()
+    rot = d0.rotation_difference(d).to_matrix().to_4x4()
+    frame = rot @ carry_matrix.to_3x3().normalized().to_4x4()
+    grip = carry_matrix.translation.lerp(strike_grip, b)
+    return Matrix.Translation(grip + d * travel) @ frame
+
+
+def forearm_twist_to(rig, hand_target_q: Quaternion, wrist_rel: Quaternion) -> None:
+    """Take the twist (about the forearm axis) the wrist would need, and give it to the forearm."""
+    fore = rig.matrix_world @ rig.pose.bones["Bip01 R Forearm"].matrix
+    need = hand_target_q @ wrist_rel.inverted()
+    q = need @ fore.to_quaternion().inverted()
+    axis = (rig.matrix_world @ rig.pose.bones["Bip01 R Hand"].head -
+            rig.matrix_world @ rig.pose.bones["Bip01 R Forearm"].head).normalized()
+    proj = Vector((q.x, q.y, q.z)).dot(axis)
+    twist = Quaternion((q.w, axis.x * proj, axis.y * proj, axis.z * proj))
+    if twist.magnitude < 1e-8:
+        return
+    twist.normalize()
+    rotate_bone_world(rig, "Bip01 R Forearm", twist)
+
+
+def two_bone_ik(rig, target: Vector, pole: Vector) -> None:
+    """Analytic right-arm IK: move the wrist (Bip01 R Hand head) onto `target`, elbow bent toward `pole`."""
+    bones = rig.pose.bones
+    head = lambda n: rig.matrix_world @ bones[n].head
+    s, e, w = head("Bip01 R UpperArm"), head("Bip01 R Forearm"), head("Bip01 R Hand")
+    a, b = (e - s).length, (w - e).length
+    d = target - s
+    length = min(d.length, (a + b) * 0.999)
+    dn = d.normalized()
+    x = (a * a - b * b + length * length) / (2 * length)
+    h = math.sqrt(max(a * a - x * x, 0.0))
+    pp = pole - dn * pole.dot(dn)
+    pp = pp.normalized() if pp.length > 1e-6 else Vector((1, 0, 0))
+    elbow = s + dn * x + pp * h
+    rotate_bone_world(rig, "Bip01 R UpperArm", (e - s).rotation_difference(elbow - s))
+    e1, w1 = head("Bip01 R Forearm"), head("Bip01 R Hand")
+    rotate_bone_world(rig, "Bip01 R Forearm", (w1 - e1).rotation_difference(s + dn * length - e1))
+
+
+def wrist_bend(rig, reference_rel: Quaternion) -> float:
+    fore = (rig.matrix_world @ rig.pose.bones["Bip01 R Forearm"].matrix).to_quaternion()
+    hand = (rig.matrix_world @ rig.pose.bones["Bip01 R Hand"].matrix).to_quaternion()
+    return math.degrees((fore.inverted() @ hand).rotation_difference(reference_rel).angle)
+
+
 def elevation(matrix: Matrix) -> float:
     d = (matrix.to_3x3() @ Vector((0, 0, 1))).normalized()
     return math.degrees(math.asin(max(-1, min(1, d.z))))
@@ -336,7 +449,7 @@ def main() -> None:
     opt = arguments()
     out = opt.out.resolve()
     if not out.is_relative_to((ROOT / "output/sh2-hobilar").resolve()) or \
-            not out.name.startswith(("rebake-v3-", "rebake-v4-")):
+            not out.name.startswith(("rebake-v3-", "rebake-v4-", "rebake-v5-")):
         raise ValueError("Use an output/sh2-hobilar/rebake-v3-*/rebake-v4-* directory")
     if opt.mode == "full" and opt.samples != 64:
         raise ValueError("Full rebake is pinned to 64 Cycles samples")
@@ -415,6 +528,94 @@ def main() -> None:
         if is_attack:
             set_tracks_muted(attack_rigs, False)
     closeup_phases = {int(v) for v in opt.closeup_phases.split(",") if v.strip()}
+    procedural = None
+    if is_attack and opt.attack_mode == "procedural":
+        set_tracks_muted(attack_rigs, True)
+        apply_pose(scene.rig, reference_pose)
+        apply_pose(scene.horse_rig, scene.horse_reference)
+        bpy.context.view_layer.update()
+        carry.set_carry(scene.lance)
+        carry_matrix = scene.lance_mesh.matrix_world.copy()
+        hand_ref = scene.bone_world("Bip01 R Hand")
+        fore_ref = scene.bone_world("Bip01 R Forearm")
+        elbow_ref = scene.bone_head("Bip01 R Forearm")
+        shoulder_ref = scene.bone_head("Bip01 R UpperArm")
+        wrist_ref = scene.bone_head("Bip01 R Hand")
+        sw = (wrist_ref - shoulder_ref).normalized()
+        pole_ref = (elbow_ref - shoulder_ref) - sw * (elbow_ref - shoulder_ref).dot(sw)
+        procedural = {"carry": carry_matrix, "grip": carry_matrix.translation.copy(),
+                      "rel": hand_ref.inverted() @ carry_matrix,
+                      "wristRel": fore_ref.to_quaternion().inverted() @ hand_ref.to_quaternion(),
+                      "pole": pole_ref.normalized(), "roll0": spear_roll_reference(carry_matrix),
+                      "horseHeadZ": horse_head_z(scene.horse_rig)}
+        horse_mesh = next(o for o in scene.horse if o.type == "MESH")
+        hv = scene.evaluated_vertices(horse_mesh)
+        front = min(v.y for v in hv)
+        head_top = max(v.z for v in hv if v.y < front + 45)
+        variant = opt.attack_variant if opt.attack_variant != "both" else "A"
+        shoulder = scene.bone_head("Bip01 R UpperArm")
+        reach = ((scene.bone_head("Bip01 R Forearm") - shoulder).length +
+                 (scene.bone_head("Bip01 R Hand") - scene.bone_head("Bip01 R Forearm")).length)
+        nominal_roll = Matrix.Rotation(math.radians(VARIANT_HAND_ROLL[variant]), 4, "Z")
+        best_grip = None
+        for dy in range(-40, 41, 2):
+            grip_c = procedural["grip"] + Vector((0.0, float(dy), VARIANT_GRIP_Z[variant]))
+            dir_c = strike_direction(grip_c, head_top)
+            worst = 0.0
+            for s in (TRAVEL_RANGE[0], 0.0, TRAVEL_RANGE[1]):
+                frame = procedural_spear(procedural["carry"], grip_c, dir_c, 1.0, s)
+                wrist = (frame @ nominal_roll @ procedural["rel"].inverted()).translation
+                worst = max(worst, (wrist - shoulder).length)
+            if best_grip is None or worst < best_grip[0]:
+                best_grip = (worst, grip_c, dir_c)
+        if best_grip[0] > 0.97 * reach:
+            raise RuntimeError(f"Strike line out of arm reach: {best_grip[0]} > {reach}")
+        strike_grip, strike_dir = best_grip[1], best_grip[2]
+        procedural.update({"variant": variant, "horseHeadTopZ": head_top, "targetZ": head_top,
+                           "strikeGrip": strike_grip, "strikeDir": strike_dir,
+                           "strikeLineOrigin": strike_grip + strike_dir * SPEAR_LENGTH,
+                           "handRoll": VARIANT_HAND_ROLL[variant], "armReach": reach,
+                           "worstWristToShoulder": best_grip[0]})
+        # Arm solutions per phase (camera independent), chosen in phase order with continuity.
+        arm_cache, prev_roll = {}, 0.0
+        base_pole = procedural["pole"]
+        poles = [base_pole] + [Quaternion(Vector((0, 0, 1)), math.radians(a)) @ base_pole
+                               for a in (-60, -40, -20, 20, 40, 60)] + [
+            Vector((0.2, 0.3, -1)).normalized(), Vector((-1, 0.2, -0.6)).normalized(),
+            Vector((-1, 0.4, 0.3)).normalized()]
+        for ph, (blend_k, travel_k) in enumerate(ATTACK_KEYS):
+            apply_pose(scene.rig, reference_pose)
+            bpy.context.view_layer.update()
+            if blend_k == 0 and travel_k == 0:
+                arm_cache[ph] = {"pose": pose_snapshot(scene.rig), "roll": 0.0, "bend": 0.0,
+                                 "pole": None, "error": 0.0}
+                prev_roll = 0.0
+                continue
+            spear_k = procedural_spear(procedural["carry"], strike_grip, strike_dir, blend_k, travel_k)
+            nominal = VARIANT_HAND_ROLL[variant] * ease(blend_k)
+            best = None
+            for droll in range(-30, 31, 10):
+                roll_deg = nominal + droll
+                hand_t = spear_k @ Matrix.Rotation(math.radians(roll_deg), 4, "Z") @ procedural["rel"].inverted()
+                for pole in poles:
+                    apply_pose(scene.rig, reference_pose)
+                    bpy.context.view_layer.update()
+                    two_bone_ik(scene.rig, hand_t.translation, pole)
+                    forearm_twist_to(scene.rig, hand_t.to_quaternion(), procedural["wristRel"])
+                    cur = scene.bone_world("Bip01 R Hand")
+                    rotate_bone_world(scene.rig, "Bip01 R Hand",
+                                      hand_t.to_quaternion() @ cur.to_quaternion().inverted())
+                    bend = wrist_bend(scene.rig, procedural["wristRel"])
+                    err = (scene.bone_world("Bip01 R Hand").translation - hand_t.translation).length
+                    score = (bend + 3 * err + 0.5 * abs(roll_deg - prev_roll) +
+                             6 * math.degrees(pole.angle(base_pole)) / 60)
+                    if best is None or score < best[0]:
+                        best = (score, roll_deg, pole, bend, err, pose_snapshot(scene.rig))
+            _, roll_deg, pole, bend, err, pose = best
+            arm_cache[ph] = {"pose": pose, "roll": roll_deg, "bend": bend, "pole": list(pole), "error": err}
+            prev_roll = roll_deg
+        procedural["arm"] = arm_cache
+        set_tracks_muted(attack_rigs, False)
     registration = FlagRegistration(scene.flag, scene.lance,
                                     anchor_local=(idle.shaft_edge_anchor(scene.lance, carry.FLAG_SIDE)
                                                   if opt.action != "lc_death" else
@@ -434,7 +635,11 @@ def main() -> None:
         (raw / child).mkdir(parents=True, exist_ok=True)
     frozen_raw = idle.JOB.parent / "raw"
     rows = []
-    for key, record, fraction in selected:
+    variant_block = {"A": "attack_even", "B": "attack_odd"}.get(opt.attack_variant)
+    for base_key, record, fraction in selected:
+        key = base_key + ("-B" if is_attack and opt.attack_variant == "B" else "")
+        aliases = [item["sprite"] for item in groups_by_key[base_key]
+                   if not is_attack or variant_block is None or item["nativeBlock"] == variant_block]
         meta_path = raw / "meta" / f"{key}.json"
         if carry.complete(meta_path, raw, key) or (meta_path.is_file() and
                                                    json.loads(meta_path.read_text())["schema"] == SCHEMA and
@@ -449,7 +654,79 @@ def main() -> None:
         for obj in [scene.camera] + scene.lights:
             obj.matrix_world = orbit @ scene.bases[obj.name]
         extra = {}
-        if is_attack:
+        if is_attack and procedural is not None:
+            phase = record["targetPhaseIndex"]
+            blend, travel = ATTACK_KEYS[phase]
+            set_tracks_muted(attack_rigs, True)
+            apply_pose(scene.rig, reference_pose)
+            apply_pose(scene.horse_rig, scene.horse_reference)
+            apply_pose(flag_rig, flag_poses[phase])
+            bpy.context.view_layer.update()
+            # Pennant first, on the approved carry spear at the idle pose (same flutter phase).
+            carry.set_carry(scene.lance)
+            forward, horse_axes = carry.horse_forward(scene.horse_rig)
+            result = carry_pennant(scene, registration, -forward, carry.DEFAULT_CLOTH_DRAPE, False)
+            baked = result.pop("baked")
+            carry_now = scene.lance_mesh.matrix_world.copy()
+            spear_target = procedural_spear(procedural["carry"], procedural["strikeGrip"],
+                                            procedural["strikeDir"], blend, travel)
+            arm = procedural["arm"][phase]
+            roll = Matrix.Rotation(math.radians(arm["roll"]), 4, "Z")
+            hand_target = spear_target @ roll @ procedural["rel"].inverted()
+            apply_pose(scene.rig, arm["pose"])
+            bpy.context.view_layer.update()
+            ik = {"pole": arm["pole"], "wristBendDegrees": arm["bend"], "handRollDegrees": arm["roll"]}
+            hand_now = scene.bone_world("Bip01 R Hand")
+            hand_error = (hand_now.translation - hand_target.translation).length
+            final_spear = spear_target  # the spear is the driver: rendered exactly on its path
+            baked.matrix_world = final_spear @ carry_now.inverted() @ baked.matrix_world
+            scene.lance_mesh.matrix_world = final_spear
+            bpy.context.view_layer.update()
+            style_pennant([baked], opt.pennant_style, opt.pennant_albedo)
+            grip, tip = scene.spear()
+            axis = (tip - grip).normalized()
+            thrust = blend >= 1.0
+            line_o = procedural["strikeGrip"] + procedural["strikeDir"] * SPEAR_LENGTH
+            line_d = procedural["strikeDir"]
+            off = tip - line_o
+            tip_line_dev = (off - line_d * off.dot(line_d)).length if thrust else None
+            shaft_line_angle = math.degrees(axis.angle(line_d)) if thrust else None
+            if thrust and (tip_line_dev > 0.005 * SPEAR_LENGTH or shaft_line_angle > 1.0):
+                raise RuntimeError(f"Thrust leaves its line: {key} dev={tip_line_dev} ang={shaft_line_angle}")
+            deps = bpy.context.evaluated_depsgraph_get()
+            hev = horse_mesh.evaluated_get(deps)
+            hm = hev.to_mesh()
+            hverts = [hev.matrix_world @ v.co for v in hm.vertices]
+            hbvh = BVHTree.FromPolygons(hverts, [list(pg.vertices) for pg in hm.polygons])
+            hev.to_mesh_clear()
+            cverts = [baked.matrix_world @ v.co for v in baked.data.vertices]
+            cbvh = BVHTree.FromPolygons(cverts, [list(pg.vertices) for pg in baked.data.polygons])
+            overlaps = len(hbvh.overlap(cbvh))
+            cloth_gap = min(hbvh.find_nearest(v)[3] for v in cverts)
+            shaft_gap = min(hbvh.find_nearest(grip + (tip - grip) * (i / 20))[3] for i in range(21))
+            yaw_dev = abs(math.degrees(math.atan2(axis.x, -axis.y)))
+            d_carry = spear_axis(procedural["carry"])
+            transport = d_carry.rotation_difference(axis)
+            residual = (final_spear.to_quaternion() @ procedural["carry"].to_quaternion().inverted()
+                        ) @ transport.inverted()
+            roll_change = math.degrees(residual.angle)
+            if overlaps:
+                raise RuntimeError(f"Pennant intersects the horse: {key} ({overlaps} pairs)")
+            extra = {"procedural": True, "variant": procedural["variant"], "blend": blend, "travel": travel,
+                     "thrustFrame": thrust, "elevationDegrees": math.degrees(math.asin(axis.z)),
+                     "yawDeviationDegrees": yaw_dev, "rollChangeDegrees": roll_change,
+                     "tipLineDeviation": tip_line_dev, "shaftLineAngleDegrees": shaft_line_angle,
+                     "tipZ": tip.z, "horseHeadZ": procedural["horseHeadZ"],
+                     "horseHeadTopZ": procedural["horseHeadTopZ"],
+                     "tipMinusHorseHeadTopZ": tip.z - procedural["horseHeadTopZ"],
+                     "pennantHorseOverlapPairs": overlaps, "pennantHorseMinDistance": cloth_gap,
+                     "shaftHorseMinDistance": shaft_gap, "ik": ik, "handTargetError": hand_error,
+                     "grip": list(grip), "tip": list(tip), "hand": list(hand_now.translation),
+                     "clothVertices": [[round(v.x, 2), round(v.y, 2), round(v.z, 2)] for v in cverts],
+                     "horseXYZ": ([[round(v.x, 1), round(v.y, 1), round(v.z, 1)] for v in hverts[::7]]
+                                  if phase == 0 else None),
+                     "pennant": {k: v for k, v in result.items()}}
+        elif is_attack:
             phase = record["targetPhaseIndex"]
             donor = Fraction(max(0, min(15, phase - 1)), 15)
             # A render re-evaluates NLA animation and would discard manual pose edits, so
@@ -563,7 +840,7 @@ def main() -> None:
         if flag_min_z < -0.05:
             raise RuntimeError(f"Pennant clips ground: {key}")
         shadow = base.projected_shadow_triangles(scene.groups, scene.camera, size, direction)
-        frozen_shadow = json.loads((frozen_raw / "shadow" / f"{key}.json").read_text(encoding="utf-8"))
+        frozen_shadow = json.loads((frozen_raw / "shadow" / f"{base_key}.json").read_text(encoding="utf-8"))
         shadow_identical = shadow == frozen_shadow["triangles"]
         rider_horse = base.projected_shadow_triangles({**scene.groups, "shield": []}, scene.camera,
                                                       size, direction)
@@ -611,7 +888,8 @@ def main() -> None:
         meta = {"schema": SCHEMA, "key": key, "sourceKey": key,
                 "baseJobSha256": idle.FROZEN_JOB_SHA256.lower(),
                 "pixelsPerUnit": job["settings"]["pixelsPerUnit"], "samples": opt.samples,
-                "nativeAliases": [item["sprite"] for item in groups_by_key[key]],
+                "nativeAliases": aliases, "baseRenderKey": base_key,
+                "attackVariant": opt.attack_variant if is_attack else None,
                 "donorClip": opt.action, "riderClip": scene_clip, "donorDirection": direction,
                 "targetPhaseIndex": record["targetPhaseIndex"],
                 "targetPhaseFraction": record["targetPhaseFraction"], "sourceFrames": record["sourceFrames"],
