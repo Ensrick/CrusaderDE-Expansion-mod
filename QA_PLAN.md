@@ -1,6 +1,24 @@
 # Ranger and Hobilar GUI QA plan
 
-**Current one-issue QA:** installed `0.8.14 GuiOnly` changes `UNIT-05a` again: the Hobilar's
+## RALLY-01 0.8.32 own rally flags (installed; QA pending)
+
+In a skirmish, open a Barracks (Expanded panel): click the flag button above the **Ranger** card
+and drop the flag somewhere; then the flag button above the **Archer** card and drop it somewhere
+else. Two flags should stand (the Ranger's shows the Archer badge for now), and neither move
+should have moved the other. Recruit one Ranger and one Archer: each walks to its own flag. Do the
+same for the Hobilar against the Knight. Save, reload, recruit again: the flags must still be
+honoured. Log evidence: `VARIANT_RALLY active` at load, `VARIANT_RALLY set: variant=shc2:ranger ...`
+on the drop, `VARIANT_RALLY route: ... flag=x,y destination=...` on the recruit. If the log says
+`VARIANT_RALLY degraded`, send it: the flag button then still moves the carrier's flag.
+
+## UNIT-05l 0.8.32 upright-carry Hobilar (installed; QA pending)
+
+Place or recruit a Hobilar and watch him stand, walk and canter in several facings: the spear
+should stay upright (62 deg, like a Knight's lance) in all three, with no snap into a forward
+riding pose when he starts moving, and the pennant should hang or stream behind him. Attack and
+death are unchanged from the previous atlas (`UNIT-05j` is still open).
+
+**Previous one-issue QA:** installed `0.8.14 GuiOnly` changes `UNIT-05a` again: the Hobilar's
 idle pennant now attaches on the **back/6 o'clock side** of the upright spear's wooden shaft,
 below the tip. Inspect a stationary Hobilar from several directions, especially side views:
 the cloth should read behind the shaft, stay attached as it hangs and flutters, and loop without

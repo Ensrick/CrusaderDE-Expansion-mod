@@ -5,6 +5,56 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.32 - UNIT-05l upright-carry Hobilar atlas installed; RALLY-01 headless gate prices the live Hobilar card
+
+- **UNIT-05l.** The author approved the upright-carry pose ("By default ... the spear up like the
+  Knights do", pennant behind him at rest), so this install switches the Hobilar atlas to
+  `output/sh2-hobilar/candidates/hobilar-knight-atlas-carry-upright-rear-v1` (spear 62 deg up in
+  idle, walk and canter; pennant projected rearward 0.98-1.00 in horse space; 336 frozen
+  attack/death sources plus 608 validated carry sources, 2,080 native aliases). The installer's
+  `validation.json` hash checks passed. Replaces the idle-only `flagonly-v1` overlay.
+- The 0.8.31 run (`20260923-190302`) got past the count check and hit the next stale stage-41
+  expectations: the Hobilar card's price was read back from the Knight row (it prices from its
+  typed route since UNIT-05f: `RangerHudAdapter.TryGetHobilarPrice`), and its position was pinned
+  beside the Knight although a live card is ordered by cost like every other live entry. Test
+  code plus one internal accessor; no gameplay change.
+
+## 0.8.31 - RALLY-01 headless gate: stage 41 expects the live Hobilar card
+
+- The 0.8.30 `-Recruitment` run (`20260923-190009`) installed every RALLY-01 hook (`VARIANT_RALLY
+  active: executor rva 0x19AF0, flag renderer 0xB8790, Knight state 0x1493E0`) and then failed at
+  stage 41 on a stale expectation: `VerifyExpandedBarracksUi` still wanted 8 implemented / 6
+  planned entries, which has been 9 / 5 since the Hobilar card went live (0.8.12). The gate now
+  derives those counts from the live Hobilar entry. Test code only; no gameplay change.
+
+## 0.8.30 - RALLY-01: the Ranger and the Hobilar get their own rally flags
+
+- Reported: "The rally flag for the Rangers doesn't work right, it seems to affect archers." It did:
+  since GUI-07 the Ranger card's flag button armed the Archer's assembly point, because native
+  keeps one flag per player per Barracks row (`0x379D0B0 + player*0x583C + row*4`, short x/y,
+  0 = none) and the Ranger had no row of its own.
+- Now every registered unit variant owns a flag per player, kept by the mod
+  (`VariantRallyPoints`) and saved under `RangerPrototype.rally`, so it survives save/load.
+  Built on the `UnitVariants` registry: the Ranger (Archer row 0) and the Hobilar (Knight row 6)
+  both get it; a live Hobilar card now shows the flag button too.
+- Mechanism (`NativeVariantRally`, all RVAs verified in Ghidra on the audited CrusaderDE.dll):
+  the card still arms the carrier's native flag cursor and command; a detour on the
+  assembly-point command handler `0x19AF0` moves the decoded tile into the variant's flag and
+  restores the carrier's, so setting a Ranger flag never moves the Archer's and vice versa. At
+  recruitment the existing `0xBED20` selector detour swaps the variant's flag into the carrier's
+  slot for that one call (no flag = the Barracks training grounds, like a native row), and the
+  variant keeps its own formation counter (`0x379F5FC` block) across the whole Archer
+  (`0x13F540`) or Knight (`0x1493E0`, new detour) state-machine step. A detour on the flag
+  renderer `0xB8790` draws the variant's flag the way native draws its seven (same flag sprite;
+  the Ranger's carries the Archer badge, the Hobilar's the Knight badge) while the Barracks
+  panel is open. Dropping a flag on the player's own Barracks clears it, as native does.
+- Every hook is auxiliary and degrades on failure: `VARIANT_RALLY active` or `VARIANT_RALLY
+  degraded` in the log; degraded = the pre-0.8.30 shared carrier flag, recruitment untouched.
+  Singleplayer only. Offline `runtime-tests` cover the store (isolation, save/load, clear,
+  malformed input). No headless assertion sets a flag (there is no fixture for a map click).
+- Follow-up (not in this build): a badge of the unit's own on the flag; native has no Ranger or
+  Hobilar badge sprite, so the flag shows the carrier's.
+
 ## 0.8.29 - AUDIO-03 fix: voices no longer go silent
 
 - Root cause, from the author's 0.8.24 log (`RANGER_VOICE_ANOMALY stage=clip-unusable ... cache=hit

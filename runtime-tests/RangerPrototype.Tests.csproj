@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup>
   <ItemGroup><Compile Include="..\runtime\VariantIdentities.cs" Link="VariantIdentities.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\runtime\VariantRallyPoints.cs" Link="VariantRallyPoints.cs" /></ItemGroup>
   <ItemGroup><Compile Include="..\runtime\VariantTransitionCleanup.cs" Link="VariantTransitionCleanup.cs" /></ItemGroup>
   <ItemGroup><Compile Include="..\runtime\VariantSelectionPolicy.cs" Link="VariantSelectionPolicy.cs" /></ItemGroup>
   <ItemGroup><Compile Include="..\runtime-research\HobilarSpriteSelection.cs" Link="HobilarSpriteSelection.cs" /></ItemGroup>

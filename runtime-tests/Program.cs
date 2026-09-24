@@ -425,6 +425,38 @@ Console.WriteLine("PASS: no-stable guard and exact bidirectional stable-slot evi
 }
 Console.WriteLine("PASS: GUI-13 selection-bar clicks keep/drop exact variant IDs.");
 
+// RALLY-01: per-variant, per-player assembly points and formation counters, saved and restored.
+var rally = new VariantRallyPoints();
+Check(!rally.TryGet(VariantIdentities.RangerKey, 1, out short noX, out short noY) && noX == 0 && noY == 0,
+    "no flag reads as (0,0) = training grounds");
+rally.Set(VariantIdentities.RangerKey, 1, 373, 407);
+rally.Set(VariantIdentities.HobilarKey, 1, 12, 34);
+rally.Set(VariantIdentities.RangerKey, 2, 5, 6);
+rally.SetCounter(VariantIdentities.RangerKey, 1, 17);
+Check(rally.TryGet(VariantIdentities.RangerKey, 1, out short rx, out short ry) && rx == 373 && ry == 407, "Ranger flag stored per player");
+Check(rally.TryGet(VariantIdentities.HobilarKey, 1, out short hx, out short hy) && hx == 12 && hy == 34, "Hobilar flag independent of the Ranger's");
+Check(!rally.TryGet(VariantIdentities.HobilarKey, 2, out _, out _), "player 2 has no Hobilar flag");
+Check(rally.GetCounter(VariantIdentities.RangerKey, 1) == 17 && rally.GetCounter(VariantIdentities.RangerKey, 2) == 0, "counters per player");
+Check(rally.Count == 3, "three flags set");
+var rallySaved = rally.Save();
+var rallyLoaded = new VariantRallyPoints();
+rallyLoaded.Load(rallySaved);
+Check(rallyLoaded.TryGet(VariantIdentities.RangerKey, 1, out rx, out ry) && rx == 373 && ry == 407 &&
+    rallyLoaded.TryGet(VariantIdentities.HobilarKey, 1, out hx, out hy) && hx == 12 && hy == 34 &&
+    rallyLoaded.TryGet(VariantIdentities.RangerKey, 2, out rx, out ry) && rx == 5 && ry == 6 &&
+    rallyLoaded.GetCounter(VariantIdentities.RangerKey, 1) == 17, "flags and counters survive save/load");
+Check(rallySaved.SequenceEqual(rallyLoaded.Save()), "deterministic rally save");
+rally.Set(VariantIdentities.RangerKey, 1, 0, 0);
+Check(!rally.TryGet(VariantIdentities.RangerKey, 1, out _, out _) && rally.GetCounter(VariantIdentities.RangerKey, 1) == 17,
+    "(0,0) clears the flag and keeps the counter");
+Expect<InvalidDataException>(() => new VariantRallyPoints().Load(new byte[] { 1, 2, 3 }), "malformed rally payload refused");
+Expect<InvalidDataException>(() => new VariantRallyPoints().Load(rallySaved.Take(rallySaved.Length - 2).ToArray()), "truncated rally payload refused");
+Expect<ArgumentException>(() => rally.Set("Bad Key", 1, 1, 1), "invalid rally variant key refused");
+Expect<ArgumentOutOfRangeException>(() => rally.Set(VariantIdentities.RangerKey, 9, 1, 1), "player out of range refused");
+rally.Clear();
+Check(rally.Count == 0 && rally.GetCounter(VariantIdentities.RangerKey, 1) == 0, "map unload clears flags and counters");
+Console.WriteLine("PASS: RALLY-01 per-variant rally points: isolation, save/load, clear and malformed input.");
+
 static byte[] Raw(Action<BinaryWriter> write)
 {
     using var stream = new MemoryStream();

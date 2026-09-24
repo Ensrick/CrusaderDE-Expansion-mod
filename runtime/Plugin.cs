@@ -38,6 +38,8 @@ namespace RangerPrototype
         private RangerAiAddon aiAddon;
 #endif
         private NativeRangerPlacement placement;
+        private readonly VariantRallyPoints rallyPoints = new VariantRallyPoints();
+        private NativeVariantRally variantRally;
         private HeadlessNativeUnitTrace nativeTrace;
         private RangerUnitBalanceRuntime balance;
         private HobilarSpeedRuntime hobilarSpeed;
@@ -429,6 +431,29 @@ namespace RangerPrototype
                     hobilarRecruitment?.Dispose();
                     hobilarRecruitment = null;
                 }
+            }
+            // RALLY-01: each registered variant owns a Barracks assembly point, distinct from its
+            // carrier's, saved under its own key. Auxiliary: any failure here logs and leaves the
+            // pre-0.8.30 shared carrier flag; recruitment never depends on it.
+            try
+            {
+                variantRally = new NativeVariantRally(Logger, rallyPoints, () => UnitVariants.All, UnitVariants.Classify,
+                    CanInteract, Id + ".rally");
+                variantRally.Initialize(handle, image);
+                if (recruitment != null) recruitment.VariantRally = variantRally;
+                hud.VariantRallyAvailable = () => variantRally != null && variantRally.Active;
+                hud.RallyCaptureRequested += (key, x, y, player) =>
+                {
+                    Logger.LogInfo($"Variant rally click: variant={key} tile={x},{y} player={player}");
+                    variantRally?.ExpectCapture(key, player);
+                };
+                variantRally.ArmedVariantKey = () => hud?.ArmedRallyVariantKey;
+            }
+            catch (Exception error)
+            {
+                Logger.LogError("Variant rally points unavailable; the Ranger and Hobilar flag buttons keep moving their carrier's flag: " + error);
+                variantRally?.Dispose();
+                variantRally = null;
             }
             balance = new RangerUnitBalanceRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(), Id + ".balance");
             hobilarSpeed = new HobilarSpeedRuntime(Logger, IsHobilar, CanInteract, hobilarSpeedPercent);
@@ -837,6 +862,7 @@ namespace RangerPrototype
             aiAddon?.Dispose();
 #endif
             recruitment?.Dispose();
+            variantRally?.Dispose();
             if (hobilarStableGuardTick != null) GameTimeManagerAPI.Instance.OnTick -= hobilarStableGuardTick;
             hobilarStableGuardTick = null;
             hobilarStableGuard = null;

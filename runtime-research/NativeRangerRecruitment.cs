@@ -197,6 +197,12 @@ namespace RangerPrototype
         /// <summary>True when the custom rally pair installed; false means native rally.</summary>
         public bool RallyRoutingActive { get; private set; }
         public string RallyRoutingDiagnostic { get; private set; }
+        /// <summary>
+        /// RALLY-01. When set and active, a registered variant (Ranger on this carrier) is
+        /// dispatched to its own flag through the same 0xBED20 detour, with its own formation
+        /// counter across the whole Archer state-machine step. Null keeps the shared Archer flag.
+        /// </summary>
+        internal NativeVariantRally VariantRally { get; set; }
 
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool VirtualProtect(IntPtr address, UIntPtr size, uint newProtect, out uint oldProtect);
@@ -269,7 +275,7 @@ namespace RangerPrototype
             try { if (canObserveUnitState()) ArcherStateExecuting?.Invoke(unitId); }
             catch (Exception error) { log.LogError("Ranger Archer-state observer failed: " + error); }
             uint global = unit->r_GlobalId;
-            try { ExecuteArcherStateWithRally(unit); }
+            try { ExecuteArcherStateWithRally(unitId, unit); }
             finally
             {
                 try
@@ -282,19 +288,26 @@ namespace RangerPrototype
             }
         }
 
-        private void ExecuteArcherStateWithRally(GameUnit* unit)
+        private void ExecuteArcherStateWithRally(int unitId, GameUnit* unit)
         {
             if (!canMutate()) { archerStateHook.Trampoline(); return; }
             int buildingGlobal = originForUnitGlobal(unchecked((int)unit->r_GlobalId));
             int player = unit->r_ControllableForPlayerId;
-            if (buildingGlobal == 0 || player < 1 || player > 8)
-            { archerStateHook.Trampoline(); return; }
-            // Ordinary Barracks Rangers share the ordinary Archer rally flag and formation
-            // occupancy. Only historical separate-building saves need the isolated counter.
+            if (player < 1 || player > 8) { archerStateHook.Trampoline(); return; }
+            // Only historical separate-building saves use the isolated per-building counter.
             // A demolished/replaced ordinary origin is still an ordinary recruit. A saved
             // origin alone must never make it consume a private formation counter.
-            if (placement == null || !placement.IsLiveCustomOrigin(buildingGlobal, player))
-            { archerStateHook.Trampoline(); return; }
+            if (buildingGlobal == 0 || placement == null || !placement.IsLiveCustomOrigin(buildingGlobal, player))
+            {
+                // RALLY-01: a variant on this carrier (an ordinary-Barracks or editor Ranger)
+                // keeps its own formation counter for the whole step, like a native category.
+                NativeVariantRally variantRally = VariantRally;
+                if (variantRally != null &&
+                    variantRally.RunStepWithVariantCounters(unitId, eChimps.CHIMP_TYPE_ARCHER, () => archerStateHook.Trampoline()))
+                    return;
+                archerStateHook.Trampoline();
+                return;
+            }
             lock (engineLock)
             {
                 // The Archer FSM increments its formation counter after BED20 returns and on
@@ -315,27 +328,55 @@ namespace RangerPrototype
 
         private long SelectRallyDestination(IntPtr manager, int playerId, int category, int unitId)
         {
-            if (category != 0 || !initialized || disposed || !canMutate() || GameNetworkAPI.IsMultiplayerGame() ||
+            if (!initialized || disposed || !canMutate() || GameNetworkAPI.IsMultiplayerGame() ||
                 !GameUnitManagerAPI.Instance.TryGetUnitById(unitId, out GameUnit* unit) || unit == null ||
-                unit->r_UnitChimp != eChimps.CHIMP_TYPE_ARCHER || unit->r_GlobalId == 0 ||
-                unit->r_ControllableForPlayerId != playerId)
+                unit->r_GlobalId == 0 || unit->r_ControllableForPlayerId != playerId)
                 return rallyHook.Trampoline(manager, playerId, category, unitId);
             lock (engineLock)
             {
                 int unitGlobal = unchecked((int)unit->r_GlobalId);
-                int buildingGlobal = originForUnitGlobal(unitGlobal);
-                if (buildingGlobal == 0) return rallyHook.Trampoline(manager, playerId, category, unitId);
-                rallyCounts.TryGetValue(buildingGlobal, out int index);
-                long result = placement.SelectRecruitRallyTarget(buildingGlobal, playerId, index,
-                    () => rallyHook.Trampoline(manager, playerId, category, unitId), out bool bound);
-                if (bound)
+                if (category == 0 && unit->r_UnitChimp == eChimps.CHIMP_TYPE_ARCHER)
                 {
-                    if (result != 0)
+                    int buildingGlobal = originForUnitGlobal(unitGlobal);
+                    // Historical separate-building saves: that building's own training grounds.
+                    if (buildingGlobal != 0 && placement != null && placement.IsLiveCustomOrigin(buildingGlobal, playerId))
                     {
-                        int x = Marshal.ReadInt32(manager, 0x31B7D0);
-                        int y = Marshal.ReadInt32(manager, 0x31B7D4);
-                        log.LogInfo($"Ranger native rally exact: unit={unitId}/{unitGlobal}, barracksGlobal={buildingGlobal}, destination={x},{y}, formationIndex={index}.");
-                        try { RallyDestinationSelected?.Invoke(unitGlobal, buildingGlobal, x, y); }
+                        rallyCounts.TryGetValue(buildingGlobal, out int index);
+                        long custom = placement.SelectRecruitRallyTarget(buildingGlobal, playerId, index,
+                            () => rallyHook.Trampoline(manager, playerId, category, unitId), out bool bound);
+                        if (bound && custom != 0)
+                        {
+                            int x = Marshal.ReadInt32(manager, 0x31B7D0);
+                            int y = Marshal.ReadInt32(manager, 0x31B7D4);
+                            log.LogInfo($"Ranger native rally exact: unit={unitId}/{unitGlobal}, barracksGlobal={buildingGlobal}, destination={x},{y}, formationIndex={index}.");
+                            try { RallyDestinationSelected?.Invoke(unitGlobal, buildingGlobal, x, y); }
+                            catch (Exception error) { log.LogError("Ranger rally observer failed: " + error); }
+                        }
+                        return custom;
+                    }
+                }
+                // RALLY-01: a registered variant of this carrier is dispatched to ITS flag (or its
+                // Barracks' training grounds when it has none), never to the carrier's flag. The
+                // selector's category is the carrier's own (Archer 0, Knight 6), verified against
+                // the variant so no other category is ever touched.
+                NativeVariantRally variantRally = VariantRally;
+                UnitVariant variant = variantRally != null && variantRally.Active ? UnitVariants.Classify(unitId) : null;
+                if (variant == null || variant.Carrier != unit->r_UnitChimp || variant.RallyCategory != category)
+                    return rallyHook.Trampoline(manager, playerId, category, unitId);
+                long result = variantRally.SelectWithVariantFlag(variant, playerId,
+                    () => rallyHook.Trampoline(manager, playerId, category, unitId));
+                if (result != 0)
+                {
+                    int x = Marshal.ReadInt32(manager, 0x31B7D0);
+                    int y = Marshal.ReadInt32(manager, 0x31B7D4);
+                    bool flagged = variantRally.TryGetFlag(variant, playerId, out short flagX, out short flagY);
+                    int origin = originForUnitGlobal(unitGlobal);
+                    log.LogInfo($"VARIANT_RALLY route: variant={variant.Key} unit={unitId}/{unitGlobal} player={playerId} category={category} " +
+                        (flagged ? $"flag={flagX},{flagY}" : "flag=none (training grounds)") + $" destination={x},{y}.");
+                    if (category == 0)
+                    {
+                        // The Ranger's exact-destination observers (headless arrival proof) stay fed.
+                        try { RallyDestinationSelected?.Invoke(unitGlobal, origin, x, y); }
                         catch (Exception error) { log.LogError("Ranger rally observer failed: " + error); }
                     }
                 }

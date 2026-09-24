@@ -1110,8 +1110,14 @@ namespace RangerPrototype
                 "Expanded roster is not visible on the selected ordinary Barracks.");
             Require(GamePlayerManagerAPI.Instance.GetSelectedBuildingId() == ordinaryBarracksId && !isRangerBarracks(ordinaryBarracksId),
                 "Expanded roster selection does not agree with the native ordinary building identity.");
-            Require(state.Capacity == 14 && state.NamedEntries == 14 && state.ImplementedEntries == 8 &&
-                state.PlannedEntries == 6 && state.ReservedEntries == 0, "Expanded roster capacity/content mismatch.");
+            // Seven natives + Ranger, plus the Hobilar card once its typed route is live (0.8.12+);
+            // a Hobilar that is not live counts among the planned entries instead.
+            int liveHobilarCards = 0;
+            foreach (BarracksEntryUiState entry in state.Entries)
+                if (entry.Kind == BarracksEntryKind.Hobilar && entry.Implemented) liveHobilarCards++;
+            Require(state.Capacity == 14 && state.NamedEntries == 14 && state.ImplementedEntries == 8 + liveHobilarCards &&
+                state.PlannedEntries == 6 - liveHobilarCards && state.ReservedEntries == 0,
+                $"Expanded roster capacity/content mismatch (implemented={state.ImplementedEntries}, planned={state.PlannedEntries}, liveHobilar={liveHobilarCards}).");
             Require(state.NativeRecruitControls == 7 && state.NativeRallyControls == 7 && state.RangerPortraitLoaded &&
                 state.RangerFullBodyIconLoaded && state.RangerHoverIconLoaded &&
                 !state.RangerBarracksBuildCardVisible, "Native controls, Ranger portrait or retired build card mismatch.");
@@ -1203,6 +1209,12 @@ namespace RangerPrototype
                 {
                     if (entry.Kind == BarracksEntryKind.Ranger)
                     { actualGold = RangerBalancePolicy.GoldCost; actualGoods = RangerBalancePolicy.RecruitmentGoods; }
+                    else if (entry.Kind == BarracksEntryKind.Hobilar)
+                    {
+                        // A live Hobilar card prices from its typed route (UNIT-05f), not the Knight row.
+                        Require(hud.TryGetHobilarPrice(out actualGold, out actualGoods),
+                            "Live Hobilar card without a typed price route: " + entry.Key);
+                    }
                     else
                     {
                         eChimps type = (eChimps)(int)MainViewModel.Instance.getChimpEnum(entry.NativeCommand);
@@ -1225,9 +1237,11 @@ namespace RangerPrototype
             }
             Require(positions["planned:conscript"] == 0,
                 "Provisional Conscript position differs from the agreed roster.");
+            // A live Hobilar card is ordered by its live cost (checked above); only a planned
+            // Hobilar keeps the provisional anchor beside the Knight.
             Require(positions["planned:men-at-arms"] == positions["native:pikeman"] + 1 &&
                 positions["planned:sergeant-at-arms"] == positions["native:swordsman"] + 1 &&
-                positions[EuropeanBarracksCatalog.HobilarKey] == positions["native:knight"] - 1 &&
+                (liveHobilarCards > 0 || positions[EuropeanBarracksCatalog.HobilarKey] == positions["native:knight"] - 1) &&
                 positions["planned:templar"] == positions["native:knight"] + 1 &&
                 positions["planned:champion"] == state.Entries.Count - 1 &&
                 state.Entries[state.Entries.Count - 1].Name == "Champion",
@@ -1248,7 +1262,7 @@ namespace RangerPrototype
             Require(hud.CaptureRecruitmentUiState().ExpandedVisible, "Expanded panel did not return.");
             File.WriteAllText(fixturePath + ".hud.json", System.Text.Json.JsonSerializer.Serialize(state,
                 new System.Text.Json.JsonSerializerOptions { IncludeFields = true, WriteIndented = true }));
-            log.LogInfo("RANGER_BARRACKS_UI_PASS: ordinary building selected through native command1047;14slots in one native row/14named/8implemented/6planned; all7native portraits measured at one source-pixel scale and shared foot baseline; live-cost order matches actual nonoverlapping card positions inside native container; all7native controls+rallies retained; planned slots cannot buy; Standard/Expanded switch is side-effect-free. Visual appearance still requires framebuffer inspection.");
+            log.LogInfo("RANGER_BARRACKS_UI_PASS: ordinary building selected through native command1047;14slots in one native row/14named/" + state.ImplementedEntries + "implemented/" + state.PlannedEntries + "planned; all7native portraits measured at one source-pixel scale and shared foot baseline; live-cost order matches actual nonoverlapping card positions inside native container; all7native controls+rallies retained; planned slots cannot buy; Standard/Expanded switch is side-effect-free. Visual appearance still requires framebuffer inspection.");
         }
         private State ReadState()
         {

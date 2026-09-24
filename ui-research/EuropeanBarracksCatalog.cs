@@ -261,12 +261,14 @@ namespace RangerPrototype
             => new SolidColorBrush(Color.FromArgb(a, r, g, b));
         /// <summary>
         /// Which entries get a per-card rally control. The seven natives own a real
-        /// MAPPER_PLACE_ASSEMBLY_POINT command. The Ranger is an Archer carrier, so the Archer's
-        /// assembly point is the one that governs it and its card offers the same control.
+        /// MAPPER_PLACE_ASSEMBLY_POINT command. RALLY-01: the Ranger and the Hobilar arm their
+        /// carrier's command too, but the click is captured into the variant's own flag (see
+        /// <c>NativeVariantRally</c>), so the Archer's and the Knight's flags never move for them.
         /// Planned units have no unit to rally, so they get none.
         /// </summary>
         internal static bool EntryHasRally(BarracksRosterEntry entry)
-            => entry.Kind == BarracksEntryKind.Native || entry.Kind == BarracksEntryKind.Ranger;
+            => entry.Kind == BarracksEntryKind.Native || entry.Kind == BarracksEntryKind.Ranger ||
+               entry.Kind == BarracksEntryKind.Hobilar;
 
         private static Button Button(string text, float x, float y, float width, float height)
             => new Button { Content = text, Width = width, Height = height, FontSize = 11,

@@ -50,7 +50,7 @@ Status is for the **Ranger** as of 0.8.3. `Carrier` means the surface needs carr
 | Costs: goods, gold, **horse** | Unit | Done, but horses rejected by settings | Hobilar consumes a horse from a stable |
 | Mission availability | Carrier | Done | Respects the carrier's `troop_types_available` slot |
 | Barracks card, hover name + cost | Unit | Done | Name and cost shown on hover like native cards |
-| **Own rally point** | Carrier | **Not done - RALLY-01** | Setting the unit's rally never moves the carrier's |
+| **Own rally point** | Carrier | **Installed 0.8.32, QA pending - RALLY-01** (`UnitVariant.RallyCategory`; Archer row 0, Knight row 6) | Setting the unit's rally never moves the carrier's |
 | **Recruit "tic"** | Carrier | **Installed 0.8.x, QA pending - AUDIO-02** | Same recruit sound as every native unit |
 | Hire voice line | Unit | Done | Plays once per batch, never cuts off other speech |
 

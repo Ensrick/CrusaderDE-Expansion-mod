@@ -51,6 +51,21 @@ namespace RangerPrototype
         private string _detailEntryKey = EuropeanBarracksCatalog.RangerKey, _nativeHoveredKey, _hoveredEntryKey;
         private int _armingMapper, _armedMapper;
         private string _armingVariantKey, _armedVariantKey;
+        // RALLY-01: a variant card's flag button arms the CARRIER's assembly-point mapper (the
+        // native flag cursor and command), remembered here so the native executor detour can
+        // divert the resulting write into the variant's own flag. Separate from the building /
+        // editor-unit arming above because rally mappers run as MainControls action 5 with the
+        // mapper's own sub-action, never as an editor unit tool.
+        private int _armingRallyMapper, _armedRallyMapper, _armedRallySubAction;
+        private string _armingRallyKey, _armedRallyKey;
+        private bool _loggedSharedRallyFallback;
+        /// <summary>RALLY-01: set by the plugin; false keeps the pre-0.8.30 shared carrier flag.</summary>
+        public Func<bool> VariantRallyAvailable { get; set; }
+        /// <summary>RALLY-01: the variant whose rally cursor is armed right now, or null.</summary>
+        public string ArmedRallyVariantKey => !_disposed ? _armedRallyKey : null;
+        /// <summary>RALLY-01: the map click for an armed variant rally (variant key, tile x, tile y, player),
+        /// raised just before the native placement call that turns it into the assembly-point command.</summary>
+        public event Action<string, int, int, int> RallyCaptureRequested;
         private ImageSource _rangerIcon, _rangerRecruitmentIcon, _rangerBarracksIcon, _rangerBarracksHoverIcon, _nativeExpandedBackground;
         private ImageSource _hobilarBarracksIcon, _hobilarBarracksHoverIcon, _hobilarEditorIcon;
         private Image _hobilarEditorImage;
@@ -127,13 +142,28 @@ namespace RangerPrototype
             // Every ordinary build selection (including an ordinary stone barracks) cancels
             // the custom placement session. MainControls.StopAllPlacement calls this with 0.
             Disarm();
+            DisarmRally();
             int result = _startOriginal(item);
             if (_armingMapper == item && result >= 0)
             {
                 _armedMapper = item;
                 _armedVariantKey = _armingVariantKey;
             }
+            if (_armingRallyKey != null && _armingRallyMapper == item && result >= 0)
+            {
+                _armedRallyKey = _armingRallyKey;
+                _armedRallyMapper = item;
+                // placeBuilding keeps CurrentSubAction only when StartMapperItem returns > 0.
+                _armedRallySubAction = result > 0 ? result : -1;
+            }
             return result;
+        }
+
+        private void DisarmRally()
+        {
+            _armedRallyKey = null;
+            _armedRallyMapper = 0;
+            _armedRallySubAction = -1;
         }
 
         private void PlaceMapperDetour(int item, int x, int y, int size, int player,
@@ -141,6 +171,16 @@ namespace RangerPrototype
         {
             Action original = () => _placeOriginal(item, x, y, size, player,
                 inGameNotEditor, constructingOnly, mouseState);
+            // RALLY-01: the committed map click (EditorDirector: action 5, mouse state 1, not a
+            // preview) for an armed variant rally. The native call goes ahead unchanged - it
+            // serialises the carrier's assembly-point command - and the executor detour diverts
+            // the write. Report first so the claim exists before the command runs.
+            if (_armedRallyKey != null && (item == _armedRallyMapper || (_armedRallySubAction > 0 && item == _armedRallySubAction)) &&
+                !constructingOnly && mouseState == 1 && inGameNotEditor && _canInteract())
+            {
+                try { RallyCaptureRequested?.Invoke(_armedRallyKey, x, y, player); }
+                catch (Exception ex) { _log.LogWarning("Variant rally capture observer failed: " + ex.Message); }
+            }
             // Mouse state 0 is preview; state 1 is the building click in EditorDirector.
             // Restrict the runtime identity scope to an actual native in-game placement call.
             if (_armedMapper == BarracksMapper && item == BarracksMapper && !constructingOnly &&
@@ -236,6 +276,12 @@ namespace RangerPrototype
                 else if (MainControls.instance == null || MainControls.instance.CurrentAction != action ||
                     MainControls.instance.CurrentSubAction != _armedMapper || !allowed) Disarm();
             }
+            // RALLY-01: the flag cursor lives as MainControls action 5; when that session ends
+            // (placed, cancelled, another tool) the variant claim ends with it.
+            if (_armedRallyKey != null && (MainControls.instance == null || MainControls.instance.CurrentAction != 5 ||
+                (_armedRallySubAction > 0 && MainControls.instance.CurrentSubAction != _armedRallySubAction) ||
+                vm.IsMapEditorMode || !_canInteract()))
+                DisarmRally();
 
             if (vm.HUDmain != null && !ReferenceEquals(vm.HUDmain, _main)) AttachMain(vm.HUDmain);
             if (vm.HUDBuildingPanel != null && !ReferenceEquals(vm.HUDBuildingPanel, _buildings))
@@ -626,6 +672,16 @@ namespace RangerPrototype
             if (!changed) return;
             if (_hobilarEditorImage != null) _hobilarEditorImage.Source = editor;
             RefreshCardPortrait(EuropeanBarracksCatalog.HobilarKey);
+        }
+
+        /// <summary>Headless gate: the price a live Hobilar card shows (typed route gold + UNIT-05f goods).</summary>
+        internal bool TryGetHobilarPrice(out int gold, out UnitGoodCosts goods)
+        {
+            gold = -1; goods = default(UnitGoodCosts);
+            if (!HobilarUiReady) return false;
+            gold = _hobilarRoute.GetGoldCost();
+            goods = NativeHobilarRecruitment.HobilarGoods;
+            return gold >= 0;
         }
 
         private bool HobilarUiReady
@@ -1026,7 +1082,10 @@ namespace RangerPrototype
             string status = EntryStatus(entry, buildingId);
             _roster.Footer.Text = entry.Name + " — " + status +
                 (entry.Kind == BarracksEntryKind.Native ? "  ·  Shift: 5 / Ctrl: maximum" : string.Empty);
-            bool nativeRally = entry.Kind == BarracksEntryKind.Native && NativeTypeAllowed(entry);
+            // RALLY-01: variant cards offer the control too; their clicks are captured into the
+            // variant's own flag (or, without native support, keep the carrier's flag as before).
+            BarracksRosterEntry rallySource = RallySource(entry);
+            bool nativeRally = rallySource != null && NativeTypeAllowed(rallySource);
             _roster.Rally.Visibility = nativeRally ? Visibility.Visible : Visibility.Hidden;
             _roster.Rally.IsEnabled = nativeRally;
             _roster.DetailNote.Text = nativeRally || (entry.Kind == BarracksEntryKind.Hobilar && live)
@@ -1035,19 +1094,63 @@ namespace RangerPrototype
             RefreshVariantTroopPopup();
         }
 
-        /// <summary>Uses the same existing mapper strings as the seven original rally buttons.</summary>
+        /// <summary>
+        /// The native entry whose MAPPER_PLACE_ASSEMBLY_POINT command an entry's flag button
+        /// arms: itself for the seven natives, the carrier for a variant (Archer for the Ranger,
+        /// Knight for a live Hobilar), null when the entry has no flag at all.
+        /// </summary>
+        private BarracksRosterEntry RallySource(BarracksRosterEntry entry)
+        {
+            if (entry == null) return null;
+            switch (entry.Kind)
+            {
+                case BarracksEntryKind.Native: return entry;
+                case BarracksEntryKind.Ranger: return EuropeanBarracksCatalog.Find("native:archer");
+                case BarracksEntryKind.Hobilar: return HobilarUiReady ? EuropeanBarracksCatalog.Find("native:knight") : null;
+                default: return null;
+            }
+        }
+
+        private static string VariantKeyOf(BarracksRosterEntry entry)
+        {
+            if (entry == null) return null;
+            if (entry.Kind == BarracksEntryKind.Ranger) return EuropeanBarracksCatalog.RangerKey;
+            if (entry.Kind == BarracksEntryKind.Hobilar) return EuropeanBarracksCatalog.HobilarKey;
+            return null;
+        }
+
+        /// <summary>
+        /// Uses the same existing mapper strings as the seven original rally buttons. RALLY-01: a
+        /// variant card arms its carrier's command with the variant key attached, so the flag the
+        /// player then drops becomes the variant's own (see <c>NativeVariantRally</c>); the
+        /// Archer's and the Knight's flags stay where they are.
+        /// </summary>
         public bool TrySetNativeRally(string key)
         {
             BarracksRosterEntry entry = EuropeanBarracksCatalog.Find(key);
             if (_roster == null || entry == null || !_expandedRecruitment ||
                 !CanShowRecruitment(SelectedBuildingId())) return false;
-            // GUI-07: a Ranger is an Archer carrier, so the Archer's assembly point is the one that
-            // actually governs it - its card arms that same native command rather than a new one.
-            BarracksRosterEntry commandSource = entry.Kind == BarracksEntryKind.Ranger
-                ? EuropeanBarracksCatalog.Find("native:archer") : entry;
+            BarracksRosterEntry commandSource = RallySource(entry);
             if (commandSource == null || commandSource.Kind != BarracksEntryKind.Native ||
                 !NativeTypeAllowed(commandSource)) return false;
-            MainViewModel.Instance.ButtonCreateTroopCommand.Execute(commandSource.RallyCommand);
+            string variantKey = VariantKeyOf(entry);
+            UnitVariant variant = variantKey != null ? UnitVariants.Find(variantKey) : null;
+            bool ownFlag = variant != null && variant.RallyCategory >= 0 && VariantRallyAvailable?.Invoke() == true;
+            if (variantKey != null && !ownFlag && !_loggedSharedRallyFallback)
+            {
+                _loggedSharedRallyFallback = true;
+                _log.LogWarning("Variant rally unavailable in this session; the " + entry.Name + " flag button moves its carrier's flag (pre-0.8.30 behaviour).");
+            }
+            int rallyMapper = ownFlag ? (int)global::Enums.eMappers.MAPPER_PLACE_ASSEMBLY_POINT1 + variant.RallyCategory : 0;
+            if (ownFlag)
+            {
+                _armingRallyKey = variant.Key;
+                _armingRallyMapper = rallyMapper;
+            }
+            try { MainViewModel.Instance.ButtonCreateTroopCommand.Execute(commandSource.RallyCommand); }
+            finally { _armingRallyKey = null; _armingRallyMapper = 0; }
+            if (ownFlag && _armedRallyKey == null)
+                _log.LogWarning($"Variant rally for {entry.Name} did not arm (mapper {rallyMapper} not started); this click sets the carrier's flag.");
             return true;
         }
 
@@ -1097,9 +1200,7 @@ namespace RangerPrototype
             bool panelUsable = _expandedRecruitment && CanShowRecruitment(buildingId);
             foreach (var pair in _roster.RallyButtons)
             {
-                BarracksRosterEntry entry = EuropeanBarracksCatalog.Find(pair.Key);
-                BarracksRosterEntry source = entry != null && entry.Kind == BarracksEntryKind.Ranger
-                    ? EuropeanBarracksCatalog.Find("native:archer") : entry;
+                BarracksRosterEntry source = RallySource(EuropeanBarracksCatalog.Find(pair.Key));
                 bool usable = panelUsable && _cardRallyNormal != null &&
                     source != null && source.Kind == BarracksEntryKind.Native && NativeTypeAllowed(source);
                 pair.Value.Visibility = usable ? Visibility.Visible : Visibility.Hidden;
@@ -1289,7 +1390,7 @@ namespace RangerPrototype
             return GameData.Instance?.lastGameState?.in_structure ?? 0;
         }
 
-        public void ResetPlacement() { _armingMapper = 0; _armingVariantKey = null; Disarm(); }
+        public void ResetPlacement() { _armingMapper = 0; _armingVariantKey = null; _armingRallyKey = null; _armingRallyMapper = 0; Disarm(); DisarmRally(); }
 
         private void RemoveCustomPanel()
         {
