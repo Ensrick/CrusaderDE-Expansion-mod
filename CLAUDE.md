@@ -5,8 +5,8 @@
 > work read `HOBILAR_ART_COORDINATION.md`: Claude writes `HOBILAR_CLAUDE_REQUESTS_FOR_2D.md`,
 > Codex writes `HOBILAR_CODEX_2D_DELIVERIES.md`, and neither overwrites the other's candidate.
 
-> **Now:** `installed.json` is the authority; at this documentation pass it records **0.8.14
-> GuiOnly**, the installed Hobilar dev-QA candidate. Its validated private atlas, twelve GUI files,
+> **Installed state:** always read `installed.json`. The Hobilar snapshot below was recorded at
+> **0.8.14 GuiOnly** and is historical. Its validated private atlas, twelve GUI files,
 > typed Knight-carrier route, ordinary-Barracks card and Units-tab editor entry are installed.
 > `UNIT-05a` now puts the pennant on the **back/6 o'clock side** of the upright idle spear's
 > wooden shaft below the tip, at the accepted PPU82 size. Offline atlas validation passed for
@@ -62,6 +62,13 @@ always verify it against `installed.json`.
 For `UNIT-02` Men-at-Arms source art, UVs and optional shield/sword candidates, read
 `MEN_AT_ARMS_ART_HANDOFF.md`; `THIRD_PARTY_ASSET_CREDITS.md` records the external asset
 licenses and release-credit text. These are offline art candidates, not an installed unit.
+For Men-at-Arms donor voice and combat cues, read `MEN_AT_ARMS_AUDIO_HANDOFF.md`.
+For `UNIT-04` SC2 Templar and SH3 Champion mounted/foot source assets and rig risks,
+read `KNIGHT_DONOR_HANDOFF.md`. For SC2 lords, castle XML and DE AIV feasibility,
+read `AI_LORD_CASTLE_PORT_HANDOFF.md` and `SC2_CASTLE_AIV_CONVERSION_FEASIBILITY.md`;
+`SC2_TEMPLAR_LORD_DONOR_INVENTORY.md` inventories one lord's portrait, speech,
+model and video donors. `AI_LORDS.md` covers native AI recruitment, roster and
+attack/defense policy.
 Everything else at root (`WORK_LOG_*`, `WORK_TRACKER`, `MORNING_REVIEW`, `FOLLOWUP_REVIEW`, `*_NOTES`,
 `*_RESEARCH`, `RUNTIME_FINDINGS`, `ASSET_PROGRESS`, `README`) is historical research: read when an issue
 points at it, never treat its "current state" lines as current.
