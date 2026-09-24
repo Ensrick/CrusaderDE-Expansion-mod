@@ -13,7 +13,7 @@ namespace RangerPrototype
         public const string HobilarKey = "sh2:hobilar";
 
         private const int Magic = 0x524E4752;
-        private const int Version = 5;
+        private const int Version = 6;
         private const int MaxPlayers = 64;
         private const byte NoAppearance = 0xFF;
         private const int MaxUnits = 100000;
@@ -23,8 +23,11 @@ namespace RangerPrototype
         private readonly object gate = new object();
         private Dictionary<int, UnitIdentity> units = new Dictionary<int, UnitIdentity>();
         private HashSet<int> buildings = new HashSet<int>();
-        // UNIT-05m/p: how many Hobilars each player has been given a look for (cycle position).
-        private Dictionary<int, long> hobilarCounters = new Dictionary<int, long>();
+        // UNIT-05m/p: each player's Hobilar cycle position (total, pennant group, plain group).
+        private Dictionary<int, HobilarCycleState> hobilarCounters = new Dictionary<int, HobilarCycleState>();
+
+        /// <summary>Advances a player's cycle state by one Hobilar and returns its look.</summary>
+        public delegate byte HobilarAppearanceStep(ref HobilarCycleState state);
 
         private sealed class UnitIdentity
         {
@@ -41,18 +44,24 @@ namespace RangerPrototype
         }
 
         /// <summary>
-        /// UNIT-05m/p. Maps a player's n-th Hobilar (n from the saved per-player counter) to its
-        /// coat and pennant. Called once, when the identity is first added (recruitment receipt and
+        /// UNIT-05m/p. Gives a player's next Hobilar its coat and pennant from the saved per-player
+        /// cycle state. Called once, when the identity is first added (recruitment receipt and
         /// editor placement both call AddUnit with the owner). Null leaves new Hobilars without a
         /// stored appearance; readers then fall back to the single base atlas.
         /// </summary>
-        public Func<long, byte> HobilarAppearanceForIndex { get; set; }
+        public HobilarAppearanceStep HobilarAppearanceNext { get; set; }
 
-        /// <summary>Cycle position of the player's next Hobilar (0 before the first).</summary>
-        public long GetHobilarCounter(int playerId)
+        /// <summary>Rebuilds the group counters from a 0.8.43 (v5) save's single total.</summary>
+        public Func<long, HobilarCycleState> HobilarStateFromTotal { get; set; }
+
+        /// <summary>A player's cycle state (all zero before the first Hobilar).</summary>
+        public HobilarCycleState GetHobilarCounters(int playerId)
         {
-            lock (gate) return hobilarCounters.TryGetValue(CounterKey(playerId), out long count) ? count : 0;
+            lock (gate) return hobilarCounters.TryGetValue(CounterKey(playerId), out HobilarCycleState state) ? state : default(HobilarCycleState);
         }
+
+        /// <summary>Hobilars this player has been given a look for.</summary>
+        public long GetHobilarCounter(int playerId) => GetHobilarCounters(playerId).Total;
 
         private static int CounterKey(int playerId) => playerId < 0 || playerId >= MaxPlayers ? 0 : playerId;
 
@@ -124,13 +133,13 @@ namespace RangerPrototype
                 else
                 {
                     var identity = new UnitIdentity(variantKey, originBuildingGlobalId);
-                    Func<long, byte> forIndex = HobilarAppearanceForIndex;
-                    if (variantKey == HobilarKey && forIndex != null)
+                    HobilarAppearanceStep next = HobilarAppearanceNext;
+                    if (variantKey == HobilarKey && next != null)
                     {
                         int player = CounterKey(ownerPlayerId);
-                        hobilarCounters.TryGetValue(player, out long next);
-                        identity.Appearance = Checked(forIndex(next));
-                        hobilarCounters[player] = next + 1;
+                        hobilarCounters.TryGetValue(player, out HobilarCycleState state);
+                        identity.Appearance = Checked(next(ref state));
+                        hobilarCounters[player] = state;
                     }
                     units.Add(id, identity);
                 }
@@ -149,9 +158,9 @@ namespace RangerPrototype
             using (var stream = new MemoryStream())
             using (var writer = new BinaryWriter(stream))
             {
-                // v5: magic, version, count, sorted (global ID, UTF-8 key, origin, appearance
+                // v6: magic, version, count, sorted (global ID, UTF-8 key, origin, appearance
                 // byte; 0xFF = none) entries, sorted building global IDs, then sorted per-player
-                // Hobilar cycle counters (player, long). v1-v4 are read only.
+                // Hobilar cycle state (player, total, pennant, plain as longs). v1-v5 are read only.
                 writer.Write(Magic); writer.Write(Version);
                 writer.Write(units.Count);
                 foreach (var pair in units.OrderBy(pair => pair.Key))
@@ -168,7 +177,9 @@ namespace RangerPrototype
                 foreach (var pair in hobilarCounters.OrderBy(pair => pair.Key))
                 {
                     writer.Write(pair.Key);
-                    writer.Write(pair.Value);
+                    writer.Write(pair.Value.Total);
+                    writer.Write(pair.Value.Pennant);
+                    writer.Write(pair.Value.Plain);
                 }
                 return stream.ToArray();
             }
@@ -188,7 +199,7 @@ namespace RangerPrototype
                     int version = reader.ReadInt32();
                     Dictionary<int, UnitIdentity> newUnits;
                     HashSet<int> newBuildings;
-                    var newCounters = new Dictionary<int, long>();
+                    var newCounters = new Dictionary<int, HobilarCycleState>();
                     if (version == 1 || version == 2)
                     {
                         HashSet<int> legacyUnits = ReadIds(reader, MaxUnits);
@@ -249,10 +260,23 @@ namespace RangerPrototype
                             for (int i = 0; i < counters; i++)
                             {
                                 int player = reader.ReadInt32();
-                                long next = reader.ReadInt64();
-                                if (player < 0 || player >= MaxPlayers || next < 0 || newCounters.ContainsKey(player))
+                                var state = new HobilarCycleState { Total = reader.ReadInt64() };
+                                if (version >= 6)
+                                {
+                                    state.Pennant = reader.ReadInt64();
+                                    state.Plain = reader.ReadInt64();
+                                }
+                                if (player < 0 || player >= MaxPlayers || state.Total < 0 || state.Pennant < 0 ||
+                                    state.Plain < 0 || (version >= 6 && state.Pennant + state.Plain != state.Total) ||
+                                    newCounters.ContainsKey(player))
                                     throw new InvalidDataException("Invalid or duplicate Hobilar counter.");
-                                newCounters.Add(player, next);
+                                if (version == 5)
+                                {
+                                    // 0.8.43 stored only the total; derive both group counters from it.
+                                    Func<long, HobilarCycleState> derive = HobilarStateFromTotal;
+                                    state = derive != null ? derive(state.Total) : state;
+                                }
+                                newCounters.Add(player, state);
                             }
                         }
                     }

@@ -13,7 +13,7 @@ source.AddBuilding(100);
 source.AddUnit(700, 100);
 source.AddUnit(900, VariantIdentities.HobilarKey, 300);
 var saved = source.Save();
-Check(BitConverter.ToInt32(saved, 4) == 5, "identity save format is v5");
+Check(BitConverter.ToInt32(saved, 4) == 6, "identity save format is v6");
 
 var loaded = new VariantIdentities();
 loaded.Load(saved);
@@ -59,13 +59,13 @@ Check(migratedV2.IsUnit(700) && migratedV2.GetVariantKey(700) == VariantIdentiti
     migratedV2.GetOrigin(700) == 100, "v2 identity and origin migrate to Ranger");
 Check(migratedV2.Save().SequenceEqual(Raw(writer =>
 {
-    writer.Write(Magic); writer.Write(5);
+    writer.Write(Magic); writer.Write(6);
     writer.Write(2);
     WriteUnit4(writer, 100, VariantIdentities.RangerKey, 0, 0xFF);
     WriteUnit4(writer, 700, VariantIdentities.RangerKey, 100, 0xFF);
     writer.Write(1); writer.Write(100);
     writer.Write(0);
-})), "migrated v2 data saves deterministically as v5 with no appearance or counters");
+})), "migrated v2 data saves deterministically as v6 with no appearance or counters");
 
 byte[] duplicateV3 = V3(writer =>
 {
@@ -118,7 +118,7 @@ byte[] zeroV3Unit = V3(writer =>
 });
 byte[] unsupportedVersion = Raw(writer =>
 {
-    writer.Write(Magic); writer.Write(6);
+    writer.Write(Magic); writer.Write(7);
 });
 byte[] appearanceOutOfRange = V4(writer =>
 {
@@ -151,76 +151,124 @@ Check(loaded.GetVariantKey(900) == null && loaded.GetOrigin(900) == 0 && loaded.
 loaded.Clear();
 Check(loaded.UnitCount == 0 && loaded.BuildingCount == 0 && loaded.GetOrigin(700) == 0,
     "map unload clears all identities");
-Console.WriteLine("PASS: v5 typed identities, v1-v4 migration, deterministic saves, malformed input and map unload.");
+Console.WriteLine("PASS: v6 typed identities, v1-v5 migration, deterministic saves, malformed input and map unload.");
 
-// UNIT-05m/p: exact per-player cycles, one look per exact Hobilar global ID, persisted in v5.
-var odds = new HobilarAppearancePolicy(0.4, new double[] { 25, 25, 25, 25 });
-Check(odds.PennantExact && odds.CoatExact && odds.PennantCycleLength == 5 && odds.CoatCycleLength == 4,
-    "defaults give an exact 5-step pennant and 4-step coat cycle");
+// UNIT-05m/p: deterministic per-player looks. Pennant cycle 2 in 5; within each group
+// (pennant / plain) every 4th Hobilar gets the next of grey, white, black; the rest are brown.
+var greyWhiteBlack = new[] { HobilarCoat.Grey, HobilarCoat.White, HobilarCoat.Black };
+var odds = new HobilarAppearancePolicy(0.4, 4, greyWhiteBlack);
+Check(odds.PennantExact && odds.PennantCycleLength == 5, "0.4 gives an exact 5-step pennant cycle");
 Check(!odds.PennantAt(0) && odds.PennantAt(1) && !odds.PennantAt(2) && odds.PennantAt(3) && !odds.PennantAt(4),
     "pennants spread as none, pennant, none, pennant, none");
-Check(odds.CoatAt(0) == HobilarCoat.Brown && odds.CoatAt(1) == HobilarCoat.Grey &&
-    odds.CoatAt(2) == HobilarCoat.White && odds.CoatAt(3) == HobilarCoat.Black, "coats cycle brown, grey, white, black");
-for (int window = 0; window < 40; window++)
+List<byte> Sequence(HobilarAppearancePolicy policy, int count)
 {
-    int pennantsIn5 = 0;
-    for (int i = window; i < window + 5; i++) if (HobilarAppearance.HasPennant(odds.ForIndex(i))) pennantsIn5++;
-    Check(pennantsIn5 == 2, "every run of 5 consecutive Hobilars has exactly 2 pennants");
-    var coatsIn4 = new HashSet<HobilarCoat>();
-    for (int i = window; i < window + 4; i++) coatsIn4.Add(HobilarAppearance.Coat(odds.ForIndex(i)));
-    Check(coatsIn4.Count == 4, "every run of 4 consecutive Hobilars has all four coats once");
+    var state = new HobilarCycleState();
+    var looks = new List<byte>();
+    for (int i = 0; i < count; i++) looks.Add(policy.Next(ref state));
+    return looks;
 }
-var first20 = Enumerable.Range(0, 20).Select(i => odds.ForIndex(i)).ToList();
-Check(first20.Count(HobilarAppearance.HasPennant) == 8, "exactly 8 of 20 carry a pennant (40%)");
-foreach (HobilarCoat coat in Enum.GetValues(typeof(HobilarCoat)))
-    Check(first20.Count(v => HobilarAppearance.Coat(v) == coat) == 5, "exactly 5 of 20 per coat (25%)");
-Check(first20.Distinct().Count() == 8, "all eight coat/pennant looks appear within 20 Hobilars");
+string Short(byte look) => (HobilarAppearance.HasPennant(look) ? "P-" : "-") + HobilarAppearance.CoatNames[(int)HobilarAppearance.Coat(look)];
+var first20 = Sequence(odds, 20);
+string expected20 = "-brown,P-brown,-brown,P-brown,-brown,-grey,P-brown,-brown,P-grey,-brown," +
+                    "-brown,P-brown,-white,P-brown,-brown,-brown,P-brown,-brown,P-white,-black";
+Check(string.Join(",", first20.Select(Short)) == expected20, "first 20 hires match the documented table");
+var first240 = Sequence(odds, 240);
+var pennantLooks = first240.Where(HobilarAppearance.HasPennant).ToList();
+var plainLooks = first240.Where(look => !HobilarAppearance.HasPennant(look)).ToList();
+Check(pennantLooks.Count == 96 && plainLooks.Count == 144, "exactly 40% pennant over 240 hires");
+foreach (var group in new[] { pennantLooks, plainLooks })
+{
+    for (int i = 0; i < group.Count; i++)
+    {
+        HobilarCoat coat = HobilarAppearance.Coat(group[i]);
+        bool special = (i + 1) % 4 == 0;
+        Check(special ? coat == greyWhiteBlack[((i + 1) / 4 - 1) % 3] : coat == HobilarCoat.Brown,
+            "every 4th of a group is special in grey, white, black order; the rest brown");
+    }
+    Check(group.Count(look => HobilarAppearance.Coat(look) != HobilarCoat.Brown) * 4 == group.Count,
+        "exactly 1 in 4 of each group is coloured");
+    foreach (HobilarCoat coat in greyWhiteBlack)
+        Check(group.Count(look => HobilarAppearance.Coat(look) == coat) * 12 == group.Count,
+            "each special coat is exactly 1 in 12 of its group");
+}
+Check(first240.Distinct().Count() == 8, "all eight looks occur");
+var allBrown = new HobilarAppearancePolicy(0.4, 0, greyWhiteBlack);
+Check(Sequence(allBrown, 50).All(look => HobilarAppearance.Coat(look) == HobilarCoat.Brown), "SpecialCoatEvery 0 keeps all brown");
+var everySecond = Sequence(new HobilarAppearancePolicy(0, 2, new[] { HobilarCoat.Black }), 10);
+Check(string.Join(",", everySecond.Select(Short)) == "-brown,-black,-brown,-black,-brown,-black,-brown,-black,-brown,-black",
+    "configurable interval and order");
+Check(HobilarAppearancePolicy.ParseCoatOrder(" Black , grey", out bool orderDefault).SequenceEqual(new[] { HobilarCoat.Black, HobilarCoat.Grey }) &&
+    !orderDefault, "coat order parses case-insensitively");
+foreach (string badOrder in new[] { "", "grey,,white", "purple", null })
+    Check(HobilarAppearancePolicy.ParseCoatOrder(badOrder, out bool fell).SequenceEqual(greyWhiteBlack) && fell,
+        "malformed coat order falls back to grey, white, black");
+var fromTotal = odds.FromTotal(13);
+var walked = new HobilarCycleState();
+for (int i = 0; i < 13; i++) odds.Next(ref walked);
+Check(fromTotal.Total == walked.Total && fromTotal.Pennant == walked.Pennant && fromTotal.Plain == walked.Plain,
+    "a total alone reconstructs both group counters");
 
-var cycled = new VariantIdentities { HobilarAppearanceForIndex = odds.ForIndex };
+var cycled = new VariantIdentities { HobilarAppearanceNext = odds.Next, HobilarStateFromTotal = odds.FromTotal };
 cycled.AddUnit(700);
 Check(cycled.GetHobilarCounter(1) == 0, "Rangers never advance the Hobilar cycle");
-for (int i = 0; i < 7; i++) cycled.AddUnit(900 + i, VariantIdentities.HobilarKey, 300, 1);
+for (int i = 0; i < 9; i++) cycled.AddUnit(900 + i, VariantIdentities.HobilarKey, 300, 1);
 cycled.AddUnit(900, VariantIdentities.HobilarKey, 0, 1);
-Check(cycled.GetHobilarCounter(1) == 7, "re-tagging an existing Hobilar does not advance the cycle");
-for (int i = 0; i < 7; i++)
-    Check(cycled.TryGetHobilarAppearance(900 + i, out byte look) && look == odds.ForIndex(i),
-        "player 1's Hobilars follow the cycle in hire order");
+Check(cycled.GetHobilarCounter(1) == 9, "re-tagging an existing Hobilar does not advance the cycle");
+for (int i = 0; i < 9; i++)
+    Check(cycled.TryGetHobilarAppearance(900 + i, out byte look) && look == first20[i], "player 1's Hobilars follow the table in hire order");
 cycled.AddUnit(950, VariantIdentities.HobilarKey, 0, 2);
-Check(cycled.TryGetHobilarAppearance(950, out byte otherPlayer) && otherPlayer == odds.ForIndex(0) &&
-    cycled.GetHobilarCounter(2) == 1 && cycled.GetHobilarCounter(1) == 7, "each player has an independent cycle");
+Check(cycled.TryGetHobilarAppearance(950, out byte otherPlayer) && otherPlayer == first20[0] &&
+    cycled.GetHobilarCounter(2) == 1 && cycled.GetHobilarCounter(1) == 9, "each player has independent counters");
 Check(!cycled.TryGetHobilarAppearance(700, out _) && !cycled.TryGetHobilarAppearance(999, out _),
     "Ranger and unknown IDs have no Hobilar appearance");
 for (int frame = 0; frame < 100; frame++)
-    Check(cycled.TryGetHobilarAppearance(903, out byte again) && again == odds.ForIndex(3), "appearance stable across frames");
-byte[] v5 = cycled.Save();
-Check(BitConverter.ToInt32(v5, 4) == 5, "save format is v5");
-var resumed = new VariantIdentities { HobilarAppearanceForIndex = odds.ForIndex,
+    Check(cycled.TryGetHobilarAppearance(908, out byte again) && again == first20[8], "appearance stable across frames");
+byte[] v6 = cycled.Save();
+Check(BitConverter.ToInt32(v6, 4) == 6, "save format is v6");
+var resumed = new VariantIdentities { HobilarAppearanceNext = odds.Next,
     HobilarLegacyAppearance = _ => throw new Exception("stored looks must not use the legacy path") };
-resumed.Load(v5);
-Check(resumed.Save().SequenceEqual(v5), "v5 save is deterministic");
-for (int i = 0; i < 7; i++)
-    Check(resumed.TryGetHobilarAppearance(900 + i, out byte kept) && kept == odds.ForIndex(i), "saved looks survive load");
-resumed.AddUnit(960, VariantIdentities.HobilarKey, 0, 1);
-Check(resumed.TryGetHobilarAppearance(960, out byte continued) && continued == odds.ForIndex(7) &&
-    resumed.GetHobilarCounter(1) == 8, "a loaded game continues the player's sequence");
-var changedCfg = new VariantIdentities { HobilarAppearanceForIndex = new HobilarAppearancePolicy(1, new double[] { 0, 0, 0, 1 }).ForIndex };
-changedCfg.Load(v5);
-Check(changedCfg.TryGetHobilarAppearance(901, out byte existing) && existing == odds.ForIndex(1),
+resumed.Load(v6);
+Check(resumed.Save().SequenceEqual(v6), "v6 save is deterministic");
+var counters = resumed.GetHobilarCounters(1);
+Check(counters.Total == 9 && counters.Pennant == 4 && counters.Plain == 5, "both group counters persist");
+for (int i = 9; i < 20; i++) resumed.AddUnit(1000 + i, VariantIdentities.HobilarKey, 0, 1);
+for (int i = 9; i < 20; i++)
+    Check(resumed.TryGetHobilarAppearance(1000 + i, out byte continued) && continued == first20[i],
+        "a loaded game continues the sequence exactly");
+var changedCfg = new VariantIdentities { HobilarAppearanceNext = new HobilarAppearancePolicy(1, 1, new[] { HobilarCoat.Black }).Next };
+changedCfg.Load(v6);
+Check(changedCfg.TryGetHobilarAppearance(908, out byte existing) && existing == first20[8],
     "existing Hobilars keep their saved look when the cfg changes");
 resumed.Clear();
 Check(resumed.GetHobilarCounter(1) == 0, "map unload resets the cycles");
 var noPolicy = new VariantIdentities();
 noPolicy.AddUnit(960, VariantIdentities.HobilarKey);
 Check(!noPolicy.TryGetHobilarAppearance(960, out _), "no configured policy leaves the base-atlas fallback");
-Expect<InvalidOperationException>(() => new VariantIdentities { HobilarAppearanceForIndex = _ => 8 }
+Expect<InvalidOperationException>(() => new VariantIdentities { HobilarAppearanceNext = (ref HobilarCycleState _) => 8 }
     .AddUnit(961, VariantIdentities.HobilarKey), "invalid appearance refused");
 
+// 0.8.43 (v5) saves stored one total per player; both group counters are derived from it.
+byte[] v5Save = Raw(writer =>
+{
+    writer.Write(Magic); writer.Write(5);
+    writer.Write(1); WriteUnit4(writer, 900, VariantIdentities.HobilarKey, 300, 6);
+    writer.Write(0);
+    writer.Write(1); writer.Write(1); writer.Write(13L);
+});
+var fromV5 = new VariantIdentities { HobilarAppearanceNext = odds.Next, HobilarStateFromTotal = odds.FromTotal };
+fromV5.Load(v5Save);
+var derived = fromV5.GetHobilarCounters(1);
+Check(fromV5.TryGetHobilarAppearance(900, out byte v5Look) && v5Look == 6 &&
+    derived.Total == 13 && derived.Pennant == fromTotal.Pennant && derived.Plain == fromTotal.Plain,
+    "0.8.43 look kept and its total becomes both group counters");
+fromV5.AddUnit(990, VariantIdentities.HobilarKey, 0, 1);
+Check(fromV5.TryGetHobilarAppearance(990, out byte v5Next) && v5Next == first20[13], "a 0.8.43 game continues at hire 14");
 byte[] v4WithLook = V4(writer =>
 {
     writer.Write(1); WriteUnit4(writer, 900, VariantIdentities.HobilarKey, 300, 6);
     writer.Write(0);
 });
-var fromV4 = new VariantIdentities { HobilarAppearanceForIndex = odds.ForIndex };
+var fromV4 = new VariantIdentities { HobilarAppearanceNext = odds.Next };
 fromV4.Load(v4WithLook);
 Check(fromV4.TryGetHobilarAppearance(900, out byte v4Look) && v4Look == 6 && fromV4.GetHobilarCounter(1) == 0,
     "0.8.21 v4 look is kept; its save had no counters");
@@ -244,41 +292,23 @@ foreach (int pass in new[] { 0, 1 })
 Check(legacyFirst == legacySecond, "reloading the same pre-v4 save gives the same appearance");
 foreach (byte[] bad in new[]
 {
-    v5.Concat(new byte[] { 1 }).ToArray(), v5.Take(v5.Length - 1).ToArray(),
-    Raw(writer => { writer.Write(Magic); writer.Write(5); writer.Write(0); writer.Write(0); writer.Write(1); writer.Write(64); writer.Write(0L); }),
-    Raw(writer => { writer.Write(Magic); writer.Write(5); writer.Write(0); writer.Write(0); writer.Write(1); writer.Write(1); writer.Write(-1L); }),
-    Raw(writer => { writer.Write(Magic); writer.Write(5); writer.Write(0); writer.Write(0); writer.Write(2); writer.Write(1); writer.Write(0L); writer.Write(1); writer.Write(0L); }),
+    v6.Concat(new byte[] { 1 }).ToArray(), v6.Take(v6.Length - 1).ToArray(),
+    Raw(writer => { writer.Write(Magic); writer.Write(6); writer.Write(0); writer.Write(0); writer.Write(1); writer.Write(64); writer.Write(0L); writer.Write(0L); writer.Write(0L); }),
+    Raw(writer => { writer.Write(Magic); writer.Write(6); writer.Write(0); writer.Write(0); writer.Write(1); writer.Write(1); writer.Write(3L); writer.Write(1L); writer.Write(1L); }),
+    Raw(writer => { writer.Write(Magic); writer.Write(6); writer.Write(0); writer.Write(0); writer.Write(1); writer.Write(1); writer.Write(-1L); writer.Write(0L); writer.Write(-1L); }),
+    Raw(writer => { writer.Write(Magic); writer.Write(6); writer.Write(0); writer.Write(0); writer.Write(2); writer.Write(1); writer.Write(0L); writer.Write(0L); writer.Write(0L); writer.Write(1); writer.Write(0L); writer.Write(0L); writer.Write(0L); }),
 })
-    Expect<InvalidDataException>(() => new VariantIdentities().Load(bad), "malformed v5 counters rejected");
-
-var sixty = new HobilarAppearancePolicy(0.6, new double[] { 25, 25, 25, 25 });
-Check(sixty.PennantCycleLength == 5 && Enumerable.Range(0, 5).Count(sixty.PennantAt) == 3, "0.6 gives exactly 3 in 5");
-var third = new HobilarAppearancePolicy(1.0 / 3, new double[] { 1, 2, 0, 1 });
-Check(third.PennantExact && third.PennantCycleLength == 3 && third.CoatExact && third.CoatCycleLength == 4 &&
-    Enumerable.Range(0, 4).Count(i => third.CoatAt(i) == HobilarCoat.Grey) == 2 &&
-    Enumerable.Range(0, 4).All(i => third.CoatAt(i) != HobilarCoat.White), "uneven weights and zero weights are exact");
-var inexact = new HobilarAppearancePolicy(0.123456, new double[] { 1, 1, 1, 1000 });
-Check(!inexact.PennantExact && inexact.PennantCycleLength <= HobilarAppearancePolicy.MaxPennantCycle &&
-    !inexact.CoatExact && inexact.CoatCycleLength == HobilarAppearancePolicy.MaxCoatCycle,
-    "inexact ratios fall back to the closest capped cycle and report it");
-Check(Enumerable.Range(0, 100).Count(i => inexact.CoatAt(i) == HobilarCoat.Black) == 100, "largest-remainder counts (99.7 rounds to 100)");
-var none = new HobilarAppearancePolicy(0, new double[] { 0, 1, 0, 0 });
-Check(none.PennantExact && Enumerable.Range(0, 50).All(i => none.ForIndex(i) == HobilarAppearance.Make(HobilarCoat.Grey, false)),
-    "0 pennants and a single coat are respected");
+    Expect<InvalidDataException>(() => new VariantIdentities().Load(bad), "malformed v6 counters rejected");
 Check(HobilarAppearance.Name(HobilarAppearance.Make(HobilarCoat.Grey, false)) == "grey-plain" &&
     HobilarAppearance.Name(HobilarAppearance.Make(HobilarCoat.Black, true)) == "black-pennant",
     "variant atlas file names");
-HobilarAppearancePolicy.ParseCoatWeights("25, 25,25,25", out bool parsedDefault);
-Check(!parsedDefault, "config weights with spaces parse");
-foreach (string badWeights in new[] { "", "1,2,3", "1,2,3,x", "0,0,0,0", "-1,1,1,1", "NaN,1,1,1" })
-{
-    double[] weights = HobilarAppearancePolicy.ParseCoatWeights(badWeights, out bool fallback);
-    Check(fallback && weights.All(weight => weight == 25), "malformed coat weights fall back to equal shares");
-}
+var inexact = new HobilarAppearancePolicy(0.123456, 4, greyWhiteBlack);
+Check(!inexact.PennantExact && inexact.PennantCycleLength <= HobilarAppearancePolicy.MaxPennantCycle,
+    "inexact pennant share falls back to the closest capped cycle and reports it");
 Check(HobilarAppearancePolicy.ClampChance(1.5, out bool clampedHigh) == 1 && clampedHigh &&
     HobilarAppearancePolicy.ClampChance(0.4, out bool clampedOk) == 0.4 && !clampedOk,
     "pennant chance clamps to 0-1");
-Console.WriteLine("PASS: UNIT-05m/p exact per-player cycles (2 pennants per 5, 4 coats per 4), v5 counters, saved looks kept.");
+Console.WriteLine("PASS: UNIT-05m/p 2-in-5 pennants, 1-in-4 coloured per group (grey/white/black), v6 counters, saved looks kept.");
 
 const int Peasant = 1, Archer = 22, Spearman = 24, Knight = 28;
 var transitionIds = new VariantIdentities();

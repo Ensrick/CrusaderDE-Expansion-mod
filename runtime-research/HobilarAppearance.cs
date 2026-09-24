@@ -30,78 +30,104 @@ namespace RangerPrototype
     }
 
     /// <summary>
-    /// UNIT-05m/p appearance cycles. Author 2026-09-23 (revised): "It should be pretty exact too,
-    /// not super random. Literally cycling with each hire to match those numbers exactly." Pennants:
-    /// 40% (60% have none). Coats: 25% each. Each is a fixed repeating cycle derived from the cfg
-    /// ratio (smallest exact cycle, capped); the two cycles advance together per new Hobilar of one
-    /// player, so with the defaults (5 and 4 steps) all eight looks appear within 20 Hobilars.
+    /// Per-player cycle position, saved with the identities: how many Hobilars this player has
+    /// been given a look for, and how many of those were pennant / plain.
+    /// </summary>
+    internal struct HobilarCycleState
+    {
+        public long Total;
+        public long Pennant;
+        public long Plain;
+    }
+
+    /// <summary>
+    /// UNIT-05m/p appearance rules, deterministic (author 2026-09-23: "not super random. Literally
+    /// cycling with each hire", then "exactly 1 in 4 with a pennant gets a horse color and 1 in 4
+    /// without a pennant gets a horse color"). Each player's new Hobilars step through:
+    /// <list type="bullet">
+    /// <item>a pennant cycle from PennantChance (0.4: none, pennant, none, pennant, none);</item>
+    /// <item>a separate coat counter per group (pennant / plain): every SpecialCoatEvery-th Hobilar
+    /// of that group gets the next special coat (grey, white, black, rotating per group); the rest
+    /// keep native brown.</item>
+    /// </list>
     /// </summary>
     internal sealed class HobilarAppearancePolicy
     {
         internal const double DefaultPennantChance = 0.4;
-        internal const string DefaultCoatWeights = "25,25,25,25";
+        internal const int DefaultSpecialCoatEvery = 4;
+        internal const string DefaultSpecialCoatOrder = "grey,white,black";
         internal const int MaxPennantCycle = 20;
-        internal const int MaxCoatCycle = 100;
         private const double Epsilon = 1e-9;
 
         private readonly bool[] pennantCycle;
-        private readonly HobilarCoat[] coatCycle;
-        private readonly double[] coatShares;
+        private readonly int pennantsPerCycle;
+        private readonly HobilarCoat[] specialOrder;
 
-        internal HobilarAppearancePolicy(double pennantChance, double[] coatWeights)
+        internal HobilarAppearancePolicy(double pennantChance, int specialCoatEvery, HobilarCoat[] specialCoatOrder)
         {
             if (double.IsNaN(pennantChance) || pennantChance < 0 || pennantChance > 1)
                 throw new ArgumentOutOfRangeException(nameof(pennantChance));
-            if (coatWeights == null || coatWeights.Length != HobilarAppearance.CoatNames.Length)
-                throw new ArgumentException("Exactly four coat weights are required.", nameof(coatWeights));
-            double total = 0;
-            foreach (double weight in coatWeights)
-            {
-                if (double.IsNaN(weight) || double.IsInfinity(weight) || weight < 0)
-                    throw new ArgumentOutOfRangeException(nameof(coatWeights));
-                total += weight;
-            }
-            if (total <= 0) throw new ArgumentException("At least one coat weight must be positive.", nameof(coatWeights));
+            if (specialCoatEvery < 0) throw new ArgumentOutOfRangeException(nameof(specialCoatEvery));
+            if (specialCoatEvery > 0 && (specialCoatOrder == null || specialCoatOrder.Length == 0))
+                throw new ArgumentException("A special coat order is required.", nameof(specialCoatOrder));
             PennantChance = pennantChance;
-            coatShares = new double[coatWeights.Length];
-            for (int i = 0; i < coatWeights.Length; i++) coatShares[i] = coatWeights[i] / total;
-            pennantCycle = BuildPennantCycle(pennantChance, out bool pennantExact);
-            coatCycle = BuildCoatCycle(coatShares, out bool coatExact);
-            PennantExact = pennantExact;
-            CoatExact = coatExact;
+            SpecialCoatEvery = specialCoatEvery;
+            specialOrder = specialCoatOrder == null ? new HobilarCoat[0] : (HobilarCoat[])specialCoatOrder.Clone();
+            pennantCycle = BuildPennantCycle(pennantChance, out bool exact);
+            PennantExact = exact;
+            foreach (bool pennant in pennantCycle) if (pennant) pennantsPerCycle++;
         }
 
         internal double PennantChance { get; }
         internal bool PennantExact { get; }
-        internal bool CoatExact { get; }
-        internal double CoatWeight(HobilarCoat coat) => coatShares[(int)coat];
+        /// <summary>0 = every Hobilar keeps native brown.</summary>
+        internal int SpecialCoatEvery { get; }
         internal int PennantCycleLength => pennantCycle.Length;
-        internal int CoatCycleLength => coatCycle.Length;
         internal bool PennantAt(int step) => pennantCycle[step];
-        internal HobilarCoat CoatAt(int step) => coatCycle[step];
 
-        /// <summary>Appearance of a player's n-th Hobilar (n = 0, 1, 2 ...).</summary>
-        internal byte ForIndex(long index)
+        /// <summary>Look of the player's next Hobilar; advances the state by one.</summary>
+        internal byte Next(ref HobilarCycleState state)
         {
-            if (index < 0) throw new ArgumentOutOfRangeException(nameof(index));
-            return HobilarAppearance.Make(coatCycle[(int)(index % coatCycle.Length)],
-                pennantCycle[(int)(index % pennantCycle.Length)]);
+            if (state.Total < 0 || state.Pennant < 0 || state.Plain < 0)
+                throw new ArgumentOutOfRangeException(nameof(state));
+            bool pennant = pennantCycle[(int)(state.Total % pennantCycle.Length)];
+            long inGroup = (pennant ? state.Pennant : state.Plain) + 1;   // 1-based within the group
+            HobilarCoat coat = HobilarCoat.Brown;
+            if (SpecialCoatEvery > 0 && inGroup % SpecialCoatEvery == 0)
+                coat = specialOrder[(int)((inGroup / SpecialCoatEvery - 1) % specialOrder.Length)];
+            state.Total++;
+            if (pennant) state.Pennant++; else state.Plain++;
+            return HobilarAppearance.Make(coat, pennant);
+        }
+
+        /// <summary>Group counters implied by a total alone (0.8.43 saves stored only the total).</summary>
+        internal HobilarCycleState FromTotal(long total)
+        {
+            if (total < 0) throw new ArgumentOutOfRangeException(nameof(total));
+            long pennants = total / pennantCycle.Length * pennantsPerCycle;
+            for (int i = 0; i < total % pennantCycle.Length; i++) if (pennantCycle[i]) pennants++;
+            return new HobilarCycleState { Total = total, Pennant = pennants, Plain = total - pennants };
         }
 
         /// <summary>
-        /// A Hobilar with an identity but no stored look (save written before 0.8.21): the cycle
-        /// position is its global ID, so reloading that old save always shows the same horse.
+        /// A Hobilar with an identity but no stored look (save written before 0.8.21): its global
+        /// ID is its cycle position, so reloading that old save always shows the same horse.
         /// </summary>
-        internal byte ForLegacy(int globalId) => ForIndex((uint)globalId);
+        internal byte ForLegacy(int globalId)
+        {
+            HobilarCycleState state = FromTotal((uint)globalId);
+            return Next(ref state);
+        }
 
         internal string Describe()
         {
             var text = new System.Text.StringBuilder("pennant cycle ");
             foreach (bool pennant in pennantCycle) text.Append(pennant ? 'P' : '-');
-            text.Append(", coat cycle ");
-            for (int i = 0; i < coatCycle.Length; i++)
-                text.Append(i == 0 ? "" : ",").Append(HobilarAppearance.CoatNames[(int)coatCycle[i]]);
-            return text.ToString();
+            if (SpecialCoatEvery == 0) return text.Append(", all brown").ToString();
+            text.Append(", every ").Append(SpecialCoatEvery).Append("th of each group: ");
+            for (int i = 0; i < specialOrder.Length; i++)
+                text.Append(i == 0 ? "" : ",").Append(HobilarAppearance.CoatNames[(int)specialOrder[i]]);
+            return text.Append(", else brown").ToString();
         }
 
         /// <summary>
@@ -127,78 +153,20 @@ namespace RangerPrototype
             return cycle;
         }
 
-        /// <summary>
-        /// Smallest n (up to 100) where every coat share is a whole number of steps; otherwise n =
-        /// 100 by largest remainder. Order is a smooth weighted round-robin, ties to the listed
-        /// order, so equal weights give brown, grey, white, black.
-        /// </summary>
-        internal static HobilarCoat[] BuildCoatCycle(double[] shares, out bool exact)
-        {
-            int length = MaxCoatCycle;
-            int[] counts = null;
-            exact = false;
-            for (int n = 1; n <= MaxCoatCycle && counts == null; n++)
-            {
-                bool whole = true;
-                for (int i = 0; i < shares.Length && whole; i++)
-                    whole = Math.Abs(shares[i] * n - Math.Round(shares[i] * n)) <= Epsilon * n;
-                if (!whole) continue;
-                length = n;
-                counts = new int[shares.Length];
-                for (int i = 0; i < shares.Length; i++) counts[i] = (int)Math.Round(shares[i] * n);
-                exact = true;
-            }
-            if (counts == null)
-            {
-                counts = new int[shares.Length];
-                var remainders = new double[shares.Length];
-                int assigned = 0;
-                for (int i = 0; i < shares.Length; i++)
-                {
-                    counts[i] = (int)Math.Floor(shares[i] * length);
-                    remainders[i] = shares[i] * length - counts[i];
-                    assigned += counts[i];
-                }
-                while (assigned < length)
-                {
-                    int best = 0;
-                    for (int i = 1; i < shares.Length; i++) if (remainders[i] > remainders[best] + Epsilon) best = i;
-                    counts[best]++; remainders[best] = -1; assigned++;
-                }
-            }
-            var cycle = new HobilarCoat[length];
-            var current = new int[shares.Length];
-            for (int step = 0; step < length; step++)
-            {
-                int pick = -1;
-                for (int i = 0; i < shares.Length; i++)
-                {
-                    current[i] += counts[i];
-                    if (counts[i] > 0 && (pick < 0 || current[i] > current[pick])) pick = i;
-                }
-                current[pick] -= length;
-                cycle[step] = (HobilarCoat)pick;
-            }
-            return cycle;
-        }
-
-        /// <summary>Parses "brown,grey,white,black" weights. Bad text falls back to equal weights.</summary>
-        internal static double[] ParseCoatWeights(string text, out bool usedDefault)
+        /// <summary>Parses e.g. "grey,white,black". Bad text falls back to the default order.</summary>
+        internal static HobilarCoat[] ParseCoatOrder(string text, out bool usedDefault)
         {
             usedDefault = false;
-            string[] parts = (text ?? "").Split(',');
-            var weights = new double[HobilarAppearance.CoatNames.Length];
-            double total = 0;
-            bool ok = parts.Length == weights.Length;
-            for (int i = 0; ok && i < weights.Length; i++)
+            var order = new System.Collections.Generic.List<HobilarCoat>();
+            foreach (string part in (text ?? "").Split(','))
             {
-                ok = double.TryParse(parts[i].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out weights[i]) &&
-                    !double.IsNaN(weights[i]) && !double.IsInfinity(weights[i]) && weights[i] >= 0;
-                if (ok) total += weights[i];
+                int index = Array.IndexOf(HobilarAppearance.CoatNames, part.Trim().ToLowerInvariant());
+                if (index < 0) { order.Clear(); break; }
+                order.Add((HobilarCoat)index);
             }
-            if (ok && total > 0) return weights;
+            if (order.Count > 0 && order.Count <= 16) return order.ToArray();
             usedDefault = true;
-            return new double[] { 25, 25, 25, 25 };
+            return new[] { HobilarCoat.Grey, HobilarCoat.White, HobilarCoat.Black };
         }
 
         internal static double ClampChance(double value, out bool clamped)

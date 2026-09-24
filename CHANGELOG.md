@@ -13,6 +13,50 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   Arabian Swordsman (1.39); table in `HOBILAR_STATS.md`. Nothing else retuned.
 - Zero warnings; not installed; not headless-tested.
 
+## 0.8.44 - 2026-09-23 - Hobilars are brown, with exactly 1 in 4 of each pennant group coloured (UNIT-05m)
+
+User: "exactly 1 in 4 with a pennant gets a horse color and 1 in 4 without a pennant gets a horse
+color." Built only; the lead installs. Still nothing visible until the variant atlases are baked.
+
+- Native brown is now the default coat. The pennant cycle is unchanged (none, pennant, none,
+  pennant, none: 2 in 5). Each player keeps two separate coat counters, one for pennant Hobilars
+  and one for plain ones: every 4th Hobilar **within its group** gets a special coat, the next of
+  grey, white, black (its own rotation per group, so both groups see all three); the other 3 are
+  brown. So 25% of each group is coloured and 75% brown, deterministically.
+- Config: `[Hobilar] SpecialCoatEvery` = `4` (0 = all brown) and `SpecialCoatOrder` =
+  `grey,white,black`; `PennantChance` stays `0.4`. `CoatWeights` is no longer read.
+- Saves: identity format **v6** stores each player's total, pennant and plain counts, so a loaded
+  game continues exactly. A 0.8.43 (v5) save's single total is converted to both group counts;
+  every Hobilar that already has a saved look keeps it.
+- Offline `runtime-tests`: the first 20 hires match the table below; over 240 hires exactly 96
+  pennant / 144 plain, exactly 1 in 4 of each group coloured and each special coat 1 in 12 of its
+  group; per-player independence, v6 resume, v5 conversion, malformed counters. Build 0 warnings.
+
+First 20 hires of one player with the defaults:
+
+| Hire | Pennant | Group count | Coat |
+| --- | --- | --- | --- |
+| 1 | no | plain #1 | brown |
+| 2 | yes | pennant #1 | brown |
+| 3 | no | plain #2 | brown |
+| 4 | yes | pennant #2 | brown |
+| 5 | no | plain #3 | brown |
+| 6 | no | plain #4 | **grey** |
+| 7 | yes | pennant #3 | brown |
+| 8 | no | plain #5 | brown |
+| 9 | yes | pennant #4 | **grey** |
+| 10 | no | plain #6 | brown |
+| 11 | no | plain #7 | brown |
+| 12 | yes | pennant #5 | brown |
+| 13 | no | plain #8 | **white** |
+| 14 | yes | pennant #6 | brown |
+| 15 | no | plain #9 | brown |
+| 16 | no | plain #10 | brown |
+| 17 | yes | pennant #7 | brown |
+| 18 | no | plain #11 | brown |
+| 19 | yes | pennant #8 | **white** |
+| 20 | no | plain #12 | **black** |
+
 ## 0.8.43 - 2026-09-23 - Hobilar coats and pennants cycle exactly, not randomly (UNIT-05m, UNIT-05p)
 
 User: "It should be pretty exact too, not super random. Literally cycling with each hire to match
