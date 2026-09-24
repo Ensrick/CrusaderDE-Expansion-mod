@@ -5,6 +5,24 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.51 - 2026-09-24 - Headless tick-pacing witness (SE-01 diagnosis build)
+
+No gameplay change: the probe exists only under `-ranger-smoke-test`. Purpose: prove why the headless
+gates slowed under SE 2.8.0 before changing anything.
+- Evidence that motivated it (`RANGER_NATIVE_TRACE`, which SE raises from inside the native update
+  loop): a spawning peasant's fade counter needs one native update per step. Under SE 1.44 it went 0->31
+  in 31 Director ticks (`20260922-221320`, ticks 2->33); under 2.8.0 it needed 167 ticks
+  (`20260922-225151`, 2->169) and 184 ticks (`20260923-190836`, 1058->1242). So in 2.8.0 batch mode
+  only ~1 of every 5.5 counted ticks reaches `DLL_RunTick`, and counted ticks fell from ~58/s
+  (`nativeHz=60`) to ~20/s. Same in native control (no mod hooks): `20260922-225535/225948`.
+- `runtime-research/HeadlessTickPacingProbe.cs`: every 5s logs `RANGER_TICK_PACING` with counted
+  Director ticks, native updates (SE `OnTick`), Unity frames, `game_time`, the Director's private pacing
+  state (engine Hz, fixed-timer period, low-FPS skip level, frame backlog, tick cost) and the six-slot
+  render buffer pool that `EngineInterface.run` must find a free entry in before it calls `DLL_RunTick`.
+- `scripts/test-headless.ps1 -PacingExperiment` (`-ranger-pacing-experiment`): once a map runs, the probe
+  steps through logged mitigations 45s apart: A re-applies `SetEngineFrameRate(Settings_GameSpeed)`,
+  B lifts the harness's 30 FPS render cap, C restores it (control).
+
 ## 0.8.50 - 2026-09-24 - Hidden Rangers are off the enemy minimap too (STEALTH-02)
 
 STEALTH-01's documented gap: a hidden Ranger still showed on the enemy's minimap. Built only; not

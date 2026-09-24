@@ -9,6 +9,7 @@ param(
     [switch]$DeathOnly,
     [switch]$NativeControl,
     [switch]$NoGraphics,
+    [switch]$PacingExperiment,
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
@@ -81,6 +82,10 @@ if ($Recruitment) { $launchArgs += '-ranger-recruitment-test' }
 if ($HobilarRecruitment) { $launchArgs += '-hobilar-recruitment-test' }
 if ($DeathOnly) { $launchArgs += '-ranger-death-only' }
 if ($NativeControl) { $launchArgs += '-ranger-native-control' }
+# SE-01. The plugin's pacing probe logs RANGER_TICK_PACING every 5s in every headless mode; this
+# switch additionally steps through its logged mitigation phases (A: re-apply the configured
+# engine rate, B: lift the 30 FPS render cap, C: restore it) once a map is running.
+if ($PacingExperiment) { $launchArgs += '-ranger-pacing-experiment' }
 if ($DryRun) {
     Write-Output ($steamExe + ' ' + ($launchArgs -join ' '))
     exit 0

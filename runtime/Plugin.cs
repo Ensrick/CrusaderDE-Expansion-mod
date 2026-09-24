@@ -41,6 +41,7 @@ namespace RangerPrototype
         private readonly VariantRallyPoints rallyPoints = new VariantRallyPoints();
         private NativeVariantRally variantRally;
         private HeadlessNativeUnitTrace nativeTrace;
+        private HeadlessTickPacingProbe pacingProbe;
         private RangerUnitBalanceRuntime balance;
         private HobilarSpeedRuntime hobilarSpeed;
         private RangerStealthRuntime stealth;
@@ -721,8 +722,19 @@ namespace RangerPrototype
                 // Raise only the disposable visual audit's render sampling, never simulation speed.
                 int renderRate = visualAudit != null && Director.instance != null
                     ? Math.Max(60, Math.Min(180, 2 * Director.instance.EngineFrameRate)) : 30;
+                // SE-01 pacing experiment lever; zero outside "-ranger-pacing-experiment".
+                if (visualAudit == null && HeadlessTickPacingProbe.RenderRateOverride != 0)
+                    renderRate = HeadlessTickPacingProbe.RenderRateOverride;
                 if (UnityEngine.Application.targetFrameRate != renderRate)
                     UnityEngine.Application.targetFrameRate = renderRate;
+            }
+            if (headlessSmoke && initialized)
+            {
+                // SE-01. Counted ticks vs native updates vs frames, every five seconds, in every headless mode.
+                if (pacingProbe == null)
+                    pacingProbe = new HeadlessTickPacingProbe(Logger,
+                        Array.IndexOf(Environment.GetCommandLineArgs(), "-ranger-pacing-experiment") >= 0);
+                pacingProbe.Tick();
             }
             if (initialized) hud?.Update();
             if (initialized) selectedPortrait?.Update();
@@ -906,6 +918,7 @@ namespace RangerPrototype
             selectionBar?.Dispose();
             teamIcons?.Dispose();
             nativeTrace?.Dispose();
+            pacingProbe?.Dispose();
             hobilarRecruitmentTest?.Dispose();
             combatAudit?.Dispose();
             visualAudit?.Dispose();
