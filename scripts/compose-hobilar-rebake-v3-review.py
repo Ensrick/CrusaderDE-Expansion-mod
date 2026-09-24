@@ -122,7 +122,7 @@ def main() -> None:
             place(sheet, item, (60 + c * cell_w + cell_w // 2, y0 + cell_h - 18))
     sheet.convert("RGB").save(opt.out / "overview-8-facings.png")
     for facing in range(8):
-        col, row_h = 240, 170
+        col, row_h = 240, 215
         strip = Image.new("RGBA", (50 + 18 * col, 30 + 3 * row_h), BG + (255,))
         d = ImageDraw.Draw(strip)
         frames = []
@@ -148,7 +148,59 @@ def main() -> None:
             gif.append(frame.convert("P", palette=Image.ADAPTIVE))
         gif[0].save(opt.out / f"attack-d{facing}.gif", save_all=True, append_images=gif[1:],
                     duration=90, loop=0)
+    lighting_review(old, new, name, opt.out, opt.label_new)
     print(opt.out)
+
+
+def lighting_review(old, new, name, out: Path, label_new: str) -> None:
+    """Same layout as the Ranger's ART-15 lighting-review.png: per native facing one row;
+    per action native Knight* | installed | new; 2x tiles with a 1x inset bottom-left;
+    *native height-matched (PPU64 -> 82)."""
+    bg, tile_bg, scale = (255, 255, 255), (190, 188, 178), 2
+    small, big = font(15), font(20)
+    actions = (("idle", "idle_odd", 0), ("walk", "move_a_odd", 0), ("canter", "move_b_odd", 0),
+               ("attack p7", "attack_odd", 7))
+    rows = []
+    for facing in range(8):
+        tiles = []
+        for label, block, phase in actions:
+            sprite = name[(block, phase, facing)]
+            for who, item, k in (("native Knight*", native(sprite), 82 / 64),
+                                 ("installed " + label, old.get(sprite), 1.0),
+                                 (f"{label_new} " + label, new.get(sprite), 1.0)):
+                if item is None:
+                    tiles.append((who, None))
+                    continue
+                img = item[0]
+                if k != 1.0:
+                    img = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
+                big_img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
+                tile = Image.new("RGBA", big_img.size, tile_bg + (255,))
+                tile.alpha_composite(big_img)
+                tile.alpha_composite(img, (0, tile.height - img.height))
+                tiles.append((who, tile))
+        rows.append(tiles)
+    gap = 8
+    widths = [sum((t.width if t else 120) + gap for _, t in r) for r in rows]
+    heights = [max((t.height if t else 60) for _, t in r) + 40 for r in rows]
+    sheet = Image.new("RGBA", (max(widths) + 20, sum(heights) + 60), bg + (255,))
+    draw = ImageDraw.Draw(sheet)
+    draw.text((8, 10), "ART-15/UNIT-05j/UNIT-05s Hobilar: native Knight (lance family)* | installed 0.8.32 | "
+              f"rebake {label_new} (native-v7c light, new attack, shaded pennant). 2x tiles, 1x inset bottom left; "
+              "*native height-matched (PPU64 vs 82).", fill="black", font=big)
+    y = 50
+    for facing, (row, h) in enumerate(zip(rows, heights)):
+        draw.text((8, y), f"native facing {facing} (donor d{(facing - 3) % 8:02d})", fill="black", font=small)
+        x = 8
+        for who, tile in row:
+            draw.text((x, y + 18), who, fill="black", font=small)
+            if tile is not None:
+                sheet.alpha_composite(tile, (x, y + 36))
+                x += tile.width + gap
+            else:
+                x += 120 + gap
+        y += h
+    sheet.convert("RGB").save(out / "lighting-review.png")
 
 
 if __name__ == "__main__":
