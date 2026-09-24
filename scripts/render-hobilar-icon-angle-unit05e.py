@@ -4,8 +4,9 @@ Use the guarded scripts/run-hobilar-icon-angle-unit05e.ps1 wrapper. The frozen
 world-sprite job, atlas, native frame mapping and installed game remain untouched.
 The native rider/horse action may be stationary attack or neutral lc_idle_1;
 the latter shows the mounted shield and avoids an attack-twisted torso. The
-short UI-only spear remains attached to Prop1, while its flag uses the approved
-opposite-surface shaft edge, rearward roll and four pinned seam vertices.
+optional full native carry spear preserves the approved world grip and angle;
+both spear modes keep the flag on its opposite-surface shaft edge with a
+rearward roll and four pinned seam vertices.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ target_spec = importlib.util.spec_from_file_location(
 target = importlib.util.module_from_spec(target_spec)
 target_spec.loader.exec_module(target)
 proof, sample, motion, base, art = target.proof, target.sample, target.motion, target.base, target.art
-from hobilar_flag_mount import FlagRegistration  # noqa: E402
+from hobilar_flag_mount import FlagRegistration, mount_lance_forward  # noqa: E402
 import hobilar_mount  # noqa: E402
 
 carry_spec = importlib.util.spec_from_file_location(
@@ -245,6 +246,8 @@ def main() -> None:
     parser.add_argument("--camera-distance", type=float, default=750.0)
     parser.add_argument("--forward-lean", type=float, default=0.2)
     parser.add_argument("--lance-length", type=float, default=1.0)
+    parser.add_argument("--spear-mode", choices=("portrait-upright", "native-carry"),
+                        default="portrait-upright")
     parser.add_argument("--flag-anchor", choices=("opposite-surface",), default="opposite-surface")
     parser.add_argument("--flag-anchor-z", type=float, default=200.0,
                         help="Portrait-only tie height on the same opposite-surface shaft edge")
@@ -264,6 +267,7 @@ def main() -> None:
             opt.flag_anchor != "opposite-surface" or
             not 700 <= opt.camera_distance <= 1000 or
             (opt.pose_clip == "lc_idle_1" and opt.phase > 11) or
+            (opt.spear_mode == "native-carry" and opt.lance_length != 1.0) or
             not 140 <= opt.flag_anchor_z <= 200 or
             (opt.flag_scale is not None and not 0.2 <= opt.flag_scale <= 0.85)):
         raise ValueError("Portrait camera, spear lean or flag anchor outside review range")
@@ -340,7 +344,17 @@ def main() -> None:
     hobilar_mount.mount(rig, shield, "Bip01 L Forearm", "X", log=lambda _: None)
     shield_mount = ({"mode": "installed"} if opt.shield_mount == "installed" else
                     place_native_forearm_shield(rig, shield, 2.0))
-    spear = mount_upright_lance(rig, lance, opt.forward_lean, opt.lance_length)
+    if opt.spear_mode == "native-carry":
+        # Same full-size Prop1 grip, 62-degree elevation and installed idle
+        # azimuth as the approved world carry. The portrait changes only the
+        # camera and shield presentation, never the gameplay spear geometry.
+        mount_lance_forward(rig, lance)
+        spear = carry.set_carry(lance)
+        spear["portraitLengthFactor"] = 1.0
+        spear["mode"] = "native-carry"
+    else:
+        spear = mount_upright_lance(rig, lance, opt.forward_lean, opt.lance_length)
+        spear["mode"] = "portrait-upright"
     anchor = (idle.shaft_edge_anchor(lance, FLAG_SIDE)
               if opt.flag_anchor_z == idle.EDGE_ANCHOR_Z else
               portrait_rear_shaft_anchor(lance, opt.flag_anchor_z))

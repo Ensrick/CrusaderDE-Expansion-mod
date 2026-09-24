@@ -8,6 +8,7 @@ param(
     [ValidateRange(700, 1000)][double]$CameraDistance = 750,
     [ValidateRange(0, 0.6)][double]$ForwardLean = 0.2,
     [ValidateRange(0.5, 1.0)][double]$LanceLength = 1.0,
+    [ValidateSet('portrait-upright', 'native-carry')][string]$SpearMode = 'portrait-upright',
     [ValidateSet('opposite-surface')][string]$FlagAnchor = 'opposite-surface',
     [ValidateRange(140, 200)][double]$FlagAnchorZ = 200,
     [ValidateRange(0, 0.85)][double]$FlagScale = 0,
@@ -17,6 +18,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($SpearMode -eq 'native-carry' -and $LanceLength -ne 1.0) {
+    throw 'The native carry spear must keep its full 1.0 donor length.'
+}
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $candidatePath = (Resolve-Path -LiteralPath $Candidate).Path
 $candidateRoot = (Resolve-Path -LiteralPath (Join-Path $repo 'output\sh2-hobilar\candidates')).Path
@@ -59,7 +63,7 @@ $renderArgs = @('--background', '--factory-startup', '--threads', '2',
     '--python', 'scripts\render-hobilar-icon-angle-unit05e.py', '--',
     '--candidate', $candidatePath, '--out', $out, '--phase', "$Phase",
     '--pose-clip', $PoseClip, '--yaw', "$Yaw", '--forward-lean', "$ForwardLean",
-    '--lance-length', "$LanceLength")
+    '--lance-length', "$LanceLength", '--spear-mode', $SpearMode)
 $renderArgs += @('--elevation', "$Elevation", '--camera-distance', "$CameraDistance",
     '--flag-anchor', $FlagAnchor, '--shield-mount', $ShieldMount,
     '--flag-anchor-z', "$FlagAnchorZ")

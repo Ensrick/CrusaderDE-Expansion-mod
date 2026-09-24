@@ -50,7 +50,7 @@ EXPECTED_REFERENCE_SHA = {
     "knight": "0A5742F2575233EDEAEEEA113A880E523B9C460E77BD454DB08A0AF579946B1D",
     "ranger": "117103C6F103CAE8362AEE9C88DD142460BC8FA30B335BB615BA2C6C184392AE",
 }
-SIZE = (133, 220)  # Same source canvas as DE Knight; 34/133 logical-pixel scale.
+SIZE = (133, 220)  # Default: same canvas as DE Knight; 34/133 logical-pixel scale.
 PAD = 3
 NATIVE_SCALE = 34 / 133
 RED_PALETTE = (0.800, 0.109, 0.219)  # preview-hobilar.py's SH2 red-team material
@@ -101,13 +101,14 @@ def simulate_red_team(neutral: Image.Image, paired_mask: Image.Image) -> tuple[I
 
 def icon_pair(source: Image.Image, gamma: float = 1.0,
               unsharp_percent: int = 0,
-              body_pad: int = PAD) -> tuple[Image.Image, Image.Image, dict]:
+              body_pad: int = PAD,
+              canvas_size: tuple[int, int] = SIZE) -> tuple[Image.Image, Image.Image, dict]:
     original_bounds = source.getchannel("A").getbbox()
     if not original_bounds:
         raise ValueError("Source has no opaque pixels")
     body = source.crop(original_bounds)
-    scale = min((SIZE[0] - 2 * body_pad) / body.width,
-                (SIZE[1] - 2 * body_pad) / body.height)
+    scale = min((canvas_size[0] - 2 * body_pad) / body.width,
+                (canvas_size[1] - 2 * body_pad) / body.height)
     target_size = (round(body.width * scale), round(body.height * scale))
     body = body.resize(target_size, Image.Resampling.LANCZOS)
     if gamma != 1.0 or unsharp_percent:
@@ -121,20 +122,21 @@ def icon_pair(source: Image.Image, gamma: float = 1.0,
                 lambda value: round(255 * 0.7 * max(0, min(1, (value / 255 - 0.7) / 0.3))))
             rgb = Image.composite(crisp, rgb, solid_mix)
         body = Image.merge("RGBA", (*rgb.split(), body.getchannel("A")))
-    canvas = Image.new("RGBA", SIZE, (0, 0, 0, 0))
-    position = ((SIZE[0] - body.width) // 2, SIZE[1] - body_pad - body.height)
+    canvas = Image.new("RGBA", canvas_size, (0, 0, 0, 0))
+    position = ((canvas_size[0] - body.width) // 2,
+                canvas_size[1] - body_pad - body.height)
     canvas.alpha_composite(body, position)
 
     # The Ranger's established 1.33 px warm-dark outline, at Knight source size.
     alpha = canvas.getchannel("A")
     aa = 3
     expanded = (
-        alpha.resize((SIZE[0] * aa, SIZE[1] * aa), Image.Resampling.BICUBIC)
+        alpha.resize((canvas_size[0] * aa, canvas_size[1] * aa), Image.Resampling.BICUBIC)
         .filter(ImageFilter.MaxFilter(9))
-        .resize(SIZE, Image.Resampling.LANCZOS)
+        .resize(canvas_size, Image.Resampling.LANCZOS)
     )
     stroke_alpha = expanded.point(lambda value: round(value * 0.72))
-    outline = Image.new("RGBA", SIZE, (30, 27, 19, 0))
+    outline = Image.new("RGBA", canvas_size, (30, 27, 19, 0))
     outline.putalpha(stroke_alpha)
     normal = Image.alpha_composite(outline, canvas)
 
@@ -146,8 +148,9 @@ def icon_pair(source: Image.Image, gamma: float = 1.0,
     assert normal.getchannel("A").tobytes() == hover.getchannel("A").tobytes()
     assert all(n >= b for n, b in zip(normal.getchannel("A").tobytes(), alpha.tobytes()))
     assert normal.getchannel("A").getbbox() == hover.getchannel("A").getbbox()
-    assert body.width <= SIZE[0] - 2 * body_pad and body.height <= SIZE[1] - 2 * body_pad
+    assert body.width <= canvas_size[0] - 2 * body_pad and body.height <= canvas_size[1] - 2 * body_pad
     return normal, hover, {
+        "sourceCanvasSize": list(canvas_size),
         "sourceAlphaBounds": list(original_bounds),
         "wholeSilhouetteResize": list(target_size),
         "bodyPosition": list(position),
@@ -184,18 +187,18 @@ def runtime_team_mask(source_mask: Image.Image, source_color: Image.Image,
     size = tuple(measure["wholeSilhouetteResize"])
     pos = tuple(measure["bodyPosition"])
     selection = Image.fromarray(mask[:, :, 0], "L").crop(box).resize(size, Image.Resampling.LANCZOS)
-    placed = Image.new("L", SIZE, 0)
+    placed = Image.new("L", normal.size, 0)
     placed.paste(selection, pos)
     selected = np.array(placed, dtype=np.uint8)
     # Filtering can spread mask colour into fully transparent source padding.
     # Keep its R only where the scaled donor figure actually has coverage.
     body_alpha = Image.fromarray(color[:, :, 3], "L").crop(box).resize(size, Image.Resampling.LANCZOS)
-    coverage = Image.new("L", SIZE, 0)
+    coverage = Image.new("L", normal.size, 0)
     coverage.paste(body_alpha, pos)
     selected[np.asarray(coverage) == 0] = 0
     neutral_alpha = np.asarray(normal.getchannel("A"), dtype=np.uint8)
     selected[neutral_alpha == 0] = 0
-    output = np.zeros((SIZE[1], SIZE[0], 4), dtype=np.uint8)
+    output = np.zeros((normal.height, normal.width, 4), dtype=np.uint8)
     output[:, :, 0] = selected
     output[:, :, 3] = neutral_alpha
     return Image.fromarray(output, "RGBA")
@@ -204,8 +207,8 @@ def runtime_team_mask(source_mask: Image.Image, source_color: Image.Image,
 def emit_runtime_pairs(out: Path, source: Image.Image, source_mask: Image.Image,
                        normal: Image.Image, hover: Image.Image, measure: dict) -> dict[str, Path]:
     team_mask = runtime_team_mask(source_mask, source, normal, measure)
-    # The editor's 48x38 viewport uses Stretch.Uniform. Keeping the same full
-    # silhouette as the Barracks lets QA compare the two without a new crop.
+    # The editor's 48x38 viewport uses Stretch.Uniform. Tall Barracks art may
+    # read smaller there, so keep this paired output for QA, not auto-install.
     outputs = {
         "barracksNeutral": out / "hobilar-barracks-neutral.png",
         "barracksMask": out / "hobilar-barracks-mask.png",
@@ -247,10 +250,13 @@ def font(size: int) -> ImageFont.FreeTypeFont:
 
 def make_reviews(icons: dict[str, Image.Image], names: list[str], out: Path,
                  color_label: str) -> None:
-    # Source-size view: all three source canvases are 133x220; Ranger's is 112x208.
+    # The native sources stay at their own extracted sizes; a full-carry Hobilar
+    # can use more of the real 34x82 logical portrait viewport than the Knight.
     entries = [("DE Knight", icons["knight"]), ("Ranger", icons["ranger"])] + [
         (f"Hobilar {name}", icons[name]) for name in names]
-    sheet = checkerboard((14 + 188 * len(entries), 600), 20)
+    tallest = max(icon.height for _, icon in entries)
+    sheet_height = tallest + 380
+    sheet = checkerboard((14 + 188 * len(entries), sheet_height), 20)
     draw = ImageDraw.Draw(sheet)
     draw.text((14, 8), f"Barracks art | actual SH2 3D render, {color_label} | whole silhouettes",
               font=font(19), fill=(28, 27, 22))
@@ -258,15 +264,18 @@ def make_reviews(icons: dict[str, Image.Image], names: list[str], out: Path,
         x = 14 + i * 188
         draw.text((x, 42), label, font=font(16), fill=(28, 27, 22))
         sheet.paste(icon, (x + (150 - icon.width) // 2, 70), icon)
-        draw.text((x, 300), f"source {icon.width}x{icon.height}", font=font(13), fill=(28, 27, 22))
+        draw.text((x, 80 + tallest), f"source {icon.width}x{icon.height}",
+                  font=font(13), fill=(28, 27, 22))
         # The exact 34x82 native card viewport; source dimensions use shared scale.
         box = (round(icon.width * NATIVE_SCALE), round(icon.height * NATIVE_SCALE))
         if label == "Ranger":
             box = (26, 48)  # Existing runtime uses 25.8x47.9, with 3.6px foot lift.
         fitted = icon.resize(box, Image.Resampling.LANCZOS)
         display = fitted.resize((box[0] * 3, box[1] * 3), Image.Resampling.LANCZOS)
-        sheet.paste(display, (x + (150 - display.width) // 2, 575 - display.height), display)
-        draw.text((x, 323), f"logical {box[0]}x{box[1]}", font=font(13), fill=(28, 27, 22))
+        sheet.paste(display, (x + (150 - display.width) // 2,
+                              sheet_height - 25 - display.height), display)
+        draw.text((x, 103 + tallest), f"logical {box[0]}x{box[1]}",
+                  font=font(13), fill=(28, 27, 22))
     sheet.save(out / "icon-contact-sheet.png")
 
     one = Image.new("RGB", (10 + 125 * len(entries), 128), (157, 153, 130))
@@ -300,12 +309,16 @@ def main() -> None:
                         help="Icon-only opaque-detail sharpening; 0 leaves render unchanged")
     parser.add_argument("--body-pad", type=int, default=PAD,
                         help="Transparent margin around the complete portrait (3..12 px)")
+    parser.add_argument("--canvas-height", type=int, default=SIZE[1],
+                        help="Source art height 220..320; taller art can fill more of the 34x82 card")
     parser.add_argument("--runtime-art", action="store_true",
                         help="Also emit six neutral/mask Barracks/editor pairs for runtime team tint")
     opt = parser.parse_args()
     if (not 0.65 <= opt.tone_gamma <= 1.1 or
-            not 0 <= opt.unsharp_percent <= 100 or not 3 <= opt.body_pad <= 12):
-        parser.error("--tone-gamma 0.65..1.1, --unsharp-percent 0..100, --body-pad 3..12")
+            not 0 <= opt.unsharp_percent <= 100 or not 3 <= opt.body_pad <= 12 or
+            not SIZE[1] <= opt.canvas_height <= 320):
+        parser.error("--tone-gamma 0.65..1.1, --unsharp-percent 0..100, "
+                     "--body-pad 3..12, --canvas-height 220..320")
     if opt.mask is not None and opt.source is None:
         parser.error("--mask requires --source")
     if opt.source is not None and opt.out_dir is None:
@@ -318,6 +331,7 @@ def main() -> None:
         parser.error("Output must be a fresh output/sh2-hobilar/gui-icon-candidate-* folder")
     if out.exists():
         raise FileExistsError(f"Review candidate already exists; use a fresh directory: {out}")
+    canvas_size = (SIZE[0], opt.canvas_height)
     refs = {key: pinned_image(path, EXPECTED_REFERENCE_SHA[key])
             for key, path in REFERENCES.items()}
     prepared = {}
@@ -339,11 +353,13 @@ def main() -> None:
             source, team_preview = simulate_red_team(source, source_mask)
             sources[label]["pairedMask"] = {"path": str(mask_path), "sha256": sha256(mask_path)}
         normal, hover, measurements[label] = icon_pair(source, opt.tone_gamma,
-                                                       opt.unsharp_percent, opt.body_pad)
+                                                       opt.unsharp_percent, opt.body_pad,
+                                                       canvas_size)
         prepared[label] = (normal, hover)
         if opt.runtime_art:
             runtime_normal, runtime_hover, runtime_measure = icon_pair(
-                neutral_source, opt.tone_gamma, opt.unsharp_percent, opt.body_pad)
+                neutral_source, opt.tone_gamma, opt.unsharp_percent, opt.body_pad,
+                canvas_size)
             runtime_input = (neutral_source, source_mask, runtime_normal,
                              runtime_hover, runtime_measure)
     else:
@@ -352,7 +368,8 @@ def main() -> None:
             if source.size != (512, 512):
                 raise ValueError(f"Unexpected {name} render dimensions: {source.size}")
             normal, hover, measurements[name] = icon_pair(source, opt.tone_gamma,
-                                                          opt.unsharp_percent, opt.body_pad)
+                                                          opt.unsharp_percent, opt.body_pad,
+                                                          canvas_size)
             prepared[name] = (normal, hover)
             sources[name] = {"path": str(path), "sha256": sha256(path)}
     out.mkdir(parents=True)
@@ -386,6 +403,7 @@ def main() -> None:
         "teamRedSimulation": team_preview,
         "iconOnlyTone": {"gamma": opt.tone_gamma, "unsharpPercent": opt.unsharp_percent},
         "portraitBodyPaddingPixels": opt.body_pad,
+        "portraitCanvasSize": list(canvas_size),
         "measurements": measurements,
         "nativeKnightLogicalScale": NATIVE_SCALE,
         "outline": "Ranger method: 3x alpha MaxFilter(9), 72% RGB 30/27/19 behind render",
@@ -395,7 +413,11 @@ def main() -> None:
         "installed": False,
         "runtimeTeamPairs": bool(runtime_paths),
         "runtimeTeamPairContract": "six neutral/R-only mask PNGs, identical alpha including outline; editor uses same complete silhouette",
-        "limitation": "At true 34×56 icon size, very small parts such as a pennant cross may collapse to a few pixels. Inspect the 1× sheet; keep the complete spear, shield and horse inside the source image rather than cropping them to fake fit.",
+        "limitation": (f"At true 34×{round(opt.canvas_height * NATIVE_SCALE)} icon size, "
+                       "very small parts such as a pennant cross may collapse to a few pixels. "
+                       "Inspect the 1× sheet; keep the complete spear, shield and horse inside "
+                       "the source image rather than cropping them to fake fit. Tall art also "
+                       "requires a matching UI portrait-height change before installation."),
     }
     (out / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf8")
     print(json.dumps({"output": str(out), "measurements": measurements,

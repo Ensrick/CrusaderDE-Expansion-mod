@@ -295,3 +295,80 @@ Blender hidden only when the game and other Blender workers are absent.
 This proof used a separate, one-thread Idle-priority worker in a known
 coexistence slot; it did not start the game. **Do not copy this candidate into
 the game before author QA.**
+
+## ART-HOB-008 — full native carry spear, using the Barracks card height (2026-09-24)
+
+**Issue `UNIT-05e`; status: art and layout proof for author QA, not installed.**
+The author observed that the previous icon's lance looked low and squeezed.
+That portrait used only **0.50** of the Stronghold 2 lance even though its rider
+already used `lc_idle_1`. The new portrait keeps the author-selected camera
+(yaw **+35°**, elevation **6°**), native forearm shield with outward offset 2,
+and the same idle frame 0/12. It mounts the **full 1.0 donor spear** at the
+actual `Bip01 Prop1` grip and uses the approved mounted carry direction:
+**62° elevation, −1.66654° azimuth**. The measured hand error is `4e-6`
+donor units. The spear now reaches well above the helmet, like the native
+Knight's long lance, while the horse and rider stay at their accepted size.
+
+The comparison to review is
+`output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y035-e06-native-carry-full-canvas284-pad6-v2/full-spear-card-comparison.png`.
+It places the Knight, previous half-length Hobilar, full spear squeezed into
+the *current* UI height, and full spear using a taller UI portrait in the real
+**34×82 logical card viewport**. The last two columns show why art alone is
+insufficient: keeping the current 34×56 Hobilar UI size shrinks the horse;
+the proposed 34×73 size preserves it. Red outline marks the old rally-button
+location that would overlap the taller spear. The separate
+`icon-contact-sheet.png` and `icon-actual-1x.png` show source and true-size
+art beside the Knight and Ranger.
+
+Raw render:
+`output/sh2-hobilar/portrait-pose-unit05e-idle-y035-e06-native-carry-full-shield2-v1/`.
+Finished review pair:
+`output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y035-e06-native-carry-full-canvas284-pad6-v2/`.
+The builder uses a **133×284** transparent source canvas with 6 px body
+padding. Raw alpha bounds moved from `(198,200,296,371)` to
+`(198,153,296,371)`: the same 98 px width and bottom, with 47 px of new
+spear above. The finished complete silhouette is **121×269** source pixels,
+about **30.9×68.8** logical pixels. The previous portrait was 119 px wide;
+the horse/rider thus retains almost exactly the same card scale. The 284 px
+source canvas corresponds to **72.6** logical px at the native 34/133 scale,
+leaving about 9.4 px within the 82 px viewport. Feet remain bottom aligned.
+
+The native white pennant is tied on the approved opposite/rear wood edge at
+lance-local `[7.329280, -3.042078, 200]`, scaled **0.65** and draped toward
+gravity with all four root-edge vertices pinned. Root-edge endpoint errors
+are below `3.9e-5` and final shaft-contact error below `9.7e-5` donor units.
+The end-to-end cross is in the R-only team mask; at true size it is only a few
+pixels but visible in the enlarged card proof. The neutral/team-mask alpha is
+identical across normal, hover, and editor files. The red-team contact sheets
+are simulated previews, not captured game screenshots.
+
+**UI dependency before installing:** `ui-research/EuropeanBarracksCatalog.cs`
+currently sets the Hobilar portrait to `34 × (220×34/133)` ≈ **34×56** inside
+the 34×82 viewport. Change *only the Hobilar* portrait height to
+`284×34/133` ≈ **72.6** logical px while retaining width 34 and bottom
+alignment. The 19 px rally control currently sits at card-relative top 1;
+the taller spear would overlap it. Move that Hobilar control into the empty
+panel band above the card, approximately **card-relative top −22**, still
+centered over the Hobilar slot. This layout work belongs to the UI owner and
+is **not applied** by this art candidate. The automatically emitted editor
+pair is also review-only: the compact 48×38 editor button may prefer the
+previous shorter crop rather than the tall Barracks art. The selected-unit
+portrait is a separate asset and is unchanged.
+
+To recreate the raw render from the frozen v2 job, use
+`scripts/run-hobilar-icon-angle-unit05e.ps1` with a fresh `-Name`,
+`-PoseClip lc_idle_1 -Phase 0 -Yaw 35 -Elevation 6 -CameraDistance 850
+-SpearMode native-carry -LanceLength 1 -FlagAnchorZ 200 -FlagScale 0.65
+-ShieldMount native-offset2 -WaitForFree`. Then run
+`scripts/build-hobilar-barracks-icon-candidate.py` against its
+`neutral-color.png` and `team-mask.png` with `--canvas-height 284 --body-pad 6
+--runtime-art` and a fresh output folder; run
+`scripts/preview-hobilar-full-spear-card.py` for the UI comparison. The raw
+neutral/mask SHA-256 pair is
+`9CEDF45D4CB29E7095DEF7CE6C7429FF46140B677EE7CB25C46F04EAC1B98518` /
+`B96B45CF9D65DD7029FB32EACD32E4A2EDEB41CA029329CC4C49B2CF80075215`;
+the 133×284 Barracks neutral/mask pair is
+`5E2965E9B40C70E79CBAC09373CFF79659923AB7AC24FBB8486A1423BEEDA083` /
+`7EABE4CF666FDF07AB41676224A56DA414B5650C325326FDF1ED0BF0702B7971`.
+Do not install until the author judges the full-spear view and the UI layout
+change is ready.
