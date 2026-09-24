@@ -72,8 +72,13 @@ namespace RangerPrototype
         private Sprite ghostNativeSprite;
         private Material ghostNativeMaterial;
         private bool ghostOwned;
-        private bool loggedGhost;
-        private bool loggedHobilarGhost;
+        // Bounded EDITOR-01 diagnostics: the 0.8.32 log had no ghost line at all, so every armed
+        // session now reports whether the native cursor paint reached this hook and what it chose.
+        private const int GhostDiagnosticLimit = 24;
+        private int ghostDiagnosticLines;
+        private int ghostSessionCursorPaints;
+        private int ghostSessionRepaints;
+        private readonly SortedSet<int> ghostSessionFiles = new SortedSet<int>();
 
         public PrivateSpriteRuntime(ManualLogSource log, Func<int, bool> isRanger)
             : this(log, isRanger, null)
@@ -524,21 +529,19 @@ namespace RangerPrototype
                 // without restoring an older native frame; a new overlay captures this draw below.
                 ForgetEditorGhostOwnership();
             }
+            // EDITOR-01 (0.8.38). The pooled cursor is decided BEFORE the per-unit bindings: it
+            // is never a unit, and a binding left on its pooled renderer by an earlier unit would
+            // otherwise send the ghost down the unit path, which silently keeps native art.
+            if (TryPaintEditorGhost(renderer, file, image, alt, chopFeet)) return;
             if (file == (int)SHCDESE.Interop.GM.GM_BODY_KNIGHT && hobilar != null)
             {
+                // Unbound file-44 renderers keep native art; the editor cursor was handled above.
                 if (bindings.ContainsKey(renderer))
                     PaintHobilar(renderer, file, image, colour, alt, chopFeet, transparency);
-                else
-                    PaintHobilarEditorGhost(renderer, image, alt, chopFeet);
                 return;
             }
             if (file != (int)SHCDESE.Interop.GM.GM_BODY_ARCHER) return;
-            if (!bindings.TryGetValue(renderer, out Binding binding))
-            {
-                // Not a spawned unit. It may still be the editor's placement ghost (EDITOR-01).
-                PaintEditorGhost(renderer, image, chopFeet);
-                return;
-            }
+            if (!bindings.TryGetValue(renderer, out Binding binding)) return;
             binding.Frame = new FrameRequest(file, image, colour, alt, chopFeet, transparency);
             binding.HasFrame = true;
             binding.Replaced = false;
@@ -675,60 +678,132 @@ namespace RangerPrototype
         }
 
         /// <summary>
-        /// EDITOR-01. Repaint the editor placement ghost from the Ranger atlas while Ranger
-        /// placement is armed, and hand it back untouched the moment it is not.
+        /// EDITOR-01. Repaint the map editor's placement cursor from the armed variant's atlas.
         ///
-        /// The native cursor record supplies its own image index each frame with no direction or
-        /// AI-state input - which is why every unit's ghost shows the same walking pose - so this
-        /// deliberately does NOT run the per-unit animation selector. It translates the index the
-        /// game asked for into the Ranger's own frame at that index, leaving the ghost's pose
-        /// choice to the game exactly as it is for every other unit.
+        /// GameMap draw-record case 5 paints the pooled <c>mouseCursorGO</c> through
+        /// <c>SpriteMapping.SetBodySprite(renderer, file, image, 0, false, 0, transparency)</c>
+        /// with no unit id, direction or AI state, so the index the game asks for is translated
+        /// into the variant's own frame at that index and the pose choice stays native. Returns
+        /// true when <paramref name="renderer"/> is the cursor during an armed variant session,
+        /// so the caller never treats the cursor as a unit, whatever a pooled binding claims.
         /// </summary>
-        private void PaintEditorGhost(SpriteRenderer renderer, int image, int chopFeet)
+        private bool TryPaintEditorGhost(SpriteRenderer renderer, int file, int image, bool alt, int chopFeet)
         {
-            Func<bool> armed = EditorGhostArmed;
-            if (armed == null) return;
+            bool rangerArmed = Armed(EditorGhostArmed);
+            bool hobilarArmed = hobilar != null && Armed(HobilarEditorGhostArmed);
+            if (!rangerArmed && !hobilarArmed) return false;
             try
             {
-                if (!armed()) return;
-                if (!IsEditorCursorRenderer(renderer)) return;
-                int index = image - 1;
-                if (!normal.TryGetValue(index, out Sprite replacement) &&
-                    !normal.TryGetValue(0, out replacement)) return;
-                CaptureEditorGhostNative(renderer);
-                renderer.sprite = replacement;
-                renderer.sharedMaterial = materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
-                if (!loggedGhost)
+                if (!IsEditorCursorRenderer(renderer))
                 {
-                    loggedGhost = true;
-                    log.LogInfo($"Ranger editor placement ghost repainted from frame {index}.");
+                    if ((file == (int)SHCDESE.Interop.GM.GM_BODY_ARCHER || file == (int)SHCDESE.Interop.GM.GM_BODY_KNIGHT) &&
+                        !bindings.ContainsKey(renderer))
+                        NoteGhostDiagnostic($"EDITOR_GHOST unbound non-cursor paint file={file} image={image} " +
+                            $"object={renderer.gameObject.name}; native art kept.");
+                    return false;
                 }
+                // The cursor is pooled: a binding on it can only be a stale unit binding.
+                bool staleBinding = bindings.Remove(renderer);
+                ghostSessionCursorPaints++;
+                ghostSessionFiles.Add(file);
+                string route = "native";
+                if (rangerArmed && file == (int)SHCDESE.Interop.GM.GM_BODY_ARCHER)
+                {
+                    int index = image - 1;
+                    int chosen = index;
+                    if (!normal.TryGetValue(index, out Sprite replacement))
+                    {
+                        chosen = 0;
+                        normal.TryGetValue(0, out replacement);
+                    }
+                    if (replacement != null)
+                    {
+                        CaptureEditorGhostNative(renderer);
+                        renderer.sprite = replacement;
+                        renderer.sharedMaterial = materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
+                        route = "ranger:" + chosen;
+                    }
+                }
+                else if (hobilarArmed && file == (int)SHCDESE.Interop.GM.GM_BODY_KNIGHT)
+                {
+                    int index = image - 1;
+                    Sprite replacement = null;
+                    if (alt) hobilar.Alternate.TryGetValue(index, out replacement);
+                    if (replacement == null) hobilar.Normal.TryGetValue(index, out replacement);
+                    if (replacement != null)
+                    {
+                        CaptureEditorGhostNative(renderer);
+                        renderer.sprite = replacement;
+                        renderer.sharedMaterial = hobilar.Materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
+                        route = "hobilar:" + index;
+                    }
+                }
+                if (route != "native") ghostSessionRepaints++;
+                LastEditorGhostRoute = route;
+                if (staleBinding || ghostSessionCursorPaints == 1)
+                    NoteGhostDiagnostic($"EDITOR_GHOST cursor paint file={file} image={image} rangerArmed={rangerArmed} " +
+                        $"hobilarArmed={hobilarArmed} staleBinding={staleBinding} route={route}");
             }
             catch (Exception ex) { LogFailure(ex); }
+            return true;
         }
 
-        private void PaintHobilarEditorGhost(SpriteRenderer renderer, int image, bool alt, int chopFeet)
+        private static bool Armed(Func<bool> armed)
         {
-            Func<bool> armed = HobilarEditorGhostArmed;
-            if (armed == null) return;
-            try
-            {
-                if (!armed() || !IsEditorCursorRenderer(renderer)) return;
-                int index = image - 1;
-                Sprite replacement = null;
-                if (alt) hobilar.Alternate.TryGetValue(index, out replacement);
-                if (replacement == null) hobilar.Normal.TryGetValue(index, out replacement);
-                if (replacement == null) return;
-                CaptureEditorGhostNative(renderer);
-                renderer.sprite = replacement;
-                renderer.sharedMaterial = hobilar.Materials[Math.Min(6, Math.Max(0, chopFeet / 4))];
-                if (!loggedHobilarGhost)
-                {
-                    loggedHobilarGhost = true;
-                    log.LogInfo($"Hobilar editor placement ghost repainted from Knight frame {index}.");
-                }
-            }
-            catch (Exception ex) { LogFailure(ex); }
+            return armed != null && armed();
+        }
+
+        private void NoteGhostDiagnostic(string line)
+        {
+            if (ghostDiagnosticLines >= GhostDiagnosticLimit) return;
+            ghostDiagnosticLines++;
+            log.LogInfo(line + (ghostDiagnosticLines == GhostDiagnosticLimit ? " (EDITOR_GHOST diagnostic limit reached)" : ""));
+        }
+
+        /// <summary>
+        /// EDITOR-01 diagnostic. Summarises and resets the current armed session's cursor paints:
+        /// zero cursor paints means native never drew the placement cursor through the hook.
+        /// </summary>
+        public string TakeEditorGhostSessionSummary()
+        {
+            string files = ghostSessionFiles.Count == 0 ? "-" : string.Join("/", ghostSessionFiles);
+            string summary = $"cursorPaints={ghostSessionCursorPaints} repainted={ghostSessionRepaints} files={files} last={LastEditorGhostRoute}";
+            ghostSessionCursorPaints = 0;
+            ghostSessionRepaints = 0;
+            ghostSessionFiles.Clear();
+            return summary;
+        }
+
+        /// <summary>Last route chosen for the editor cursor: "native", "ranger:N" or "hobilar:N".</summary>
+        public string LastEditorGhostRoute { get; private set; } = "native";
+
+        /// <summary>
+        /// Batch-only EDITOR-01 fixture. Repeats GameMap case 5's exact call on the real pooled
+        /// cursor renderer, through the hooked entry point, and returns the route chosen for it.
+        /// Throws when the native cursor object does not exist yet.
+        /// </summary>
+        public string ProbeEditorGhost(int file, int image)
+        {
+            if (!Application.isBatchMode) throw new InvalidOperationException("Editor ghost probe is batch-only.");
+            SpriteRenderer cursor = EditorCursorRenderer();
+            if (cursor == null) throw new InvalidOperationException("GameMap.mouseCursorGO has no SpriteRenderer yet.");
+            LastEditorGhostRoute = "native";
+            SpriteMapping.SetBodySprite(cursor, file, image, 0, false, 0, 0);
+            string route = LastEditorGhostRoute;
+            string sprite = cursor.sprite != null ? cursor.sprite.name : "<null>";
+            bool ours = sprite.StartsWith("RangerPrototype_", StringComparison.Ordinal) ||
+                sprite.StartsWith("HobilarPrototype_", StringComparison.Ordinal);
+            if (ours != (route != "native"))
+                throw new InvalidOperationException($"Editor ghost route {route} disagrees with cursor sprite {sprite}.");
+            return route + "|" + sprite;
+        }
+
+        private static SpriteRenderer EditorCursorRenderer()
+        {
+            GameMap map = GameMap.instance;
+            if (map == null || CursorGameObjectField == null) return null;
+            return CursorGameObjectField.GetValue(map) is GameObject cursor && cursor != null
+                ? cursor.GetComponent<SpriteRenderer>() : null;
         }
 
         private void CaptureEditorGhostNative(SpriteRenderer renderer)
@@ -752,11 +827,13 @@ namespace RangerPrototype
         {
             GameMap map = GameMap.instance;
             if (map == null || CursorGameObjectField == null) return false;
+            // Unity identity (instance ID), not managed reference identity: the renderer handed to
+            // SetBodySprite and the one read back here are compared as the same native object.
             if (CursorGameObjectField.GetValue(map) is GameObject first && first != null &&
-                ReferenceEquals(first.GetComponent<SpriteRenderer>(), renderer)) return true;
+                first.GetComponent<SpriteRenderer>() == renderer) return true;
             return SecondCursorGameObjectField != null &&
                 SecondCursorGameObjectField.GetValue(map) is GameObject second && second != null &&
-                ReferenceEquals(second.GetComponent<SpriteRenderer>(), renderer);
+                second.GetComponent<SpriteRenderer>() == renderer;
         }
 
         /// <summary>

@@ -5,6 +5,38 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.38 - 2026-09-23 - EDITOR-01 reopened: the editor cursor is matched before unit bindings; ghost diagnostics
+
+User on 0.8.32: "When going to place the ranger in the map editor, the placement preview still
+shows the archer walking up to the right, when it should show the ranger."
+
+- Evidence (LogOutput.log session 20:41): arming and placement worked (`Ranger editor unit placed`
+  x5, `Hobilar editor unit placed` x20, both reachable only while the keyed mapper is armed), yet
+  neither once-per-session `... editor placement ghost repainted` line appears, there or in any
+  headless log. GameMap draw-record case 5 (`SpriteMapping.SetBodySprite(mouseCursorGO renderer,
+  file, image, 0, false, 0, transparency)`, `GameMap.cs` 1223-1231 of the BC8B6A39 assembly the
+  game runs) therefore never got past the substitution gates in our `SetBodySprite` hook. There
+  was no arm line either, so the log could not say which gate.
+- Two gates could reject it silently, for Ranger (file 18) and Hobilar (file 44) alike: the
+  per-unit `bindings` lookup ran **before** the cursor check, so a pooled `simpleSprite` renderer
+  (the cursor comes from the same pool 0 as unit sprites) carrying a unit binding took the unit
+  path and kept native art; and the cursor was matched by managed reference instead of Unity
+  object identity. Which one fired is not proven: the new diagnostics will say.
+- Fix: while a keyed Ranger or Hobilar placement is armed, the cursor is decided first, any binding
+  on it is discarded, and it is matched with Unity `==`. File 18 under the Ranger key takes the
+  Ranger frame at the native index, file 44 under the Hobilar key the Hobilar frame; any other
+  file, and every ordinary Archer/Knight cursor, stays native.
+- Diagnostics (bounded): `EDITOR_GHOST armed key=... unitsTab=... rangerGhost=... hobilarGhost=...`
+  on each arm; `EDITOR_GHOST cursor paint file=... route=...` on the first cursor paint (and on any
+  stale binding); `EDITOR_GHOST disarmed key=... cursorPaints=N repainted=M files=...` on disarm;
+  `EDITOR_GHOST unbound non-cursor paint ...` if an Archer/Knight body paint lands on another
+  unbound renderer. `cursorPaints=0` would mean the preview is not drawn through case 5 at all.
+- Headless `-Editor`: `VerifyEditorCatalog` repeats case 5's exact call on the real cursor renderer
+  and requires `hobilar:` (Hobilar armed, file 44) and `ranger:` (Ranger armed, file 18), and native
+  for ordinary Knight/Archer and the crossed files. Batch mode renders no pixels, so the asserted
+  observable is the chosen atlas route plus the cursor's sprite name.
+- Built with zero warnings; not installed (the game was running).
+
 ## 0.8.37 - 2026-09-23 - Arabian Swordsman beats the Ranger fairly easily (BAL-02)
 
 - New `[Balance] MeleeDamageVsArabianSwordsman` **0.5**: Ranger melee on an Arabian Swordsman

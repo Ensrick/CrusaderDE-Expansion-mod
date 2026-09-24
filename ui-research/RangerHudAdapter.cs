@@ -148,6 +148,14 @@ namespace RangerPrototype
             {
                 _armedMapper = item;
                 _armedVariantKey = _armingVariantKey;
+                if (_armedVariantKey != null && _ghostLogLines < GhostLogLimit)
+                {
+                    // EDITOR-01: the 0.8.32 log had no arm line at all; keep one per arm, bounded.
+                    _ghostLogLines++;
+                    _log.LogInfo("EDITOR_GHOST armed key=" + _armedVariantKey + " mapper=" + item + " result=" + result +
+                        " unitsTab=" + EditorUnitsTabActive + " rangerGhost=" + RangerGhostArmed +
+                        " hobilarGhost=" + HobilarGhostArmed + ".");
+                }
             }
             if (_armingRallyKey != null && _armingRallyMapper == item && result >= 0)
             {
@@ -241,8 +249,23 @@ namespace RangerPrototype
         /// </summary>
         public Action ReleaseEditorGhost { get; set; }
 
+        /// <summary>EDITOR-01 diagnostic: set by the plugin to the sprite runtime's per-session cursor summary.</summary>
+        public Func<string> EditorGhostSessionSummary { get; set; }
+        private const int GhostLogLimit = 40;
+        private int _ghostLogLines;
+
         private void Disarm()
         {
+            string ghostKey = _armedVariantKey;
+            if (ghostKey != null && _ghostLogLines < GhostLogLimit)
+            {
+                // EDITOR-01: report what the sprite runtime saw on the cursor while this was armed.
+                _ghostLogLines++;
+                string summary;
+                try { summary = EditorGhostSessionSummary?.Invoke() ?? "unavailable"; }
+                catch (Exception ex) { summary = "failed: " + ex.Message; }
+                _log.LogInfo("EDITOR_GHOST disarmed key=" + ghostKey + " " + summary + ".");
+            }
             _armedMapper = 0;
             _armedVariantKey = null;
             try { ReleaseEditorGhost?.Invoke(); }

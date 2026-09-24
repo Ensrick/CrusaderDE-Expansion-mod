@@ -1,5 +1,14 @@
 # Ranger and Hobilar GUI QA plan
 
+## EDITOR-01 0.8.38 editor placement preview (built; install pending)
+
+In the map editor Units tab, pick the Ranger card and move the mouse over the map: the preview
+under the cursor should be the Ranger, not the Archer. Pick the Hobilar card: the preview should
+be the Hobilar. Then pick the stock Archer and Knight: their previews must stay native. The pose
+("walking up to the right") is native for every unit and is not part of this fix. Whatever you
+see, send `LogOutput.log`: the `EDITOR_GHOST armed / cursor paint / disarmed` lines say whether
+the preview reached the mod (`cursorPaints=0` means it did not) and which route it took.
+
 ## RALLY-01 0.8.32 own rally flags (installed; QA pending)
 
 In a skirmish, open a Barracks (Expanded panel): click the flag button above the **Ranger** card

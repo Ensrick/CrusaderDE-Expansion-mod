@@ -33,6 +33,7 @@ namespace RangerPrototype
         private readonly HeadlessStockSpriteReadiness _stockSprites;
         private readonly Func<Action<bool, string>, HeadlessEditorCombatAudit> _createFreshCombatAudit;
         private readonly bool _legacyBuildingFixture;
+        private readonly Func<int, int, string> _probeEditorGhost;
         private HeadlessEditorCombatAudit _freshCombat;
         private bool _freshCombatFinished, _freshCombatSuccess;
         private string _freshCombatDetails;
@@ -55,7 +56,7 @@ namespace RangerPrototype
             Action<bool, string> complete, string saveTestDirectory = null,
             Func<int> readOrdinaryBarracksId = null, Func<string> auditSprites = null,
             Func<Action<bool, string>, HeadlessEditorCombatAudit> createFreshCombatAudit = null,
-            bool legacyBuildingFixture = false)
+            bool legacyBuildingFixture = false, Func<int, int, string> probeEditorGhost = null)
         {
             if (!UnityEngine.Application.isBatchMode)
                 throw new InvalidOperationException("The automated editor test requires batch mode.");
@@ -70,6 +71,7 @@ namespace RangerPrototype
             _stockSprites = new HeadlessStockSpriteReadiness(_log, "editor");
             _createFreshCombatAudit = createFreshCombatAudit;
             _legacyBuildingFixture = legacyBuildingFixture;
+            _probeEditorGhost = probeEditorGhost;
             _engineLock = typeof(EngineInterface).GetField("threadLock", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null)
                 ?? throw new MissingFieldException("EngineInterface.threadLock");
             _deadline = UnityEngine.Time.realtimeSinceStartup + 180;
@@ -458,12 +460,51 @@ namespace RangerPrototype
                 ", ghostArmed=" + state.HobilarGhostArmed + ", variant=" + _hud.ArmedEditorVariantKey +
                 ", action=" + MainControls.instance.CurrentAction +
                 ", subaction=" + MainControls.instance.CurrentSubAction);
+            string hobilarGhost = ProbeGhost(Knight, "hobilar:", "armed Hobilar Knight-file cursor", context);
+            string hobilarArcher = ProbeGhost(Archer, null, "armed Hobilar Archer-file cursor", context);
             EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_KNIGHTS);
             Require(!_hud.HobilarGhostArmed && _hud.ArmedEditorVariantKey == null,
                 "Ordinary Knight toolbar command did not clear the Hobilar ghost scope: " + context);
+            string knightGhost = ProbeGhost(Knight, null, "ordinary Knight cursor", context);
             MainControls.instance.StopAllPlacement();
+            string rangerGhost = "unprobed", rangerKnight = "unprobed", archerGhost = "unprobed";
+            if (_probeEditorGhost != null)
+            {
+                Require(_hud.BeginRangerUnitPlacement() && _hud.RangerGhostArmed,
+                    "Ranger editor tile command failed to arm the keyed Archer ghost: " + context);
+                rangerGhost = ProbeGhost(Archer, "ranger:", "armed Ranger Archer-file cursor", context);
+                rangerKnight = ProbeGhost(Knight, null, "armed Ranger Knight-file cursor", context);
+                EditorDirector.instance.placeBuildingInteraction(global::Enums.eMappers.MAPPER_PEOPLE_ARCHERS);
+                Require(!_hud.RangerGhostArmed && _hud.ArmedEditorVariantKey == null,
+                    "Ordinary Archer toolbar command did not clear the Ranger ghost scope: " + context);
+                archerGhost = ProbeGhost(Archer, null, "ordinary Archer cursor", context);
+                MainControls.instance.StopAllPlacement();
+            }
+            _log.LogInfo("RANGER_EDITOR_TEST: EDITOR-01 cursor routes " + context + ": Hobilar=" + hobilarGhost +
+                ", Hobilar-armed Archer file=" + hobilarArcher + ", ordinary Knight=" + knightGhost +
+                ", Ranger=" + rangerGhost + ", Ranger-armed Knight file=" + rangerKnight + ", ordinary Archer=" + archerGhost + ".");
             _log.LogInfo("RANGER_EDITOR_TEST: Ranger+Hobilar two-card Units catalog and typed Hobilar ghost route verified " + context +
                 "; entries=2, both available only on Units, hidden/disabled on Buildings and Terrain, RangerBarracksCard=false, legacyBuildingFixture=" + _legacyBuildingFixture + ".");
+        }
+
+        private const int Archer = (int)SHCDESE.Interop.GM.GM_BODY_ARCHER;
+        private const int Knight = (int)SHCDESE.Interop.GM.GM_BODY_KNIGHT;
+
+        /// <summary>
+        /// EDITOR-01. Repeats GameMap case 5's SetBodySprite call on the real cursor renderer and
+        /// requires the expected route prefix, or the native route when <paramref name="expected"/>
+        /// is null. Batch mode renders no pixels, so the chosen atlas route is the observable.
+        /// </summary>
+        private string ProbeGhost(int file, string expected, string what, string context)
+        {
+            if (_probeEditorGhost == null) return "unprobed";
+            string result;
+            try { result = _probeEditorGhost(file, 1); }
+            catch (InvalidOperationException ex) { result = "error:" + ex.Message; }
+            bool ok = expected == null ? result.StartsWith("native|", StringComparison.Ordinal)
+                : result.StartsWith(expected, StringComparison.Ordinal);
+            Require(ok, "EDITOR-01 " + what + " chose the wrong sprite route: " + result + " (" + context + ")");
+            return result;
         }
 
         private bool HobilarEditorCardVisible()

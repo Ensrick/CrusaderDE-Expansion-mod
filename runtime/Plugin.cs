@@ -318,6 +318,7 @@ namespace RangerPrototype
                 sprites.EditorGhostArmed = () => hud != null && hud.RangerGhostArmed;
                 sprites.HobilarEditorGhostArmed = () => hud != null && hud.HobilarGhostArmed;
                 hud.ReleaseEditorGhost = sprites.ReleaseEditorGhost;
+                hud.EditorGhostSessionSummary = sprites.TakeEditorGhostSessionSummary;
             }
             hud.TeamIcons = teamIcons;
             hud.PlacementRequested += (mapper, x, y, player) =>
@@ -767,7 +768,8 @@ namespace RangerPrototype
                     editorTest = new HeadlessEditorTest(Logger, hud, IsRanger, IsHobilar, IsRangerBarracks,
                         FinishEditorTest, Path.Combine(Path.GetDirectoryName(smokeResult), "maps"),
                         () => placement.GetOrdinaryBarracksId(1), auditSprites: () => sprites.AuditSpriteCoverage(),
-                        createFreshCombatAudit: freshCombatAudit);
+                        createFreshCombatAudit: freshCombatAudit,
+                        probeEditorGhost: sprites != null ? (Func<int, int, string>)sprites.ProbeEditorGhost : null);
                 }
                 editorTest.Tick();
                 return;
