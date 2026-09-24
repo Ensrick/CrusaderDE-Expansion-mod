@@ -274,6 +274,19 @@ shows a continuous sheath with no obvious thigh intersection. These are
 review images only; actual DE sprite-scale color, draw/sheath motion, and
 game placement still require author QA.
 
+**Drawn grip correction (2026-09-24):** The v40 drawn preview seated the
+`Bip01 Prop1` right-hand socket just below the crossguard; the leather grip's
+midpoint was 4.571 model units away. The drawn sword now puts the leather
+midpoint at the socket and rolls the sword **+90° about its long axis**. The
+previous drawn roll was 0°. The sheathed copy retains its accepted angle,
+mouth clearance, and 8% size increase. `sword-grip-axial-v42/` contains the
+full-quality five-frame `sword_idle` close proof and a frame-by-frame grip
+audit in `manifest.json`. Across those frames, the leather midpoint is
+less than 0.00001 units from Prop1 and 1.15–1.20 units from the deformed right-hand
+skin centroid, versus 4.571 and 4.84–4.89 units for the former transform.
+The handle visibly passes through the closed fist. Draw/sheath transfer and
+game sprite-scale fit still need separate review.
+
 **Swordsman sword-melee comparators:** `sword_swing_swordsman` and
 `sword_stab_swordsman` use SC2 `soldier.swordsman.attack_side_01` and
 `attack_front_01` as upper-body rotation donors while retaining Men-at-Arms

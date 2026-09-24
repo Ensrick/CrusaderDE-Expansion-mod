@@ -47,6 +47,7 @@ SHEATH_ANGLE_DEGREES = -5.0  # negated below: +5 degrees about model Y
 SHEATH_BACKWARD_ANGLE_DEGREES = 32.0
 SWORD_SHEATH_EXTRA_HILT_LIFT = 1.25
 SWORD_SHEATH_AXIAL_ROTATION_DEGREES = 90.0
+SWORD_DRAW_AXIAL_ROTATION_DEGREES = 90.0
 SHIELD_ARM_BACK_CLEARANCE = 12.0
 SHIELD_ARM_ATTACH_LOCAL_Z = 32.0
 # Fit an upright plate once at the bent guard. Every later frame uses that one
@@ -691,6 +692,14 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     shield = _group("MAA_Shield", _import_shield(team_color))
     sword_meshes, sword_audit = _import_sword()
     sword = _group("MAA_Sword_Draw", sword_meshes)
+    grip_parts = [(name, bounds) for name, bounds in sword_audit["partBounds"].items()
+                  if name.startswith("Box1399")]
+    if len(grip_parts) != 1:
+        raise RuntimeError(f"Expected one leather sword grip, got {grip_parts}")
+    grip_name, grip_bounds = grip_parts[0]
+    drawn_grip_center_z = (grip_bounds["min"][2] + grip_bounds["max"][2]) / 2
+    if not -10.0 < drawn_grip_center_z < -1.0:
+        raise RuntimeError(f"Arming sword grip center is implausible: {drawn_grip_center_z}")
     sheathed_parts = []
     for index, source in enumerate(sword_meshes):
         clone = bpy.data.objects.new(f"MAA_Sword_Sheathed_{index:02d}", source.data.copy())
@@ -740,8 +749,23 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
     # then retain that offset relative to its animated socket on later frames.
     spear_world = Matrix.Translation(right) @ Matrix.Rotation(math.radians(13), 4, "X")
     _position(spear, spear_world, rig, "Bip01 Prop1", offsets)
-    sword_world = Matrix.Translation(right) @ Matrix.Rotation(math.radians(43), 4, "X")
+    # The donor FBX normalization leaves Z=0 just below the crossguard, while
+    # the leather grip occupies negative Z. Seat the leather's midpoint at
+    # Prop1, then roll around the sword's own long axis so its broad face and
+    # crossguard match the right-hand grasp. This affects only the drawn copy;
+    # the sheathed sword keeps its previously fitted mouth and insertion.
+    baseline_sword_world = (Matrix.Translation(right)
+                            @ Matrix.Rotation(math.radians(43), 4, "X"))
+    sword_world = (baseline_sword_world
+                   @ Matrix.Translation((0, 0, -drawn_grip_center_z))
+                   @ Matrix.Rotation(math.radians(SWORD_DRAW_AXIAL_ROTATION_DEGREES), 4, "Z"))
     _position(sword, sword_world, rig, "Bip01 Prop1", offsets)
+    baseline_sword_offset = (_socket(rig, "Bip01 Prop1").inverted()
+                             @ baseline_sword_world)
+    grip_center_world = sword_world @ Vector((0, 0, drawn_grip_center_z))
+    grip_to_socket = (grip_center_world - right).length
+    if grip_to_socket > 0.001:
+        raise RuntimeError(f"Drawn sword grip missed right-hand socket by {grip_to_socket}")
     # Kite face is model -Y and the back/straps sit on +Y. Calibrate the shell
     # and its cuff/handle together at the bent guard; all later motion is rigid.
     shield_back_y = _local_bounds(shield)["max"][1]
@@ -786,6 +810,7 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
                    "sheathed_sword": sheathed, "sheath": sheath,
                    "shield_straps": shield_straps},
         "_offsets": offsets,
+        "_drawn_sword_baseline_offset": baseline_sword_offset,
         "_shield_back_y": shield_back_y,
         "_shield_last_forward_shift": shield_forward_shift,
         "_shield_last_pitch": shield_pitch,
@@ -797,6 +822,15 @@ def setup_props(rig, *, source_root=ROOT, team_color=TEAM_RED):
         "_shield_fist_local_at_bind": shield_fist_local_at_bind,
         "_shield_cuff_local_at_bind": shield_cuff_local_at_bind,
         "_audit": {"sword": sword_audit,
+                   "drawnSwordFit": {"gripPart": grip_name,
+                                     "leatherGripLocalZ": list((grip_bounds["min"][2],
+                                                                 grip_bounds["max"][2])),
+                                     "gripCenterLocalZ": drawn_grip_center_z,
+                                     "gripCenterToProp1Units": grip_to_socket,
+                                     "pitchDegrees": 43.0,
+                                     "baselineAxialRotationDegrees": 0.0,
+                                     "axialRotationDegrees": SWORD_DRAW_AXIAL_ROTATION_DEGREES,
+                                     "mount": "right-hand Prop1 socket; leather grip midpoint"},
                    "sheathFit": {"guardPart": guard_name,
                                  "bladePart": blade_name,
                                  "guardHighZ": guard_high_z,
@@ -895,6 +929,54 @@ def update_props(props, rig):
 def audit_props(props):
     """JSON-serializable source and geometry fit report for the proof manifest."""
     return props["_audit"].copy()
+
+
+def audit_drawn_sword_grip(props, rig, body):
+    """Measure the leather handle against the deformed right-hand skin.
+
+    The original transform is reconstructed from its idle socket offset, so
+    both measurements use the same animated pose and the same sword geometry.
+    This is a fit metric for proof frames, not a gameplay collision test.
+    """
+    grip = props["_audit"]["drawnSwordFit"]
+    low_z, high_z = grip["leatherGripLocalZ"]
+    center_z = grip["gripCenterLocalZ"]
+    socket = _socket(rig, "Bip01 Prop1")
+    candidate = props["_roots"]["sword"].matrix_world
+    baseline = socket @ props["_drawn_sword_baseline_offset"]
+    hand_group = body.vertex_groups["Bip01 R Hand"].index
+    hand_indices = [vertex.index for vertex in body.data.vertices
+                    if any(group.group == hand_group and group.weight >= 0.9
+                           for group in vertex.groups)]
+    if len(hand_indices) < 50:
+        raise RuntimeError(f"Too few right-hand skin vertices: {len(hand_indices)}")
+    evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    try:
+        skin = [body.matrix_world @ mesh.vertices[index].co for index in hand_indices]
+    finally:
+        evaluated.to_mesh_clear()
+    skin_centroid = sum(skin, Vector((0, 0, 0))) / len(skin)
+
+    def measure(world):
+        low = world @ Vector((0, 0, low_z))
+        high = world @ Vector((0, 0, high_z))
+        center = world @ Vector((0, 0, center_z))
+        line = high - low
+        length_sq = line.length_squared
+        distances = []
+        for point in skin:
+            fraction = max(0.0, min(1.0, (point - low).dot(line) / length_sq))
+            distances.append((point - (low + fraction * line)).length)
+        return {"gripCenterToProp1Units": float((center - socket.translation).length),
+                "gripCenterToHandSkinCentroidUnits": float((center - skin_centroid).length),
+                "nearestHandSkinToGripAxisUnits": float(min(distances))}
+
+    return {"handSkinVertexCount": len(skin),
+            "handSkinCentroidToProp1Units": float((skin_centroid - socket.translation).length),
+            "baseline": {"axialRotationDegrees": 0.0, **measure(baseline)},
+            "candidate": {"axialRotationDegrees": SWORD_DRAW_AXIAL_ROTATION_DEGREES,
+                          **measure(candidate)}}
 
 
 def audit_shield_fit(props, rig):

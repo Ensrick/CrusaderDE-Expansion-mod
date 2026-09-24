@@ -764,6 +764,8 @@ def main():
                 "faceNormalWorld": shield_fit["faceNormalWorld"],
                 "worldHeight": shield_fit["worldHeight"],
             }
+            if mode == "sword":
+                record["drawnSwordGrip"] = props_setup.audit_drawn_sword_grip(props, rig, body)
             if name in GUARD_IDLE_ACTIONS + GUARD_WALK_ACTIONS:
                 record["leftArmGuard"] = left_arm_guard_audit(rig)
             if name in GUARD_WALK_ACTIONS:
