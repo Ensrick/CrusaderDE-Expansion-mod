@@ -244,6 +244,9 @@ def main() -> None:
     parser.add_argument("--yaw", type=float, default=300.0)
     parser.add_argument("--elevation", type=float, default=30.0)
     parser.add_argument("--camera-distance", type=float, default=750.0)
+    parser.add_argument("--projection", choices=("orthographic", "perspective"),
+                        default="orthographic",
+                        help="Portrait-only lens; perspective matches the accepted ortho target-plane span")
     parser.add_argument("--forward-lean", type=float, default=0.2)
     parser.add_argument("--lance-length", type=float, default=1.0)
     parser.add_argument("--spear-mode", choices=("portrait-upright", "native-carry"),
@@ -265,7 +268,7 @@ def main() -> None:
     if (not 0 <= opt.yaw < 360 or not 4 <= opt.elevation <= 40 or
             not 0 <= opt.forward_lean <= 0.6 or not 0.5 <= opt.lance_length <= 1.0 or
             opt.flag_anchor != "opposite-surface" or
-            not 700 <= opt.camera_distance <= 1000 or
+            not 700 <= opt.camera_distance <= (1600 if opt.projection == "perspective" else 1000) or
             (opt.pose_clip == "lc_idle_1" and opt.phase > 11) or
             (opt.spear_mode == "native-carry" and opt.lance_length != 1.0) or
             not 140 <= opt.flag_anchor_z <= 200 or
@@ -309,10 +312,22 @@ def main() -> None:
     camera.location = camera_target + Vector((0, -distance,
                                               distance * math.tan(math.radians(opt.elevation))))
     camera.rotation_euler = (camera_target - camera.location).to_track_quat("-Z", "Y").to_euler()
-    # DE's portrait camera is orthographic. Moving it farther away alone does
-    # not widen the view, so scale its orthographic window by the same ratio.
-    # The 750-unit default remains exactly the frozen world camera recipe.
-    camera.data.ortho_scale *= opt.camera_distance / 750.0
+    # Keep the accepted +35°/6° orthographic portrait's target-plane span as
+    # the comparator. In perspective, reducing distance widens the lens while
+    # making the near head genuinely larger than the far rump. For a square
+    # sensor the FOV is 2 atan(span / (2 * target-plane distance)).
+    comparison_span = camera.data.ortho_scale * 850.0 / 750.0
+    if opt.projection == "perspective":
+        target_distance = (camera.location - camera_target).length
+        camera.data.type = "PERSP"
+        camera.data.sensor_fit = "HORIZONTAL"
+        camera.data.sensor_width = 36.0
+        camera.data.lens = camera.data.sensor_width * target_distance / comparison_span
+        camera.data.clip_end = max(camera.data.clip_end, opt.camera_distance * 10)
+    else:
+        # Merely moving an orthographic camera does not widen its projection.
+        # Preserve all previous portrait results at their chosen distance.
+        camera.data.ortho_scale *= opt.camera_distance / 750.0
     proof.configure_cycles(job["settings"]["cyclesSamples"])
     proof.scene_lighting()
     lights = [bpy.data.objects[name] for name in ("HobilarKey", "HobilarFill")]
@@ -424,8 +439,18 @@ def main() -> None:
         "action": opt.pose_clip, "phase": [opt.phase, phase_count],
         "cameraElevationDegrees": opt.elevation,
         "cameraYawDegrees": opt.yaw, "cameraDistance": opt.camera_distance,
-        "cameraOrthoScale": camera.data.ortho_scale,
-        "cameraOrthoScaleFactor": opt.camera_distance / 750.0,
+        "cameraProjection": opt.projection,
+        "cameraOrthoScale": (camera.data.ortho_scale if opt.projection == "orthographic" else None),
+        "cameraOrthoScaleFactor": (opt.camera_distance / 750.0
+                                   if opt.projection == "orthographic" else None),
+        "comparisonOrthoScaleAtTarget": comparison_span,
+        "cameraLensMillimeters": (camera.data.lens if opt.projection == "perspective" else None),
+        "cameraSensorWidthMillimeters": (camera.data.sensor_width
+                                          if opt.projection == "perspective" else None),
+        "cameraHorizontalFovDegrees": (math.degrees(camera.data.angle_x)
+                                       if opt.projection == "perspective" else None),
+        "cameraVerticalFovDegrees": (math.degrees(camera.data.angle_y)
+                                     if opt.projection == "perspective" else None),
         "forwardLean": opt.forward_lean,
         "flagClip": "lc_idle_1", "flagTrailing": False,
         "flagAnchorPolicy": opt.flag_anchor, "flagAnchorLanceLocal": list(anchor),

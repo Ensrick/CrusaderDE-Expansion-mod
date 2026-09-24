@@ -372,3 +372,75 @@ the 133×284 Barracks neutral/mask pair is
 `7EABE4CF666FDF07AB41676224A56DA414B5650C325326FDF1ED0BF0702B7971`.
 Do not install until the author judges the full-spear view and the UI layout
 change is ready.
+
+## ART-HOB-009 — real lens-depth Hobilar Barracks portrait (2026-09-24)
+
+**Issue `UNIT-05e`; status: perspective A/B art proof, no GUI installation.**
+The author requested a wider field of view so the nearer horse head/forequarters
+look larger and the farther rump recedes. The previous camera was
+orthographic, so adjusting its distance or art padding could never create
+that front-to-rear size change. The portrait renderer now has an optional
+**real perspective** projection. It retains the author-selected yaw **+35°**,
+elevation **6°**, native idle frame 0/12, full 1.0 spear at the approved
+62° carry angle, native shield offset 2, and rear pennant attached at Z200
+with scale 0.65. All trials inherit the same frozen source meshes/textures;
+the world atlas and installed GUI are untouched.
+
+Review both
+`output/sh2-hobilar/gui-icon-perspective-review-unit05e-v1/perspective-comparison.png`
+and
+`output/sh2-hobilar/gui-icon-perspective-review-unit05e-v1/perspective-comparison-actual-1x.png`.
+They show DE Knight, orthographic Hobilar and three perspective lenses at
+source size, enlarged logical pixels, and a **true 34×82** Barracks card.
+Each Hobilar uses a **133×296** source canvas, 6 px padding, the same
+**121 px** complete-silhouette width, and the same bottom/foot baseline.
+The art occupies about **31 logical px** in width and **69–72 logical px** in
+height; the icon image itself is about **34×76** in the card. This equal-scale
+comparison leaves lens depth as the material visual difference.
+
+| Camera | Distance | 36 mm sensor lens | FOV, both axes | Raw alpha bounds | Source silhouette |
+| --- | ---: | ---: | ---: | --- | --- |
+| Orthographic baseline | 850 | none | none | `(198,153,296,371)` | 121×269 |
+| Mild perspective | 1400 | 45.82 mm | 42.90° | `(191,141,293,376)` | 121×279 |
+| Medium perspective | 1100 | 36.00 mm | 53.13° | `(189,137,293,377)` | 121×279 |
+| **Provisional author-QA choice** | **850** | **27.82 mm** | **65.81°** | `(186,132,292,379)` | **121×282** |
+
+The **65.81°** candidate is the first that makes the near horse head and
+forequarters clearly larger and the far rump smaller at true card size,
+without clipping the spear, pennant, horse or shield. It still needs the
+author's visual judgment; this is not installed art. The other two lenses
+remain available for comparison. The perspective lens was calculated using
+the existing accepted orthographic target-plane span **1106.13** donor units:
+with square pixels and 36 mm sensor width, `lens = 36 × target_distance /
+1106.13`. Changing distance and lens together therefore matches target-plane
+framing while changing only perspective depth. The raw manifests record the
+actual Blender lens, both FOV angles, camera projection and source hashes.
+
+Provisional **65.81°** raw 3D pair:
+`output/sh2-hobilar/portrait-pose-unit05e-idle-y035-e06-persp-d850-full-shield2-v1/`.
+Finished neutral/R-only team-mask, hover, and editor review pairs:
+`output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y035-e06-persp66-full-canvas296-pad6-v1/`.
+The raw neutral/mask SHA-256 pair is
+`184D2FEDF80EF55647F27BC282450C1903073E5E37533707E294984F1BA7CB6A` /
+`94EA103CBC18A30E34825CFF1CD6FB8BF804D7A5ABCD1F079B91DC0E8E56782C`;
+the finished Barracks neutral/mask pair is
+`19CA7560F5BDD3919831CD1C36CB03BA62BCE9A3B362BE14C5CF2E4202471AB1` /
+`8EFC57EEF362D2613966DD3AB9D4ED8CADD05661CC05A46EAD57C92605950C3D`.
+Every normal/hover/editor pair passed the same-alpha and R-only-mask builder
+checks. The pennant's two edge endpoints stay within `3.9e-5` donor units of
+the shaft; the final four-pin drape contact error is below `9.7e-5`.
+
+Reproduce a raw trial with `scripts/run-hobilar-icon-angle-unit05e.ps1`, a
+fresh `-Name`, and `-PoseClip lc_idle_1 -Phase 0 -Yaw 35 -Elevation 6
+-Projection perspective -CameraDistance 850 -SpearMode native-carry
+-LanceLength 1 -FlagAnchorZ 200 -FlagScale 0.65 -ShieldMount native-offset2
+-Threads 1 -Priority Idle -WaitForFree`; use distances 1100 and 1400 for
+the alternate lenses. Feed each raw neutral/mask PNG pair into
+`scripts/build-hobilar-barracks-icon-candidate.py` with
+`--canvas-height 296 --body-pad 6 --runtime-art` and a fresh output folder;
+run `scripts/preview-hobilar-perspective-icons.py` to recreate the sheets.
+Before any candidate can appear in-game, the UI owner must set the *Hobilar*
+portrait height to `296×34/133` ≈ **75.7 logical px** within the 34×82 card
+and move the 19 px Hobilar rally control into the band above it (around
+card-relative top **−22**). The compact editor and selected-unit portraits
+remain separate QA decisions.
