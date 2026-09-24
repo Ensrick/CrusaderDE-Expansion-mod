@@ -10,7 +10,7 @@ animation sources.
 
 | Donor diffuse | Alpha below 128 | Visible shape in the alpha inspection sheet |
 | --- | ---: | --- |
-| SC2 `textures/characters/knight_templar/knight_templar.colour.dds` (512²) | 3,805 pixels / 1.45% | A cross-shaped UV island (371 pixels), a larger lower-right island (3,389 pixels), and a tiny island. A UV-to-mesh check puts both large selections high on the model (about Z 207 and 244 of 259), not on a chest tabard. |
+| SC2 `textures/characters/knight_templar/knight_templar.colour.dds` (512²) | 3,805 pixels / 1.45% | A cross-shaped UV island (371 pixels), a larger lower-right island (3,389 pixels), and a tiny island. Direct-V UV probes put the first two sample centers at `(37.5,3.3,207.2)` and `(2.2,22.9,244.3)` in model space (height 259); these are high and the cross is lateral, not a confirmed chest emblem. |
 | SC2 `textures/characters/knight_horse/knight_templar_horse.colour.dds` (512²) | 26,892 / 10.26% | Alternating barding checks. |
 | SH3 `textures/characters/knight/knight.colour.dds` (256²) | 1,040 / 1.59% | A crest/plume-shaped UV island mapped near Z 232 of 254; no broad torso selection. |
 | SH3 `textures/characters/knight_horse/knight_horse.colour.dds` (512²) | 27,098 / 10.34% | Alternating barding checks; the SC2 and SH3 horse alpha silhouettes overlap about 95.6% by intersection-over-union at this threshold. |
@@ -20,8 +20,8 @@ Every corresponding material XML declares `transparency="opaque"`. Its diffuse
 alpha therefore is **not** an instruction to cut out those pixels. As with the
 Ranger, inverted donor alpha is a plausible team-tint source for selected
 head decoration, barding and shield, but this table does not prove a visible
-chest cross. Verify on a posed
-model rendered with the donor's correct material assignments and under red,
+chest cross. Verify on a posed model rendered with the donor's correct
+material assignments and under red,
 blue and yellow DE palette simulation. Preserve the color beneath alpha-zero
 texels when loading the DDS in Blender (`CHANNEL_PACKED`), or white patches can
 turn transparent. Keep DE world-mask R/G/A semantics, ground shadow and pivots
@@ -36,6 +36,12 @@ can start from the same mask workflow. The SH3 `knight.high.model` has both
 `reflection` and `texture` material slots; its `knight.reflection.dds` and
 per-surface specular settings must be restored before judging final metal
 shine. The initial low-sample pose proof is diffuse-only.
+
+`output/knight-donor-audit/texture-audit/map_uv.py` reproduces the sampled
+UV-to-mesh lookups above. One flipped-V lookup for the SC2 lower-right island
+also reaches a lower mesh position, so inspect the actual textured pose before
+freezing a tint boundary. These sparse probes are evidence against assuming a
+torso cross, not a complete UV semantic map.
 
 Next art gate: compare mounted and dismounted poses at equal screen scale with
 the vanilla DE Knight, then show red/blue/yellow team-preview contact sheets.

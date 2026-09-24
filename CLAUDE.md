@@ -64,11 +64,15 @@ For `UNIT-02` Men-at-Arms source art, UVs and optional shield/sword candidates, 
 licenses and release-credit text. These are offline art candidates, not an installed unit.
 For Men-at-Arms donor voice and combat cues, read `MEN_AT_ARMS_AUDIO_HANDOFF.md`.
 For `UNIT-04` SC2 Templar and SH3 Champion mounted/foot source assets and rig risks,
-read `KNIGHT_DONOR_HANDOFF.md`. For SC2 lords, castle XML and DE AIV feasibility,
+read `KNIGHT_DONOR_HANDOFF.md`; `KNIGHT_2D_TEXTURE_HANDOFF.md` covers donor
+alpha, potential team-colour regions and the later mask gate;
+`KNIGHT_MOUNT_RUNTIME_HANDOFF.md` covers the one-horse mount/dismount state and
+headless proof. For SC2 lords, castle XML and DE AIV feasibility,
 read `AI_LORD_CASTLE_PORT_HANDOFF.md` and `SC2_CASTLE_AIV_CONVERSION_FEASIBILITY.md`;
 `SC2_TEMPLAR_LORD_DONOR_INVENTORY.md` inventories one lord's portrait, speech,
 model and video donors; `SC2_TEMPLAR_AIC_CROSSWALK.md` maps his SC2 economy and
-troop policy to candidate DE fields. `AI_LORDS.md` covers native AI recruitment,
+troop policy to candidate DE fields; `SC2_TEMPLAR_LORD_AUDIO_HANDOFF.md` stages
+his 43 speech clips and DE role map. `AI_LORDS.md` covers native AI recruitment,
 roster and attack/defense policy.
 Everything else at root (`WORK_LOG_*`, `WORK_TRACKER`, `MORNING_REVIEW`, `FOLLOWUP_REVIEW`, `*_NOTES`,
 `*_RESEARCH`, `RUNTIME_FINDINGS`, `ASSET_PROGRESS`, `README`) is historical research: read when an issue
