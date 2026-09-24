@@ -1,5 +1,14 @@
 # Ranger and Hobilar GUI QA plan
 
+## UNIT-05k 0.8.40 Hobilar melee sounds (built; install pending)
+
+Have Hobilars fight enemy infantry beside ordinary Knights. A Hobilar's attack should no longer make
+the Knight's sword swish or steel clang, as the native Camel Lancer makes neither. Its kills should
+make the Camel Lancer's axe-death sound, not the sword death. Ordinary Knights, Rangers and Camel
+Lancers must sound exactly as before. In `LogOutput.log` look for `Variant melee sounds enabled:
+sh2:hobilar CHIMP_TYPE_KNIGHT->CHIMP_TYPE_BEDOUIN_CAMEL_LANCER`. If it ends with "Knight state
+detour unavailable", the swing and clang will still be the Knight's.
+
 ## EDITOR-01 0.8.38 editor placement preview (built; install pending)
 
 In the map editor Units tab, pick the Ranger card and move the mouse over the map: the preview

@@ -91,7 +91,7 @@ namespace RangerPrototype
         private DrawAppendDelegate drawAppend;
         private string pendingKey;
         private int pendingPlayer, pendingCategory, pendingSince;
-        private bool disposed, warnedExecutor, warnedDraw, warnedKnight;
+        private bool disposed, warnedExecutor, warnedDraw, warnedKnight, warnedKnightObserver;
 
         /// <summary>The HUD's currently armed variant rally, if any (belt to the click capture).</summary>
         internal Func<string> ArmedVariantKey { get; set; }
@@ -99,6 +99,11 @@ namespace RangerPrototype
         internal bool Active { get; private set; }
         internal bool FlagDrawingActive { get; private set; }
         internal bool KnightCounterIsolationActive { get; private set; }
+        /// <summary>
+        /// UNIT-05k. Called before each Knight state-machine step with the current unit ID; the
+        /// returned action (if any) runs after the step. It must not change unit state; failures are logged once.
+        /// </summary>
+        internal Func<int, Action> KnightStepObserver { get; set; }
         internal string Diagnostic { get; private set; }
 
         internal NativeVariantRally(ManualLogSource log, VariantRallyPoints points,
@@ -362,6 +367,15 @@ namespace RangerPrototype
 
         private void UpdateKnightState()
         {
+            // UNIT-05k: an observer around the whole Knight step (this is the only detour on 0x1493E0;
+            // a second one would stack on this one). It runs outside the step and never changes it.
+            Action afterStep = null;
+            try
+            {
+                Func<int, Action> observer = KnightStepObserver;
+                if (observer != null) afterStep = observer(Marshal.ReadInt32(IntPtr.Add(module, CurrentUnitRva)));
+            }
+            catch (Exception error) { WarnOnce(ref warnedKnightObserver, "Knight step observer", error); afterStep = null; }
             bool handled = false;
             try
             {
@@ -373,6 +387,9 @@ namespace RangerPrototype
             }
             catch (Exception error) { WarnOnce(ref warnedKnight, "Knight state", error); handled = false; }
             if (!handled) knightStateHook.Trampoline();
+            if (afterStep == null) return;
+            try { afterStep(); }
+            catch (Exception error) { WarnOnce(ref warnedKnightObserver, "Knight step observer", error); }
         }
 
         // ---- Drawing: the variant's flag beside the native seven ----

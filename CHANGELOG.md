@@ -5,6 +5,37 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.40 - 2026-09-23 - Hobilar attacks with the Camel Lancer's melee sounds (UNIT-05k)
+
+- Author, 2026-09-23: "The sound effects for attack are still also Knights, they need the melee
+  sound effects that the camel lancers have."
+- Native, from Ghidra 12.1.3 on the audited CrusaderDE.dll: the per-type state-machine table at
+  `0x321CB0` gives Knight [28] = `0x1493E0` and Camel Lancer [78] = `0x1731F0`. In state 106 the
+  Knight plays `FX_SWISH` 145 at animation counter 4/13 (call `0x149D4D`) and `FX_STEEL1` 65 at 5/14
+  against mask `0xA00008000001F` (call `0x149D07`). The Camel Lancer plays **neither** (its only
+  sound calls are the building hit 163/164, 245 camel die and 91 fall). The melee routine `0x199110`
+  picks the kill sound from the **attacker's** type (switches `0x1992F6` and `0x199652`): the Knight
+  is in the sword case, 119 `FX_DEATH_SWORD`/154 plus weapon hit 188 `FX_SWORD_HIT`. The Camel Lancer
+  is in the pike case (shared with the Pikeman): 240/241 (`fx\axedeath_*`, which the managed enum
+  names `FX_LORD_KILL`/`FX_ARAB_LORD_KILL`) plus weapon hit 186 `FX_PIKE_HIT` (`fx\pikebasic_*`).
+  The Camel Lancer's melee set is therefore **no swing, no clash, axe-death kill, pike-basic hit**.
+- Mechanism: `UnitVariant.MeleeSoundsAs` plus the `UnitVariants.MeleeSoundsOf` profiles. The Hobilar
+  registers `CHIMP_TYPE_BEDOUIN_CAMEL_LANCER`. The Ranger leaves it null, so its path is untouched.
+  The new `VariantMeleeSoundRuntime` reuses the combat-audio command16 queue readback. Right after
+  native queues a cue for an exact-ID variant attacker, it rewrites that record's sound ID to the
+  Camel Lancer cue for the same role. The Knight's swing and clash become 0 (`FX_NULL`, an all-"Null"
+  SFX row that `SFXManager.playSound` skips); the Knight's kill and hit cues map 119/154/188 to
+  240/241/186. Swing and clash are observed around the one existing Knight-step detour (RALLY-01).
+  Kills are observed between SE's Pre and Post of `0x199110`. Records are matched by ID and
+  attacker/victim tile. No unit type, damage, timer or native code changes, so the Tweaker's melee
+  multiplier still sees a Knight. Ordinary Knights are never touched. Singleplayer only.
+- Horse sounds: neither native attack set contains any, so hooves and whinnies are unchanged.
+- Correction to the old UNIT-05k note: 187 `FX_SPEAR_HIT` is the Archer/Spearman-group weapon hit, not the
+  Camel Lancer's. Also, `0x199110` plays no sound on a non-fatal hit, so the Knight's sounds during a
+  fight come from its own state machine. The victim's pain grunt `0x196D30` is chosen by the victim and
+  stays as it is.
+- Zero warnings; not installed; no headless run.
+
 ## 0.8.39 - 2026-09-23 - Assassin beats the Ranger, not easily (BAL-02)
 
 - New `[Balance] MeleeDamageVsAssassin` **0.46**. Native Assassin: 15,000 HP, 80 melee vs Archer

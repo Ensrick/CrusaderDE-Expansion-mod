@@ -46,6 +46,7 @@ namespace RangerPrototype
         private HobilarCombatRuntime hobilarCombat;
         private RangerAudioRuntime voices;
         private RangerCombatAudioRuntime combatAudio;
+        private VariantMeleeSoundRuntime variantMeleeSounds;
         private RangerMeleeRecoveryRuntime meleeRecovery;
         private VariantDoubleClickRuntime doubleClick;
         private VariantSelectionBar selectionBar;
@@ -372,7 +373,9 @@ namespace RangerPrototype
                 if (variant.Key == VariantIdentities.HobilarKey) hasHobilarVariant = true;
             if (sprites?.HasHobilarAtlas == true && !hasHobilarVariant)
                 UnitVariants.Register(new UnitVariant(VariantIdentities.HobilarKey,
-                    eChimps.CHIMP_TYPE_KNIGHT, IsHobilar, "Hobilars"));
+                    eChimps.CHIMP_TYPE_KNIGHT, IsHobilar, "Hobilars")
+                    // UNIT-05k: the author: "they need the melee sound effects that the camel lancers have."
+                    { MeleeSoundsAs = eChimps.CHIMP_TYPE_BEDOUIN_CAMEL_LANCER });
             // HUD-01/02: own group, tooltip and clicks on the selection bar. When it is active the
             // portrait helper no longer repaints the Archer's button - the Ranger has its own now.
             try
@@ -497,6 +500,15 @@ namespace RangerPrototype
                 }
                 catch (Exception error) { Logger.LogError("Ranger combat audio unavailable: " + error); combatAudio?.Dispose(); combatAudio = null; }
             }
+            // UNIT-05k: registered variants with MeleeSoundsAs (the Hobilar -> Camel Lancer) attack with
+            // that unit's native melee sounds. Auxiliary: a failure leaves the carrier's sounds.
+            try
+            {
+                variantMeleeSounds = new VariantMeleeSoundRuntime(Logger, () => UnitVariants.All, UnitVariants.Classify,
+                    () => CanInteract() || CanEdit());
+                variantMeleeSounds.Initialize(handle, image, variantRally);
+            }
+            catch (Exception error) { Logger.LogError("Variant melee sounds unavailable; carriers keep their own: " + error); variantMeleeSounds?.Dispose(); variantMeleeSounds = null; }
             try
             {
                 voices = new RangerAudioRuntime(Logger, IsRanger, () => CanInteract() || CanEdit(),
@@ -880,6 +892,7 @@ namespace RangerPrototype
             visualAudit?.Dispose();
             voices?.Dispose();
             combatAudio?.Dispose();
+            variantMeleeSounds?.Dispose();
             meleeRecovery?.Dispose();
             balance?.Dispose();
             hobilarSpeed?.Dispose();
