@@ -72,7 +72,8 @@ read `AI_LORD_CASTLE_PORT_HANDOFF.md` and `SC2_CASTLE_AIV_CONVERSION_FEASIBILITY
 `SC2_TEMPLAR_LORD_DONOR_INVENTORY.md` inventories one lord's portrait, speech,
 model and video donors; `SC2_TEMPLAR_AIC_CROSSWALK.md` maps his SC2 economy and
 troop policy to candidate DE fields; `SC2_TEMPLAR_LORD_AUDIO_HANDOFF.md` stages
-his 43 speech clips and DE role map. `AI_LORDS.md` covers native AI recruitment,
+his 43 speech clips and DE role map; `SC2_TEMPLAR_LORD_VIDEO_HANDOFF.md` stages
+four local DE-format reaction videos. `AI_LORDS.md` covers native AI recruitment,
 roster and attack/defense policy.
 Everything else at root (`WORK_LOG_*`, `WORK_TRACKER`, `MORNING_REVIEW`, `FOLLOWUP_REVIEW`, `*_NOTES`,
 `*_RESEARCH`, `RUNTIME_FINDINGS`, `ASSET_PROGRESS`, `README`) is historical research: read when an issue
