@@ -45,6 +45,7 @@ namespace RangerPrototype
 #if !RANGER_RELEASE
         private HeadlessNativeUnitTrace nativeTrace;
         private HeadlessTickPacingProbe pacingProbe;
+        private HeadlessBatchModeGuard batchGuard;
         private HobilarSpeedRuntime hobilarSpeed;
         private HobilarCombatRuntime hobilarCombat;
 #endif
@@ -807,6 +808,14 @@ namespace RangerPrototype
                     renderRate = HeadlessTickPacingProbe.RenderRateOverride;
                 if (UnityEngine.Application.targetFrameRate != renderRate)
                     UnityEngine.Application.targetFrameRate = renderRate;
+            }
+            if (headlessSmoke)
+            {
+                // SE-01. Batch mode has no keyboard device: the game's FPS overlay throws every frame and
+                // SE 2.8.0's crash handler writes a minidump per throw (~1s each). Disable the overlay
+                // before anything else runs, from the first frame, in every headless mode.
+                if (batchGuard == null) batchGuard = new HeadlessBatchModeGuard(Logger);
+                batchGuard.Tick();
             }
             if (headlessSmoke && initialized)
             {

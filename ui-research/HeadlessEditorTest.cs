@@ -19,6 +19,7 @@ namespace RangerPrototype
     {
         private const string RendererNotBoundMessage = "Sprite audit needs bound Ranger and ordinary Archer renderers.";
         private const float RendererReadinessLimitSeconds = 20f;
+        private const float TestBudgetSeconds = 180f;
         private readonly ManualLogSource _log;
         private readonly RangerHudAdapter _hud;
         private readonly Func<int, bool> _isRanger;
@@ -26,7 +27,7 @@ namespace RangerPrototype
         private readonly Func<int, bool> _isRangerBarracks;
         private readonly Action<bool, string> _complete;
         private readonly string _savePath;
-        private readonly float _deadline;
+        private float _deadline = float.MaxValue; // armed at stage 0 once stock sprites are ready
         private readonly object _engineLock;
         private readonly Func<int> _readOrdinaryBarracksId;
         private readonly Func<string> _auditSprites;
@@ -74,7 +75,9 @@ namespace RangerPrototype
             _probeEditorGhost = probeEditorGhost;
             _engineLock = typeof(EngineInterface).GetField("threadLock", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null)
                 ?? throw new MissingFieldException("EngineInterface.threadLock");
-            _deadline = UnityEngine.Time.realtimeSinceStartup + 180;
+            // SE-01. The 180s budget covers the TEST, not the game's startup: the stock sprite load alone
+            // takes 46-57s under SE 2.8.0 and, counted here, it consumed the budget that the stage-4
+            // reload verification then ran out of (20260923-011727). Same rule as the recruitment test.
             if (!string.IsNullOrEmpty(saveTestDirectory))
             {
                 Directory.CreateDirectory(saveTestDirectory);
@@ -102,6 +105,7 @@ namespace RangerPrototype
                         // Intro starts and completes the stock resource/material coroutine.
                         // Switching scenes first hides Intro and can prevent that startup forever.
                         if (!_stockSprites.Ready()) return;
+                        if (_deadline == float.MaxValue) _deadline = now + TestBudgetSeconds;
                         if (Director.instance.SimRunning)
                             throw new InvalidOperationException("Refusing to replace an already running map.");
                         // Exact sequence used by FRONT_EditorSetup.ButtonClicked("Start").

@@ -30,11 +30,11 @@ namespace RangerPrototype
         private readonly FieldInfo framesToProcess, lowFpsLevel, lowFpsCount, engineFrameTime, pendingTimerChange,
             tickTimingCount, totalMs, highestTickTime, bufferPool;
         private int nativeTicks, nativeLastSimTick;
-        private int lastNativeTicks, lastSimTick, lastFrame, lastTimingCount, lastGameTime;
+        private int lastNativeTicks, lastSimTick, lastFrame, lastTimingCount, lastGameTime, lastCrashDumps;
         private long lastTotalMs;
         private float lastWall = -1f, simStarted = -1f, longestFrame;
-        private int phase;
-        private bool disposed;
+        private int phase, degradedSamples;
+        private bool disposed, degradedReported;
 
         [DllImport("ntdll.dll")]
         private static extern int NtQueryTimerResolution(out uint minimum, out uint maximum, out uint current);
@@ -118,11 +118,13 @@ namespace RangerPrototype
             int gameTime = state != null ? state.game_time : 0;
             ThreadPool.GetAvailableThreads(out int workers, out int io);
             ThreadPool.GetMaxThreads(out int maxWorkers, out int maxIo);
+            int crashDumps = HeadlessBatchModeGuard.CountCrashDumpFiles();
             log.LogInfo(string.Format(CultureInfo.InvariantCulture,
                 "RANGER_TICK_PACING wall={0:F1}s simTicks=+{1} ({2:F1}/s) nativeTicks=+{3} ({4:F1}/s, {5:F2} simTicks each) " +
                 "frames=+{6} ({7:F1}/s, longest {8:F0}ms) gameTime=+{9} engineHz={10} timerPeriod={11:F1}ms pendingTimer={12:F1}ms " +
                 "lowFpsLevel={13} lowFpsCount={14} backlog={15} tickCost={16:F1}ms (max {17}ms over {18} timed) buffers[{19}] " +
-                "numTiles={20} paused={21} simRunning={22} nativeLastSimTick={23} targetFps={24} vsync={25} pool={26}/{27} io={28}/{29}",
+                "numTiles={20} paused={21} simRunning={22} nativeLastSimTick={23} targetFps={24} vsync={25} pool={26}/{27} io={28}/{29} " +
+                "crashDumps={30} (+{31})",
                 wall, simDelta, simDelta / wall, nativeDelta, nativeDelta / wall,
                 nativeDelta > 0 ? (double)simDelta / nativeDelta : 0.0,
                 frameDelta, frameDelta / wall, longestFrame * 1000f, gameTime - lastGameTime,
@@ -130,7 +132,22 @@ namespace RangerPrototype
                 level, ReadInt(lowFpsCount, director), ReadInt(framesToProcess, director),
                 timingDelta > 0 ? (double)msDelta / timingDelta : 0.0, ReadLong(highestTickTime, director), timingDelta,
                 DescribeBuffers(), director.NumTiles, director.Paused, director.SimRunning, Volatile.Read(ref nativeLastSimTick),
-                UnityEngine.Application.targetFrameRate, UnityEngine.QualitySettings.vSyncCount, workers, maxWorkers, io, maxIo));
+                UnityEngine.Application.targetFrameRate, UnityEngine.QualitySettings.vSyncCount, workers, maxWorkers, io, maxIo,
+                crashDumps, crashDumps - lastCrashDumps));
+            // A running map below 5 frames/s for three samples is the SE-01 signature: the native engine
+            // can only advance up to three ticks per Unity frame, whatever the configured game speed.
+            if (director.SimRunning && frameDelta / wall < 5.0 && nativeDelta / wall < 15.0) degradedSamples++;
+            else degradedSamples = 0;
+            if (degradedSamples >= 3 && !degradedReported)
+            {
+                degradedReported = true;
+                log.LogWarning(string.Format(CultureInfo.InvariantCulture,
+                    "RANGER_TICK_PACING degraded: Unity main thread at {0:F1} frames/s starves the six render buffers, so the " +
+                    "native engine advances at most three ticks per frame ({1:F1}/s against the configured {2} Hz). " +
+                    "Look for a per-frame exception (Unity log) and a growing crashDumps count (SE 2.8.0 writes a minidump per " +
+                    "access violation, including every managed NullReferenceException); the wall-clock budgets of every headless " +
+                    "stage are sized for the configured rate.", frameDelta / wall, nativeDelta / wall, ConfigSettings.Settings_GameSpeed));
+            }
             Sample(director, now);
             if (experiment && simStarted >= 0f && director.SimRunning) RunExperiment(director, now - simStarted);
         }
@@ -145,6 +162,7 @@ namespace RangerPrototype
             lastTotalMs = ReadLong(totalMs, director);
             var state = GameData.Instance != null ? GameData.Instance.lastGameState : null;
             lastGameTime = state != null ? state.game_time : 0;
+            lastCrashDumps = HeadlessBatchModeGuard.CountCrashDumpFiles();
             longestFrame = 0f;
         }
 

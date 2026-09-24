@@ -146,4 +146,20 @@ finally {
     if (Test-Path -LiteralPath $bepLog) {
         Copy-Item -LiteralPath $bepLog -Destination (Join-Path $logs ($stamp + '-bepinex.log'))
     }
+    # SE-01. SE 2.8.0's native crash handler writes a ~188 MB minidump plus a .log for EVERY access
+    # violation, and every managed NullReferenceException starts as one. A run that leaves many pairs
+    # behind spent ~1s per pair on the Unity main thread, which starves the native engine (three ticks
+    # per frame at most) and times out every stage. The plugin's RANGER_BATCH_GUARD removes the known
+    # per-frame source; this report is the tripwire for a new one. SE trims the folder to
+    # MaxNativeCrashDumpFiles on its next start; nothing is deleted here.
+    $dumpDir = Join-Path $GamePath 'BepInEx\crashdumps'
+    if (Test-Path -LiteralPath $dumpDir) {
+        $dumps = @(Get-ChildItem -LiteralPath $dumpDir -File | Where-Object { $_.LastWriteTime -ge $launchedAt })
+        if ($dumps.Count -gt 0) {
+            $dumpMB = [math]::Round(($dumps | Measure-Object Length -Sum).Sum / 1MB)
+            $note = ('SE crash handler wrote {0} file(s) ({1} MB) during this run: {2}' -f $dumps.Count, $dumpMB, $dumpDir)
+            if ($dumps.Count -gt 10) { Write-Warning ($note + '. That many means a per-frame exception is starving the engine (SE-01).') }
+            else { Write-Output $note }
+        }
+    }
 }

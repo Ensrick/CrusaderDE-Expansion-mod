@@ -5,6 +5,35 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.53 - 2026-09-24 - Headless gates run at full speed again under SE 2.8.0 (SE-01)
+
+No gameplay change; everything here is compiled out of the Release scope and inert outside
+`-ranger-smoke-test`.
+- Root cause (run `20260924-034419`, probe from 0.8.51): the Unity main thread ran at ~1 frame/s
+  (`frames=+5` per 5s, longest frame 1.0-1.8s) while the sim thread was idle (`tickCost=0.3ms`,
+  `backlog=0`, `engineHz=60`, `lowFpsLevel=1`). `Director.Update` frees at most three of the six render
+  buffers per frame and `EngineInterface.run` returns without `DLL_RunTick` when none is free, so the
+  native engine advanced exactly three ticks per frame (`nativeTicks=+15` per 5 frames, `buffers[free=0
+  ready=6]`). Why ~1 frame/s: `BepInEx\crashdumps` received one `.log` + one ~188 MB `.dmp` every
+  ~996 ms (371 files, 32.8 GB after the run). SE 2.8.0's native crash handler is a first-position
+  vectored exception handler (`CrashHandler.cpp`, `AddVectoredExceptionHandler(1, ...)`) that writes a
+  full minidump for every access violation, and the game's own FPS overlay
+  (`CodeStage.AdvancedFPSCounter.AFPSCounter.Update -> ProcessHotKey -> AFPSInputProxy.GetHotKeyDown`)
+  throws a NullReferenceException every frame in batch mode (no keyboard device); every managed NRE
+  starts as an access violation. SE 1.44 had no crash handler, hence 58 ticks/s then. Same on 0.8.2 and
+  in native control (no mod hooks), so none of Tweaker, RALLY-01, STEALTH-01/02 or HobilarSpeedRuntime.
+  Re-applying `SetEngineFrameRate(60)` (experiment A) and lifting the 30 FPS cap (B) changed nothing.
+- Fix, headless only: `runtime-research/HeadlessBatchModeGuard.cs` disables the AFPSCounter component in
+  batch mode from the first frame (`RANGER_BATCH_GUARD` line), so the crash handler never fires. SE's
+  config and files are untouched; SE trims the dump folder to `MaxNativeCrashDumpFiles` on its next start.
+- Hardening: `RANGER_TICK_PACING` now carries `crashDumps=N (+delta)` and warns `degraded` after three
+  samples below 5 frames/s on a running map; `test-headless.ps1` reports files SE wrote during the run and
+  warns above ten. The editor gate's 180s budget is now armed at stage 0 (after the 46-57s stock sprite
+  load), like the recruitment gate; `20260923-011727` timed out at stage 4 for that reason alone.
+- For play, not changed here: with `EnableNativeCrashHandler = true` (SE default) any first-chance access
+  violation in a windowed session, including a caught managed NullReferenceException, costs a ~1s stall
+  and ~188 MB on disk. Worth reporting to the SE author; the switch lives in `000shcdese.cfg`.
+
 ## 0.8.52 - 2026-09-24 - Public Ranger-only build scope and release packaging (REL-01)
 
 No change to what a dev (GuiOnly) build does: the new code is behind `RANGER_RELEASE`, which only the
