@@ -1,9 +1,9 @@
-# Claude handoff — installed Ranger and Hobilar dev candidate
+# Claude handoff — Ranger and Hobilar historical dev candidate
 
-Updated 2026-09-23. Read `AGENTS.md`, `CLAUDE.md`, `installed.json`, `QA_PLAN.md` and
-`ISSUES.md`. `installed.json` is authoritative and currently records **RangerPrototype 0.8.14
-GuiOnly**. This is an installed development candidate, not a public release or visible-acceptance
-claim.
+Snapshot dated 2026-09-23. Read `AGENTS.md`, `CLAUDE.md`, `installed.json`, `QA_PLAN.md` and
+`ISSUES.md`. This file describes the **historical 0.8.14 GuiOnly** Hobilar build; read
+`installed.json` for the actual installed version and `HOBILAR_STATUS.md` for current
+Hobilar evidence. It is not a current-install or visible-acceptance claim.
 
 The author assigned **Claude implementation/3D renders** and **Codex/Astra 2D art/textures**.
 Read `HOBILAR_ART_COORDINATION.md` for the two-way request/delivery logs and
