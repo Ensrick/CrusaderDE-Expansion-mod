@@ -13,6 +13,28 @@ QA verdict once the user has looked at it in game. "Installed" is not "verified"
   Arabian Swordsman (1.39); table in `HOBILAR_STATS.md`. Nothing else retuned.
 - Zero warnings; not installed; not headless-tested.
 
+## 0.8.43 - 2026-09-23 - Hobilar coats and pennants cycle exactly, not randomly (UNIT-05m, UNIT-05p)
+
+User: "It should be pretty exact too, not super random. Literally cycling with each hire to match
+those numbers exactly." Also the pennant share is flipped: **60% have no pennant, 40% do**.
+Built only; not installed. Still nothing visible until the variant atlases are baked.
+
+- Each player's Hobilars (Barracks recruits and editor placements alike) now take their look from
+  two fixed repeating cycles that advance once per new Hobilar: pennant **none, pennant, none,
+  pennant, none** (exactly 2 in every 5) and coat **brown, grey, white, black**. The cycles run
+  together, so all eight looks appear within 20 Hobilars.
+- The cycles are derived from `[Hobilar] PennantChance` (default now **0.4**) and `CoatWeights`
+  (`25,25,25,25`): the smallest cycle that matches exactly, up to 20 steps for the pennant and 100
+  for coats, with a log warning and the closest cycle when no exact one exists. The log prints
+  both cycles at start-up.
+- The per-player counters are saved with the identities (format **v5**), so a loaded game
+  continues its sequence. Hobilars that already have a saved look keep it; 0.8.21-0.8.42 saves
+  had no counters, so their players' cycles start from brown/no pennant. The owner comes from
+  the purchase receipt or, for editor placement, `GameUnit.r_ControllableForPlayerId` (+0x92).
+- Offline: `runtime-tests` check exact counts (every run of 5 has 2 pennants, every run of 4 has
+  all four coats, 8 of 20 pennants, 5 of 20 per coat), per-player independence, v5 save/resume and
+  malformed-counter rejection. Build 0 warnings.
+
 ## 0.8.40 - 2026-09-23 - Hobilar attacks with the Camel Lancer's melee sounds (UNIT-05k)
 
 - Author, 2026-09-23: "The sound effects for attack are still also Knights, they need the melee

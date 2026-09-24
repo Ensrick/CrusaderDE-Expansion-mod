@@ -30,21 +30,25 @@ namespace RangerPrototype
     }
 
     /// <summary>
-    /// Odds for a new Hobilar. Author 2026-09-23: 60% pennant, and each of the four coats at
-    /// 25%, chosen independently. Both are config values.
+    /// UNIT-05m/p appearance cycles. Author 2026-09-23 (revised): "It should be pretty exact too,
+    /// not super random. Literally cycling with each hire to match those numbers exactly." Pennants:
+    /// 40% (60% have none). Coats: 25% each. Each is a fixed repeating cycle derived from the cfg
+    /// ratio (smallest exact cycle, capped); the two cycles advance together per new Hobilar of one
+    /// player, so with the defaults (5 and 4 steps) all eight looks appear within 20 Hobilars.
     /// </summary>
     internal sealed class HobilarAppearancePolicy
     {
-        internal const double DefaultPennantChance = 0.6;
+        internal const double DefaultPennantChance = 0.4;
         internal const string DefaultCoatWeights = "25,25,25,25";
+        internal const int MaxPennantCycle = 20;
+        internal const int MaxCoatCycle = 100;
+        private const double Epsilon = 1e-9;
 
-        private readonly double pennantChance;
-        private readonly double[] coatWeights;
-        private readonly double coatTotal;
-        private readonly Random random;
-        private readonly object gate = new object();
+        private readonly bool[] pennantCycle;
+        private readonly HobilarCoat[] coatCycle;
+        private readonly double[] coatShares;
 
-        internal HobilarAppearancePolicy(double pennantChance, double[] coatWeights, Random random)
+        internal HobilarAppearancePolicy(double pennantChance, double[] coatWeights)
         {
             if (double.IsNaN(pennantChance) || pennantChance < 0 || pennantChance > 1)
                 throw new ArgumentOutOfRangeException(nameof(pennantChance));
@@ -58,14 +62,125 @@ namespace RangerPrototype
                 total += weight;
             }
             if (total <= 0) throw new ArgumentException("At least one coat weight must be positive.", nameof(coatWeights));
-            this.pennantChance = pennantChance;
-            this.coatWeights = (double[])coatWeights.Clone();
-            coatTotal = total;
-            this.random = random ?? throw new ArgumentNullException(nameof(random));
+            PennantChance = pennantChance;
+            coatShares = new double[coatWeights.Length];
+            for (int i = 0; i < coatWeights.Length; i++) coatShares[i] = coatWeights[i] / total;
+            pennantCycle = BuildPennantCycle(pennantChance, out bool pennantExact);
+            coatCycle = BuildCoatCycle(coatShares, out bool coatExact);
+            PennantExact = pennantExact;
+            CoatExact = coatExact;
         }
 
-        internal double PennantChance => pennantChance;
-        internal double CoatWeight(HobilarCoat coat) => coatWeights[(int)coat] / coatTotal;
+        internal double PennantChance { get; }
+        internal bool PennantExact { get; }
+        internal bool CoatExact { get; }
+        internal double CoatWeight(HobilarCoat coat) => coatShares[(int)coat];
+        internal int PennantCycleLength => pennantCycle.Length;
+        internal int CoatCycleLength => coatCycle.Length;
+        internal bool PennantAt(int step) => pennantCycle[step];
+        internal HobilarCoat CoatAt(int step) => coatCycle[step];
+
+        /// <summary>Appearance of a player's n-th Hobilar (n = 0, 1, 2 ...).</summary>
+        internal byte ForIndex(long index)
+        {
+            if (index < 0) throw new ArgumentOutOfRangeException(nameof(index));
+            return HobilarAppearance.Make(coatCycle[(int)(index % coatCycle.Length)],
+                pennantCycle[(int)(index % pennantCycle.Length)]);
+        }
+
+        /// <summary>
+        /// A Hobilar with an identity but no stored look (save written before 0.8.21): the cycle
+        /// position is its global ID, so reloading that old save always shows the same horse.
+        /// </summary>
+        internal byte ForLegacy(int globalId) => ForIndex((uint)globalId);
+
+        internal string Describe()
+        {
+            var text = new System.Text.StringBuilder("pennant cycle ");
+            foreach (bool pennant in pennantCycle) text.Append(pennant ? 'P' : '-');
+            text.Append(", coat cycle ");
+            for (int i = 0; i < coatCycle.Length; i++)
+                text.Append(i == 0 ? "" : ",").Append(HobilarAppearance.CoatNames[(int)coatCycle[i]]);
+            return text.ToString();
+        }
+
+        /// <summary>
+        /// Smallest n (up to 20) with k/n equal to the chance; otherwise the closest n. The k
+        /// pennants are spread evenly: step i has one when floor((i*k + n/2)/n) steps up, so
+        /// 2 in 5 gives none, pennant, none, pennant, none.
+        /// </summary>
+        internal static bool[] BuildPennantCycle(double chance, out bool exact)
+        {
+            int bestN = 1, bestK = (int)Math.Round(chance);
+            double bestError = Math.Abs(bestK - chance);
+            for (int n = 1; n <= MaxPennantCycle && bestError > Epsilon; n++)
+            {
+                int k = (int)Math.Round(chance * n);
+                double error = Math.Abs((double)k / n - chance);
+                if (error < bestError - Epsilon) { bestN = n; bestK = k; bestError = error; }
+            }
+            exact = bestError <= Epsilon;
+            var cycle = new bool[bestN];
+            int offset = bestN / 2;
+            for (int i = 0; i < bestN; i++)
+                cycle[i] = ((i + 1) * bestK + offset) / bestN > (i * bestK + offset) / bestN;
+            return cycle;
+        }
+
+        /// <summary>
+        /// Smallest n (up to 100) where every coat share is a whole number of steps; otherwise n =
+        /// 100 by largest remainder. Order is a smooth weighted round-robin, ties to the listed
+        /// order, so equal weights give brown, grey, white, black.
+        /// </summary>
+        internal static HobilarCoat[] BuildCoatCycle(double[] shares, out bool exact)
+        {
+            int length = MaxCoatCycle;
+            int[] counts = null;
+            exact = false;
+            for (int n = 1; n <= MaxCoatCycle && counts == null; n++)
+            {
+                bool whole = true;
+                for (int i = 0; i < shares.Length && whole; i++)
+                    whole = Math.Abs(shares[i] * n - Math.Round(shares[i] * n)) <= Epsilon * n;
+                if (!whole) continue;
+                length = n;
+                counts = new int[shares.Length];
+                for (int i = 0; i < shares.Length; i++) counts[i] = (int)Math.Round(shares[i] * n);
+                exact = true;
+            }
+            if (counts == null)
+            {
+                counts = new int[shares.Length];
+                var remainders = new double[shares.Length];
+                int assigned = 0;
+                for (int i = 0; i < shares.Length; i++)
+                {
+                    counts[i] = (int)Math.Floor(shares[i] * length);
+                    remainders[i] = shares[i] * length - counts[i];
+                    assigned += counts[i];
+                }
+                while (assigned < length)
+                {
+                    int best = 0;
+                    for (int i = 1; i < shares.Length; i++) if (remainders[i] > remainders[best] + Epsilon) best = i;
+                    counts[best]++; remainders[best] = -1; assigned++;
+                }
+            }
+            var cycle = new HobilarCoat[length];
+            var current = new int[shares.Length];
+            for (int step = 0; step < length; step++)
+            {
+                int pick = -1;
+                for (int i = 0; i < shares.Length; i++)
+                {
+                    current[i] += counts[i];
+                    if (counts[i] > 0 && (pick < 0 || current[i] > current[pick])) pick = i;
+                }
+                current[pick] -= length;
+                cycle[step] = (HobilarCoat)pick;
+            }
+            return cycle;
+        }
 
         /// <summary>Parses "brown,grey,white,black" weights. Bad text falls back to equal weights.</summary>
         internal static double[] ParseCoatWeights(string text, out bool usedDefault)
@@ -92,50 +207,5 @@ namespace RangerPrototype
             clamped = result != value;
             return result;
         }
-
-        /// <summary>A fresh independent roll for a newly recruited or placed Hobilar.</summary>
-        internal byte Roll()
-        {
-            double coatDraw, pennantDraw;
-            lock (gate) { coatDraw = random.NextDouble(); pennantDraw = random.NextDouble(); }
-            return From(coatDraw, pennantDraw);
-        }
-
-        /// <summary>
-        /// Deterministic choice for a Hobilar that has an identity but no stored appearance
-        /// (a save written before UNIT-05m/p). The same global ID gives the same variant every
-        /// time that old save is loaded; the next save then stores it.
-        /// </summary>
-        internal byte ForLegacy(int globalId)
-        {
-            ulong state = unchecked((ulong)(uint)globalId * 0x9E3779B97F4A7C15UL + 0x5EED05F0UL);
-            double coatDraw = UnitInterval(SplitMix(ref state));
-            double pennantDraw = UnitInterval(SplitMix(ref state));
-            return From(coatDraw, pennantDraw);
-        }
-
-        private byte From(double coatDraw, double pennantDraw)
-        {
-            double threshold = coatDraw * coatTotal;
-            int coat = coatWeights.Length - 1;
-            double cumulative = 0;
-            for (int i = 0; i < coatWeights.Length; i++)
-            {
-                cumulative += coatWeights[i];
-                if (coatWeights[i] > 0 && threshold < cumulative) { coat = i; break; }
-            }
-            while (coatWeights[coat] <= 0) coat--; // floating-point tail lands on the last positive weight
-            return HobilarAppearance.Make((HobilarCoat)coat, pennantDraw < pennantChance);
-        }
-
-        private static ulong SplitMix(ref ulong state)
-        {
-            ulong z = unchecked(state += 0x9E3779B97F4A7C15UL);
-            z = unchecked((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL);
-            z = unchecked((z ^ (z >> 27)) * 0x94D049BB133111EBUL);
-            return z ^ (z >> 31);
-        }
-
-        private static double UnitInterval(ulong value) => (value >> 11) * (1.0 / (1UL << 53));
     }
 }

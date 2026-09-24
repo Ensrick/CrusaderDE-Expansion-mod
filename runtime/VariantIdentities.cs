@@ -13,7 +13,8 @@ namespace RangerPrototype
         public const string HobilarKey = "sh2:hobilar";
 
         private const int Magic = 0x524E4752;
-        private const int Version = 4;
+        private const int Version = 5;
+        private const int MaxPlayers = 64;
         private const byte NoAppearance = 0xFF;
         private const int MaxUnits = 100000;
         private const int MaxBuildings = 4000;
@@ -22,6 +23,8 @@ namespace RangerPrototype
         private readonly object gate = new object();
         private Dictionary<int, UnitIdentity> units = new Dictionary<int, UnitIdentity>();
         private HashSet<int> buildings = new HashSet<int>();
+        // UNIT-05m/p: how many Hobilars each player has been given a look for (cycle position).
+        private Dictionary<int, long> hobilarCounters = new Dictionary<int, long>();
 
         private sealed class UnitIdentity
         {
@@ -38,11 +41,20 @@ namespace RangerPrototype
         }
 
         /// <summary>
-        /// UNIT-05m/p. Rolls a Hobilar's coat and pennant once, when its identity is first added
-        /// (recruitment receipt and editor placement both call AddUnit). Null leaves new Hobilars
-        /// without a stored appearance; readers then fall back to the single base atlas.
+        /// UNIT-05m/p. Maps a player's n-th Hobilar (n from the saved per-player counter) to its
+        /// coat and pennant. Called once, when the identity is first added (recruitment receipt and
+        /// editor placement both call AddUnit with the owner). Null leaves new Hobilars without a
+        /// stored appearance; readers then fall back to the single base atlas.
         /// </summary>
-        public Func<byte> HobilarAppearanceRoller { get; set; }
+        public Func<long, byte> HobilarAppearanceForIndex { get; set; }
+
+        /// <summary>Cycle position of the player's next Hobilar (0 before the first).</summary>
+        public long GetHobilarCounter(int playerId)
+        {
+            lock (gate) return hobilarCounters.TryGetValue(CounterKey(playerId), out long count) ? count : 0;
+        }
+
+        private static int CounterKey(int playerId) => playerId < 0 || playerId >= MaxPlayers ? 0 : playerId;
 
         /// <summary>Deterministic appearance for a Hobilar loaded from a pre-v4 save.</summary>
         public Func<int, byte> HobilarLegacyAppearance { get; set; }
@@ -95,7 +107,7 @@ namespace RangerPrototype
         {
             AddUnit(id, RangerKey, originBuildingGlobalId);
         }
-        public void AddUnit(int id, string variantKey, int originBuildingGlobalId = 0)
+        public void AddUnit(int id, string variantKey, int originBuildingGlobalId = 0, int ownerPlayerId = 0)
         {
             if (id <= 0) throw new ArgumentOutOfRangeException(nameof(id));
             if (originBuildingGlobalId < 0) throw new ArgumentOutOfRangeException(nameof(originBuildingGlobalId));
@@ -112,8 +124,14 @@ namespace RangerPrototype
                 else
                 {
                     var identity = new UnitIdentity(variantKey, originBuildingGlobalId);
-                    Func<byte> roll = HobilarAppearanceRoller;
-                    if (variantKey == HobilarKey && roll != null) identity.Appearance = Checked(roll());
+                    Func<long, byte> forIndex = HobilarAppearanceForIndex;
+                    if (variantKey == HobilarKey && forIndex != null)
+                    {
+                        int player = CounterKey(ownerPlayerId);
+                        hobilarCounters.TryGetValue(player, out long next);
+                        identity.Appearance = Checked(forIndex(next));
+                        hobilarCounters[player] = next + 1;
+                    }
                     units.Add(id, identity);
                 }
             }
@@ -123,7 +141,7 @@ namespace RangerPrototype
         public void RemoveBuilding(int id) { lock (gate) buildings.Remove(id); }
         public int UnitCount { get { lock (gate) return units.Count; } }
         public int BuildingCount { get { lock (gate) return buildings.Count; } }
-        public void Clear() { lock (gate) { units.Clear(); buildings.Clear(); } }
+        public void Clear() { lock (gate) { units.Clear(); buildings.Clear(); hobilarCounters.Clear(); } }
 
         public byte[] Save()
         {
@@ -131,8 +149,9 @@ namespace RangerPrototype
             using (var stream = new MemoryStream())
             using (var writer = new BinaryWriter(stream))
             {
-                // v4: magic, version, count, sorted (global ID, UTF-8 key, origin, appearance
-                // byte; 0xFF = none) entries, then sorted building global IDs. v1-v3 are read only.
+                // v5: magic, version, count, sorted (global ID, UTF-8 key, origin, appearance
+                // byte; 0xFF = none) entries, sorted building global IDs, then sorted per-player
+                // Hobilar cycle counters (player, long). v1-v4 are read only.
                 writer.Write(Magic); writer.Write(Version);
                 writer.Write(units.Count);
                 foreach (var pair in units.OrderBy(pair => pair.Key))
@@ -145,6 +164,12 @@ namespace RangerPrototype
                     writer.Write(pair.Value.Appearance);
                 }
                 WriteIds(writer, buildings);
+                writer.Write(hobilarCounters.Count);
+                foreach (var pair in hobilarCounters.OrderBy(pair => pair.Key))
+                {
+                    writer.Write(pair.Key);
+                    writer.Write(pair.Value);
+                }
                 return stream.ToArray();
             }
         }
@@ -163,6 +188,7 @@ namespace RangerPrototype
                     int version = reader.ReadInt32();
                     Dictionary<int, UnitIdentity> newUnits;
                     HashSet<int> newBuildings;
+                    var newCounters = new Dictionary<int, long>();
                     if (version == 1 || version == 2)
                     {
                         HashSet<int> legacyUnits = ReadIds(reader, MaxUnits);
@@ -183,7 +209,7 @@ namespace RangerPrototype
                             }
                         }
                     }
-                    else if (version == 3 || version == Version)
+                    else if (version >= 3 && version <= Version)
                     {
                         int count = reader.ReadInt32();
                         if (count < 0 || count > MaxUnits)
@@ -215,11 +241,25 @@ namespace RangerPrototype
                             newUnits.Add(id, identity);
                         }
                         newBuildings = ReadIds(reader, MaxBuildings);
+                        if (version >= 5)
+                        {
+                            int counters = reader.ReadInt32();
+                            if (counters < 0 || counters > MaxPlayers)
+                                throw new InvalidDataException("Invalid Hobilar counter count.");
+                            for (int i = 0; i < counters; i++)
+                            {
+                                int player = reader.ReadInt32();
+                                long next = reader.ReadInt64();
+                                if (player < 0 || player >= MaxPlayers || next < 0 || newCounters.ContainsKey(player))
+                                    throw new InvalidDataException("Invalid or duplicate Hobilar counter.");
+                                newCounters.Add(player, next);
+                            }
+                        }
                     }
                     else throw new InvalidDataException("Unsupported variant save version.");
 
                     if (stream.Position != stream.Length) throw new InvalidDataException("Trailing variant save data.");
-                    lock (gate) { units = newUnits; buildings = newBuildings; }
+                    lock (gate) { units = newUnits; buildings = newBuildings; hobilarCounters = newCounters; }
                 }
                 catch (EndOfStreamException error)
                 {

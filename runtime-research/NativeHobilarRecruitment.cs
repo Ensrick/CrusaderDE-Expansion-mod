@@ -335,7 +335,7 @@ namespace RangerPrototype
 
                 receipt.UnitId = unitId;
                 receipt.UnitGlobalId = unchecked((int)scope.GlobalId);
-                try { identities.AddUnit(receipt.UnitGlobalId, VariantIdentities.HobilarKey, receipt.BuildingGlobalId); }
+                try { identities.AddUnit(receipt.UnitGlobalId, VariantIdentities.HobilarKey, receipt.BuildingGlobalId, receipt.PlayerId); }
                 catch (Exception error)
                 {
                     log.LogError("Hobilar typed identity could not be stored after paid purchase; recruit remains ordinary: " + error);

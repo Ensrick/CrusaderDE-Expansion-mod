@@ -183,7 +183,7 @@ namespace RangerPrototype
                     if (!GameUnitManagerAPI.Instance.TryGetUnitById(id, out GameUnit* unit) ||
                         unit == null || unit->r_GlobalId != global ||
                         unit->r_UnitChimp != eChimps.CHIMP_TYPE_KNIGHT) return;
-                    identities.AddUnit(global, VariantIdentities.HobilarKey);
+                    identities.AddUnit(global, VariantIdentities.HobilarKey, 0, unit->r_ControllableForPlayerId);
                     hobilarStableGuard?.Add(id, global);
                     Logger.LogInfo($"Hobilar editor unit placed id={id} global={global} world={args.WorldTileX},{args.WorldTileY}");
                 }
