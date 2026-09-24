@@ -3,10 +3,12 @@
 Offline donor inspection, 2026-09-24. This is **not** a production diffuse, DE mask,
 approved palette, or installed asset. The original DDS files remain in ignored
 `output/knight-donor-audit/local-source/`; conversion-only inspection sheets are
-`output/knight-donor-audit/texture-audit/diffuse-sheet.png` and `alpha-sheet.png`.
-Recreate those donor inputs with `scripts/inventory-knight-donors.py` and
-`scripts/stage-knight-donors.py`; `KNIGHT_DONOR_HANDOFF.md` records the model and
-animation sources.
+`output/knight-donor-audit/texture-audit-repro-v3/diffuse-sheet.png` and
+`alpha-sheet.png`. Recreate donor inputs with `scripts/inventory-knight-donors.py`
+and `scripts/stage-knight-donors.py`, then run
+`py -3.13 scripts/inspect-knight-donor-textures.py --out <fresh-output-folder>`
+to regenerate the sheets and hashed alpha statistics. `KNIGHT_DONOR_HANDOFF.md`
+records the model and animation sources.
 
 | Donor diffuse | Alpha below 128 | Visible shape in the alpha inspection sheet |
 | --- | ---: | --- |
@@ -35,7 +37,8 @@ inverting alpha indiscriminately. Horse barding on both donors
 can start from the same mask workflow. The SH3 `knight.high.model` has both
 `reflection` and `texture` material slots; its `knight.reflection.dds` and
 per-surface specular settings must be restored before judging final metal
-shine. The initial low-sample pose proof is diffuse-only.
+shine. The initial low-sample pose proof uses the source reflection DDS as an
+approximation, not the complete Vision material shader or a final metal grade.
 
 `output/knight-donor-audit/texture-audit/map_uv.py` reproduces the sampled
 UV-to-mesh lookups above. One flipped-V lookup for the SC2 lower-right island
