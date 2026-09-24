@@ -157,3 +157,81 @@ alpha/R-only checks. **Do not install its generated troop-hover PNG as-is:**
 `HOBILAR_SELECTED_ART_PIPELINE.md` requires the approved GUI-12 native glow pass after
 copying a chosen normal pair, and that should be a separate selected-unit QA change.
 The author has not yet judged this icon in game; keep `UNIT-05e` in review.
+
+## ART-HOB-006 — neutral-riding Hobilar Barracks icon review (2026-09-24)
+
+**Issue `UNIT-05e`; status: three offline portrait camera candidates for author QA, not installed.**
+This supersedes the *pose and banner attachment* in `ART-HOB-005`, while leaving that
+historical candidate intact. The earlier portrait used `lc_stationary_attack` phase 4/17,
+which twisted the rider's torso and showed the shield nearly edge-on. The new portraits
+use the Stronghold 2 `lc_idle_1` rider/horse/flag at phase 0/12, with the real shield
+mounted to the left forearm. There is no AI-edited figure or independent shield rotation.
+The UI-only spear remains at its real `Bip01 Prop1` hand socket at 0.50 length, and the
+frozen world atlas and installed game assets are untouched.
+
+The recommended **comparison for review**, including the DE Knight and approved native
+idle front/+45° references, is
+`output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1/front-side-pose-comparison.png`.
+Its bottom row shows
+complete silhouettes at true 34×56 logical Barracks icon size. The contact sheet in each
+candidate folder additionally compares the DE Knight, Ranger and that Hobilar candidate.
+The final bounded camera comparison is
+`output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y040-e07-flag075-z175-ortho1133-pad5-v1/camera-size-comparison.png`;
+it puts yaw
+35°/40°/45° and 3/5/6/8 px framing beside the Knight, with true 1× icons below.
+
+| Candidate | Raw render directory | Barracks/editor UI directory | Camera | Complete figure at 1× |
+| --- | --- | --- | --- | --- |
+| More frontal, larger horse | `output/sh2-hobilar/portrait-pose-unit05e-idle-y035-e06-flag075-z175-fov850-v2/` | `output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y035-e06-flag075-z175-fov850-pad8-v2/` | yaw 35°, elevation 6° | about 30×52 px; shield face narrow |
+| **Middle view, provisional QA choice** | `output/sh2-hobilar/portrait-pose-unit05e-idle-y040-e07-flag075-z175-ortho1133-coexist-v1/` | `output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y040-e07-flag075-z175-ortho1133-pad5-v1/` | yaw 40°, elevation 7° | about 31×50 px; shield more apparent, horse remains close to Knight scale |
+| Middle view, wider margin | same yaw 40° raw render | `output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y040-e07-flag075-z175-ortho1133-pad6-v1/` | same | about 31×49 px; slightly more border |
+| Shield-facing, wider margin | `output/sh2-hobilar/portrait-pose-unit05e-idle-y045-e08-flag075-z175-ortho1133-coexist-v1/` | `output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1/` | yaw 45°, elevation 8° | about 30×44 px; shield face wider |
+| Shield-facing, larger figure | same yaw 45° raw render | `output/sh2-hobilar/gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad3-v1/` | same | about 32×48 px; only 3 px source-canvas margin |
+
+The source renderer is `scripts/render-hobilar-icon-angle-unit05e.py`, called through
+`scripts/run-hobilar-icon-angle-unit05e.ps1` with a **fresh** `-Name` and the frozen
+`output/sh2-hobilar/candidates/hobilar-knight-target-v2-20260923` job. Example:
+`-PoseClip lc_idle_1 -Phase 0 -Yaw 40 -Elevation 7 -CameraDistance 850
+-LanceLength 0.5 -FlagAnchorZ 175 -FlagScale 0.75 -WaitForFree`. The camera is
+orthographic: the 850/750 setting scales its orthographic window by 1.1333 to 1106.13;
+mere camera translation would not widen the projection. The alpha-crop UI builder
+`scripts/build-hobilar-barracks-icon-candidate.py` should use `--body-pad 5` for the
+middle view (or the named 3/6/8 px comparisons), because its proportional fit otherwise cancels the
+camera's extra transparent framing. The builder emits six neutral/R-only team-mask
+Barracks/editor PNGs with identical alpha, plus hover, 133×220 source-size and 1× sheets.
+
+All three banners use the approved **opposite-surface** wood edge (donor vertices 15→6),
+never the earlier +Y/`shaft-back` attachment. The portrait-only cloth is scaled 0.75;
+its tie moves down that *same* −Y surface to lance-local
+`[5.980748, -3.014274, 175]` to keep the larger root edge beneath the shortened
+spearhead. The `lc_idle_1` cloth is rolled toward the horse rear and draped with root
+vertices **0, 4, 19, 20** pinned. For yaw 45°, both seam endpoint errors are at most
+`7.9e-6` model units and the maximum baked shaft-contact error is `1.6e-5`.
+The white banner has an end-to-end team-colored cross in the R-only mask; at 1× the
+yaw 35°/8 px candidate retains about **14** selected flag pixels, yaw 40°/5 px about
+**10**, and yaw 45°/8 px about **7**. Their painted shield regions retain about
+**27**, **23**, and **26** selected pixels respectively. The middle view balances
+shield visibility and horse/rider size, though its shield cross is still less clear
+than the approved elevated native idle reference.
+
+The yaw 35° raw neutral/mask SHA-256 pair is
+`1266E13794D852A298A8DEC7E1FC5B0061D1414AF4B7D43F7E6E1A4B19DDC0AB` /
+`49D23DED2685BF598915FE1294BE195A2E0C5DAC40D1DA614A5FBEF1707FA6F2`;
+its UI neutral/mask pair is
+`4F62610C64D933385E1A643BC2BC8EE2199996B9990EE49E590CE10E287B4858` /
+`06ED80F42A4DAB57BB28D6D8E17553278E72B3E3798ABF7228C7C4A8A39717B9`.
+The yaw 45° raw pair is
+`3732EB3150BF1D1784C9A7891A0FCAF35B0EA4AD3DEF25C0A4BD23F6140326A9` /
+`DBCAAD3B0060EB2DF8A9FDC95BFF03321D29627DCA792A76D3B15C26ADBC3E5F`;
+its 8 px UI neutral/mask pair is
+`CDCF78B2CCB1AAA1508921FA8434158568FBD5BEB9772F9A05420AA1AC47D80F` /
+`B7A26E5392100BA077BD72F946FDE493B0848C4ED696911B7F18E3E8586D0DBE`.
+The yaw 40° raw pair is
+`FEAD4DBCC5CDAA09B9E17F8D7369842DC57B6757D596CB729644955B7DAEB344` /
+`ED28B8D9AB3D22C1BA532735FE1ADACF9CAEF39B5613A29EC5D03216BCF35E3E`;
+its 5 px UI neutral/mask pair is
+`ED92311B6ECA4987EA45D5541E65C83062F49718318629380F551A64E29397EF` /
+`F1C3E00490FE55E1FD23E1B25B232F8F1E6484CFBE3238F75D7DC032EF26789A`.
+Each candidate's `manifest.json`/`provenance.json` pins the remaining hashes and
+measurements. **Author visual QA is still needed** to choose the shield/size tradeoff;
+none of these candidates has been copied into the GUI or selected-unit panel.

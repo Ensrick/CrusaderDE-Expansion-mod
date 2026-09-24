@@ -100,12 +100,14 @@ def simulate_red_team(neutral: Image.Image, paired_mask: Image.Image) -> tuple[I
 
 
 def icon_pair(source: Image.Image, gamma: float = 1.0,
-              unsharp_percent: int = 0) -> tuple[Image.Image, Image.Image, dict]:
+              unsharp_percent: int = 0,
+              body_pad: int = PAD) -> tuple[Image.Image, Image.Image, dict]:
     original_bounds = source.getchannel("A").getbbox()
     if not original_bounds:
         raise ValueError("Source has no opaque pixels")
     body = source.crop(original_bounds)
-    scale = min((SIZE[0] - 2 * PAD) / body.width, (SIZE[1] - 2 * PAD) / body.height)
+    scale = min((SIZE[0] - 2 * body_pad) / body.width,
+                (SIZE[1] - 2 * body_pad) / body.height)
     target_size = (round(body.width * scale), round(body.height * scale))
     body = body.resize(target_size, Image.Resampling.LANCZOS)
     if gamma != 1.0 or unsharp_percent:
@@ -120,7 +122,7 @@ def icon_pair(source: Image.Image, gamma: float = 1.0,
             rgb = Image.composite(crisp, rgb, solid_mix)
         body = Image.merge("RGBA", (*rgb.split(), body.getchannel("A")))
     canvas = Image.new("RGBA", SIZE, (0, 0, 0, 0))
-    position = ((SIZE[0] - body.width) // 2, SIZE[1] - PAD - body.height)
+    position = ((SIZE[0] - body.width) // 2, SIZE[1] - body_pad - body.height)
     canvas.alpha_composite(body, position)
 
     # The Ranger's established 1.33 px warm-dark outline, at Knight source size.
@@ -144,7 +146,7 @@ def icon_pair(source: Image.Image, gamma: float = 1.0,
     assert normal.getchannel("A").tobytes() == hover.getchannel("A").tobytes()
     assert all(n >= b for n, b in zip(normal.getchannel("A").tobytes(), alpha.tobytes()))
     assert normal.getchannel("A").getbbox() == hover.getchannel("A").getbbox()
-    assert body.width <= SIZE[0] - 2 * PAD and body.height <= SIZE[1] - 2 * PAD
+    assert body.width <= SIZE[0] - 2 * body_pad and body.height <= SIZE[1] - 2 * body_pad
     return normal, hover, {
         "sourceAlphaBounds": list(original_bounds),
         "wholeSilhouetteResize": list(target_size),
@@ -156,6 +158,7 @@ def icon_pair(source: Image.Image, gamma: float = 1.0,
                               (original_bounds[3] - original_bounds[1]), 4),
         "iconOnlyToneGamma": gamma,
         "iconOnlyUnsharpPercent": unsharp_percent,
+        "portraitBodyPaddingPixels": body_pad,
         "noCroppingExceptTransparentPadding": True,
     }
 
@@ -295,11 +298,14 @@ def main() -> None:
                         help="Icon-only midtone lift, 1.0 leaves render unchanged; 0.82 is an offline A/B")
     parser.add_argument("--unsharp-percent", type=int, default=0,
                         help="Icon-only opaque-detail sharpening; 0 leaves render unchanged")
+    parser.add_argument("--body-pad", type=int, default=PAD,
+                        help="Transparent margin around the complete portrait (3..12 px)")
     parser.add_argument("--runtime-art", action="store_true",
                         help="Also emit six neutral/mask Barracks/editor pairs for runtime team tint")
     opt = parser.parse_args()
-    if not 0.65 <= opt.tone_gamma <= 1.1 or not 0 <= opt.unsharp_percent <= 100:
-        parser.error("--tone-gamma must be 0.65..1.1 and --unsharp-percent 0..100")
+    if (not 0.65 <= opt.tone_gamma <= 1.1 or
+            not 0 <= opt.unsharp_percent <= 100 or not 3 <= opt.body_pad <= 12):
+        parser.error("--tone-gamma 0.65..1.1, --unsharp-percent 0..100, --body-pad 3..12")
     if opt.mask is not None and opt.source is None:
         parser.error("--mask requires --source")
     if opt.source is not None and opt.out_dir is None:
@@ -333,11 +339,11 @@ def main() -> None:
             source, team_preview = simulate_red_team(source, source_mask)
             sources[label]["pairedMask"] = {"path": str(mask_path), "sha256": sha256(mask_path)}
         normal, hover, measurements[label] = icon_pair(source, opt.tone_gamma,
-                                                       opt.unsharp_percent)
+                                                       opt.unsharp_percent, opt.body_pad)
         prepared[label] = (normal, hover)
         if opt.runtime_art:
             runtime_normal, runtime_hover, runtime_measure = icon_pair(
-                neutral_source, opt.tone_gamma, opt.unsharp_percent)
+                neutral_source, opt.tone_gamma, opt.unsharp_percent, opt.body_pad)
             runtime_input = (neutral_source, source_mask, runtime_normal,
                              runtime_hover, runtime_measure)
     else:
@@ -346,7 +352,7 @@ def main() -> None:
             if source.size != (512, 512):
                 raise ValueError(f"Unexpected {name} render dimensions: {source.size}")
             normal, hover, measurements[name] = icon_pair(source, opt.tone_gamma,
-                                                          opt.unsharp_percent)
+                                                          opt.unsharp_percent, opt.body_pad)
             prepared[name] = (normal, hover)
             sources[name] = {"path": str(path), "sha256": sha256(path)}
     out.mkdir(parents=True)
@@ -379,6 +385,7 @@ def main() -> None:
         "donorSources": sources,
         "teamRedSimulation": team_preview,
         "iconOnlyTone": {"gamma": opt.tone_gamma, "unsharpPercent": opt.unsharp_percent},
+        "portraitBodyPaddingPixels": opt.body_pad,
         "measurements": measurements,
         "nativeKnightLogicalScale": NATIVE_SCALE,
         "outline": "Ranger method: 3x alpha MaxFilter(9), 72% RGB 30/27/19 behind render",
@@ -388,7 +395,7 @@ def main() -> None:
         "installed": False,
         "runtimeTeamPairs": bool(runtime_paths),
         "runtimeTeamPairContract": "six neutral/R-only mask PNGs, identical alpha including outline; editor uses same complete silhouette",
-        "limitation": "At the 34px-wide card, a horizontal lance constrains the whole mounted figure to a short silhouette. Try a dedicated front-quarter 30–45° stationary-attack pose with the spear raised; never crop the weapon tip to fake fit.",
+        "limitation": "At true 34×56 icon size, very small parts such as a pennant cross may collapse to a few pixels. Inspect the 1× sheet; keep the complete spear, shield and horse inside the source image rather than cropping them to fake fit.",
     }
     (out / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf8")
     print(json.dumps({"output": str(out), "measurements": measurements,
