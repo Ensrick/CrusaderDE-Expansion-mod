@@ -39,7 +39,7 @@ namespace RangerPrototype
         public static int IncomingSlingDamage { get; private set; } = 300;
         public static int IncomingJavelinDamage { get; private set; } = 400;
         /// <summary>BAL-03 rev. Extra scale on melee an exact Ranger deals to an exact Hobilar.</summary>
-        public static double IncomingMeleeMultiplierFromRanger { get; private set; } = 0.83;
+        public static double IncomingMeleeMultiplierFromRanger { get; private set; } = 0.46;
 
         public const string DefaultDefenderMultipliers = "CHIMP_TYPE_ARAB_SWORDSMAN=1.75";
 
@@ -77,10 +77,15 @@ namespace RangerPrototype
             IncomingJavelinDamage = Damage(config.Bind("Hobilar", "IncomingJavelinDamage", 400,
                 "BAL-03. Javelin damage the Hobilar takes (Maceman 2000, Arabian Swordsman 300, Knight 200). Range 1-1000000.").Value,
                 400, "IncomingJavelinDamage", log);
-            IncomingMeleeMultiplierFromRanger = Multiplier(config.Bind("Hobilar", "IncomingMeleeMultiplierFromRanger", 0.83,
-                "BAL-03. Extra scale on melee an exact Ranger deals to a Hobilar, on top of IncomingMeleeMultiplier. 0.83 makes the " +
-                "Hobilar narrowly beat the Ranger under each pending BAL-02 option (see HOBILAR_STATS.md). Range 0.001-100.").Value,
-                0.83, "IncomingMeleeMultiplierFromRanger", log);
+            var fromRanger = config.Bind("Hobilar", "IncomingMeleeMultiplierFromRanger", 0.46,
+                "BAL-03. Extra scale on melee an exact Ranger deals to a Hobilar, on top of IncomingMeleeMultiplier. 0.46 makes the " +
+                "Hobilar narrowly beat the BAL-02 final Ranger (3.1x HP, melee taken 1.55); see HOBILAR_STATS.md. Range 0.001-100.");
+            if (Math.Abs(fromRanger.Value - 0.83) < 1e-9)
+            {
+                log.LogInfo("Config [Hobilar] IncomingMeleeMultiplierFromRanger migrated 0.83 -> 0.46 (old default).");
+                fromRanger.Value = 0.46;
+            }
+            IncomingMeleeMultiplierFromRanger = Multiplier(fromRanger.Value, 0.46, "IncomingMeleeMultiplierFromRanger", log);
         }
 
         private static int Damage(int value, int fallback, string key, ManualLogSource log)

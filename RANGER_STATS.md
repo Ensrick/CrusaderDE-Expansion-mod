@@ -4,7 +4,28 @@ The user approved the Ranger's appearance and behavior on 2026-09-21. Art, light
 
 The author's BAL-02 words, 2026-09-23: "Let's make Rangers 40 gold by default and make their ranged attack do 1.5x the archers damage, with a little bigger bonus against armored units than normal arrows. So against any heavy armored unit like Arabian Swordsmen, Knights, and Swordsmen, they do 2x the Archers damage." Then: "give them 2.5x the archer's health", and "at a minimum make it as durable and strong as it is in Stronghold Crusader 2".
 
-**Every stat meets or beats SC2's Ranger except walk speed**, which stays at the author's chosen native tier 2 (BAL-01).
+**BAL-02 final (0.8.35, built 2026-09-23, not installed).** The author: "The rangers are a bit too durable. Let's make it 3.1x against ranged, but only 2x the archer in melee." Also: "A ranger shouldn't be able to beat a maceman or pikeman in melee 1v1."
+- HP 3.1x (31,000). Projectile, fire and siege damage taken at the Archer's rate (1.0), so durability against ranged is 3.1x the Archer's.
+- Melee taken 1.55x the Archer's, so melee durability is 2.0x the Archer's.
+- Gold 40; arrows 1.5x, and 2.0x against heavy armour (Hobilars excluded); Swordsman melee everywhere except `[Balance] MeleeDamageVsMaceman` 0.51 and `MeleeDamageVsPikeman` 0.45.
+- A cfg value still at the 0.8.18 defaults (0.70 / 0.35) is migrated at startup.
+
+The SC2 claims below (0.8.18) no longer hold for melee: SC2's Ranger has 6.2x the Archer's melee durability; this build has 2.0x.
+
+### BAL-02 final melee duels
+
+Method: native per-update melee damage every update, updates-to-kill = ceil(HP / damage). **Assumption: equal melee cadence.** Values are from the native tables (HP RVA `0x322820`, melee RVA `0x323230`), equal to the installed Tweaker CSVs.
+
+| Opponent (HP) | Ranger hits for | Ranger kills in | Opponent hits Ranger for | Opponent kills in | Result |
+|---|---:|---:|---:|---:|---|
+| Maceman (15,000) | 51 (100 x 0.51) | 295 | 116 (75 x 1.55) | 268 | **Maceman wins, 1.10** |
+| Pikeman (50,000) | 45 (100 x 0.45) | 1,112 | 31 (20 x 1.55) | 1,000 | **Pikeman wins, 1.11** |
+| Spearman (10,000) | 100 | 100 | 31 (20 x 1.55) | 1,000 | Ranger wins easily |
+| Swordsman (25,000) | 50 | 500 | 155 (100 x 1.55) | 200 | Swordsman wins easily |
+| Archer (10,000) | 100 | 100 | 16 (10 x 1.55) | 1,938 | Ranger wins easily |
+| Hobilar (16,000) | 58 (100 x 1.25 x 0.46) | 276 | 124 (80 x 1.55) | 250 | **Hobilar wins narrowly, 1.10** |
+
+Without the Maceman scale, the Ranger would have beaten the Maceman (150 vs 268 updates). Pikeman melee against an Archer is 20.
 
 ## Unit stats
 
@@ -15,13 +36,13 @@ All HP and damage values are raw engine units, not normalized UI bars.
 | Gold | **40** | 12 | 40 |
 | Equipment | 1 bow + 1 sword | 1 bow | 1 sword + 1 metal armour |
 | Peasants | 1 | 1 | 1 |
-| Base maximum HP | **25,000** (2.5x) | 10,000 | 25,000 |
+| Base maximum HP | **31,000** (3.1x) | 10,000 | 25,000 |
 | Movement | Native speed tier 2 (Crossbowman/Pikeman) | Tier 1 | Tier 4 |
 | Bow range | 54 native tiles, with Archer terrain/LOS rules | Same | None |
 | Bow firing rate | Native Archer schedule | Native Archer schedule | None |
 | Arrow damage | **1.5x** the Archer's per hit; **2.0x** against heavy armour | 1x | None |
-| Projectile damage taken | **0.70x** what an Archer takes | 1x | Swordsman table |
-| Default melee damage taken | **0.35x** what an Archer takes | 1x | Swordsman table |
+| Projectile damage taken | **1.0x** what an Archer takes (0.8.35) | 1x | Swordsman table |
+| Default melee damage taken | **1.55x** what an Archer takes (0.8.35) | 1x | Swordsman table |
 | Fire damage taken | Archer's (fire table 100) | 100 | 100 |
 
 HP sources: native health table RVA `0x322820` (Archer 10,000, Swordsman 25,000; read from CrusaderDE.dll, SHA256 below). The multiplier applies to that individual unit's maximum at first balance application, so other mods that change the Archer's HP scale too (the author's earlier log showed 50,000 -> 75,000 under Tweaker's HP settings at 1.5x). Current health scales proportionally, preserving wounds; the saved balance record prevents repeated multiplication on load, so **Rangers already balanced in a save keep their recorded HP** and only newly balanced Rangers get 2.5x.
@@ -97,6 +118,8 @@ All RVAs are CrusaderDE.dll offsets, disassembled from the installed DLL; module
 No new native hook was added: the runtime only subscribes to two existing SE events. Limitations: arrows in flight across a save/load lose the bonus; flaming or other projectile types are not Ranger arrows.
 
 ## Defenses
+
+> Superseded for 0.8.35: the Ranger now takes projectile damage at 1.0x and melee at 1.55x an Archer. The table below shows the 0.8.18 values.
 
 The Ranger is a native `CHIMP_TYPE_ARCHER` carrier, so every native defence lookup uses the Archer's row: projectile tables index the victim's type (RVA `0x192BAD`), melee reads `table[attacker][defender]` (RVA `0x199187`), and fire damage is read from the victim's type by SE's fire hook. BAL-02 then scales two of these for an exact Ranger victim:
 

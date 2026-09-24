@@ -14,9 +14,9 @@ namespace RangerPrototype
     {
         public const string UnitKey = "shc2:ranger";
         public static bool Enabled { get; private set; } = true;
-        // BAL-02 (author, 2026-09-23): 40 gold and 2.5x the Archer's maximum HP (were 24 and 1.5x).
+        // BAL-02 (author, 2026-09-23): 40 gold and 3.1x the Archer's maximum HP (were 24 and 1.5x; 2.5x in 0.8.18).
         public static int GoldCost { get; private set; } = 40;
-        public static int HealthNumerator { get; private set; } = 2500;
+        public static int HealthNumerator { get; private set; } = 3100;
         public const int HealthDenominator = 1000;
         /// <summary>
         /// BAL-01. Movement on the game's own speed scale: 0..6, LOWER IS FASTER (SE
@@ -47,8 +47,20 @@ namespace RangerPrototype
         /// <summary>BAL-02. Damage an exact Ranger takes, relative to what an Archer would take (1.0 = Archer).
         /// Author, 2026-09-23: "at a minimum make it as durable and strong as it is in Stronghold Crusader 2".
         /// SC2 rules.xml gives the Ranger miss_arm 0.75 and 0.375x an Archer's melee; 0.70 / 0.35 beat both.</summary>
-        public static double IncomingMissileMultiplier { get; private set; } = 0.70;
-        public static double IncomingMeleeMultiplier { get; private set; } = 0.35;
+        /// BAL-02 final (author): "3.1x against ranged, but only 2x the archer in melee" -> 1.0 and 1.55.
+        public static double IncomingMissileMultiplier { get; private set; } = 1.0;
+        public static double IncomingMeleeMultiplier { get; private set; } = 1.55;
+        /// <summary>BAL-02 final: Ranger melee scale against Maceman / Pikeman so each narrowly wins (about 1.1).</summary>
+        public static double MeleeDamageVsMaceman { get; private set; } = 0.51;
+        public static double MeleeDamageVsPikeman { get; private set; } = 0.45;
+        public static double MeleeScaleAgainst(eChimps defender) =>
+            defender == eChimps.CHIMP_TYPE_MACEMAN ? MeleeDamageVsMaceman :
+            defender == eChimps.CHIMP_TYPE_PIKEMAN ? MeleeDamageVsPikeman : 1.0;
+        internal static void OverrideMeleeScales(double vsMaceman, double vsPikeman, ManualLogSource log)
+        {
+            MeleeDamageVsMaceman = ValidMultiplier(vsMaceman, 0.51, "MeleeDamageVsMaceman", log);
+            MeleeDamageVsPikeman = ValidMultiplier(vsPikeman, 0.45, "MeleeDamageVsPikeman", log);
+        }
         /// <summary>BAL-03: exact Hobilars (leather, Knight carrier) do not take the heavy-armour arrow multiplier.</summary>
         public static bool HeavyArmourExcludesHobilar { get; internal set; } = true;
 
@@ -67,8 +79,8 @@ namespace RangerPrototype
         {
             ArrowDamageMultiplier = ValidMultiplier(arrow, 1.5, "ArrowDamageMultiplier", log);
             ArrowHeavyArmourMultiplier = ValidMultiplier(heavy, 2.0, "ArrowHeavyArmourMultiplier", log);
-            IncomingMissileMultiplier = ValidMultiplier(incomingMissile, 0.70, "IncomingMissileMultiplier", log);
-            IncomingMeleeMultiplier = ValidMultiplier(incomingMelee, 0.35, "IncomingMeleeMultiplier", log);
+            IncomingMissileMultiplier = ValidMultiplier(incomingMissile, 1.0, "IncomingMissileMultiplier", log);
+            IncomingMeleeMultiplier = ValidMultiplier(incomingMelee, 1.55, "IncomingMeleeMultiplier", log);
             var parsed = new List<eChimps>();
             foreach (string item in (heavyTypes ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
             {
@@ -102,7 +114,7 @@ namespace RangerPrototype
             {
                 var defaults = new Dictionary<string, object>
                 {
-                    ["Enabled"] = true, ["GoldCost"] = 40, ["HealthMultiplier"] = 2.5d,
+                    ["Enabled"] = true, ["GoldCost"] = 40, ["HealthMultiplier"] = 3.1d,
                     ["Speed"] = 2, ["MeleeSource"] = "CHIMP_TYPE_SWORDSMAN",
                     ["RecruitmentGoods"] = new[] { "STORED_BOWS", "STORED_SWORDS" }
                 };

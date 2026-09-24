@@ -5,6 +5,21 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.35 - 2026-09-23 - Ranger final durability: 3.1x vs ranged, 2x in melee; loses to Maceman/Pikeman (BAL-02)
+
+Author: "The rangers are a bit too durable. Let's make it 3.1x against ranged, but only 2x the
+archer in melee." and "A ranger shouldn't be able to beat a maceman or pikeman in melee 1v1."
+
+- HP 2.5x -> **3.1x** (31,000); `[Balance] IncomingMissileMultiplier` 0.70 -> **1.0** (fire and
+  siege already Archer-rate); `IncomingMeleeMultiplier` 0.35 -> **1.55** (2.0x Archer melee
+  durability). Cfg values still at the old defaults are migrated at startup.
+- New `[Balance] MeleeDamageVsMaceman` **0.51** and `MeleeDamageVsPikeman` **0.45** (Swordsman row
+  elsewhere): Maceman wins 268 vs 295 updates, Pikeman 1,000 vs 1,112 (both about 1.1).
+- `[Hobilar] IncomingMeleeMultiplierFromRanger` 0.83 -> **0.46** (old default migrated): Hobilar still
+  narrowly beats the Ranger, 250 vs 276 updates.
+- Kept: 40 gold, arrows 1.5x / 2x heavy, Hobilars excluded from heavy. Saved Rangers keep their
+  recorded HP. Zero warnings; offline tests pass; not installed; not headless-tested.
+
 ## 0.8.33 - 2026-09-23 - Hobilar speed now applies in the map editor; measured against Knights (UNIT-05o reopen)
 
 User on 0.8.32: "They also aren't noticeably faster than Knights. They should be just 20% faster."

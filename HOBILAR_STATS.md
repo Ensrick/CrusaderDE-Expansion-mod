@@ -27,7 +27,7 @@ The author's goals (2026-09-23):
 | `IncomingBoltDamage` | 2,000 | Bolt damage taken: Arabian Swordsman 8,000, Maceman 5,000. 8 bolts to kill, versus 3 for both references ("a good bit more durable to crossbows than macemen"). |
 | `IncomingSlingDamage` | 300 | Sling damage taken: Maceman 500, Arabian Swordsman 200. |
 | `IncomingJavelinDamage` | 400 | Javelin damage taken: Maceman 2,000, Arabian Swordsman 300. |
-| `IncomingMeleeMultiplierFromRanger` | 0.83 | Extra scale on melee an exact Ranger deals to a Hobilar. This makes the Hobilar narrowly beat the Ranger under BAL-02 options A, B and C. |
+| `IncomingMeleeMultiplierFromRanger` | 0.46 (0.83 before 0.8.35; an old-default cfg value is migrated) | Extra scale on melee an exact Ranger deals to a Hobilar. This makes the Hobilar narrowly beat the BAL-02 final Ranger: 58 per hit, 276 updates vs 250, ratio 1.10. |
 | `[Balance] HeavyArmourExcludesHobilar` | true | Ranger arrows use 1.5x, not the heavy-armour 2.0x, against a Hobilar (a leather-wearing Knight carrier). |
 | `SpeedPercentOfKnight` | **120** (was 112) | A cfg value that still equals the old default 112 is migrated to 120 at startup. |
 
@@ -99,6 +99,8 @@ Method, the same as the BAL-02 duel: each unit applies its native per-update mel
 | Heavy Camel | 80 | 138 | 50 | 320 | Clear Hobilar win (2.3x); no bonus needed |
 
 ### Hobilar vs Ranger (melee, same method)
+
+**BAL-02 final (0.8.35):** Ranger 31,000 HP, melee taken 1.55x. The Hobilar hits for 124 (80 x 1.55) and kills in 250 updates. The Ranger hits for 58 (100 x 1.25 x 0.46) and kills in 276. **The Hobilar wins, 1.10.** This is its closest ranged matchup (next: Arabian Archer 4.27). The option table below is historical (0.8.26, factor 0.83).
 
 - The Ranger hits the Hobilar for its Swordsman row against the Camel Lancer column: 100 x 1.25 x 0.83 = 104, times option B's 0.36 where it applies.
 - The Hobilar hits the Ranger for its Knight row against the Archer: 80 x the Ranger's melee damage-taken multiplier.

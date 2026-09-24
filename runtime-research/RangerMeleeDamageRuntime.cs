@@ -106,6 +106,10 @@ namespace RangerPrototype
                                     ". Native/SE nonpositive damage means carrier-table lookup, so this call produces zero damage without publishing damage events; custom zero-row event/modifier semantics are unsupported.");
                             return 0;
                         }
+                        // BAL-02 final: the author's "A ranger shouldn't be able to beat a maceman or pikeman in
+                        // melee 1v1" - Swordsman-level melee everywhere else, scaled down against these two.
+                        double vsDefender = RangerModdedUnitSettings.MeleeScaleAgainst(defender);
+                        if (vsDefender != 1.0) resolved = RangerRangedDamageRuntime.Scale(resolved, vsDefender);
                         RemappedDefaultHits++;
                         swapGlobalId = attacker->r_GlobalId;
                         if (attacker->r_AIState == 106 && attacker->r_AttackingUnitId == victimId)

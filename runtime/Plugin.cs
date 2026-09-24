@@ -243,12 +243,19 @@ namespace RangerPrototype
                 Config.Bind("Balance", "HeavyArmourTypes", "CHIMP_TYPE_SWORDSMAN, CHIMP_TYPE_KNIGHT, CHIMP_TYPE_ARAB_SWORDSMAN",
                     "Native unit types that take ArrowHeavyArmourMultiplier. Comma-separated CHIMP_TYPE_ names. Native has no " +
                     "heavy-armour class; candidates with similarly low vanilla arrow damage: CHIMP_TYPE_BEDOUIN_HEAVY_CAMEL, CHIMP_TYPE_LORD.").Value,
-                Config.Bind("Balance", "IncomingMissileMultiplier", 0.70,
+                MigratedDouble(Config.Bind("Balance", "IncomingMissileMultiplier", 1.0,
                     "Projectile damage a Ranger takes, as a multiple of what an Archer would take from the same hit. " +
-                    "1.0 = Archer. SC2's Ranger is 0.75. Range 0.001-100.").Value,
-                Config.Bind("Balance", "IncomingMeleeMultiplier", 0.35,
+                    "1.0 = Archer (BAL-02 final: 3.1x HP = 3.1x Archer durability against ranged). Range 0.001-100."), 0.70),
+                MigratedDouble(Config.Bind("Balance", "IncomingMeleeMultiplier", 1.55,
                     "Default melee damage a Ranger takes, as a multiple of what an Archer would take from the same attacker. " +
-                    "1.0 = Archer. SC2's Ranger is 0.375. Range 0.001-100.").Value,
+                    "1.55 with 3.1x HP = 2.0x the Archer's melee durability (BAL-02 final). Range 0.001-100."), 0.35),
+                Logger);
+            // BAL-02 final: the Ranger must narrowly lose 1v1 melee to a Maceman and a Pikeman.
+            RangerModdedUnitSettings.OverrideMeleeScales(
+                Config.Bind("Balance", "MeleeDamageVsMaceman", 0.51,
+                    "Ranger melee against a Maceman as a multiple of the Swordsman row (100 -> 51), so the Maceman narrowly wins 1v1. Range 0.001-100.").Value,
+                Config.Bind("Balance", "MeleeDamageVsPikeman", 0.45,
+                    "Ranger melee against a Pikeman as a multiple of the Swordsman row (100 -> 45), so the Pikeman narrowly wins 1v1. Range 0.001-100.").Value,
                 Logger);
             // BAL-03: a Hobilar is a Knight carrier in leather; keep it out of the Ranger's heavy-armour arrow bonus.
             RangerModdedUnitSettings.HeavyArmourExcludesHobilar = Config.Bind("Balance", "HeavyArmourExcludesHobilar", true,
@@ -560,6 +567,17 @@ namespace RangerPrototype
             && CrusaderDE.MainViewModel.Instance.IsMapEditorMode
             && CrusaderDE.MainViewModel.Instance.MEMode == 1 && GameMap.instance != null
             && !GameNetworkAPI.IsMultiplayerGame();
+        /// <summary>BAL-02/03: a cfg value that still equals a retired default takes the new default.</summary>
+        private double MigratedDouble(BepInEx.Configuration.ConfigEntry<double> entry, double previousDefault)
+        {
+            double now = (double)entry.DefaultValue;
+            if (Math.Abs(entry.Value - previousDefault) < 1e-9 && Math.Abs(now - previousDefault) > 1e-9)
+            {
+                Logger.LogInfo($"Config [{entry.Definition.Section}] {entry.Definition.Key} migrated {previousDefault} -> {now} (old default).");
+                entry.Value = now;
+            }
+            return entry.Value;
+        }
         private bool IsRanger(int id)
         {
             if (!initialized || id <= 0) return false;
