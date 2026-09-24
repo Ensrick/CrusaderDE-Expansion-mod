@@ -33,6 +33,21 @@ DE's `Enums.AILords`; the other ten are candidates for new lord packages.
 This is a roster comparison, not proof that each donor personality has all
 needed media or DE-compatible behavior.
 
+Do not duplicate community work blindly: another author has already released
+nine SC2-inspired custom lords through DE's official editor: [Slave King](https://steamcommunity.com/sharedfiles/filedetails/?id=3693569091),
+[Hermit](https://steamcommunity.com/sharedfiles/filedetails/?id=3693580632),
+[Princess](https://steamcommunity.com/sharedfiles/filedetails/?id=3693585205),
+[Sultana](https://steamcommunity.com/sharedfiles/filedetails/?id=3696010163),
+[Emperor](https://steamcommunity.com/sharedfiles/filedetails/?id=3696015234),
+[Duke](https://steamcommunity.com/sharedfiles/filedetails/?id=3696022380),
+[Templar](https://steamcommunity.com/sharedfiles/filedetails/?id=3713490545),
+[Khan](https://steamcommunity.com/sharedfiles/filedetails/?id=3713494108), and
+[Jackal](https://steamcommunity.com/sharedfiles/filedetails/?id=3713498790).
+These are redesigns using DE's available unit roster, not verified imports
+of the SC2 XML or integration with this mod's exact custom troops. Treat them
+as design references or optional user subscriptions; do not copy their files
+without the creator's permission. Shah is not in that nine-item series.
+
 ## DE interfaces already available
 
 The installed local Script Extender source is commit `5b4d48e`. Its
@@ -73,19 +88,26 @@ prove serialization only, not that the AI can build or defend the result.
 An AIV specifies construction order; the AIC and runtime AI select troop
 types and attack behavior. Native AIC troop fields use native unit IDs, not
 the mod's exact Ranger/Hobilar/Men-at-Arms identities. The staged
-`runtime/RangerAiAddon.cs` already has a named Wolf/Bullseye profile,
-affordability/quota checks, and paid Ranger recruitment at an owned Barracks,
-but `runtime/RangerPrototype.csproj` excludes it from the default GuiOnly
-build. Its comment and `runtime-research/HeadlessRangerAiAudit.cs` explicitly
-leave **native army adoption** as a separate test. Do not call the unit an
-attack-wave or castle-defense troop until the tagged global ID is observed
-receiving native tribe orders or occupying the intended defense role.
+`runtime/RangerAiAddon.cs` has a named Wolf/Bullseye profile, affordability
+checks, and paid Ranger recruitment at an owned Barracks, but
+`runtime/RangerPrototype.csproj` excludes it from the default GuiOnly build.
+`AI_LORDS.md` traced the native AI recruit loop: it assigns a defense, raid,
+or siege role **after its own purchase returns a unit ID**. The staged timer
+addon buys separately, so its Rangers have no proven route into those roles.
+Treat it as an inactive prototype. The recommended route is exact, cost-correct
+conversion of selected native Archer/Knight purchases for configured lords,
+with native role assignment observed in a headless proof.
 
 ## Smallest safe implementation sequence for Claude
 
 1. **Prove one DE AIV decode/re-encode** from a native export using the SE
    tools, then record `itemType`/tile-offset semantics and a measured
    SC2-to-DE grid transform. Keep source XML and resulting draft AIV local.
+   `SC2_CASTLE_AIV_CONVERSION_FEASIBILITY.md` records the source lattice,
+   target format, and missing transform. Firefly's separate
+   [Castle & CPU Lord Editor](https://steamcommunity.com/sharedfiles/filedetails/?id=3669320761)
+   can author/review DE `.aivjson` and `.lordjson`; it does not advertise a
+   direct SC2 XML import.
 2. **Pilot one donor castle**, preferably Templar's `tiny` or `small` bank
    `001` plan. Map only its actual building set, preserve turn order, then
    check footprints, walls, gates, economic buildings, and defense positions
@@ -97,9 +119,11 @@ receiving native tribe orders or occupying the intended defense role.
    used at runtime so packages do not fight over `SK_Xn` overrides. Confirm
    save/load and multiplayer determinism before wider distribution.
 4. **Integrate one existing lord's custom troops** separately, beginning
-   with the staged Wolf/Bullseye Ranger profile. Preserve native Archers.
-   Assert one paid recruit with exact global-ID identity, then observe its
-   assignment to a native attack tribe and a defense position. Check bows,
+   with Wolf's native Archer purchases. Follow the purchase-level design in
+   `AI_LORDS.md`: convert only a configured share into Rangers under their
+   actual gold/bow/sword costs; leave ordinary Archers available. Assert exact
+   global-ID identity and native assignment to a defense, raid, or siege
+   tribe. Bullseye first needs an Archer carrier in its AIC roster. Check bows,
    swords, peasants and gold under real AI production/trade; otherwise a
    lord may be configured to want Rangers but be unable to buy them.
 5. Generalize the roster/profile schema to Hobilar, Men-at-Arms, Templar,
