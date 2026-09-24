@@ -1,5 +1,16 @@
 # Ranger and Hobilar GUI QA plan
 
+## 0.8.55 Barracks GUI check (GUI-14, UNIT-05e)
+
+Select an ordinary European Barracks and open **Expanded**. The fourteen arches must stay in this
+left-to-right order: **Conscript, Spearman, Archer, Crossbowman, Maceman, Man-at-Arms, Pikeman,
+Hobilar, Ranger, Swordsman, Sergeant-at-Arms, Knight, Templar Knight, Knight Champion**. Hover
+the Hobilar: its normal and brighter hover icon should show the complete upright spear, shield,
+horse and team-coloured pennant, with no rally button over the spear. The Hobilar must remain in
+slot 8 even if costs differ in your Tweaker config. Please judge the actual in-game pixels; the
+offline proof is not visible-game QA. Editor and selected-unit Hobilar portraits were not changed
+in this build.
+
 ## Morning QA for 0.8.50 - everything installed, not yet verified
 
 One line each: the one thing to look at. Ranger first (the release blocker - REL-01 ships the

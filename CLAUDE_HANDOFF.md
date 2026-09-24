@@ -1,5 +1,12 @@
 # Claude handoff — Ranger and Hobilar historical dev candidate
 
+**Current installed addendum (2026-09-24):** `installed.json` records **0.8.55 GuiOnly**.
+GUI-14 fixes the ordinary Barracks to the author's exact fourteen-card order; UNIT-05e installs
+the selected 75° Hobilar normal/hover card and team mask at native Knight pixel scale. The
+headless Barracks/order/hover/rally checks passed `20260924-130940`; the broader recruitment
+run then failed on an unrelated Ranger melee audit. Visible Barracks QA is pending. The
+historical notes below describe earlier versions and their previous live-price sort.
+
 Snapshot dated 2026-09-23. Read `AGENTS.md`, `CLAUDE.md`, `installed.json`, `QA_PLAN.md` and
 `ISSUES.md`. This file describes the **historical 0.8.14 GuiOnly** Hobilar build; read
 `installed.json` for the actual installed version and `HOBILAR_STATUS.md` for current

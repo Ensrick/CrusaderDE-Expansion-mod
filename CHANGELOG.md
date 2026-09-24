@@ -5,6 +5,27 @@ Every installed build gets its own version and its own entry here, in the same c
 is not a version bump). Entry format: what the user will see, the ISSUES.md IDs it addresses, and the
 QA verdict once the user has looked at it in game. "Installed" is not "verified".
 
+## 0.8.55 - 2026-09-24 - Fixed Barracks order and 75° Hobilar card (GUI-14, UNIT-05e)
+
+The expanded Barracks now keeps the author's exact fourteen-slot left-to-right sequence regardless
+of configured troop prices: Conscript, Spearman, Archer, Crossbowman, Maceman, Man-at-Arms,
+Pikeman, Hobilar, Ranger, Swordsman, Sergeant-at-Arms, Knight, Templar Knight, Knight Champion.
+The five planned slots remain disabled; recruitment routes and costs are unchanged. A temporary
+Spearman price-change gate checks that the price readback updates while all card positions stay fixed.
+
+The Hobilar Barracks card and hover/detail art now use the author-selected actual Stronghold 2
+idle render at yaw 35°, elevation 6°, 75° perspective FOV, with the full upright spear and visible
+shield. Its paired neutral/team-mask PNGs remain tintable. The card displays the 133×300 source at
+the native Knight's 34/133 scale (34×76.7 logical px), and its rally button moves to the right edge
+of its arch to clear the spear. Editor, selected-unit, world atlas, voices and balance are unchanged.
+In-game appearance and click/hover QA remain pending the author's review.
+Installed by the canonical script with the same Ranger and Hobilar world atlases as 0.8.54:
+six changed files (DLL, version info and four Hobilar Barracks PNGs), 32 unchanged. Offline UI
+tests passed; headless `20260924-130940` passed `RANGER_BARRACKS_UI_PASS`,
+`RANGER_BARRACKS_FIXED_ORDER_PASS`, hover and rally checks. The full recruitment suite later
+failed at stage 14 on a Ranger-vs-Pikeman melee audit (`Ranger=45`, current Swordsman row `100`),
+outside this GUI change. Visible Barracks QA remains pending.
+
 ## 0.8.54 - 2026-09-24 - AI lords can field Rangers and Hobilars: purchase-level conversion (AI-05/06/08/09)
 
 AI_LORDS.md design A, built overnight. Everything lives under `[AI]` in `BepInEx/config/RangerPrototype.cfg`

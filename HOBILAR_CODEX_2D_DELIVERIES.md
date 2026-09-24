@@ -451,7 +451,8 @@ The author later selected the 75° lens from the wider comparison in
 ## ART-HOB-010 — wider-than-66° real lens comparison (2026-09-24)
 
 **Issue `UNIT-05e`; status: author selected the 75° art from the 75°/80°/85°
-offline comparison; not installed.** The author explicitly asked for a wider
+offline comparison; its Barracks normal/hover neutral-mask pairs were installed
+in 0.8.55 for in-game QA.** The author explicitly asked for a wider
 field of view than the 65.81° proof in `ART-HOB-009`. The perspective-only camera-distance guard
 now permits **600–1600** donor units while the orthographic 700–1000 range
 stays unchanged. Three hidden, one-thread, Idle-priority Blender proofs use
@@ -513,7 +514,8 @@ the other lens choices. Build each paired PNG with
 `scripts/build-hobilar-barracks-icon-candidate.py --canvas-height 300
 --body-pad 6 --runtime-art`, then run
 `scripts/preview-hobilar-perspective-icons.py --wide` for the review sheets.
-The necessary Hobilar GUI portrait height is `300×34/133` ≈ **76.7 logical
-px** in its 34×82 viewport; the 19 px rally button must move into the band
-above the card (about card-relative top **−22**) before any installation.
-The editor and selected-unit portraits require separate QA.
+The installed Hobilar GUI portrait height is `300×34/133` ≈ **76.7 logical
+px** in its 34×82 viewport. The 19 px rally button is right-aligned inside
+Hobilar's arch: the selected icon's upper spear and pennant occupy the left
+side, so the button clears their visible pixels without leaving the native
+frame. The editor and selected-unit portraits require separate QA.

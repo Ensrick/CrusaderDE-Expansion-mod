@@ -58,7 +58,7 @@ namespace RangerPrototype
         private bool rallyStateCaptured, hobilarRallyChecked;
         private int barracksUiFrame, barracksUiTick;
         private bool barracksScreenshotRequested;
-        private bool liveSortCostChanged;
+        private bool temporarySpearmanCostChanged;
         private int originalSpearmanGold, changedSpearmanGold;
         private readonly List<string> originalRosterOrder = new List<string>();
         private State beforeCustom, beforeOrdinary;
@@ -235,7 +235,7 @@ namespace RangerPrototype
                         VerifyExpandedBarracksUi();
                         VerifyRangerRecruitmentHover();
                         File.Copy(fixturePath + ".hud.json", fixturePath + ".hud.baseline.json", true);
-                        BeginLiveCostReorderCheck();
+                        BeginFixedOrderCostCheck();
                         barracksUiFrame = UnityEngine.Time.frameCount;
                         barracksUiTick = Director.instance.getSimTickCount();
                         Advance(43, .15f); break;
@@ -247,15 +247,16 @@ namespace RangerPrototype
                         {
                             VerifyExpandedBarracksUi();
                             BarracksUiState changedOrder = hud.CaptureRecruitmentUiState();
-                            BarracksEntryUiState lastImplemented = null;
-                            foreach (var entry in changedOrder.Entries) if (entry.Implemented) lastImplemented = entry;
-                            Require(lastImplemented != null && lastImplemented.Key == "native:spearman" &&
-                                lastImplemented.GoldCost == changedSpearmanGold,
-                                "The real Spearman card did not move to the final live-price position after its native price changed.");
-                            Require(!SameRosterOrder(changedOrder, originalRosterOrder), "Changing the live Spearman cost did not rearrange the rendered roster.");
+                            BarracksEntryUiState spearman = null;
+                            foreach (var entry in changedOrder.Entries)
+                                if (entry.Key == "native:spearman") spearman = entry;
+                            Require(spearman != null && spearman.GoldCost == changedSpearmanGold,
+                                "The real Spearman card did not show its changed native price.");
+                            Require(SameRosterOrder(changedOrder, originalRosterOrder),
+                                "Changing the live Spearman cost rearranged the fixed roster.");
                             File.Copy(fixturePath + ".hud.json", fixturePath + ".hud.cost-perturbed.json", true);
                         }
-                        finally { RestoreLiveSortCost(); }
+                        finally { RestoreTemporarySpearmanCost(); }
                         barracksUiFrame = UnityEngine.Time.frameCount;
                         barracksUiTick = Director.instance.getSimTickCount();
                         Advance(44, .15f); break;
@@ -265,9 +266,9 @@ namespace RangerPrototype
                             Director.instance.getSimTickCount() <= barracksUiTick) return;
                         VerifyExpandedBarracksUi();
                         Require(SameRosterOrder(hud.CaptureRecruitmentUiState(), originalRosterOrder),
-                            "Restoring the exact native Spearman price did not restore the actual roster order.");
-                        log.LogInfo("RANGER_BARRACKS_LIVE_SORT_PASS: native Spearman gold changed temporarily " + originalSpearmanGold + "->" +
-                            changedSpearmanGold + "->" + originalSpearmanGold + "; rendered live-price order followed and returned; no config files changed.");
+                            "Restoring the exact native Spearman price rearranged the fixed roster.");
+                        log.LogInfo("RANGER_BARRACKS_FIXED_ORDER_PASS: native Spearman gold changed temporarily " + originalSpearmanGold + "->" +
+                            changedSpearmanGold + "->" + originalSpearmanGold + "; price readback changed while all fourteen card positions stayed fixed; no config files changed.");
                         if (captureBarracksScreenshot)
                         {
                             try
@@ -1084,7 +1085,7 @@ namespace RangerPrototype
             ", managedSelected=" + RangerHudAdapter.SelectedBuildingId() + ", Show_HUD_Building=" + MainViewModel.Instance.Show_HUD_Building +
             ", " + DescribeMode();
 
-        private void BeginLiveCostReorderCheck()
+        private void BeginFixedOrderCostCheck()
         {
             BarracksUiState state = hud.CaptureRecruitmentUiState();
             int maximum = 0;
@@ -1097,23 +1098,23 @@ namespace RangerPrototype
             {
                 originalSpearmanGold = GameUnitManagerAPI.Instance.GetUnitGoldCost(eChimps.CHIMP_TYPE_SPEARMAN);
                 changedSpearmanGold = checked(maximum + 37);
-                liveSortCostChanged = true;
+                temporarySpearmanCostChanged = true;
                 GameUnitManagerAPI.Instance.SetUnitGoldCost(eChimps.CHIMP_TYPE_SPEARMAN, changedSpearmanGold);
                 Require(GameUnitManagerAPI.Instance.GetUnitGoldCost(eChimps.CHIMP_TYPE_SPEARMAN) == changedSpearmanGold,
-                    "Could not set the temporary native Spearman sort cost.");
+                    "Could not set the temporary native Spearman test cost.");
             }
             hud.Update();
         }
 
-        private void RestoreLiveSortCost()
+        private void RestoreTemporarySpearmanCost()
         {
-            if (!liveSortCostChanged) return;
+            if (!temporarySpearmanCostChanged) return;
             lock (engineLock)
             {
                 GameUnitManagerAPI.Instance.SetUnitGoldCost(eChimps.CHIMP_TYPE_SPEARMAN, originalSpearmanGold);
                 Require(GameUnitManagerAPI.Instance.GetUnitGoldCost(eChimps.CHIMP_TYPE_SPEARMAN) == originalSpearmanGold,
                     "Failed to restore the exact original native Spearman price.");
-                liveSortCostChanged = false;
+                temporarySpearmanCostChanged = false;
             }
             hud.Update();
         }
@@ -1175,8 +1176,9 @@ namespace RangerPrototype
 
         /// <summary>
         /// GUI-07: every live card carries the per-card rally control, shown exactly when the
-        /// adapter's availability rule allows it, with the harvested native art, centred over the
-        /// card and entirely above the portrait. Planned cards have none (no unit to rally).
+        /// adapter's availability rule allows it, with the harvested native art. Native and Ranger
+        /// controls are centred above their portraits; Hobilar's sits at the card's right edge,
+        /// clear of the full-height spear's visible pixels. Planned cards have no unit to rally.
         /// </summary>
         private static void VerifyCardRallyControl(BarracksEntryUiState entry)
         {
@@ -1196,10 +1198,18 @@ namespace RangerPrototype
             Require(entry.RallyNativeArt && entry.RallyMeasured,
                 "GUI-07: rally control lacks the native rally art/style or has no measured bounds: " + entry.Key);
             float rallyCentre = entry.RallyScreenX + entry.RallyScreenWidth / 2, cardCentre = entry.ScreenX + entry.ScreenWidth / 2;
-            Require(Math.Abs(rallyCentre - cardCentre) < 1f, "GUI-07: rally control is not centred over its card: " + entry.Key +
-                " rally=" + rallyCentre + " card=" + cardCentre);
+            if (entry.Kind == BarracksEntryKind.Hobilar)
+                Require(Math.Abs(entry.RallyScreenX + entry.RallyScreenWidth -
+                    (entry.ScreenX + entry.ScreenWidth)) < 1f,
+                    "GUI-07: Hobilar rally control is not right-aligned inside its card: " + entry.Key);
+            else
+                Require(Math.Abs(rallyCentre - cardCentre) < 1f,
+                    "GUI-07: rally control is not centred over its card: " + entry.Key +
+                    " rally=" + rallyCentre + " card=" + cardCentre);
             Require(entry.RallyScreenY >= entry.ScreenY - .5f &&
-                (!entry.PortraitMeasured || entry.RallyScreenY + entry.RallyScreenHeight <= entry.PortraitScreenTop + .5f),
+                entry.RallyScreenY + entry.RallyScreenHeight <= entry.ScreenY + entry.ScreenHeight + .5f &&
+                (entry.Kind == BarracksEntryKind.Hobilar || !entry.PortraitMeasured ||
+                    entry.RallyScreenY + entry.RallyScreenHeight <= entry.PortraitScreenTop + .5f),
                 "GUI-07: rally control leaves its card or overlaps the portrait: " + entry.Key +
                 " rally=" + entry.RallyScreenY + "+" + entry.RallyScreenHeight + " portraitTop=" + entry.PortraitScreenTop);
         }
@@ -1278,7 +1288,19 @@ namespace RangerPrototype
                 ", contained=" + state.BoundsInsideNativePanel + ", hostSize=" + state.HostWidth + "x" + state.HostHeight +
                 ", rootSize=" + state.RootWidth + "x" + state.RootHeight);
             Require(state.Entries.Count == 14, "Actual roster does not contain exactly14 ordered cards.");
-            BarracksEntryUiState previousLive = null;
+            string[] expectedKeys =
+            {
+                "planned:conscript", "native:spearman", "native:archer", "native:crossbowman",
+                "native:maceman", "planned:men-at-arms", "native:pikeman", EuropeanBarracksCatalog.HobilarKey,
+                EuropeanBarracksCatalog.RangerKey, "native:swordsman", "planned:sergeant-at-arms",
+                "native:knight", "planned:templar", "planned:champion"
+            };
+            string[] expectedNames =
+            {
+                "Conscript", "Spearman", "Archer", "Crossbowman", "Maceman", "Man-at-Arms",
+                "Pikeman", "Hobilar", "Ranger", "Swordsman", "Sergeant-at-Arms", "Knight",
+                "Templar Knight", "Knight Champion"
+            };
             float nativePortraitBottom = float.NaN;
             var nativePortraitSources = new Dictionary<string, (int Width, int Height)>
             {
@@ -1291,6 +1313,11 @@ namespace RangerPrototype
             for (int i = 0; i < state.Entries.Count; i++)
             {
                 BarracksEntryUiState entry = state.Entries[i];
+                Require(entry.Key == expectedKeys[i] && entry.Name == expectedNames[i],
+                    "Roster card differs from the requested fixed slot " + (i + 1) + ": " +
+                    entry.Key + "/" + entry.Name);
+                Require(!entry.ProvisionalOrder,
+                    "Fixed roster card still reports provisional order: " + entry.Key);
                 Require(entry.Position == i && entry.Visible && entry.Measured && entry.InsideNativePanel &&
                     entry.Width > 0 && entry.Height > 0 && !positions.ContainsKey(entry.Key),
                     "Roster card position/visibility/actual native bounds failed: " + entry.Key + ", position=" + entry.Position);
@@ -1306,10 +1333,8 @@ namespace RangerPrototype
                 VerifyCardRallyControl(entry);
                 if (!entry.Implemented)
                 {
-                    Require(entry.GoldCost == -1 && entry.EquipmentRequirementCount == -1 &&
-                        entry.ProvisionalOrder == (entry.Kind == BarracksEntryKind.Planned ||
-                            entry.Kind == BarracksEntryKind.Hobilar),
-                        "Future card presents a fictional price or omits provisional status: " + entry.Key);
+                    Require(entry.GoldCost == -1 && entry.EquipmentRequirementCount == -1,
+                        "Future card presents a fictional price: " + entry.Key);
                     continue;
                 }
                 Require(entry.PortraitMeasured && entry.PortraitWidth > 0 && entry.PortraitHeight > 0,
@@ -1352,6 +1377,14 @@ namespace RangerPrototype
                         " (logical " + EuropeanBarracksCatalog.RangerFootLift +
                         " x hudScale " + hudScale + ").");
                 }
+                else if (entry.Kind == BarracksEntryKind.Hobilar)
+                {
+                    const float hobilarHeight = 300f * 34f / 133f;
+                    Require(Math.Abs(entry.PortraitWidth - 34f) < .75f &&
+                        Math.Abs(entry.PortraitHeight - hobilarHeight) < .75f,
+                        "Hobilar's full-spear icon lost its intended 34x76.7 card size: measured=" +
+                        entry.PortraitWidth + "x" + entry.PortraitHeight);
+                }
                 int actualGold;
                 UnitGoodCosts actualGoods;
                 lock (engineLock)
@@ -1376,25 +1409,9 @@ namespace RangerPrototype
                     if (good != eGoods32.STORED_NULL) equipment++;
                 Require(entry.GoldCost == actualGold && entry.EquipmentRequirementCount == equipment,
                     "Roster price readback differs from the live native/Ranger policy: " + entry.Key);
-                if (previousLive != null)
-                    Require(entry.GoldCost > previousLive.GoldCost || (entry.GoldCost == previousLive.GoldCost &&
-                        (entry.EquipmentRequirementCount > previousLive.EquipmentRequirementCount ||
-                        (entry.EquipmentRequirementCount == previousLive.EquipmentRequirementCount &&
-                            StringComparer.Ordinal.Compare(previousLive.Key, entry.Key) < 0))),
-                        "Implemented roster entries are not ordered by live gold/equipment/stable key: " + previousLive.Key + " -> " + entry.Key);
-                previousLive = entry;
             }
-            Require(positions["planned:conscript"] == 0,
-                "Provisional Conscript position differs from the agreed roster.");
-            // A live Hobilar card is ordered by its live cost (checked above); only a planned
-            // Hobilar keeps the provisional anchor beside the Knight.
-            Require(positions["planned:men-at-arms"] == positions["native:pikeman"] + 1 &&
-                positions["planned:sergeant-at-arms"] == positions["native:swordsman"] + 1 &&
-                (liveHobilarCards > 0 || positions[EuropeanBarracksCatalog.HobilarKey] == positions["native:knight"] - 1) &&
-                positions["planned:templar"] == positions["native:knight"] + 1 &&
-                positions["planned:champion"] == state.Entries.Count - 1 &&
-                state.Entries[state.Entries.Count - 1].Name == "Champion",
-                "Unpriced future units lost their explicit provisional relative positions.");
+            Require(liveHobilarCards == 0 || state.HobilarIconLoaded,
+                "Live Hobilar card did not load its normal and hover portraits.");
             State before = ReadState();
             foreach (var entry in state.Entries)
                 if (!entry.Implemented)
@@ -1411,7 +1428,7 @@ namespace RangerPrototype
             Require(hud.CaptureRecruitmentUiState().ExpandedVisible, "Expanded panel did not return.");
             File.WriteAllText(fixturePath + ".hud.json", System.Text.Json.JsonSerializer.Serialize(state,
                 new System.Text.Json.JsonSerializerOptions { IncludeFields = true, WriteIndented = true }));
-            log.LogInfo("RANGER_BARRACKS_UI_PASS: ordinary building selected through native command1047;14slots in one native row/14named/" + state.ImplementedEntries + "implemented/" + state.PlannedEntries + "planned; all7native portraits measured at one source-pixel scale and shared foot baseline; live-cost order matches actual nonoverlapping card positions inside native container; all7native controls+rallies retained; planned slots cannot buy; Standard/Expanded switch is side-effect-free. Visual appearance still requires framebuffer inspection.");
+            log.LogInfo("RANGER_BARRACKS_UI_PASS: ordinary building selected through native command1047;14slots in the requested fixed order/14named/" + state.ImplementedEntries + "implemented/" + state.PlannedEntries + "planned; all7native portraits measured at one source-pixel scale and shared foot baseline; card positions are nonoverlapping inside native container; all7native controls+rallies retained; planned slots cannot buy; Standard/Expanded switch is side-effect-free. Visual appearance still requires framebuffer inspection.");
         }
         private State ReadState()
         {
@@ -1562,7 +1579,7 @@ namespace RangerPrototype
         private void Finish(bool success, string details)
         {
             if (done) return; done = true;
-            try { RestoreLiveSortCost(); }
+            try { RestoreTemporarySpearmanCost(); }
             catch (Exception ex)
             {
                 success = false;

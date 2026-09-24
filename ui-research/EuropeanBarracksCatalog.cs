@@ -66,7 +66,6 @@ namespace RangerPrototype
         internal readonly Dictionary<string, Button> RallyButtons = new Dictionary<string, Button>();
         internal readonly List<BarracksRosterEntry> OrderedEntries = new List<BarracksRosterEntry>();
 
-        /// <summary>Size and top inset of a per-card rally control, in logical px.</summary>
         /// <summary>19px matches the native Barracks rally buttons exactly (HUD_Buildings.xaml).</summary>
         internal const float RallySize = 19f, RallyTop = 1f;
 
@@ -144,7 +143,10 @@ namespace RangerPrototype
                         Margin = new Thickness(0, RallyTop, 0, 0),
                         Padding = new Thickness(0), BorderThickness = new Thickness(0),
                         Background = Brush(0, 0, 0, 0),
-                        HorizontalAlignment = HorizontalAlignment.Center,
+                        // The Hobilar's full upright spear enters the top-left of its arch.
+                        // Keep its rally target inside the arch but clear of those pixels.
+                        HorizontalAlignment = entry.Kind == BarracksEntryKind.Hobilar
+                            ? HorizontalAlignment.Right : HorizontalAlignment.Center,
                         VerticalAlignment = VerticalAlignment.Top,
                         Visibility = Visibility.Hidden, // shown once the native artwork is harvested
                     };
@@ -229,9 +231,10 @@ namespace RangerPrototype
                     if (entry.Kind == BarracksEntryKind.Hobilar)
                     {
                         // Use the Knight's on-card footprint for this mounted variant. The
-                        // final donor icon must be composed inside a matching transparent canvas.
+                        // selected 75-degree perspective donor icon uses a taller canvas to
+                        // preserve the full spear at the Knight's common pixel scale.
                         width = 34f;
-                        height = 220f * scale;
+                        height = 300f * scale;
                         return;
                     }
                     // Ranger is a different 3D render at its own camera scale, so the shared

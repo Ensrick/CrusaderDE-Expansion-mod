@@ -578,7 +578,9 @@ namespace RangerPrototype
                     };
                 else _entryPrices.Remove(EuropeanBarracksCatalog.HobilarKey);
             }
-            _roster.SetOrder(EuropeanBarracksCatalog.OrderByLiveCosts(_entryPrices));
+            // Recruitment prices still refresh from the game, but the author's Barracks
+            // sequence is fixed and never rearranges when a config changes a price.
+            _roster.SetOrder(EuropeanBarracksCatalog.Entries);
         }
 
         private void LoadIcons()
@@ -1309,7 +1311,7 @@ namespace RangerPrototype
             state.TroopPopupGold = MainViewModel.Instance?.TroopCostText;
             state.TroopPopupGoods = MainViewModel.Instance?.TroopNameCostText2;
             state.HostName = _buildingRoot?.Name;
-            state.SortPolicy = "Live gold, equipment count, stable key; future entries relative/provisional; reserved last";
+            state.SortPolicy = "Fixed 14-slot author roster; configured prices do not change positions";
             state.NativeChildrenRestored = true;
             state.NativeControlsSuppressed = true;
             int nativeRecruit = 0, nativePortraits = 0, nativeRally = 0;
@@ -1377,8 +1379,7 @@ namespace RangerPrototype
                     Implemented = entryLive, Enabled = card?.IsEnabled == true,
                     Visible = state.ExpandedVisible && card?.Visibility == Visibility.Visible,
                     NativeCommand = entry.NativeCommand, RallyCommand = entry.RallyCommand,
-                    Position = position++, ProvisionalOrder = entry.Kind == BarracksEntryKind.Planned ||
-                        (entry.Kind == BarracksEntryKind.Hobilar && !entryLive),
+                    Position = position++, ProvisionalOrder = false,
                     Status = EntryStatus(entry, state.SelectedBuildingId) };
                 if (_entryPrices.TryGetValue(entry.Key, out BarracksEntryPrice price))
                 {

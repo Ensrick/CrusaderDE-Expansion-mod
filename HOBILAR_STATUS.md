@@ -1,5 +1,16 @@
 # SH2 Hobilar: installed evidence and remaining gates
 
+**Current Barracks GUI candidate (0.8.55, 2026-09-24):** the author-selected
+75° perspective idle icon, with full upright spear and native shield, is installed
+as the Barracks normal/hover team-colour pair for UNIT-05e. It uses a 133×300
+source and displays at 34×76.7 logical pixels; the Hobilar rally button is
+right-aligned to clear the spear. The editor/selected-unit portraits and world
+atlas are unchanged. Headless GUI checks passed `20260924-130940` (the broader
+recruitment run later failed on a separate Ranger melee audit). Visible in-game
+judgment is pending;
+`installed.json` and `QA_PLAN.md` take precedence over the historical build
+notes below.
+
 Updated 2026-09-23. `installed.json` records **0.8.14 GuiOnly** with the complete Hobilar atlas and
 GUI art. `UNIT-05a` places the idle pennant on the **back/6 o'clock side** of the 62° upright
 spear's wooden shaft, below the tip, at the accepted PPU82 scale. Offline atlas validation

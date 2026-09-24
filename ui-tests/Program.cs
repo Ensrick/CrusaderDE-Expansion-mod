@@ -15,31 +15,22 @@ Check(EuropeanBarracksCatalog.Find("planned:hobilar") == null &&
     EuropeanBarracksCatalog.Find(EuropeanBarracksCatalog.HobilarKey)?.Kind == BarracksEntryKind.Hobilar,
     "Hobilar has a typed key, not a planned/native Knight command");
 
-var prices = new Dictionary<string, BarracksEntryPrice>();
-int rank = 1;
-foreach (var entry in EuropeanBarracksCatalog.Entries)
-    if (entry.Kind is BarracksEntryKind.Native or BarracksEntryKind.Ranger)
-        prices.Add(entry.Key, new BarracksEntryPrice { Gold = rank++ * 10, EquipmentCount = 1 });
-
-var provisional = EuropeanBarracksCatalog.OrderByLiveCosts(prices);
-Check(provisional.Count == 14 && provisional.Select(e => e.Key).Distinct().Count() == 14,
-    "unpriced route neither loses nor duplicates a slot");
-Check(provisional.FindIndex(e => e.Key == EuropeanBarracksCatalog.HobilarKey) + 1 ==
-    provisional.FindIndex(e => e.Key == "native:knight"),
-    "unpriced Hobilar stays just before Knight");
-Check(provisional[0].Key == "planned:conscript" &&
-    provisional[^1].Key == "planned:champion", "fixed first and last slots retained");
-
-prices.Add(EuropeanBarracksCatalog.HobilarKey,
-    new BarracksEntryPrice { Gold = 55, EquipmentCount = HobilarUiPolicy.EquipmentRequirementCount });
-var live = EuropeanBarracksCatalog.OrderByLiveCosts(prices);
-Check(live.Count == 14 && live.Count(e => e.Key == EuropeanBarracksCatalog.HobilarKey) == 1,
-    "priced Hobilar occupies exactly its existing slot");
-var livePrices = live.Where(e => prices.ContainsKey(e.Key)).Select(e => prices[e.Key].Gold).ToArray();
-Check(livePrices.SequenceEqual(livePrices.OrderBy(x => x)),
-    "opted-in Hobilar participates in live cost order");
-Check(live.FindIndex(e => e.Key == EuropeanBarracksCatalog.HobilarKey) <
-    live.FindIndex(e => e.Key == "native:knight"), "synthetic lower live cost sorts before Knight");
+string[] expectedKeys =
+{
+    "planned:conscript", "native:spearman", "native:archer", "native:crossbowman",
+    "native:maceman", "planned:men-at-arms", "native:pikeman", EuropeanBarracksCatalog.HobilarKey,
+    EuropeanBarracksCatalog.RangerKey, "native:swordsman", "planned:sergeant-at-arms",
+    "native:knight", "planned:templar", "planned:champion"
+};
+string[] expectedNames =
+{
+    "Conscript", "Spearman", "Archer", "Crossbowman", "Maceman", "Man-at-Arms",
+    "Pikeman", "Hobilar", "Ranger", "Swordsman", "Sergeant-at-Arms", "Knight",
+    "Templar Knight", "Knight Champion"
+};
+Check(EuropeanBarracksCatalog.Entries.Select(e => e.Key).SequenceEqual(expectedKeys) &&
+    EuropeanBarracksCatalog.Entries.Select(e => e.Name).SequenceEqual(expectedNames),
+    "fixed fourteen-slot roster and display names match the requested order");
 
 Check(HobilarUiPolicy.HoverEquipment ==
     (HobilarHoverEquipment.Spear | HobilarHoverEquipment.LeatherArmour) &&
