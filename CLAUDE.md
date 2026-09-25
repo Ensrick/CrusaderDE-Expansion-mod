@@ -1,5 +1,11 @@
 # CrusaderDE-Expansion-mod - operating manual
 
+> **PAUSED 2026-09-24:** Firefly refused the asset-permission request (canned reply); the author
+> stopped the project ("the project is dead for now"). Do not resume work, bakes, installs or releases
+> unless the author says so. See FIREFLY_PERMISSION.md. The mod is DISABLED in the game: the plugin
+> folder was moved (not deleted) to `BepInEx\disabled-plugins\RangerPrototype.v0.8.55` (plus
+> `RangerEditorUiQA`). To re-enable, move it back to `BepInEx\plugins\RangerPrototype`.
+
 > **Collaboration:** the author assigned Claude implementation and 3D model/pose/render/atlas
 > work, and Codex/Astra 2D textures, masks and icon/portrait finishing. For concurrent Hobilar
 > work read `HOBILAR_ART_COORDINATION.md`: Claude writes `HOBILAR_CLAUDE_REQUESTS_FOR_2D.md`,
