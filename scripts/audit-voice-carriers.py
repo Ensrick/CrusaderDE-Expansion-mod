@@ -67,7 +67,7 @@ def main():
                 if not cells[0].endswith('.wav'): continue
                 match = re.fullmatch(r'\[(.*?)\]\s*(.*)',cells[-1])
                 assert match, line
-                prompts[cells[0]] = (cells[1],match[2],[v.strip() for v in match[1].split(',')])
+                prompts[cells[0]] = (cells[1],match[2],[v.strip() for v in re.split(r'[,،]', match[1])])
             assert set(prompts) == {e['file'] for e in entries}
             for entry in entries:
                 native,spoken,cues = prompts[entry['file']]
