@@ -75,6 +75,17 @@ Sentinel-target, victory, mount or dismount recording is requested.
 
 ## Evidence and status
 
+**Recording preparation, 2026-10-04:** 19 author-generated Meisam takes were
+matched by download order and local Arabic ASR. M4, M5, ATKH1 and Moat1 now retain
+their first complete phrase, with cut points in the quiet gap before repetition
+and a 5 ms tail fade. Independent ASR of all four edits recognizes each expected
+phrase once; audible acceptance remains pending. The remaining 15 takes retain
+their full decoded duration. Originals are unchanged. Named PCM16/44.1 kHz mono
+WAVs and byte-identical MP3 copies are in `C:/Users/danjo/Downloads/Mameluk Rider Voices`.
+`ClipIndex.csv` and `PreparationManifest.json` record the mapping and cut points.
+**M3 (ننطلق!) was not found in Downloads and remains pending.** No new recordings
+have been installed. Reproduce preparation with `scripts/prepare-mameluk-voices.py`.
+
 The installed EnglishSpeech/Troops folder contains exactly 19 `Ahorse_` WAVs.
 The pinned native DLL's speech dispatcher at RVA `0x3BC0` selects column 17 for
 Horse Archer type 74. Rows 0–5 select S1–S6, 6–8 select M1–M3, row 9 selects M4,
