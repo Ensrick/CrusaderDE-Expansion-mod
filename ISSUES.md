@@ -1,5 +1,15 @@
 # Local issue register
 
+**VOICE-NEW-01 (2026-10-03):** The author rejected the expansion recording drafts
+because invented command banks and lingering lines wasted generation usage.
+The five scripts now map to installed carrier filenames and use 1–3 spoken
+words with three delivery cues. Mameluk is explicitly based on Horse Archer.
+M4 is a movement refusal, not an acknowledgement. The 159-prompt plan is
+withdrawn; 109 revised prompts are ready for author review, with Men at Arms
+held for its provisional carrier/moat decision. Offline native-table/script
+audit passed. No recordings, runtime routes or installed audio changed; no
+in-game or recording acceptance is claimed. See EXPANSION_VOICE_PLAN.md.
+
 **User visual QA of 0.2.6 (2026-09-21 evening):** all art assets look good and are in place. Three small GUI defects reported, tracked below as GUI-01..03; they are the next cohesive change. No new feature before they are fixed and re-checked.
 
 **0.2.8 installed (2026-09-21):** GUI-01 + GUI-03 fixed together (one sprite, one code path - shipping the shield without the size fix would have left an oversized Ranger on the new plate). GUI-02 is the next build. Awaiting the user's in-game look at a selected Ranger.
