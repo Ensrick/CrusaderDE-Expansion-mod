@@ -273,7 +273,7 @@ def setup_scene(samples: int, size: int, turn: float):
 
 def render_one(game: str, mode: str, out: Path, samples: int, size: int,
                turn: float, segments: dict, clip_override: str | None = None,
-               pose_seconds: float = 0.15):
+               pose_seconds: float = 0.15, hero_prefix: str = "hero.knight"):
     config = PROOFS[game]
     scene, root = setup_scene(samples, size, turn)
     source = SOURCES / game
@@ -316,7 +316,7 @@ def render_one(game: str, mode: str, out: Path, samples: int, size: int,
         shield = mesh_object(game + "Shield", shield_model, [shield_mat],
                              segments[(game, "shield")])
     hero_bank = read_animation(source / "animations/characters/hero_master.anim",
-                               prefix="hero.knight")
+                               prefix=hero_prefix)
     horse_bank = read_animation(source / "animations/characters/animal.horse_master.anim",
                                 prefix="animal.horse")
     is_foot = mode.startswith("foot")
