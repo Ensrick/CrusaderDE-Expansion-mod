@@ -1,0 +1,66 @@
+{
+  "schema": "hobilar-rebake-v3-manifest-v1",
+  "action": "lc_walk",
+  "mode": "proof",
+  "samples": 64,
+  "lighting": {
+    "source": "scripts\\hobilar-lighting-native-v7c.json",
+    "spec": {
+      "name": "native-v7c (ART-15): native-v7 key moved further screen-left (calibrated on Hobilar walk facings to the measured native ~135 deg), energy raised to keep body luminance level with the installed Hobilar",
+      "aim": [
+        0,
+        0,
+        180
+      ],
+      "key": {
+        "location": [
+          -640,
+          -180,
+          640
+        ],
+        "energy": 7600000
+      },
+      "fill": {
+        "location": [
+          -40,
+          -500,
+          320
+        ],
+        "energy": 1000000
+      },
+      "worldStrength": 0.22
+    },
+    "lights": {
+      "HobilarKey": {
+        "location": [
+          -640.0,
+          -180.0,
+          640.0
+        ],
+        "energy": 7600000.0,
+        "size": 160.0
+      },
+      "HobilarFill": {
+        "location": [
+          -40.0,
+          -500.0,
+          320.0
+        ],
+        "energy": 1000000.0,
+        "size": 400.0
+      }
+    }
+  },
+  "pennantStyle": "cloth",
+  "status": "offline candidate only; no atlas install or game change",
+  "keys": [
+    "lc_walk_d00_q000-001",
+    "lc_walk_d01_q000-001",
+    "lc_walk_d02_q000-001",
+    "lc_walk_d03_q000-001",
+    "lc_walk_d04_q000-001",
+    "lc_walk_d05_q000-001",
+    "lc_walk_d06_q000-001",
+    "lc_walk_d07_q000-001"
+  ]
+}

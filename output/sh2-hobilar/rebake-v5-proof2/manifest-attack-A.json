@@ -1,0 +1,76 @@
+{
+  "schema": "hobilar-rebake-v3-manifest-v1",
+  "action": "lc_stationary_attack",
+  "mode": "proof",
+  "samples": 16,
+  "lighting": {
+    "source": "scripts\\hobilar-lighting-native-v7c.json",
+    "spec": {
+      "name": "native-v7c (ART-15): native-v7 key moved further screen-left (calibrated on Hobilar walk facings to the measured native ~135 deg), energy raised to keep body luminance level with the installed Hobilar",
+      "aim": [
+        0,
+        0,
+        180
+      ],
+      "key": {
+        "location": [
+          -640,
+          -180,
+          640
+        ],
+        "energy": 10500000
+      },
+      "fill": {
+        "location": [
+          -40,
+          -500,
+          320
+        ],
+        "energy": 1300000
+      },
+      "worldStrength": 0.22
+    },
+    "lights": {
+      "HobilarKey": {
+        "location": [
+          -640.0,
+          -180.0,
+          640.0
+        ],
+        "energy": 10500000.0,
+        "size": 160.0
+      },
+      "HobilarFill": {
+        "location": [
+          -40.0,
+          -500.0,
+          320.0
+        ],
+        "energy": 1300000.0,
+        "size": 400.0
+      }
+    }
+  },
+  "pennantStyle": "cloth",
+  "status": "offline candidate only; no atlas install or game change",
+  "keys": [
+    "lc_stationary_attack_d06_q000-001",
+    "lc_stationary_attack_d06_q001-001",
+    "lc_stationary_attack_d06_q001-017",
+    "lc_stationary_attack_d06_q002-017",
+    "lc_stationary_attack_d06_q003-017",
+    "lc_stationary_attack_d06_q004-017",
+    "lc_stationary_attack_d06_q005-017",
+    "lc_stationary_attack_d06_q006-017",
+    "lc_stationary_attack_d06_q007-017",
+    "lc_stationary_attack_d06_q008-017",
+    "lc_stationary_attack_d06_q009-017",
+    "lc_stationary_attack_d06_q010-017",
+    "lc_stationary_attack_d06_q011-017",
+    "lc_stationary_attack_d06_q012-017",
+    "lc_stationary_attack_d06_q013-017",
+    "lc_stationary_attack_d06_q014-017",
+    "lc_stationary_attack_d06_q015-017",
+    "lc_stationary_attack_d06_q016-017"
+  ]
+}

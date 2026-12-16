@@ -1,0 +1,304 @@
+{
+  "schema": "hobilar-rebake-v3-raw-v1",
+  "key": "lc_walk_d02_q007-032",
+  "sourceKey": "lc_walk_d02_q007-032",
+  "baseJobSha256": "59b3065b72016ef3e30cca91484535c5575577bf7598ae4f22e657f9ba8de8f8",
+  "pixelsPerUnit": 82.0,
+  "samples": 64,
+  "nativeAliases": [
+    "body_knight-29x",
+    "body_knight-749x"
+  ],
+  "donorClip": "lc_walk",
+  "riderClip": "lc_walk",
+  "donorDirection": 2,
+  "targetPhaseIndex": 3,
+  "targetPhaseFraction": {
+    "numerator": 7,
+    "denominator": 32
+  },
+  "sourceFrames": {
+    "rider": 18.5,
+    "horse": 18.5,
+    "flag": 18.5
+  },
+  "pivotBottomOrigin": [
+    0.5,
+    0.28704285621643066
+  ],
+  "shadowGroups": [
+    "rider",
+    "horse",
+    "shield"
+  ],
+  "shadowTriangleCount": 1807,
+  "shadowIdenticalToFrozenV2": false,
+  "riderHorseShadowIdenticalToFrozenV2": true,
+  "shield": {
+    "mode": "native",
+    "offset": 2.0,
+    "thinLocalAxis": "Z",
+    "sign": 1.0
+  },
+  "lighting": {
+    "source": "scripts\\hobilar-lighting-native-v7c.json",
+    "spec": {
+      "name": "native-v7c (ART-15): native-v7 key moved further screen-left (calibrated on Hobilar walk facings to the measured native ~135 deg), energy raised to keep body luminance level with the installed Hobilar",
+      "aim": [
+        0,
+        0,
+        180
+      ],
+      "key": {
+        "location": [
+          -640,
+          -180,
+          640
+        ],
+        "energy": 10500000
+      },
+      "fill": {
+        "location": [
+          -40,
+          -500,
+          320
+        ],
+        "energy": 1300000
+      },
+      "worldStrength": 0.22
+    },
+    "lights": {
+      "HobilarKey": {
+        "location": [
+          -640.0,
+          -180.0,
+          640.0
+        ],
+        "energy": 10500000.0,
+        "size": 160.0
+      },
+      "HobilarFill": {
+        "location": [
+          -40.0,
+          -500.0,
+          320.0
+        ],
+        "energy": 1300000.0,
+        "size": 400.0
+      }
+    }
+  },
+  "pennantStyle": "cloth",
+  "pennantAlbedo": 0.72,
+  "flagMinWorldZ": 377.8377990722656,
+  "projectedBounds": [
+    [
+      0.2760698199272156,
+      0.2715756595134735
+    ],
+    [
+      0.6259063482284546,
+      0.7196516990661621
+    ]
+  ],
+  "detail": {
+    "spear": {
+      "angleBeforeDegrees": -6.18771,
+      "azimuthBeforeDegrees": -9.93179,
+      "angleAfterDegrees": 62.00001,
+      "azimuthAfterDegrees": -1.66654,
+      "rotationDegrees": 68.62664,
+      "grip": [
+        -35.53699,
+        -48.63483,
+        216.0654
+      ],
+      "tipBefore": [
+        -84.71353,
+        -329.48355,
+        185.15315
+      ],
+      "tipAfter": [
+        -39.45269,
+        -183.21875,
+        469.28812
+      ],
+      "handError": 9e-06
+    },
+    "pennant": {
+      "pennant": {
+        "frame": 22,
+        "target": [
+          -30.517,
+          -144.038,
+          391.952
+        ],
+        "rootAfter": [
+          -30.517,
+          -144.038,
+          391.952
+        ],
+        "rootError": 2e-05,
+        "clothTrailingDot": 0.47329,
+        "rigidRotationDegrees": 0.0,
+        "teamSelectedFaces": 18
+      },
+      "edgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00024994718291,
+        "rootEdgeAlignDegrees": 27.998842492924236,
+        "clothEndpointErrorsBeforeScale": [
+          1.5377536293599222e-05,
+          3.0517578125e-05
+        ],
+        "anchorLocal": [
+          7.329280376434326,
+          -3.0420784950256348,
+          200.0
+        ]
+      },
+      "wind": {
+        "rollDegrees": 2.7783068239088955,
+        "extraDegrees": 0.0,
+        "rearRadialWorld": [
+          0.051379501819610596,
+          0.8867268562316895,
+          0.45942962169647217
+        ],
+        "endpointErrors": [
+          3.057712467552452e-05,
+          3.411968959808029e-05
+        ]
+      },
+      "rootError": 1.5377536293599222e-05,
+      "edgeContact": {
+        "clothLower": [
+          -31.146745681762695,
+          -136.68885803222656,
+          377.8377990722656
+        ],
+        "clothUpper": [
+          -29.886390686035156,
+          -151.38717651367188,
+          406.06549072265625
+        ],
+        "shaftLower": [
+          -31.14674186706543,
+          -136.68887329101562,
+          377.83782958984375
+        ],
+        "shaftUpper": [
+          -29.886388778686523,
+          -151.38720703125,
+          406.06549072265625
+        ],
+        "endpointErrors": [
+          3.4332275390625e-05,
+          3.057712467552452e-05
+        ],
+        "edgeLength": 31.850143155849686,
+        "woodStripLower": [
+          -44.50895690917969,
+          19.142026901245117,
+          78.56912231445312
+        ],
+        "woodStripUpper": [
+          -29.844785690307617,
+          -151.8723602294922,
+          406.9972229003906
+        ],
+        "anchorWorld": [
+          -30.516565322875977,
+          -144.0380401611328,
+          391.95166015625
+        ]
+      },
+      "drape": {
+        "amount": 0.3,
+        "currentTip": [
+          -26.48958969116211,
+          -75.20024108886719,
+          428.2679443359375
+        ],
+        "drapedTip": [
+          -25.969314575195312,
+          -66.30648803710938,
+          395.2447814941406
+        ],
+        "root": [
+          -30.51656723022461,
+          -144.03802490234375,
+          391.95166015625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 1.5728399755926745e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 4.613260888079767e-05,
+        "triangleAreaRatioRange": [
+          0.9134249628833939,
+          0.952334473785689
+        ],
+        "faceNormalDotRange": [
+          0.9955956786870956,
+          0.9999887263402343
+        ],
+        "edgeLengthRatioRange": [
+          0.8360414945462673,
+          1.1336813830795707
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "rearward": {
+        "root": [
+          -30.516571044921875,
+          -144.0380096435547,
+          391.95166015625
+        ],
+        "freeTip": [
+          -25.969314575195312,
+          -66.30648803710938,
+          395.2447814941406
+        ],
+        "freeVector": [
+          4.5472564697265625,
+          77.73152160644531,
+          3.293121337890625
+        ],
+        "rearProjection": 77.8269402012229,
+        "rearProjectionNormalized": 0.9986260058567653,
+        "freeEdgeMinRearProjection": 70.60893005132675,
+        "vertexRearProjectionRange": [
+          -7.32912340015173,
+          85.04494272172451
+        ],
+        "tieFaceOutwardWorld": [
+          0.1657589226961136,
+          -0.8718756437301636,
+          -0.4608220160007477
+        ],
+        "tieFaceOutwardDotFree": -0.8794107176363468,
+        "minClothToRiderDistance": 83.92079162597656
+      }
+    }
+  },
+  "outputs": {
+    "color": {
+      "file": "color\\lc_walk_d02_q007-032.png",
+      "sha256": "a3cb0afbe9a8f6b3d27a37803317469bbd8dbaf35fbe51756a69a5e1044b1d05"
+    },
+    "mask": {
+      "file": "mask\\lc_walk_d02_q007-032_m.png",
+      "sha256": "005ae78196bfffc42e3cdfc4c849c11c3eac00fe9e2821ef34c7d68f9fdace92"
+    },
+    "shadow": {
+      "file": "shadow\\lc_walk_d02_q007-032.json",
+      "sha256": "5f7abb663bb6966a7c76910e517f6a42fa2388900216bd2f7a96a6452165c524"
+    }
+  }
+}

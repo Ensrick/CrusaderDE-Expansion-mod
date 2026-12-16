@@ -1,0 +1,66 @@
+{
+  "schema": "hobilar-rebake-v3-manifest-v1",
+  "action": "lc_walk",
+  "mode": "proof",
+  "samples": 64,
+  "lighting": {
+    "source": "scripts\\hobilar-lighting-native-v7b.json",
+    "spec": {
+      "name": "native-v7b (ART-15): native-v7 with the key moved further screen-left to hit the measured 135 deg on the Hobilar",
+      "aim": [
+        0,
+        0,
+        180
+      ],
+      "key": {
+        "location": [
+          -520,
+          -220,
+          700
+        ],
+        "energy": 5200000
+      },
+      "fill": {
+        "location": [
+          -40,
+          -500,
+          320
+        ],
+        "energy": 800000
+      },
+      "worldStrength": 0.22
+    },
+    "lights": {
+      "HobilarKey": {
+        "location": [
+          -520.0,
+          -220.0,
+          700.0
+        ],
+        "energy": 5200000.0,
+        "size": 160.0
+      },
+      "HobilarFill": {
+        "location": [
+          -40.0,
+          -500.0,
+          320.0
+        ],
+        "energy": 800000.0,
+        "size": 400.0
+      }
+    }
+  },
+  "pennantStyle": "cloth",
+  "status": "offline candidate only; no atlas install or game change",
+  "keys": [
+    "lc_walk_d00_q000-001",
+    "lc_walk_d01_q000-001",
+    "lc_walk_d02_q000-001",
+    "lc_walk_d03_q000-001",
+    "lc_walk_d04_q000-001",
+    "lc_walk_d05_q000-001",
+    "lc_walk_d06_q000-001",
+    "lc_walk_d07_q000-001"
+  ]
+}
