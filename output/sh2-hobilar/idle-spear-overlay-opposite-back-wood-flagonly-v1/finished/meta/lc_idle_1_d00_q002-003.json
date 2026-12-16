@@ -1,0 +1,84 @@
+{
+  "schema": "hobilar-knight-idle-overlay-source-v1",
+  "key": "lc_idle_1_d00_q002-003",
+  "jobSha256": "59b3065b72016ef3e30cca91484535c5575577bf7598ae4f22e657f9ba8de8f8",
+  "rawMetaSha256": "8c3d20361a86fc93e27059ff8230e57bfc074a2c18642533be7f3c52c3d216ba",
+  "action": "lc_idle_1",
+  "direction": 0,
+  "sampleIndex": 8,
+  "timeSeconds": 0.8666666348775227,
+  "sourceFrames": {
+    "rider": 13.666666666666666,
+    "horse": 43.666666666666664,
+    "flag": 53.0
+  },
+  "sourceCanvas": [
+    512,
+    512
+  ],
+  "cropBoundsTopOrigin": [
+    222,
+    192,
+    307,
+    426
+  ],
+  "cropSize": [
+    85,
+    234
+  ],
+  "originalPivotBottomOrigin": [
+    0.5,
+    0.28704285621643066
+  ],
+  "croppedPivotBottomOrigin": [
+    0.4,
+    0.26053821531116456
+  ],
+  "shadowOnlyPixels": 2647,
+  "shadowAlphaMax": 149,
+  "shadowGroups": [
+    "rider",
+    "horse",
+    "shield"
+  ],
+  "teamPixels": 700,
+  "validated": {
+    "alphaIdentical": true,
+    "blueZero": true,
+    "cutawayGreenCorrect": true,
+    "shadowUntinted": true,
+    "pivotPreserved": true,
+    "noCanvasClipping": true
+  },
+  "outputs": {
+    "color": {
+      "file": "color\\lc_idle_1_d00_q002-003.png",
+      "sha256": "ac7ac652bf4efa75caa3e1f038e68c6449d6232973605c37f7d5a07d15826059"
+    },
+    "mask": {
+      "file": "mask\\lc_idle_1_d00_q002-003_m.png",
+      "sha256": "627c6e226e217f29900e63caabee0520340306f3b82c79a259790b527869d02c"
+    }
+  },
+  "sourceKey": "lc_idle_1_d00_q002-003",
+  "baseJobSha256": "59b3065b72016ef3e30cca91484535c5575577bf7598ae4f22e657f9ba8de8f8",
+  "pixelsPerUnit": 82.0,
+  "nativeAliases": [
+    "body_knight-451",
+    "body_knight-547",
+    "body_knight-1171",
+    "body_knight-1267"
+  ],
+  "sourceRawMetaSha256": "8c3d20361a86fc93e27059ff8230e57bfc074a2c18642533be7f3c52c3d216ba",
+  "frozenFinishedMetaSha256": "71cd5be26a4875dd7f18f7008b402acfc1138fb3c997058d16b5997c2e0cc6bc",
+  "lanceAngleDegrees": 62.0,
+  "pennantRootError": 3.4172960028016885e-05,
+  "derivedFlagOnly": {
+    "schema": "hobilar-idle-flag-only-source-v1",
+    "baselineColorSha256": "4c32dab5b1f09e8a8ec662cdec1e46be1ccfea88143fe01db55e9f22260953c3",
+    "candidateColorSha256": "d97cd4f23486486771c5528a6a4789e0d325b60251fdc799ab9679e606d75dc0",
+    "projectedPennantPaddingPixels": 4,
+    "pennantRegionPixels": 1441,
+    "outsidePennantColorPixelChanges": 0
+  }
+}

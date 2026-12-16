@@ -1,0 +1,4508 @@
+{
+  "purpose": "donor motion and attachment diagnostic; no game asset installed",
+  "sampling": "NLA strips map each donor action to phase 0..1 over proof frames 1..101; final timing unchosen",
+  "actions": [
+    {
+      "riderClip": "lc_idle_1",
+      "horseClip": "horse_ha_idle_hoof",
+      "flagClip": "lc_idle_1_flag",
+      "source": {
+        "rider": {
+          "action": "light_cavalry_idle_horseback_1.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_hoof.max",
+          "range": [
+            1.0,
+            65.0
+          ],
+          "durationSeconds": 1.0666667222976685,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_idle_flag.max",
+          "range": [
+            1.0,
+            79.0
+          ],
+          "durationSeconds": 1.2999999523162842,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 7,
+          "boneCount": 8
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -64.941,
+                -46.98,
+                103.823
+              ],
+              [
+                62.08,
+                20.197,
+                317.028
+              ]
+            ],
+            "horse": [
+              [
+                -41.682,
+                -206.414,
+                0.121
+              ],
+              [
+                41.702,
+                133.97,
+                265.256
+              ]
+            ],
+            "flag": [
+              [
+                -13.148,
+                3.989,
+                158.702
+              ],
+              [
+                21.618,
+                129.101,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -33.989,
+            -34.144,
+            222.411
+          ],
+          "rightHand": [
+            -38.623,
+            -27.495,
+            230.287
+          ],
+          "leftHand": [
+            35.386,
+            -30.495,
+            229.021
+          ],
+          "nearestFlagVertexToPropSocket": 58.364,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -64.94,
+                -46.982,
+                103.823
+              ],
+              [
+                62.08,
+                20.044,
+                317.063
+              ]
+            ],
+            "horse": [
+              [
+                -41.682,
+                -200.61,
+                0.186
+              ],
+              [
+                41.702,
+                146.502,
+                250.745
+              ]
+            ],
+            "flag": [
+              [
+                -11.282,
+                3.989,
+                158.899
+              ],
+              [
+                33.777,
+                119.195,
+                208.838
+              ]
+            ]
+          },
+          "propSocket": [
+            -33.987,
+            -34.139,
+            222.421
+          ],
+          "rightHand": [
+            -38.622,
+            -27.497,
+            230.296
+          ],
+          "leftHand": [
+            35.388,
+            -30.497,
+            229.03
+          ],
+          "nearestFlagVertexToPropSocket": 58.362,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -64.94,
+                -46.97,
+                103.821
+              ],
+              [
+                62.08,
+                20.009,
+                317.07
+              ]
+            ],
+            "horse": [
+              [
+                -41.682,
+                -195.055,
+                0.186
+              ],
+              [
+                41.702,
+                138.675,
+                254.589
+              ]
+            ],
+            "flag": [
+              [
+                -12.455,
+                3.989,
+                158.779
+              ],
+              [
+                21.796,
+                129.56,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -33.987,
+            -34.138,
+            222.423
+          ],
+          "rightHand": [
+            -38.621,
+            -27.485,
+            230.3
+          ],
+          "leftHand": [
+            35.388,
+            -30.484,
+            229.034
+          ],
+          "nearestFlagVertexToPropSocket": 58.362,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -64.941,
+                -46.998,
+                103.83
+              ],
+              [
+                62.079,
+                20.069,
+                317.051
+              ]
+            ],
+            "horse": [
+              [
+                -41.682,
+                -212.023,
+                -0.086
+              ],
+              [
+                41.702,
+                133.857,
+                254.868
+              ]
+            ],
+            "flag": [
+              [
+                -10.957,
+                3.989,
+                158.958
+              ],
+              [
+                32.259,
+                121.774,
+                208.822
+              ]
+            ]
+          },
+          "propSocket": [
+            -33.988,
+            -34.14,
+            222.419
+          ],
+          "rightHand": [
+            -38.623,
+            -27.513,
+            230.295
+          ],
+          "leftHand": [
+            35.387,
+            -30.513,
+            229.029
+          ],
+          "nearestFlagVertexToPropSocket": 58.363,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -64.941,
+                -46.98,
+                103.823
+              ],
+              [
+                62.08,
+                20.197,
+                317.028
+              ]
+            ],
+            "horse": [
+              [
+                -41.682,
+                -206.414,
+                0.121
+              ],
+              [
+                41.702,
+                133.97,
+                265.256
+              ]
+            ],
+            "flag": [
+              [
+                -11.255,
+                3.989,
+                158.697
+              ],
+              [
+                21.437,
+                130.179,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -33.989,
+            -34.144,
+            222.411
+          ],
+          "rightHand": [
+            -38.623,
+            -27.495,
+            230.287
+          ],
+          "leftHand": [
+            35.386,
+            -30.495,
+            229.021
+          ],
+          "nearestFlagVertexToPropSocket": 58.364,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "rider/flag donor durations differ; normalized diagnostic phase does not resolve production timing",
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ],
+      "frames": [
+        "lc_idle_1-phase-000.png",
+        "lc_idle_1-phase-050.png",
+        "lc_idle_1-phase-100.png"
+      ]
+    },
+    {
+      "riderClip": "lc_walk",
+      "horseClip": "horse_ha_walk",
+      "flagClip": "lc_walk_flag",
+      "source": {
+        "rider": {
+          "action": "lc_walk.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "durationSeconds": 1.3333333730697632,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_walk.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "durationSeconds": 1.3333333730697632,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_walk_flag.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "durationSeconds": 1.3333333730697632,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -64.075,
+                -67.074,
+                108.687
+              ],
+              [
+                62.946,
+                12.9,
+                308.797
+              ]
+            ],
+            "horse": [
+              [
+                -41.676,
+                -218.685,
+                -1.298
+              ],
+              [
+                41.652,
+                140.502,
+                252.045
+              ]
+            ],
+            "flag": [
+              [
+                -13.148,
+                3.989,
+                158.702
+              ],
+              [
+                21.618,
+                129.101,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.396,
+            -54.406,
+            217.301
+          ],
+          "rightHand": [
+            -39.618,
+            -48.412,
+            226.323
+          ],
+          "leftHand": [
+            35.346,
+            -47.804,
+            235.51
+          ],
+          "nearestFlagVertexToPropSocket": 73.974,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -64.095,
+                -66.542,
+                108.726
+              ],
+              [
+                62.96,
+                15.795,
+                306.494
+              ]
+            ],
+            "horse": [
+              [
+                -39.874,
+                -220.02,
+                -2.196
+              ],
+              [
+                55.704,
+                123.241,
+                245.059
+              ]
+            ],
+            "flag": [
+              [
+                -11.463,
+                3.989,
+                158.871
+              ],
+              [
+                34.347,
+                117.802,
+                208.847
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.253,
+            -51.463,
+            215.34
+          ],
+          "rightHand": [
+            -39.64,
+            -45.361,
+            224.227
+          ],
+          "leftHand": [
+            35.212,
+            -48.236,
+            233.522
+          ],
+          "nearestFlagVertexToPropSocket": 71.358,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -64.002,
+                -64.197,
+                108.565
+              ],
+              [
+                62.902,
+                14.263,
+                309.313
+              ]
+            ],
+            "horse": [
+              [
+                -41.672,
+                -218.688,
+                -1.304
+              ],
+              [
+                41.66,
+                140.447,
+                252.039
+              ]
+            ],
+            "flag": [
+              [
+                -13.479,
+                3.989,
+                158.719
+              ],
+              [
+                21.272,
+                129.186,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.454,
+            -51.424,
+            217.338
+          ],
+          "rightHand": [
+            -39.631,
+            -45.506,
+            226.425
+          ],
+          "leftHand": [
+            34.74,
+            -45.512,
+            234.256
+          ],
+          "nearestFlagVertexToPropSocket": 71.665,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -64.034,
+                -65.521,
+                108.629
+              ],
+              [
+                62.928,
+                15.337,
+                309.632
+              ]
+            ],
+            "horse": [
+              [
+                -55.763,
+                -220.01,
+                -2.119
+              ],
+              [
+                40.073,
+                123.227,
+                245.055
+              ]
+            ],
+            "flag": [
+              [
+                -11.471,
+                3.989,
+                158.871
+              ],
+              [
+                34.345,
+                117.792,
+                208.847
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.37,
+            -48.893,
+            217.53
+          ],
+          "rightHand": [
+            -39.669,
+            -42.901,
+            226.527
+          ],
+          "leftHand": [
+            33.601,
+            -47.34,
+            233.154
+          ],
+          "nearestFlagVertexToPropSocket": 69.681,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -64.075,
+                -67.074,
+                108.687
+              ],
+              [
+                62.946,
+                12.9,
+                308.797
+              ]
+            ],
+            "horse": [
+              [
+                -41.676,
+                -218.685,
+                -1.298
+              ],
+              [
+                41.651,
+                140.502,
+                252.045
+              ]
+            ],
+            "flag": [
+              [
+                -13.148,
+                3.989,
+                158.702
+              ],
+              [
+                21.618,
+                129.101,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.396,
+            -54.406,
+            217.301
+          ],
+          "rightHand": [
+            -39.618,
+            -48.412,
+            226.323
+          ],
+          "leftHand": [
+            35.346,
+            -47.804,
+            235.51
+          ],
+          "nearestFlagVertexToPropSocket": 73.974,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ],
+      "frames": [
+        "lc_walk-phase-000.png",
+        "lc_walk-phase-050.png",
+        "lc_walk-phase-100.png"
+      ]
+    },
+    {
+      "riderClip": "lc_canter",
+      "horseClip": "horse_ha_canter",
+      "flagClip": "lc_canter_flag",
+      "source": {
+        "rider": {
+          "action": "lc_canter.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_canter.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "light_cavalry_canter_flag.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -86.113,
+                100.904
+              ],
+              [
+                63.256,
+                9.642,
+                287.741
+              ]
+            ],
+            "horse": [
+              [
+                -42.938,
+                -208.971,
+                3.841
+              ],
+              [
+                40.647,
+                158.932,
+                275.817
+              ]
+            ],
+            "flag": [
+              [
+                -12.085,
+                3.99,
+                139.049
+              ],
+              [
+                21.726,
+                131.087,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.765,
+            -63.235,
+            203.379
+          ],
+          "rightHand": [
+            -40.722,
+            -58.261,
+            212.723
+          ],
+          "leftHand": [
+            40.222,
+            -67.122,
+            219.418
+          ],
+          "nearestFlagVertexToPropSocket": 81.091,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -63.799,
+                -94.325,
+                100.46
+              ],
+              [
+                63.304,
+                2.431,
+                284.629
+              ]
+            ],
+            "horse": [
+              [
+                -41.589,
+                -209.026,
+                -2.892
+              ],
+              [
+                41.968,
+                138.141,
+                254.532
+              ]
+            ],
+            "flag": [
+              [
+                0.503,
+                3.99,
+                117.555
+              ],
+              [
+                30.082,
+                144.152,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.716,
+            -72.352,
+            196.398
+          ],
+          "rightHand": [
+            -40.81,
+            -69.032,
+            206.394
+          ],
+          "leftHand": [
+            40.186,
+            -75.312,
+            215.975
+          ],
+          "nearestFlagVertexToPropSocket": 89.507,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -63.171,
+                -89.607,
+                102.644
+              ],
+              [
+                62.474,
+                3.435,
+                297.607
+              ]
+            ],
+            "horse": [
+              [
+                -41.892,
+                -204.877,
+                1.351
+              ],
+              [
+                42.442,
+                133.97,
+                278.069
+              ]
+            ],
+            "flag": [
+              [
+                -4.885,
+                3.99,
+                127.021
+              ],
+              [
+                41.009,
+                128.254,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.027,
+            -67.327,
+            210.182
+          ],
+          "rightHand": [
+            -40.184,
+            -63.317,
+            219.896
+          ],
+          "leftHand": [
+            40.352,
+            -70.676,
+            224.563
+          ],
+          "nearestFlagVertexToPropSocket": 83.996,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -62.526,
+                -80.063,
+                102.031
+              ],
+              [
+                61.661,
+                8.396,
+                303.927
+              ]
+            ],
+            "horse": [
+              [
+                -42.457,
+                -208.268,
+                5.703
+              ],
+              [
+                41.505,
+                165.567,
+                293.032
+              ]
+            ],
+            "flag": [
+              [
+                -15.312,
+                3.99,
+                147.024
+              ],
+              [
+                19.551,
+                119.417,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -35.317,
+            -56.823,
+            219.752
+          ],
+          "rightHand": [
+            -39.484,
+            -51.355,
+            228.723
+          ],
+          "leftHand": [
+            40.35,
+            -61.201,
+            227.983
+          ],
+          "nearestFlagVertexToPropSocket": 75.609,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -63.658,
+                -84.234,
+                101.685
+              ],
+              [
+                63.081,
+                10.198,
+                291.534
+              ]
+            ],
+            "horse": [
+              [
+                -42.938,
+                -208.971,
+                3.841
+              ],
+              [
+                40.647,
+                158.932,
+                275.817
+              ]
+            ],
+            "flag": [
+              [
+                -12.068,
+                3.99,
+                138.675
+              ],
+              [
+                21.77,
+                131.287,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.485,
+            -61.32,
+            207.37
+          ],
+          "rightHand": [
+            -40.481,
+            -56.145,
+            216.588
+          ],
+          "leftHand": [
+            40.281,
+            -65.222,
+            222.31
+          ],
+          "nearestFlagVertexToPropSocket": 79.177,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ]
+    },
+    {
+      "riderClip": "lc_canter_lower_lance",
+      "horseClip": "horse_ha_canter",
+      "flagClip": "lc_canter_lance_dn_flag",
+      "source": {
+        "rider": {
+          "action": "lower_lance.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_canter.max.001",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_canter_lower_lance_flag.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -86.113,
+                100.904
+              ],
+              [
+                63.256,
+                9.642,
+                287.741
+              ]
+            ],
+            "horse": [
+              [
+                -42.938,
+                -208.971,
+                3.841
+              ],
+              [
+                40.647,
+                158.932,
+                275.817
+              ]
+            ],
+            "flag": [
+              [
+                -17.563,
+                3.989,
+                93.062
+              ],
+              [
+                23.037,
+                115.985,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.765,
+            -63.235,
+            203.379
+          ],
+          "rightHand": [
+            -40.722,
+            -58.261,
+            212.723
+          ],
+          "leftHand": [
+            40.222,
+            -67.122,
+            219.418
+          ],
+          "nearestFlagVertexToPropSocket": 81.091,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -68.669,
+                -95.187,
+                100.115
+              ],
+              [
+                63.407,
+                2.141,
+                282.37
+              ]
+            ],
+            "horse": [
+              [
+                -41.589,
+                -209.026,
+                -2.892
+              ],
+              [
+                41.968,
+                138.141,
+                254.532
+              ]
+            ],
+            "flag": [
+              [
+                5.049,
+                3.989,
+                81.576
+              ],
+              [
+                20.353,
+                130.828,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -54.597,
+            -68.313,
+            189.948
+          ],
+          "rightHand": [
+            -55.001,
+            -66.811,
+            201.141
+          ],
+          "leftHand": [
+            40.154,
+            -76.177,
+            214.325
+          ],
+          "nearestFlagVertexToPropSocket": 97.533,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -65.253,
+                -91.733,
+                102.139
+              ],
+              [
+                62.616,
+                2.789,
+                293.206
+              ]
+            ],
+            "horse": [
+              [
+                -41.892,
+                -204.877,
+                1.351
+              ],
+              [
+                42.442,
+                133.97,
+                278.069
+              ]
+            ],
+            "flag": [
+              [
+                -10.831,
+                3.989,
+                66.35
+              ],
+              [
+                46.625,
+                106.568,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -51.091,
+            -56.493,
+            197.932
+          ],
+          "rightHand": [
+            -52.446,
+            -59.031,
+            208.862
+          ],
+          "leftHand": [
+            40.32,
+            -72.78,
+            221.575
+          ],
+          "nearestFlagVertexToPropSocket": 85.283,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -62.707,
+                -83.495,
+                100.66
+              ],
+              [
+                61.945,
+                7.442,
+                298.16
+              ]
+            ],
+            "horse": [
+              [
+                -42.457,
+                -208.268,
+                5.703
+              ],
+              [
+                41.505,
+                165.567,
+                293.032
+              ]
+            ],
+            "flag": [
+              [
+                -54.047,
+                3.989,
+                71.661
+              ],
+              [
+                12.28,
+                94.86,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -46.816,
+            -41.089,
+            201.807
+          ],
+          "rightHand": [
+            -49.172,
+            -46.748,
+            211.299
+          ],
+          "leftHand": [
+            40.364,
+            -64.582,
+            223.949
+          ],
+          "nearestFlagVertexToPropSocket": 71.285,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -63.872,
+                -87.912,
+                100.146
+              ],
+              [
+                63.432,
+                9.079,
+                283.22
+              ]
+            ],
+            "horse": [
+              [
+                -42.938,
+                -208.971,
+                3.841
+              ],
+              [
+                40.647,
+                158.932,
+                275.817
+              ]
+            ],
+            "flag": [
+              [
+                -37.511,
+                3.989,
+                43.704
+              ],
+              [
+                15.188,
+                91.952,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -42.821,
+            -38.324,
+            190.052
+          ],
+          "rightHand": [
+            -46.619,
+            -47.491,
+            195.459
+          ],
+          "leftHand": [
+            40.151,
+            -68.945,
+            216.44
+          ],
+          "nearestFlagVertexToPropSocket": 68.693,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ]
+    },
+    {
+      "riderClip": "lc_canter_lance_down",
+      "horseClip": "horse_ha_canter",
+      "flagClip": "lc_canter_lance_atk_flag",
+      "source": {
+        "rider": {
+          "action": "lc_canter_with_lowered_lance.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_canter.max.002",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_canter_with_lowered_lance_flag.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -86.113,
+                100.904
+              ],
+              [
+                63.256,
+                9.642,
+                287.128
+              ]
+            ],
+            "horse": [
+              [
+                -42.938,
+                -208.971,
+                3.841
+              ],
+              [
+                40.647,
+                158.932,
+                275.817
+              ]
+            ],
+            "flag": [
+              [
+                -34.954,
+                -8.986,
+                59.401
+              ],
+              [
+                17.745,
+                52.632,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -42.793,
+            -36.889,
+            193.455
+          ],
+          "rightHand": [
+            -46.591,
+            -45.957,
+            199.028
+          ],
+          "leftHand": [
+            40.222,
+            -67.122,
+            219.418
+          ],
+          "nearestFlagVertexToPropSocket": 66.933,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -63.799,
+                -94.325,
+                100.46
+              ],
+              [
+                63.304,
+                2.431,
+                283.149
+              ]
+            ],
+            "horse": [
+              [
+                -41.589,
+                -209.026,
+                -2.892
+              ],
+              [
+                41.968,
+                138.141,
+                254.532
+              ]
+            ],
+            "flag": [
+              [
+                2.034,
+                2.951,
+                44.393
+              ],
+              [
+                32.883,
+                68.26,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -41.918,
+            -44.669,
+            191.643
+          ],
+          "rightHand": [
+            -46.109,
+            -54.438,
+            195.478
+          ],
+          "leftHand": [
+            40.186,
+            -75.312,
+            215.975
+          ],
+          "nearestFlagVertexToPropSocket": 71.795,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -63.171,
+                -89.607,
+                102.644
+              ],
+              [
+                62.474,
+                3.435,
+                296.392
+              ]
+            ],
+            "horse": [
+              [
+                -41.892,
+                -204.877,
+                1.351
+              ],
+              [
+                42.442,
+                133.97,
+                278.069
+              ]
+            ],
+            "flag": [
+              [
+                -2.97,
+                3.279,
+                53.381
+              ],
+              [
+                60.806,
+                68.661,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -41.755,
+            -40.157,
+            203.108
+          ],
+          "rightHand": [
+            -45.738,
+            -49.699,
+            207.67
+          ],
+          "leftHand": [
+            40.352,
+            -70.676,
+            224.563
+          ],
+          "nearestFlagVertexToPropSocket": 66.753,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -62.526,
+                -80.063,
+                102.031
+              ],
+              [
+                61.661,
+                8.396,
+                303.368
+              ]
+            ],
+            "horse": [
+              [
+                -42.457,
+                -208.268,
+                5.703
+              ],
+              [
+                41.505,
+                165.567,
+                293.032
+              ]
+            ],
+            "flag": [
+              [
+                -44.198,
+                -0.73,
+                64.055
+              ],
+              [
+                19.136,
+                48.959,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -41.836,
+            -31.274,
+            207.944
+          ],
+          "rightHand": [
+            -45.461,
+            -40.075,
+            214.04
+          ],
+          "leftHand": [
+            40.35,
+            -61.201,
+            227.983
+          ],
+          "nearestFlagVertexToPropSocket": 60.993,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -63.658,
+                -84.234,
+                101.685
+              ],
+              [
+                63.081,
+                10.198,
+                290.923
+              ]
+            ],
+            "horse": [
+              [
+                -42.938,
+                -208.971,
+                3.841
+              ],
+              [
+                40.647,
+                158.932,
+                275.817
+              ]
+            ],
+            "flag": [
+              [
+                -34.936,
+                -9.039,
+                59.372
+              ],
+              [
+                17.745,
+                52.512,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -42.619,
+            -35.237,
+            196.781
+          ],
+          "rightHand": [
+            -46.379,
+            -44.193,
+            202.558
+          ],
+          "leftHand": [
+            40.281,
+            -65.222,
+            222.31
+          ],
+          "nearestFlagVertexToPropSocket": 65.102,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ]
+    },
+    {
+      "riderClip": "lc_canter_raise_lance",
+      "horseClip": "horse_ha_canter",
+      "flagClip": "lc_canter_lance_up_flag",
+      "source": {
+        "rider": {
+          "action": "raise_lance.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_canter.max.003",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_canter_raise_lance_flag.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -63.872,
+                -87.912,
+                100.147
+              ],
+              [
+                63.432,
+                9.079,
+                283.221
+              ]
+            ],
+            "horse": [
+              [
+                -42.938,
+                -208.971,
+                3.841
+              ],
+              [
+                40.647,
+                158.932,
+                275.817
+              ]
+            ],
+            "flag": [
+              [
+                -34.954,
+                -8.986,
+                59.401
+              ],
+              [
+                17.745,
+                52.632,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -42.821,
+            -38.324,
+            190.052
+          ],
+          "rightHand": [
+            -46.619,
+            -47.492,
+            195.459
+          ],
+          "leftHand": [
+            40.151,
+            -68.945,
+            216.44
+          ],
+          "nearestFlagVertexToPropSocket": 68.693,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -63.907,
+                -96.034,
+                99.812
+              ],
+              [
+                63.481,
+                1.836,
+                279.464
+              ]
+            ],
+            "horse": [
+              [
+                -41.589,
+                -209.026,
+                -2.892
+              ],
+              [
+                41.968,
+                138.141,
+                254.532
+              ]
+            ],
+            "flag": [
+              [
+                2.034,
+                2.951,
+                44.393
+              ],
+              [
+                32.883,
+                68.26,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -46.599,
+            -51.617,
+            187.268
+          ],
+          "rightHand": [
+            -50.316,
+            -59.687,
+            194.249
+          ],
+          "leftHand": [
+            40.108,
+            -77.029,
+            212.867
+          ],
+          "nearestFlagVertexToPropSocket": 80.864,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -65.805,
+                -91.712,
+                102.078
+              ],
+              [
+                62.666,
+                2.811,
+                293.208
+              ]
+            ],
+            "horse": [
+              [
+                -41.892,
+                -204.877,
+                1.351
+              ],
+              [
+                42.442,
+                133.97,
+                278.069
+              ]
+            ],
+            "flag": [
+              [
+                -2.972,
+                3.279,
+                53.378
+              ],
+              [
+                60.805,
+                68.659,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -51.271,
+            -53.897,
+            200.016
+          ],
+          "rightHand": [
+            -53.711,
+            -58.793,
+            209.907
+          ],
+          "leftHand": [
+            40.319,
+            -72.759,
+            221.581
+          ],
+          "nearestFlagVertexToPropSocket": 83.333,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -65.959,
+                -82.41,
+                101.07
+              ],
+              [
+                61.829,
+                7.71,
+                300.1
+              ]
+            ],
+            "horse": [
+              [
+                -42.457,
+                -208.268,
+                5.703
+              ],
+              [
+                41.505,
+                165.567,
+                293.032
+              ]
+            ],
+            "flag": [
+              [
+                -43.833,
+                -1.019,
+                64.075
+              ],
+              [
+                19.059,
+                49.502,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -51.98,
+            -52.285,
+            209.291
+          ],
+          "rightHand": [
+            -53.281,
+            -52.016,
+            220.512
+          ],
+          "leftHand": [
+            40.36,
+            -63.52,
+            225.189
+          ],
+          "nearestFlagVertexToPropSocket": 82.266,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -86.114,
+                100.904
+              ],
+              [
+                63.256,
+                9.642,
+                287.741
+              ]
+            ],
+            "horse": [
+              [
+                -42.938,
+                -208.971,
+                3.841
+              ],
+              [
+                40.647,
+                158.932,
+                275.817
+              ]
+            ],
+            "flag": [
+              [
+                -25.06,
+                -10.063,
+                80.381
+              ],
+              [
+                15.541,
+                76.212,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -36.765,
+            -63.235,
+            203.379
+          ],
+          "rightHand": [
+            -40.722,
+            -58.261,
+            212.724
+          ],
+          "leftHand": [
+            40.222,
+            -67.122,
+            219.418
+          ],
+          "nearestFlagVertexToPropSocket": 81.091,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ]
+    },
+    {
+      "riderClip": "lc_canter_attack",
+      "horseClip": "horse_ha_canter",
+      "flagClip": "lc_canter_atk_flag",
+      "source": {
+        "rider": {
+          "action": "lc_canter_attack.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_canter.max.004",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "light_cavalry_canter_attack_flag.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "durationSeconds": 0.6333333253860474,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -86.119,
+                100.785
+              ],
+              [
+                63.256,
+                9.636,
+                287.469
+              ]
+            ],
+            "horse": [
+              [
+                -42.938,
+                -208.971,
+                3.841
+              ],
+              [
+                40.647,
+                158.932,
+                275.817
+              ]
+            ],
+            "flag": [
+              [
+                -12.085,
+                3.989,
+                139.049
+              ],
+              [
+                21.727,
+                131.087,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -35.652,
+            -62.409,
+            223.411
+          ],
+          "rightHand": [
+            -40.272,
+            -57.2,
+            232.312
+          ],
+          "leftHand": [
+            40.222,
+            -67.128,
+            219.298
+          ],
+          "nearestFlagVertexToPropSocket": 80.965,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -65.732,
+                -99.771,
+                99.088
+              ],
+              [
+                61.282,
+                35.854,
+                292.346
+              ]
+            ],
+            "horse": [
+              [
+                -41.589,
+                -209.026,
+                -2.892
+              ],
+              [
+                41.968,
+                138.141,
+                254.532
+              ]
+            ],
+            "flag": [
+              [
+                -16.175,
+                3.989,
+                88.544
+              ],
+              [
+                7.609,
+                151.508,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -23.567,
+            28.809,
+            249.934
+          ],
+          "rightHand": [
+            -27.988,
+            18.828,
+            252.932
+          ],
+          "leftHand": [
+            38.319,
+            -82.456,
+            199.175
+          ],
+          "nearestFlagVertexToPropSocket": 57.155,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -69.448,
+                -86.942,
+                105.073
+              ],
+              [
+                64.002,
+                16.21,
+                298.428
+              ]
+            ],
+            "horse": [
+              [
+                -41.892,
+                -204.877,
+                1.351
+              ],
+              [
+                42.442,
+                133.97,
+                278.069
+              ]
+            ],
+            "flag": [
+              [
+                -27.307,
+                3.989,
+                43.387
+              ],
+              [
+                29.145,
+                111.384,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -53.635,
+            9.727,
+            224.762
+          ],
+          "rightHand": [
+            -57.217,
+            -0.376,
+            228.337
+          ],
+          "leftHand": [
+            48.864,
+            -70.579,
+            210.808
+          ],
+          "nearestFlagVertexToPropSocket": 63.537,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -71.339,
+                -73.896,
+                115.9
+              ],
+              [
+                71.065,
+                11.707,
+                302.782
+              ]
+            ],
+            "horse": [
+              [
+                -42.457,
+                -208.268,
+                5.703
+              ],
+              [
+                41.505,
+                165.567,
+                293.032
+              ]
+            ],
+            "flag": [
+              [
+                -44.618,
+                3.989,
+                59.089
+              ],
+              [
+                18.957,
+                100.907,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -55.925,
+            -30.23,
+            209.164
+          ],
+          "rightHand": [
+            -59.26,
+            -39.996,
+            213.531
+          ],
+          "leftHand": [
+            54.114,
+            -55.306,
+            235.476
+          ],
+          "nearestFlagVertexToPropSocket": 72.374,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -64.485,
+                -87.401,
+                105.656
+              ],
+              [
+                62.536,
+                10.847,
+                291.069
+              ]
+            ],
+            "horse": [
+              [
+                -42.938,
+                -208.971,
+                3.841
+              ],
+              [
+                40.647,
+                158.932,
+                275.817
+              ]
+            ],
+            "flag": [
+              [
+                5.488,
+                -83.626,
+                21.93
+              ],
+              [
+                76.386,
+                4.43,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -41.0,
+            -51.696,
+            218.459
+          ],
+          "rightHand": [
+            -44.287,
+            -51.866,
+            229.271
+          ],
+          "leftHand": [
+            43.526,
+            -68.328,
+            221.31
+          ],
+          "nearestFlagVertexToPropSocket": 74.887,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ]
+    },
+    {
+      "riderClip": "lc_stationary_attack",
+      "horseClip": "horse_ha_idle_look",
+      "flagClip": "lc_stationary_atk_flag",
+      "source": {
+        "rider": {
+          "action": "lc_stationary_attack.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "durationSeconds": 1.3333333730697632,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_look.max",
+          "range": [
+            1.0,
+            441.0
+          ],
+          "durationSeconds": 7.333333492279053,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "freeze",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_stationary_attack_flag.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "durationSeconds": 1.3333333730697632,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -58.978,
+                113.966
+              ],
+              [
+                63.256,
+                20.412,
+                318.192
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.301,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.521
+              ]
+            ],
+            "flag": [
+              [
+                -5.304,
+                3.989,
+                157.093
+              ],
+              [
+                7.609,
+                144.16,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -35.029,
+            -35.268,
+            250.646
+          ],
+          "rightHand": [
+            -39.649,
+            -30.059,
+            259.547
+          ],
+          "leftHand": [
+            40.845,
+            -39.986,
+            246.533
+          ],
+          "nearestFlagVertexToPropSocket": 71.788,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -63.771,
+                -72.715,
+                113.966
+              ],
+              [
+                63.249,
+                61.632,
+                311.394
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.297,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.528
+              ]
+            ],
+            "flag": [
+              [
+                -22.121,
+                3.989,
+                35.414
+              ],
+              [
+                7.609,
+                151.925,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -29.621,
+            54.869,
+            254.529
+          ],
+          "rightHand": [
+            -33.47,
+            44.723,
+            257.719
+          ],
+          "leftHand": [
+            46.36,
+            -56.479,
+            216.692
+          ],
+          "nearestFlagVertexToPropSocket": 77.658,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -74.314,
+                -50.774,
+                113.964
+              ],
+              [
+                66.505,
+                24.292,
+                314.528
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.293,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.534
+              ]
+            ],
+            "flag": [
+              [
+                -57.655,
+                3.989,
+                43.063
+              ],
+              [
+                7.609,
+                104.126,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -59.399,
+            -5.244,
+            214.881
+          ],
+          "rightHand": [
+            -62.459,
+            -14.742,
+            220.167
+          ],
+          "leftHand": [
+            49.557,
+            -32.158,
+            249.765
+          ],
+          "nearestFlagVertexToPropSocket": 67.984,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -63.77,
+                -61.038,
+                113.968
+              ],
+              [
+                63.25,
+                25.353,
+                313.598
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.289,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.54
+              ]
+            ],
+            "flag": [
+              [
+                5.488,
+                -86.817,
+                7.986
+              ],
+              [
+                75.273,
+                4.43,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -44.563,
+            -13.529,
+            232.572
+          ],
+          "rightHand": [
+            -47.391,
+            -15.027,
+            243.4
+          ],
+          "leftHand": [
+            43.627,
+            -41.971,
+            244.148
+          ],
+          "nearestFlagVertexToPropSocket": 60.12,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -54.409,
+                113.966
+              ],
+              [
+                63.256,
+                24.56,
+                312.035
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.285,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.546
+              ]
+            ],
+            "flag": [
+              [
+                -33.029,
+                3.989,
+                48.994
+              ],
+              [
+                7.609,
+                154.435,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -34.685,
+            -31.454,
+            245.032
+          ],
+          "rightHand": [
+            -39.381,
+            -26.078,
+            253.793
+          ],
+          "leftHand": [
+            40.484,
+            -35.44,
+            240.322
+          ],
+          "nearestFlagVertexToPropSocket": 66.307,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "horse attack is a frozen idle pose; no SH2 horse attack clip was found",
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ],
+      "frames": [
+        "lc_stationary_attack-phase-000.png",
+        "lc_stationary_attack-phase-050.png",
+        "lc_stationary_attack-phase-100.png"
+      ]
+    },
+    {
+      "riderClip": "lc_stationary_attack_left",
+      "horseClip": "horse_ha_idle_look",
+      "flagClip": "lc_stat_atk_lft_flag",
+      "source": {
+        "rider": {
+          "action": "lc_stationary_attack_left.max",
+          "range": [
+            1.0,
+            49.0
+          ],
+          "durationSeconds": 0.800000011920929,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_look.max.001",
+          "range": [
+            1.0,
+            441.0
+          ],
+          "durationSeconds": 7.333333492279053,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "freeze",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_stationary_attack_left_flag.max",
+          "range": [
+            1.0,
+            49.0
+          ],
+          "durationSeconds": 0.800000011920929,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -64.941,
+                -46.98,
+                103.823
+              ],
+              [
+                62.08,
+                20.197,
+                317.028
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.301,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.521
+              ]
+            ],
+            "flag": [
+              [
+                -13.148,
+                3.989,
+                158.702
+              ],
+              [
+                21.618,
+                129.101,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -33.989,
+            -34.144,
+            222.411
+          ],
+          "rightHand": [
+            -38.623,
+            -27.495,
+            230.287
+          ],
+          "leftHand": [
+            35.386,
+            -30.495,
+            229.021
+          ],
+          "nearestFlagVertexToPropSocket": 58.364,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -64.476,
+                -51.472,
+                103.118
+              ],
+              [
+                61.756,
+                16.146,
+                317.457
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.297,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.528
+              ]
+            ],
+            "flag": [
+              [
+                -2.834,
+                3.989,
+                159.469
+              ],
+              [
+                24.656,
+                130.708,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -38.442,
+            -34.068,
+            214.994
+          ],
+          "rightHand": [
+            -43.077,
+            -27.421,
+            222.875
+          ],
+          "leftHand": [
+            25.931,
+            -33.572,
+            258.333
+          ],
+          "nearestFlagVertexToPropSocket": 60.353,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -64.399,
+                -51.511,
+                102.452
+              ],
+              [
+                63.754,
+                16.716,
+                314.727
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.293,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.534
+              ]
+            ],
+            "flag": [
+              [
+                -11.476,
+                3.989,
+                158.865
+              ],
+              [
+                34.075,
+                118.008,
+                208.847
+              ]
+            ]
+          },
+          "propSocket": [
+            -29.708,
+            -40.506,
+            220.812
+          ],
+          "rightHand": [
+            -34.342,
+            -33.856,
+            228.686
+          ],
+          "leftHand": [
+            49.879,
+            -34.754,
+            235.678
+          ],
+          "nearestFlagVertexToPropSocket": 59.654,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -64.993,
+                -51.827,
+                103.744
+              ],
+              [
+                90.878,
+                22.979,
+                307.191
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.289,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.54
+              ]
+            ],
+            "flag": [
+              [
+                -18.768,
+                3.989,
+                158.543
+              ],
+              [
+                17.727,
+                123.391,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -26.442,
+            -41.025,
+            216.669
+          ],
+          "rightHand": [
+            -31.078,
+            -34.376,
+            224.54
+          ],
+          "leftHand": [
+            72.722,
+            4.422,
+            220.003
+          ],
+          "nearestFlagVertexToPropSocket": 57.351,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -64.941,
+                -46.98,
+                103.823
+              ],
+              [
+                62.08,
+                20.197,
+                317.028
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.285,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.546
+              ]
+            ],
+            "flag": [
+              [
+                -13.148,
+                3.989,
+                158.702
+              ],
+              [
+                21.618,
+                129.101,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -33.989,
+            -34.144,
+            222.411
+          ],
+          "rightHand": [
+            -38.623,
+            -27.495,
+            230.287
+          ],
+          "leftHand": [
+            35.386,
+            -30.495,
+            229.021
+          ],
+          "nearestFlagVertexToPropSocket": 58.364,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "horse attack is a frozen idle pose; no SH2 horse attack clip was found",
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ]
+    },
+    {
+      "riderClip": "lc_stationary_attack_right",
+      "horseClip": "horse_ha_idle_look",
+      "flagClip": "lc_stat_atk_right_flag",
+      "source": {
+        "rider": {
+          "action": "lc_stationary_attack_right.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "durationSeconds": 1.3333333730697632,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_look.max.002",
+          "range": [
+            1.0,
+            441.0
+          ],
+          "durationSeconds": 7.333333492279053,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "freeze",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_stationary_attack_right_flag.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "durationSeconds": 1.3333333730697632,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -58.978,
+                113.966
+              ],
+              [
+                63.256,
+                20.412,
+                318.192
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.301,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.521
+              ]
+            ],
+            "flag": [
+              [
+                -5.304,
+                3.989,
+                157.093
+              ],
+              [
+                7.609,
+                144.16,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -35.029,
+            -35.268,
+            250.646
+          ],
+          "rightHand": [
+            -39.649,
+            -30.059,
+            259.547
+          ],
+          "leftHand": [
+            40.845,
+            -39.986,
+            246.533
+          ],
+          "nearestFlagVertexToPropSocket": 71.788,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -63.769,
+                -71.142,
+                113.971
+              ],
+              [
+                63.256,
+                31.272,
+                309.299
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.297,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.528
+              ]
+            ],
+            "flag": [
+              [
+                -22.121,
+                3.989,
+                35.414
+              ],
+              [
+                7.609,
+                151.925,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            77.616,
+            14.422,
+            275.18
+          ],
+          "rightHand": [
+            41.087,
+            17.349,
+            259.351
+          ],
+          "leftHand": [
+            -3.571,
+            -60.191,
+            244.335
+          ],
+          "nearestFlagVertexToPropSocket": 97.061,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -77.193,
+                -61.431,
+                113.966
+              ],
+              [
+                63.262,
+                26.71,
+                309.299
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.293,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.534
+              ]
+            ],
+            "flag": [
+              [
+                -57.655,
+                3.989,
+                43.063
+              ],
+              [
+                7.609,
+                104.126,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -34.211,
+            9.359,
+            250.339
+          ],
+          "rightHand": [
+            -72.134,
+            13.135,
+            224.767
+          ],
+          "leftHand": [
+            26.593,
+            -45.861,
+            247.354
+          ],
+          "nearestFlagVertexToPropSocket": 59.223,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -70.631,
+                -73.226,
+                113.968
+              ],
+              [
+                63.25,
+                22.857,
+                310.751
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.289,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.54
+              ]
+            ],
+            "flag": [
+              [
+                5.488,
+                -86.817,
+                7.986
+              ],
+              [
+                75.273,
+                4.43,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -55.422,
+            -7.255,
+            232.294
+          ],
+          "rightHand": [
+            -57.843,
+            -6.278,
+            242.117
+          ],
+          "leftHand": [
+            20.346,
+            -55.486,
+            234.613
+          ],
+          "nearestFlagVertexToPropSocket": 68.31,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -58.527,
+                113.966
+              ],
+              [
+                63.256,
+                20.388,
+                312.151
+              ]
+            ],
+            "horse": [
+              [
+                -41.697,
+                -206.285,
+                0.086
+              ],
+              [
+                41.732,
+                133.944,
+                265.546
+              ]
+            ],
+            "flag": [
+              [
+                -33.029,
+                3.989,
+                48.994
+              ],
+              [
+                7.609,
+                154.435,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -33.98,
+            -36.387,
+            245.641
+          ],
+          "rightHand": [
+            -38.807,
+            -30.9,
+            253.97
+          ],
+          "leftHand": [
+            41.035,
+            -39.553,
+            241.053
+          ],
+          "nearestFlagVertexToPropSocket": 68.996,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "horse attack is a frozen idle pose; no SH2 horse attack clip was found",
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ]
+    },
+    {
+      "riderClip": "lc_walk_attack",
+      "horseClip": "horse_ha_walk",
+      "flagClip": "lc_walk_atk_flag",
+      "source": {
+        "rider": {
+          "action": "lc_walk_attack.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "durationSeconds": 1.3333333730697632,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_walk.max.001",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "durationSeconds": 1.3333333730697632,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_walk_attack_flag.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "durationSeconds": 1.3333333730697632,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -64.281,
+                112.498
+              ],
+              [
+                63.256,
+                15.109,
+                310.272
+              ]
+            ],
+            "horse": [
+              [
+                -41.676,
+                -218.685,
+                -1.298
+              ],
+              [
+                41.652,
+                140.502,
+                252.045
+              ]
+            ],
+            "flag": [
+              [
+                -5.305,
+                3.989,
+                157.093
+              ],
+              [
+                7.609,
+                144.161,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -35.029,
+            -40.571,
+            242.726
+          ],
+          "rightHand": [
+            -39.649,
+            -35.362,
+            251.627
+          ],
+          "leftHand": [
+            40.845,
+            -45.29,
+            238.614
+          ],
+          "nearestFlagVertexToPropSocket": 70.718,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -63.774,
+                -72.83,
+                112.499
+              ],
+              [
+                63.246,
+                61.517,
+                302.309
+              ]
+            ],
+            "horse": [
+              [
+                -39.874,
+                -220.02,
+                -2.196
+              ],
+              [
+                55.704,
+                123.241,
+                245.059
+              ]
+            ],
+            "flag": [
+              [
+                -22.121,
+                3.989,
+                35.414
+              ],
+              [
+                7.609,
+                151.925,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -29.621,
+            54.755,
+            245.445
+          ],
+          "rightHand": [
+            -33.47,
+            44.608,
+            248.635
+          ],
+          "leftHand": [
+            46.36,
+            -56.594,
+            207.608
+          ],
+          "nearestFlagVertexToPropSocket": 72.588,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -74.314,
+                -57.661,
+                112.495
+              ],
+              [
+                66.505,
+                17.405,
+                312.536
+              ]
+            ],
+            "horse": [
+              [
+                -41.672,
+                -218.688,
+                -1.304
+              ],
+              [
+                41.66,
+                140.447,
+                252.039
+              ]
+            ],
+            "flag": [
+              [
+                -57.655,
+                3.989,
+                43.063
+              ],
+              [
+                7.609,
+                104.126,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -59.399,
+            -12.131,
+            212.89
+          ],
+          "rightHand": [
+            -62.459,
+            -21.629,
+            218.176
+          ],
+          "leftHand": [
+            49.557,
+            -39.045,
+            247.774
+          ],
+          "nearestFlagVertexToPropSocket": 69.151,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -63.769,
+                -69.993,
+                112.499
+              ],
+              [
+                63.25,
+                16.399,
+                308.691
+              ]
+            ],
+            "horse": [
+              [
+                -55.763,
+                -220.01,
+                -2.119
+              ],
+              [
+                40.073,
+                123.227,
+                245.055
+              ]
+            ],
+            "flag": [
+              [
+                5.488,
+                -86.817,
+                7.986
+              ],
+              [
+                75.273,
+                4.43,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -44.563,
+            -22.483,
+            227.664
+          ],
+          "rightHand": [
+            -47.392,
+            -23.981,
+            238.492
+          ],
+          "leftHand": [
+            43.627,
+            -50.925,
+            239.241
+          ],
+          "nearestFlagVertexToPropSocket": 61.693,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -63.765,
+                -63.925,
+                112.498
+              ],
+              [
+                63.256,
+                15.045,
+                310.259
+              ]
+            ],
+            "horse": [
+              [
+                -41.676,
+                -218.685,
+                -1.298
+              ],
+              [
+                41.651,
+                140.502,
+                252.045
+              ]
+            ],
+            "flag": [
+              [
+                -33.029,
+                3.989,
+                48.994
+              ],
+              [
+                7.609,
+                154.435,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -34.685,
+            -40.969,
+            243.257
+          ],
+          "rightHand": [
+            -39.381,
+            -35.593,
+            252.018
+          ],
+          "leftHand": [
+            40.484,
+            -44.955,
+            238.546
+          ],
+          "nearestFlagVertexToPropSocket": 71.022,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ]
+    },
+    {
+      "riderClip": "lc_rear_up",
+      "horseClip": "horse_ha_rear_up",
+      "flagClip": "lc_rear_up_flag",
+      "source": {
+        "rider": {
+          "action": "light_cavalry_rear_up.max",
+          "range": [
+            1.0,
+            141.0
+          ],
+          "durationSeconds": 2.3333332538604736,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_rear_up.max",
+          "range": [
+            1.0,
+            141.0
+          ],
+          "durationSeconds": 2.3333332538604736,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_rearup_flag.max",
+          "range": [
+            1.0,
+            141.0
+          ],
+          "durationSeconds": 2.3333332538604736,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -64.075,
+                -63.689,
+                102.245
+              ],
+              [
+                62.946,
+                16.376,
+                312.939
+              ]
+            ],
+            "horse": [
+              [
+                -41.601,
+                -217.712,
+                -0.692
+              ],
+              [
+                41.629,
+                129.323,
+                254.661
+              ]
+            ],
+            "flag": [
+              [
+                -13.148,
+                3.989,
+                158.702
+              ],
+              [
+                21.618,
+                129.101,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -32.354,
+            -50.899,
+            224.295
+          ],
+          "rightHand": [
+            -36.412,
+            -45.652,
+            233.444
+          ],
+          "leftHand": [
+            36.79,
+            -23.305,
+            215.756
+          ],
+          "nearestFlagVertexToPropSocket": 70.012,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -58.501,
+                -26.458,
+                133.963
+              ],
+              [
+                58.267,
+                70.361,
+                323.767
+              ]
+            ],
+            "horse": [
+              [
+                -41.647,
+                -135.864,
+                -2.602
+              ],
+              [
+                41.544,
+                118.082,
+                366.587
+              ]
+            ],
+            "flag": [
+              [
+                -18.122,
+                3.989,
+                158.543
+              ],
+              [
+                16.861,
+                121.988,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -40.127,
+            -5.361,
+            260.935
+          ],
+          "rightHand": [
+            -45.077,
+            2.808,
+            266.976
+          ],
+          "leftHand": [
+            29.439,
+            -6.02,
+            265.626
+          ],
+          "nearestFlagVertexToPropSocket": 71.438,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -59.827,
+                3.128,
+                139.58
+              ],
+              [
+                59.526,
+                116.957,
+                320.033
+              ]
+            ],
+            "horse": [
+              [
+                -62.447,
+                -94.235,
+                -0.083
+              ],
+              [
+                50.512,
+                129.836,
+                412.559
+              ]
+            ],
+            "flag": [
+              [
+                -11.428,
+                3.989,
+                158.857
+              ],
+              [
+                34.761,
+                117.151,
+                208.845
+              ]
+            ]
+          },
+          "propSocket": [
+            -44.919,
+            54.097,
+            247.322
+          ],
+          "rightHand": [
+            -49.337,
+            61.638,
+            254.486
+          ],
+          "leftHand": [
+            39.602,
+            47.922,
+            252.879
+          ],
+          "nearestFlagVertexToPropSocket": 53.215,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -61.001,
+                -24.024,
+                121.196
+              ],
+              [
+                59.984,
+                97.668,
+                318.89
+              ]
+            ],
+            "horse": [
+              [
+                -41.647,
+                -198.182,
+                -0.083
+              ],
+              [
+                41.599,
+                118.599,
+                383.157
+              ]
+            ],
+            "flag": [
+              [
+                -6.634,
+                3.989,
+                159.465
+              ],
+              [
+                24.715,
+                131.384,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -41.186,
+            24.214,
+            253.554
+          ],
+          "rightHand": [
+            -45.812,
+            31.973,
+            260.351
+          ],
+          "leftHand": [
+            32.231,
+            27.989,
+            249.841
+          ],
+          "nearestFlagVertexToPropSocket": 63.405,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -64.075,
+                -58.684,
+                102.245
+              ],
+              [
+                62.946,
+                16.376,
+                312.939
+              ]
+            ],
+            "horse": [
+              [
+                -41.601,
+                -217.712,
+                -0.692
+              ],
+              [
+                41.629,
+                129.323,
+                254.661
+              ]
+            ],
+            "flag": [
+              [
+                -13.148,
+                3.989,
+                158.702
+              ],
+              [
+                21.618,
+                129.101,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -35.64,
+            -44.514,
+            221.488
+          ],
+          "rightHand": [
+            -39.699,
+            -40.288,
+            231.15
+          ],
+          "leftHand": [
+            36.79,
+            -23.305,
+            215.756
+          ],
+          "nearestFlagVertexToPropSocket": 66.556,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ]
+    },
+    {
+      "riderClip": "lc_death",
+      "horseClip": "horse_ha_death",
+      "flagClip": "lc_death_flag",
+      "source": {
+        "rider": {
+          "action": "light_cavalry_death.max",
+          "range": [
+            1.0,
+            79.0
+          ],
+          "durationSeconds": 1.2999999523162842,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 30,
+          "boneCount": 30
+        },
+        "horse": {
+          "action": "ha_death.max",
+          "range": [
+            1.0,
+            79.0
+          ],
+          "durationSeconds": 1.2999999523162842,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 36,
+          "boneCount": 36
+        },
+        "flag": {
+          "action": "lc_death_flag.max",
+          "range": [
+            1.0,
+            79.0
+          ],
+          "durationSeconds": 1.2999999523162842,
+          "timeStepSeconds": 0.01666666753590107,
+          "mapping": "phase",
+          "keyedBones": 6,
+          "boneCount": 7
+        }
+      },
+      "samples": [
+        {
+          "phase": 0.0,
+          "proofTimelineFrame": 1,
+          "bounds": {
+            "rider": [
+              [
+                -61.388,
+                -75.191,
+                125.34
+              ],
+              [
+                65.631,
+                20.829,
+                312.177
+              ]
+            ],
+            "horse": [
+              [
+                -41.791,
+                -211.331,
+                -0.079
+              ],
+              [
+                41.516,
+                135.705,
+                264.015
+              ]
+            ],
+            "flag": [
+              [
+                -22.146,
+                3.989,
+                100.302
+              ],
+              [
+                22.513,
+                122.844,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -35.112,
+            -48.388,
+            223.841
+          ],
+          "rightHand": [
+            -33.943,
+            -50.449,
+            229.202
+          ],
+          "leftHand": [
+            42.361,
+            -56.213,
+            243.853
+          ],
+          "nearestFlagVertexToPropSocket": 69.6,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.25,
+          "proofTimelineFrame": 26,
+          "bounds": {
+            "rider": [
+              [
+                -100.323,
+                -65.587,
+                149.089
+              ],
+              [
+                51.255,
+                65.815,
+                340.376
+              ]
+            ],
+            "horse": [
+              [
+                -61.542,
+                -211.803,
+                1.939
+              ],
+              [
+                31.012,
+                107.205,
+                320.388
+              ]
+            ],
+            "flag": [
+              [
+                1.306,
+                3.989,
+                149.82
+              ],
+              [
+                48.274,
+                86.167,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -39.744,
+            -22.582,
+            294.712
+          ],
+          "rightHand": [
+            -37.062,
+            -26.901,
+            293.341
+          ],
+          "leftHand": [
+            38.062,
+            46.578,
+            281.401
+          ],
+          "nearestFlagVertexToPropSocket": 101.835,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.5,
+          "proofTimelineFrame": 51,
+          "bounds": {
+            "rider": [
+              [
+                -96.578,
+                -111.703,
+                114.129
+              ],
+              [
+                86.006,
+                24.565,
+                276.486
+              ]
+            ],
+            "horse": [
+              [
+                -67.463,
+                -274.297,
+                -15.916
+              ],
+              [
+                67.686,
+                98.86,
+                236.617
+              ]
+            ],
+            "flag": [
+              [
+                -22.966,
+                3.989,
+                150.329
+              ],
+              [
+                10.763,
+                97.314,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -66.78,
+            -20.617,
+            122.765
+          ],
+          "rightHand": [
+            -24.897,
+            7.389,
+            256.978
+          ],
+          "leftHand": [
+            71.661,
+            -28.99,
+            171.719
+          ],
+          "nearestFlagVertexToPropSocket": 84.827,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 0.75,
+          "proofTimelineFrame": 76,
+          "bounds": {
+            "rider": [
+              [
+                -68.934,
+                -112.651,
+                19.332
+              ],
+              [
+                83.596,
+                -17.373,
+                158.005
+              ]
+            ],
+            "horse": [
+              [
+                -126.995,
+                -339.433,
+                -8.993
+              ],
+              [
+                120.669,
+                46.602,
+                85.649
+              ]
+            ],
+            "flag": [
+              [
+                5.303,
+                3.989,
+                149.689
+              ],
+              [
+                18.133,
+                99.652,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -86.981,
+            -22.126,
+            10.587
+          ],
+          "rightHand": [
+            22.714,
+            -35.752,
+            76.006
+          ],
+          "leftHand": [
+            49.973,
+            -96.407,
+            70.328
+          ],
+          "nearestFlagVertexToPropSocket": 173.666,
+          "flagVertexCount": 22
+        },
+        {
+          "phase": 1.0,
+          "proofTimelineFrame": 101,
+          "bounds": {
+            "rider": [
+              [
+                -51.462,
+                -123.851,
+                -4.468
+              ],
+              [
+                154.21,
+                18.601,
+                61.864
+              ]
+            ],
+            "horse": [
+              [
+                -125.991,
+                -341.763,
+                -20.986
+              ],
+              [
+                117.293,
+                34.673,
+                83.781
+              ]
+            ],
+            "flag": [
+              [
+                5.488,
+                3.989,
+                149.691
+              ],
+              [
+                18.43,
+                99.667,
+                208.697
+              ]
+            ]
+          },
+          "propSocket": [
+            -86.991,
+            -22.059,
+            10.655
+          ],
+          "rightHand": [
+            63.733,
+            2.745,
+            13.151
+          ],
+          "leftHand": [
+            88.442,
+            -105.788,
+            52.839
+          ],
+          "nearestFlagVertexToPropSocket": 173.601,
+          "flagVertexCount": 22
+        }
+      ],
+      "gaps": [
+        "flag mesh remains far from rider prop socket in at least one sampled phase"
+      ],
+      "frames": [
+        "lc_death-phase-000.png",
+        "lc_death-phase-050.png",
+        "lc_death-phase-100.png"
+      ]
+    }
+  ],
+  "warnings": [
+    "lc_idle_1: rider/flag donor durations differ; normalized diagnostic phase does not resolve production timing",
+    "lc_idle_1: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_walk: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_canter: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_canter_lower_lance: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_canter_lance_down: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_canter_raise_lance: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_canter_attack: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_stationary_attack: horse attack is a frozen idle pose; no SH2 horse attack clip was found",
+    "lc_stationary_attack: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_stationary_attack_left: horse attack is a frozen idle pose; no SH2 horse attack clip was found",
+    "lc_stationary_attack_left: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_stationary_attack_right: horse attack is a frozen idle pose; no SH2 horse attack clip was found",
+    "lc_stationary_attack_right: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_walk_attack: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_rear_up: flag mesh remains far from rider prop socket in at least one sampled phase",
+    "lc_death: flag mesh remains far from rider prop socket in at least one sampled phase"
+  ]
+}

@@ -1,0 +1,929 @@
+{
+ "method": [
+  "The installed DE shader is Unlit/TeamColour (output/vanilla-style-reference/VANILLA_STYLE_FINDINGS.md):\nall shading is baked into the sprite pixels, so the authoring light can only be read back from them.",
+  "Method (silhouette shape-from-shading, Pentland / Lee-Rosenfeld style):\n  * body pixels = alpha >= 250 and not the black ground shadow;\n  * the outward contour normal at each rim pixel comes from the gradient of the Gaussian-smoothed\n    alpha. On an occluding contour the surface normal lies in the image plane (nz = 0), so a\n    Lambertian rim pixel's brightness is  I = ambient + k * (Lx*nx + Ly*ny);\n  * albedo varies (white tunic, dark boots, brown leather), so only low-saturation pixels\n    (cloth, mail, horse coat) with luminance >= 35 are used, and the fit is robust (two passes,\n    outliers beyond 2.5 sigma dropped);\n  * least squares for (ambient, kx, ky) gives the image-plane light azimuth atan2(ky, kx),\n    0 deg = screen right, 90 deg = screen up.\n  * a coarse elevation cue: rim modulation k relative to the mean interior brightness. It is\n    calibrated against our own Ranger sprites, whose Blender key light is known exactly."
+ ],
+ "families": {
+  "archer": {
+   "perFacing": {
+    "0": {
+     "rimPixels": 263,
+     "ambient": 89.45,
+     "kx": -14.98,
+     "ky": 4.7,
+     "azimuthDeg": 162.6,
+     "rimModulation": 15.7,
+     "interiorMean": 135.32,
+     "shadowVector": [
+      14.15,
+      3.44
+     ],
+     "shadowAzimuthDeg": 13.7
+    },
+    "1": {
+     "rimPixels": 274,
+     "ambient": 92.76,
+     "kx": -16.58,
+     "ky": 14.46,
+     "azimuthDeg": 138.9,
+     "rimModulation": 22.0,
+     "interiorMean": 120.94,
+     "shadowVector": [
+      -15.02,
+      3.35
+     ],
+     "shadowAzimuthDeg": 167.4
+    },
+    "2": {
+     "rimPixels": 331,
+     "ambient": 112.98,
+     "kx": -22.33,
+     "ky": 3.36,
+     "azimuthDeg": 171.4,
+     "rimModulation": 22.59,
+     "interiorMean": 140.07,
+     "shadowVector": [
+      -2.96,
+      10.44
+     ],
+     "shadowAzimuthDeg": 105.8
+    },
+    "3": {
+     "rimPixels": 315,
+     "ambient": 99.74,
+     "kx": -13.07,
+     "ky": -8.43,
+     "azimuthDeg": 212.8,
+     "rimModulation": 15.55,
+     "interiorMean": 158.69,
+     "shadowVector": [
+      13.26,
+      6.0
+     ],
+     "shadowAzimuthDeg": 24.3
+    },
+    "4": {
+     "rimPixels": 245,
+     "ambient": 105.43,
+     "kx": -9.13,
+     "ky": 21.62,
+     "azimuthDeg": 112.9,
+     "rimModulation": 23.47,
+     "interiorMean": 139.01,
+     "shadowVector": [
+      17.21,
+      1.16
+     ],
+     "shadowAzimuthDeg": 3.9
+    },
+    "5": {
+     "rimPixels": 277,
+     "ambient": 99.38,
+     "kx": -10.82,
+     "ky": 5.48,
+     "azimuthDeg": 153.1,
+     "rimModulation": 12.12,
+     "interiorMean": 179.23,
+     "shadowVector": [
+      -14.62,
+      1.12
+     ],
+     "shadowAzimuthDeg": 175.6
+    },
+    "6": {
+     "rimPixels": 354,
+     "ambient": 121.36,
+     "kx": -11.68,
+     "ky": 3.28,
+     "azimuthDeg": 164.3,
+     "rimModulation": 12.14,
+     "interiorMean": 122.12,
+     "shadowVector": [
+      -9.93,
+      5.54
+     ],
+     "shadowAzimuthDeg": 150.8
+    },
+    "7": {
+     "rimPixels": 347,
+     "ambient": 112.42,
+     "kx": -16.66,
+     "ky": 9.45,
+     "azimuthDeg": 150.4,
+     "rimModulation": 19.15,
+     "interiorMean": 135.77,
+     "shadowVector": [
+      2.72,
+      9.03
+     ],
+     "shadowAzimuthDeg": 73.2
+    }
+   },
+   "meanAzimuthDeg": 154.9,
+   "resultantLength": 0.892,
+   "headLeftThirdBrighterFacings": "0/8",
+   "meanShadowAzimuthDeg": 89.1
+  },
+  "swordsman": {
+   "perFacing": {
+    "0": {
+     "rimPixels": 499,
+     "ambient": 109.79,
+     "kx": -14.51,
+     "ky": 13.67,
+     "azimuthDeg": 136.7,
+     "rimModulation": 19.94,
+     "interiorMean": 137.71,
+     "headLeftThird": 78.3,
+     "headRightThird": 102.6,
+     "shadowVector": [
+      19.54,
+      3.87
+     ],
+     "shadowAzimuthDeg": 11.2
+    },
+    "1": {
+     "rimPixels": 577,
+     "ambient": 122.48,
+     "kx": -7.25,
+     "ky": 10.45,
+     "azimuthDeg": 124.8,
+     "rimModulation": 12.72,
+     "interiorMean": 121.25,
+     "headLeftThird": 135.3,
+     "headRightThird": 91.9,
+     "shadowVector": [
+      -19.57,
+      2.25
+     ],
+     "shadowAzimuthDeg": 173.5
+    },
+    "2": {
+     "rimPixels": 538,
+     "ambient": 127.57,
+     "kx": -15.85,
+     "ky": 17.97,
+     "azimuthDeg": 131.4,
+     "rimModulation": 23.96,
+     "interiorMean": 145.74,
+     "headLeftThird": 146.3,
+     "headRightThird": 120.6,
+     "shadowVector": [
+      -9.09,
+      7.3
+     ],
+     "shadowAzimuthDeg": 141.2
+    },
+    "3": {
+     "rimPixels": 635,
+     "ambient": 116.42,
+     "kx": -16.01,
+     "ky": 2.13,
+     "azimuthDeg": 172.4,
+     "rimModulation": 16.15,
+     "interiorMean": 162.21,
+     "headLeftThird": 130.2,
+     "headRightThird": 99.7,
+     "shadowVector": [
+      9.94,
+      8.17
+     ],
+     "shadowAzimuthDeg": 39.4
+    },
+    "4": {
+     "rimPixels": 561,
+     "ambient": 125.21,
+     "kx": -31.99,
+     "ky": 8.46,
+     "azimuthDeg": 165.2,
+     "rimModulation": 33.09,
+     "interiorMean": 138.28,
+     "headLeftThird": 135.9,
+     "headRightThird": 88.5,
+     "shadowVector": [
+      18.53,
+      4.01
+     ],
+     "shadowAzimuthDeg": 12.2
+    },
+    "5": {
+     "rimPixels": 571,
+     "ambient": 108.26,
+     "kx": -18.19,
+     "ky": 16.77,
+     "azimuthDeg": 137.3,
+     "rimModulation": 24.75,
+     "interiorMean": 124.19,
+     "headLeftThird": 110.2,
+     "headRightThird": 100.0,
+     "shadowVector": [
+      -15.48,
+      1.66
+     ],
+     "shadowAzimuthDeg": 173.9
+    },
+    "6": {
+     "rimPixels": 555,
+     "ambient": 111.32,
+     "kx": -5.16,
+     "ky": 7.71,
+     "azimuthDeg": 123.8,
+     "rimModulation": 9.28,
+     "interiorMean": 145.19,
+     "headLeftThird": 118.5,
+     "headRightThird": 105.6,
+     "shadowVector": [
+      -13.18,
+      6.1
+     ],
+     "shadowAzimuthDeg": 155.2
+    },
+    "7": {
+     "rimPixels": 506,
+     "ambient": 115.53,
+     "kx": -19.7,
+     "ky": -13.11,
+     "azimuthDeg": 213.6,
+     "rimModulation": 23.67,
+     "interiorMean": 158.71,
+     "headLeftThird": 110.0,
+     "headRightThird": 100.2,
+     "shadowVector": [
+      2.48,
+      8.3
+     ],
+     "shadowAzimuthDeg": 73.3
+    }
+   },
+   "meanAzimuthDeg": 153.5,
+   "resultantLength": 0.879,
+   "headLeftThirdBrighterFacings": "7/8",
+   "meanShadowAzimuthDeg": 101.4
+  },
+  "knight": {
+   "perFacing": {
+    "0": {
+     "rimPixels": 1553,
+     "ambient": 105.37,
+     "kx": -15.77,
+     "ky": 20.55,
+     "azimuthDeg": 127.5,
+     "rimModulation": 25.9,
+     "interiorMean": 136.79,
+     "shadowVector": [
+      45.21,
+      29.36
+     ],
+     "shadowAzimuthDeg": 33.0
+    },
+    "1": {
+     "rimPixels": 1836,
+     "ambient": 112.62,
+     "kx": -15.56,
+     "ky": 23.49,
+     "azimuthDeg": 123.5,
+     "rimModulation": 28.18,
+     "interiorMean": 155.91,
+     "headLeftThird": 154.7,
+     "headRightThird": 138.6,
+     "shadowVector": [
+      -4.52,
+      10.26
+     ],
+     "shadowAzimuthDeg": 113.8
+    },
+    "2": {
+     "rimPixels": 1834,
+     "ambient": 110.63,
+     "kx": -7.07,
+     "ky": 19.03,
+     "azimuthDeg": 110.4,
+     "rimModulation": 20.3,
+     "interiorMean": 168.63,
+     "headLeftThird": 147.8,
+     "headRightThird": 126.4,
+     "shadowVector": [
+      -32.61,
+      12.58
+     ],
+     "shadowAzimuthDeg": 158.9
+    },
+    "3": {
+     "rimPixels": 1422,
+     "ambient": 117.61,
+     "kx": -18.26,
+     "ky": 1.6,
+     "azimuthDeg": 175.0,
+     "rimModulation": 18.33,
+     "interiorMean": 162.74,
+     "headLeftThird": 121.0,
+     "headRightThird": 116.3,
+     "shadowVector": [
+      -10.66,
+      18.22
+     ],
+     "shadowAzimuthDeg": 120.3
+    },
+    "4": {
+     "rimPixels": 1609,
+     "ambient": 109.95,
+     "kx": -15.97,
+     "ky": 19.92,
+     "azimuthDeg": 128.7,
+     "rimModulation": 25.53,
+     "interiorMean": 129.04,
+     "headLeftThird": 109.4,
+     "headRightThird": 108.4,
+     "shadowVector": [
+      35.58,
+      19.61
+     ],
+     "shadowAzimuthDeg": 28.9
+    },
+    "5": {
+     "rimPixels": 1645,
+     "ambient": 105.18,
+     "kx": -9.35,
+     "ky": 27.48,
+     "azimuthDeg": 108.8,
+     "rimModulation": 29.03,
+     "interiorMean": 153.76,
+     "shadowVector": [
+      -29.83,
+      7.16
+     ],
+     "shadowAzimuthDeg": 166.5
+    },
+    "6": {
+     "rimPixels": 1631,
+     "ambient": 108.25,
+     "kx": -0.13,
+     "ky": 26.08,
+     "azimuthDeg": 90.3,
+     "rimModulation": 26.08,
+     "interiorMean": 160.87,
+     "shadowVector": [
+      -60.47,
+      19.11
+     ],
+     "shadowAzimuthDeg": 162.5
+    },
+    "7": {
+     "rimPixels": 1210,
+     "ambient": 106.1,
+     "kx": -15.57,
+     "ky": 15.68,
+     "azimuthDeg": 134.8,
+     "rimModulation": 22.1,
+     "interiorMean": 145.49,
+     "shadowVector": [
+      -12.12,
+      24.15
+     ],
+     "shadowAzimuthDeg": 116.7
+    }
+   },
+   "meanAzimuthDeg": 122.4,
+   "resultantLength": 0.932,
+   "headLeftThirdBrighterFacings": "4/8",
+   "meanShadowAzimuthDeg": 118.6
+  },
+  "spearman": {
+   "perFacing": {
+    "0": {
+     "rimPixels": 178,
+     "ambient": 117.71,
+     "kx": -30.67,
+     "ky": 33.4,
+     "azimuthDeg": 132.6,
+     "rimModulation": 45.35,
+     "interiorMean": 163.58,
+     "shadowVector": [
+      12.38,
+      1.07
+     ],
+     "shadowAzimuthDeg": 5.0
+    },
+    "1": {
+     "rimPixels": 179,
+     "ambient": 107.56,
+     "kx": -21.38,
+     "ky": 13.16,
+     "azimuthDeg": 148.4,
+     "rimModulation": 25.1,
+     "interiorMean": 201.39,
+     "headLeftThird": 21.9,
+     "headRightThird": 86.6,
+     "shadowVector": [
+      5.2,
+      2.32
+     ],
+     "shadowAzimuthDeg": 24.0
+    },
+    "2": {
+     "rimPixels": 135,
+     "ambient": 115.32,
+     "kx": -10.11,
+     "ky": 26.21,
+     "azimuthDeg": 111.1,
+     "rimModulation": 28.09,
+     "interiorMean": 117.32,
+     "headLeftThird": 53.7,
+     "headRightThird": 110.7,
+     "shadowVector": [
+      8.66,
+      0.11
+     ],
+     "shadowAzimuthDeg": 0.7
+    },
+    "3": {
+     "rimPixels": 183,
+     "ambient": 113.15,
+     "kx": -7.32,
+     "ky": 15.13,
+     "azimuthDeg": 115.8,
+     "rimModulation": 16.81,
+     "interiorMean": 135.97,
+     "headLeftThird": 83.6,
+     "headRightThird": 65.1,
+     "shadowVector": [
+      3.3,
+      -2.12
+     ],
+     "shadowAzimuthDeg": 327.3
+    },
+    "4": {
+     "rimPixels": 116,
+     "ambient": 109.17,
+     "kx": -8.39,
+     "ky": 8.51,
+     "azimuthDeg": 134.6,
+     "rimModulation": 11.95,
+     "interiorMean": 162.6,
+     "headLeftThird": 118.0,
+     "headRightThird": 26.5,
+     "shadowVector": [
+      -7.26,
+      -1.61
+     ],
+     "shadowAzimuthDeg": 192.5
+    },
+    "5": {
+     "rimPixels": 114,
+     "ambient": 96.59,
+     "kx": -6.5,
+     "ky": -18.11,
+     "azimuthDeg": 250.2,
+     "rimModulation": 19.24,
+     "interiorMean": 149.65,
+     "headLeftThird": 96.8,
+     "headRightThird": 33.5,
+     "shadowVector": [
+      -13.38,
+      -0.61
+     ],
+     "shadowAzimuthDeg": 182.6
+    },
+    "6": {
+     "rimPixels": 155,
+     "ambient": 95.06,
+     "kx": 8.1,
+     "ky": 33.07,
+     "azimuthDeg": 76.2,
+     "rimModulation": 34.05,
+     "interiorMean": 129.57,
+     "headLeftThird": 64.3,
+     "headRightThird": 49.4,
+     "shadowVector": [
+      -10.16,
+      7.79
+     ],
+     "shadowAzimuthDeg": 142.5
+    },
+    "7": {
+     "rimPixels": 207,
+     "ambient": 111.29,
+     "kx": -19.01,
+     "ky": 16.4,
+     "azimuthDeg": 139.2,
+     "rimModulation": 25.1,
+     "interiorMean": 166.52,
+     "headLeftThird": 89.0,
+     "headRightThird": 25.0,
+     "shadowVector": [
+      3.5,
+      9.66
+     ],
+     "shadowAzimuthDeg": 70.1
+    }
+   },
+   "meanAzimuthDeg": 126.7,
+   "resultantLength": 0.775,
+   "headLeftThirdBrighterFacings": "5/8",
+   "meanShadowAzimuthDeg": 43.4
+  },
+  "maceman": {
+   "perFacing": {
+    "0": {
+     "rimPixels": 336,
+     "ambient": 88.19,
+     "kx": -15.26,
+     "ky": 20.78,
+     "azimuthDeg": 126.3,
+     "rimModulation": 25.78,
+     "interiorMean": 132.66,
+     "headLeftThird": 174.8,
+     "headRightThird": 83.9,
+     "shadowVector": [
+      11.79,
+      0.06
+     ],
+     "shadowAzimuthDeg": 0.3
+    },
+    "1": {
+     "rimPixels": 266,
+     "ambient": 105.37,
+     "kx": -0.05,
+     "ky": -0.38,
+     "azimuthDeg": 262.9,
+     "rimModulation": 0.38,
+     "interiorMean": 119.18,
+     "headLeftThird": 155.4,
+     "headRightThird": 96.0,
+     "shadowVector": [
+      1.83,
+      0.9
+     ],
+     "shadowAzimuthDeg": 26.1
+    },
+    "2": {
+     "rimPixels": 260,
+     "ambient": 93.55,
+     "kx": 0.02,
+     "ky": 9.53,
+     "azimuthDeg": 89.9,
+     "rimModulation": 9.53,
+     "interiorMean": 97.47,
+     "headLeftThird": 129.1,
+     "headRightThird": 109.6,
+     "shadowVector": [
+      -1.26,
+      -1.32
+     ],
+     "shadowAzimuthDeg": 226.4
+    },
+    "3": {
+     "rimPixels": 296,
+     "ambient": 89.19,
+     "kx": -7.83,
+     "ky": 12.48,
+     "azimuthDeg": 122.1,
+     "rimModulation": 14.73,
+     "interiorMean": 132.96,
+     "headLeftThird": 137.5,
+     "headRightThird": 103.1,
+     "shadowVector": [
+      -21.45,
+      6.75
+     ],
+     "shadowAzimuthDeg": 162.5
+    },
+    "4": {
+     "rimPixels": 255,
+     "ambient": 88.32,
+     "kx": -18.33,
+     "ky": 19.47,
+     "azimuthDeg": 133.3,
+     "rimModulation": 26.74,
+     "interiorMean": 130.75,
+     "headLeftThird": 158.3,
+     "headRightThird": 95.8,
+     "shadowVector": [
+      -3.76,
+      10.48
+     ],
+     "shadowAzimuthDeg": 109.7
+    },
+    "5": {
+     "rimPixels": 254,
+     "ambient": 83.35,
+     "kx": -7.12,
+     "ky": 4.16,
+     "azimuthDeg": 149.7,
+     "rimModulation": 8.25,
+     "interiorMean": 92.41,
+     "headLeftThird": 140.0,
+     "headRightThird": 111.0,
+     "shadowVector": [
+      3.42,
+      5.07
+     ],
+     "shadowAzimuthDeg": 56.0
+    },
+    "6": {
+     "rimPixels": 195,
+     "ambient": 90.53,
+     "kx": -9.43,
+     "ky": 17.23,
+     "azimuthDeg": 118.7,
+     "rimModulation": 19.64,
+     "interiorMean": 113.3,
+     "headLeftThird": 129.5,
+     "headRightThird": 124.3,
+     "shadowVector": [
+      -0.55,
+      7.99
+     ],
+     "shadowAzimuthDeg": 93.9
+    },
+    "7": {
+     "rimPixels": 285,
+     "ambient": 83.0,
+     "kx": -13.97,
+     "ky": 23.31,
+     "azimuthDeg": 120.9,
+     "rimModulation": 27.18,
+     "interiorMean": 145.76,
+     "headLeftThird": 149.4,
+     "headRightThird": 104.2,
+     "shadowVector": [
+      10.32,
+      5.37
+     ],
+     "shadowAzimuthDeg": 27.5
+    }
+   },
+   "meanAzimuthDeg": 124.0,
+   "resultantLength": 0.973,
+   "headLeftThirdBrighterFacings": "8/8",
+   "meanShadowAzimuthDeg": 68.3
+  },
+  "pikeman": {
+   "perFacing": {
+    "0": {
+     "rimPixels": 366,
+     "ambient": 114.65,
+     "kx": -8.48,
+     "ky": 11.12,
+     "azimuthDeg": 127.3,
+     "rimModulation": 13.98,
+     "interiorMean": 126.6,
+     "shadowVector": [
+      14.04,
+      3.0
+     ],
+     "shadowAzimuthDeg": 12.1
+    },
+    "1": {
+     "rimPixels": 446,
+     "ambient": 115.38,
+     "kx": -3.84,
+     "ky": -2.93,
+     "azimuthDeg": 217.3,
+     "rimModulation": 4.82,
+     "interiorMean": 151.19,
+     "headLeftThird": 85.7,
+     "headRightThird": 76.1,
+     "shadowVector": [
+      15.59,
+      6.53
+     ],
+     "shadowAzimuthDeg": 22.7
+    },
+    "2": {
+     "rimPixels": 504,
+     "ambient": 115.1,
+     "kx": -0.96,
+     "ky": 3.04,
+     "azimuthDeg": 107.4,
+     "rimModulation": 3.19,
+     "interiorMean": 105.14,
+     "headLeftThird": 130.5,
+     "headRightThird": 113.3,
+     "shadowVector": [
+      14.74,
+      1.24
+     ],
+     "shadowAzimuthDeg": 4.8
+    },
+    "3": {
+     "rimPixels": 587,
+     "ambient": 110.94,
+     "kx": -6.31,
+     "ky": 2.12,
+     "azimuthDeg": 161.4,
+     "rimModulation": 6.66,
+     "interiorMean": 120.36,
+     "headLeftThird": 133.6,
+     "headRightThird": 123.8,
+     "shadowVector": [
+      4.47,
+      0.01
+     ],
+     "shadowAzimuthDeg": 0.2
+    },
+    "4": {
+     "rimPixels": 398,
+     "ambient": 109.8,
+     "kx": -7.5,
+     "ky": 11.09,
+     "azimuthDeg": 124.0,
+     "rimModulation": 13.39,
+     "interiorMean": 115.02,
+     "headLeftThird": 151.4,
+     "headRightThird": 142.5,
+     "shadowVector": [
+      -6.56,
+      -2.79
+     ],
+     "shadowAzimuthDeg": 203.1
+    },
+    "5": {
+     "rimPixels": 428,
+     "ambient": 107.82,
+     "kx": -3.72,
+     "ky": -5.4,
+     "azimuthDeg": 235.4,
+     "rimModulation": 6.56,
+     "interiorMean": 126.27,
+     "headLeftThird": 139.5,
+     "headRightThird": 152.4,
+     "shadowVector": [
+      -19.06,
+      -2.69
+     ],
+     "shadowAzimuthDeg": 188.0
+    },
+    "6": {
+     "rimPixels": 497,
+     "ambient": 104.7,
+     "kx": -15.54,
+     "ky": 11.2,
+     "azimuthDeg": 144.2,
+     "rimModulation": 19.16,
+     "interiorMean": 123.15,
+     "headLeftThird": 78.7,
+     "headRightThird": 142.5,
+     "shadowVector": [
+      -19.53,
+      6.99
+     ],
+     "shadowAzimuthDeg": 160.3
+    },
+    "7": {
+     "rimPixels": 543,
+     "ambient": 114.77,
+     "kx": -5.73,
+     "ky": 17.3,
+     "azimuthDeg": 108.3,
+     "rimModulation": 18.23,
+     "interiorMean": 127.95,
+     "headLeftThird": 99.6,
+     "headRightThird": 101.8,
+     "shadowVector": [
+      -4.96,
+      12.22
+     ],
+     "shadowAzimuthDeg": 112.1
+    }
+   },
+   "meanAzimuthDeg": 137.6,
+   "resultantLength": 0.82,
+   "headLeftThirdBrighterFacings": "4/8",
+   "meanShadowAzimuthDeg": 64.7
+  }
+ },
+ "ranger": {
+  "output\\sh2-hobilar\\light-measure\\new-c3": {
+   "perFacing": {
+    "0": {
+     "rimPixels": 625,
+     "ambient": 108.23,
+     "kx": -11.66,
+     "ky": 10.92,
+     "azimuthDeg": 136.9,
+     "rimModulation": 15.98,
+     "interiorMean": 135.33,
+     "headLeftThird": 171.7,
+     "headRightThird": 112.0,
+     "shadowVector": [
+      -6.98,
+      17.22
+     ],
+     "shadowAzimuthDeg": 112.1
+    },
+    "1": {
+     "rimPixels": 747,
+     "ambient": 107.45,
+     "kx": -39.1,
+     "ky": 2.55,
+     "azimuthDeg": 176.3,
+     "rimModulation": 39.19,
+     "interiorMean": 101.56,
+     "shadowVector": [
+      42.96,
+      18.92
+     ],
+     "shadowAzimuthDeg": 23.8
+    },
+    "2": {
+     "rimPixels": 1061,
+     "ambient": 119.37,
+     "kx": -34.68,
+     "ky": 30.26,
+     "azimuthDeg": 138.9,
+     "rimModulation": 46.02,
+     "interiorMean": 122.42,
+     "headLeftThird": 186.8,
+     "headRightThird": 81.5,
+     "shadowVector": [
+      -35.56,
+      3.85
+     ],
+     "shadowAzimuthDeg": 173.8
+    },
+    "3": {
+     "rimPixels": 820,
+     "ambient": 138.23,
+     "kx": -8.44,
+     "ky": 17.63,
+     "azimuthDeg": 115.6,
+     "rimModulation": 19.55,
+     "interiorMean": 157.22,
+     "shadowVector": [
+      -26.25,
+      15.34
+     ],
+     "shadowAzimuthDeg": 149.7
+    },
+    "4": {
+     "rimPixels": 781,
+     "ambient": 118.56,
+     "kx": -10.12,
+     "ky": 7.77,
+     "azimuthDeg": 142.5,
+     "rimModulation": 12.76,
+     "interiorMean": 150.0,
+     "shadowVector": [
+      -10.16,
+      22.12
+     ],
+     "shadowAzimuthDeg": 114.7
+    },
+    "5": {
+     "rimPixels": 749,
+     "ambient": 77.62,
+     "kx": -8.17,
+     "ky": 29.4,
+     "azimuthDeg": 105.5,
+     "rimModulation": 30.51,
+     "interiorMean": 110.93,
+     "shadowVector": [
+      56.05,
+      25.08
+     ],
+     "shadowAzimuthDeg": 24.1
+    },
+    "6": {
+     "rimPixels": 969,
+     "ambient": 91.6,
+     "kx": -10.33,
+     "ky": 24.68,
+     "azimuthDeg": 112.7,
+     "rimModulation": 26.75,
+     "interiorMean": 110.98,
+     "shadowVector": [
+      -13.16,
+      3.61
+     ],
+     "shadowAzimuthDeg": 164.7
+    },
+    "7": {
+     "rimPixels": 889,
+     "ambient": 116.44,
+     "kx": -9.21,
+     "ky": 27.35,
+     "azimuthDeg": 108.6,
+     "rimModulation": 28.86,
+     "interiorMean": 118.12,
+     "headLeftThird": 194.1,
+     "headRightThird": 159.9,
+     "shadowVector": [
+      -34.19,
+      10.39
+     ],
+     "shadowAzimuthDeg": 163.1
+    }
+   },
+   "meanAzimuthDeg": 131.2,
+   "resultantLength": 0.911,
+   "rimOverInterior": 0.231,
+   "meanShadowAzimuthDeg": 125.7,
+   "headLeftThirdBrighterFacings": "3/8"
+  }
+ },
+ "nativeMeanAzimuthDeg": 135.4,
+ "nativeResultant": 0.852,
+ "nativeMeanShadowAzimuthDeg": 89.4,
+ "nativeMeanRimOverInterior": 0.138
+}

@@ -1,0 +1,5616 @@
+{
+  "schema": "hobilar-idle-spear-proof-v1",
+  "status": "offline candidate only; no world atlas, runtime or game change",
+  "frozenJob": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\job.json",
+  "frozenJobSha256": "59B3065B72016EF3E30CCA91484535C5575577BF7598AE4F22E657F9BA8DE8F8",
+  "angleDegrees": 62.0,
+  "samples": 16,
+  "edgeAttached": true,
+  "flagGravityBlend": 0.7,
+  "clothDrape": 0.55,
+  "flagRollDegrees": 20.0,
+  "cameraElevationDegrees": 30,
+  "pixelsPerUnit": 82.0,
+  "allIdle": false,
+  "reviewGrid": true,
+  "directions": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "phases": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      12
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      5,
+      12
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      7,
+      12
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      11,
+      12
+    ]
+  ],
+  "contactSheet": "idle-eight-facing.png",
+  "contactSheetSha256": "a1b654635f8787ced63694385988239279de98549aa145f462c78072911d0665",
+  "flagContactCloseup": "flag-edge-contact-closeup.png",
+  "flagContactCloseupSha256": "ec8c024bd1ccd7568616259e061d808e42de531e0ec70c9265c0f33368e00570",
+  "flagSilhouetteCloseup": "flag-silhouette-closeup.png",
+  "flagSilhouetteCloseupSha256": "d32405c95e7607234d856f746d281a615cdb14744fd348588d58028b80a3ca96",
+  "flagTeamCloseup": "flag-team-closeup.png",
+  "flagTeamCloseupSha256": "4dfd366a1b4fc3775171fd3d02c48acaf7dab6eab0eeee86fe2ba07387a62593",
+  "phaseSheets": [
+    {
+      "file": "idle-d06-twelve-phase.png",
+      "sha256": "28549b033bba7dd114265b07e0dc7053af84b4eacebb076e26ea310c501b7ad1"
+    },
+    {
+      "file": "idle-d07-twelve-phase.png",
+      "sha256": "30763493dc735f72e46b434ce4cadfa6fe4a4ac7e03f79e720a24efbc4971f13"
+    }
+  ],
+  "rows": [
+    {
+      "renderKey": "lc_idle_1_d00_q000-001",
+      "nativeSprite": "body_knight-387",
+      "direction": 0,
+      "phase": [
+        0,
+        1
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d00_q000-001.png",
+      "installedColorSha256": "31242f77fddd21ef2987a97f2a20cbcd26a17666289d98aefaebf73551d35795",
+      "candidateColor": "lc_idle_1_d00_q000-001-upright.png",
+      "candidateColorSha256": "a7c3d5c9410ae38040903a3e7f777aa599943b2d9c83303cde77d902829da6a6",
+      "candidateMask": "lc_idle_1_d00_q000-001-upright-mask.png",
+      "candidateMaskSha256": "39016b01cc741f3e12eb0cf5c4df77ce88e903768bc0996efe0d5f8164dff787",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87266,
+          -30.14626,
+          222.33765
+        ],
+        "tipBefore": [
+          -42.21187,
+          -316.7688,
+          227.6217
+        ],
+        "tipAfter": [
+          -37.78835,
+          -164.73026,
+          475.56042
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.347383265454148e-05,
+      "flagMinWorldZ": 315.8681640625,
+      "projectedBounds": [
+        [
+          0.43578144907951355,
+          0.2441723793745041
+        ],
+        [
+          0.586078405380249,
+          0.6258984804153442
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -159.24359183635383,
+        "endpointErrors": [
+          1.2212990259996125e-05,
+          9.5367431640625e-06
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.0003108025688,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.62939453125e-06,
+          1.52587890625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.510211944580078,
+          -113.11886596679688,
+          386.79693603515625
+        ],
+        "clothUpper": [
+          -28.904529571533203,
+          -127.53650665283203,
+          415.1905822753906
+        ],
+        "shaftLower": [
+          -29.510223388671875,
+          -113.11885833740234,
+          386.7969055175781
+        ],
+        "shaftUpper": [
+          -28.904541015625,
+          -127.53649139404297,
+          415.1905822753906
+        ],
+        "endpointErrors": [
+          3.347383265454148e-05,
+          1.9073486328125e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.932899475097656,
+          39.76624298095703,
+          85.70977783203125
+        ],
+        "woodStripUpper": [
+          -28.88581657409668,
+          -127.98223876953125,
+          416.0683898925781
+        ],
+        "anchorWorld": [
+          -29.207382202148438,
+          -120.32767486572266,
+          400.9937438964844
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          1.7495660781860352,
+          -186.72940063476562,
+          366.38726806640625
+        ],
+        "drapedTip": [
+          -12.748781204223633,
+          -155.630859375,
+          329.94525146484375
+        ],
+        "root": [
+          -29.20737075805664,
+          -120.32768249511719,
+          400.9937744140625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.0755072587198445e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.337451067289791e-05,
+        "triangleAreaRatioRange": [
+          0.7435012997705983,
+          0.8980954459036674
+        ],
+        "faceNormalDotRange": [
+          0.9901380287774373,
+          0.9994368106126785
+        ],
+        "edgeLengthRatioRange": [
+          0.732256177415608,
+          1.164162733113624
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        238.7422637939453,
+        209.86166381835938,
+        250.74180603027344,
+        260.46070861816406
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          240.51922607421875,
+          218.97946166992188
+        ],
+        "clothUpper": [
+          240.83697509765625,
+          209.86166381835938
+        ],
+        "shaftLower": [
+          240.51922607421875,
+          218.9794921875
+        ],
+        "shaftUpper": [
+          240.8369598388672,
+          209.86166381835938
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d01_q000-001",
+      "nativeSprite": "body_knight-388",
+      "direction": 1,
+      "phase": [
+        0,
+        1
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d01_q000-001.png",
+      "installedColorSha256": "33758b72f4f66468d36026776830d09c1ef93dd96366822637a352c7b73e426a",
+      "candidateColor": "lc_idle_1_d01_q000-001-upright.png",
+      "candidateColorSha256": "fde459734b7e913d2831b19babd8c4a87eee5f7c7dbc7411773929ea0c2a521a",
+      "candidateMask": "lc_idle_1_d01_q000-001-upright-mask.png",
+      "candidateMaskSha256": "40a55923bd436150260eca726c6e09ccb63a405848f203aeed43f4e3fbaf29e3",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87266,
+          -30.14626,
+          222.33765
+        ],
+        "tipBefore": [
+          -42.21187,
+          -316.7688,
+          227.6217
+        ],
+        "tipAfter": [
+          -37.78835,
+          -164.73026,
+          475.56042
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.347383265454148e-05,
+      "flagMinWorldZ": 315.8681640625,
+      "projectedBounds": [
+        [
+          0.3477921485900879,
+          0.24896080791950226
+        ],
+        [
+          0.5969788432121277,
+          0.660103440284729
+        ]
+      ],
+      "pivot": [
+        0.4999999701976776,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -159.24359183635383,
+        "endpointErrors": [
+          1.2212990259996125e-05,
+          9.5367431640625e-06
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.0003108025688,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.62939453125e-06,
+          1.52587890625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.510211944580078,
+          -113.11886596679688,
+          386.79693603515625
+        ],
+        "clothUpper": [
+          -28.904529571533203,
+          -127.53650665283203,
+          415.1905822753906
+        ],
+        "shaftLower": [
+          -29.510223388671875,
+          -113.11885833740234,
+          386.7969055175781
+        ],
+        "shaftUpper": [
+          -28.904541015625,
+          -127.53649139404297,
+          415.1905822753906
+        ],
+        "endpointErrors": [
+          3.347383265454148e-05,
+          1.9073486328125e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.932899475097656,
+          39.76624298095703,
+          85.70977783203125
+        ],
+        "woodStripUpper": [
+          -28.88581657409668,
+          -127.98223876953125,
+          416.0683898925781
+        ],
+        "anchorWorld": [
+          -29.207382202148438,
+          -120.32767486572266,
+          400.9937438964844
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          1.7495660781860352,
+          -186.72940063476562,
+          366.38726806640625
+        ],
+        "drapedTip": [
+          -12.748781204223633,
+          -155.630859375,
+          329.94525146484375
+        ],
+        "root": [
+          -29.20737075805664,
+          -120.32768249511719,
+          400.9937744140625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.0755072587198445e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.337451067289791e-05,
+        "triangleAreaRatioRange": [
+          0.7435012997705983,
+          0.8980954459036674
+        ],
+        "faceNormalDotRange": [
+          0.9901380287774373,
+          0.9994368106126785
+        ],
+        "edgeLengthRatioRange": [
+          0.732256177415608,
+          1.164162733113624
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        190.23361206054688,
+        194.70278930664062,
+        203.3053741455078,
+        246.6168212890625
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          203.0929718017578,
+          204.81588745117188
+        ],
+        "clothUpper": [
+          197.96954345703125,
+          194.70278930664062
+        ],
+        "shaftLower": [
+          203.0929718017578,
+          204.81591796875
+        ],
+        "shaftUpper": [
+          197.96954345703125,
+          194.70278930664062
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d02_q000-001",
+      "nativeSprite": "body_knight-389",
+      "direction": 2,
+      "phase": [
+        0,
+        1
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d02_q000-001.png",
+      "installedColorSha256": "b694444f2f1a03876a3c7ebd1c6b292818307b6184d0d7a4fce5f916577d7fd4",
+      "candidateColor": "lc_idle_1_d02_q000-001-upright.png",
+      "candidateColorSha256": "73fd82195041d657a0b5f32630dd749bc5a5c975a795aa5a159f0646ca491896",
+      "candidateMask": "lc_idle_1_d02_q000-001-upright-mask.png",
+      "candidateMaskSha256": "5f70207f5c0a7dbe9b436414af573bb8fd3af13c63af2cd4cf2c3b2963c7d127",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87266,
+          -30.14626,
+          222.33765
+        ],
+        "tipBefore": [
+          -42.21187,
+          -316.7688,
+          227.6217
+        ],
+        "tipAfter": [
+          -37.78835,
+          -164.73026,
+          475.56042
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.347383265454148e-05,
+      "flagMinWorldZ": 315.8681640625,
+      "projectedBounds": [
+        [
+          0.2889941334724426,
+          0.27091437578201294
+        ],
+        [
+          0.6362748742103577,
+          0.7233652472496033
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -159.24359183635383,
+        "endpointErrors": [
+          1.2212990259996125e-05,
+          9.5367431640625e-06
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.0003108025688,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.62939453125e-06,
+          1.52587890625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.510211944580078,
+          -113.11886596679688,
+          386.79693603515625
+        ],
+        "clothUpper": [
+          -28.904529571533203,
+          -127.53650665283203,
+          415.1905822753906
+        ],
+        "shaftLower": [
+          -29.510223388671875,
+          -113.11885833740234,
+          386.7969055175781
+        ],
+        "shaftUpper": [
+          -28.904541015625,
+          -127.53649139404297,
+          415.1905822753906
+        ],
+        "endpointErrors": [
+          3.347383265454148e-05,
+          1.9073486328125e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.932899475097656,
+          39.76624298095703,
+          85.70977783203125
+        ],
+        "woodStripUpper": [
+          -28.88581657409668,
+          -127.98223876953125,
+          416.0683898925781
+        ],
+        "anchorWorld": [
+          -29.207382202148438,
+          -120.32767486572266,
+          400.9937438964844
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          1.7495660781860352,
+          -186.72940063476562,
+          366.38726806640625
+        ],
+        "drapedTip": [
+          -12.748781204223633,
+          -155.630859375,
+          329.94525146484375
+        ],
+        "root": [
+          -29.20737075805664,
+          -120.32768249511719,
+          400.9937744140625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.0755072587198445e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.337451067289791e-05,
+        "triangleAreaRatioRange": [
+          0.7435012997705983,
+          0.8980954459036674
+        ],
+        "faceNormalDotRange": [
+          0.9901380287774373,
+          0.9994368106126785
+        ],
+        "edgeLengthRatioRange": [
+          0.732256177415608,
+          1.164162733113624
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        170.57162475585938,
+        168.82794189453125,
+        196.65895080566406,
+        218.078857421875
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          196.65895080566406,
+          181.56857299804688
+        ],
+        "clothUpper": [
+          189.09559631347656,
+          168.82794189453125
+        ],
+        "shaftLower": [
+          196.65896606445312,
+          181.56857299804688
+        ],
+        "shaftUpper": [
+          189.09561157226562,
+          168.82794189453125
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d03_q000-001",
+      "nativeSprite": "body_knight-390",
+      "direction": 3,
+      "phase": [
+        0,
+        1
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d03_q000-001.png",
+      "installedColorSha256": "b78c23efd315b682df26d076fd77d698f46ab7b5dad807e192831ee41e3644ee",
+      "candidateColor": "lc_idle_1_d03_q000-001-upright.png",
+      "candidateColorSha256": "fb6a5fc6e517799029bd4f8de59a9a5df2a014b6ee6b15326b6034ae43bf40ca",
+      "candidateMask": "lc_idle_1_d03_q000-001-upright-mask.png",
+      "candidateMaskSha256": "b04d07220e2d69b8e3238a62b838f5fad29209780239b22b85196f7875e167fc",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87266,
+          -30.14626,
+          222.33765
+        ],
+        "tipBefore": [
+          -42.21187,
+          -316.7688,
+          227.6217
+        ],
+        "tipAfter": [
+          -37.78835,
+          -164.73026,
+          475.56042
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.347383265454148e-05,
+      "flagMinWorldZ": 315.8681640625,
+      "projectedBounds": [
+        [
+          0.3477775454521179,
+          0.2394186109304428
+        ],
+        [
+          0.5985461473464966,
+          0.7786258459091187
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.2870427966117859
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -159.24359183635383,
+        "endpointErrors": [
+          1.2212990259996125e-05,
+          9.5367431640625e-06
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.0003108025688,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.62939453125e-06,
+          1.52587890625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.510211944580078,
+          -113.11886596679688,
+          386.79693603515625
+        ],
+        "clothUpper": [
+          -28.904529571533203,
+          -127.53650665283203,
+          415.1905822753906
+        ],
+        "shaftLower": [
+          -29.510223388671875,
+          -113.11885833740234,
+          386.7969055175781
+        ],
+        "shaftUpper": [
+          -28.904541015625,
+          -127.53649139404297,
+          415.1905822753906
+        ],
+        "endpointErrors": [
+          3.347383265454148e-05,
+          1.9073486328125e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.932899475097656,
+          39.76624298095703,
+          85.70977783203125
+        ],
+        "woodStripUpper": [
+          -28.88581657409668,
+          -127.98223876953125,
+          416.0683898925781
+        ],
+        "anchorWorld": [
+          -29.207382202148438,
+          -120.32767486572266,
+          400.9937438964844
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          1.7495660781860352,
+          -186.72940063476562,
+          366.38726806640625
+        ],
+        "drapedTip": [
+          -12.748781204223633,
+          -155.630859375,
+          329.94525146484375
+        ],
+        "root": [
+          -29.20737075805664,
+          -120.32768249511719,
+          400.9937744140625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.0755072587198445e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.337451067289791e-05,
+        "triangleAreaRatioRange": [
+          0.7435012997705983,
+          0.8980954459036674
+        ],
+        "faceNormalDotRange": [
+          0.9901380287774373,
+          0.9994368106126785
+        ],
+        "edgeLengthRatioRange": [
+          0.732256177415608,
+          1.164162733113624
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        200.16696166992188,
+        147.394287109375,
+        224.98611450195312,
+        191.56402587890625
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          224.98611450195312,
+          162.85546875
+        ],
+        "clothUpper": [
+          219.413330078125,
+          147.394287109375
+        ],
+        "shaftLower": [
+          224.98611450195312,
+          162.85549926757812
+        ],
+        "shaftUpper": [
+          219.41334533691406,
+          147.394287109375
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d04_q000-001",
+      "nativeSprite": "body_knight-391",
+      "direction": 4,
+      "phase": [
+        0,
+        1
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d04_q000-001.png",
+      "installedColorSha256": "d399dd5d8c819f882bc65a023d1d4c23810a99246f48d237dfef153162088f4a",
+      "candidateColor": "lc_idle_1_d04_q000-001-upright.png",
+      "candidateColorSha256": "2f0beac877aef83758015755e33413b464d59b96d7b6da5d6892d824919178b3",
+      "candidateMask": "lc_idle_1_d04_q000-001-upright-mask.png",
+      "candidateMaskSha256": "1852b59bb207d2e8accf7fe60e9803f11be47d09804036245175e1d0b295ef4b",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87266,
+          -30.14626,
+          222.33765
+        ],
+        "tipBefore": [
+          -42.21187,
+          -316.7688,
+          227.6217
+        ],
+        "tipAfter": [
+          -37.78835,
+          -164.73026,
+          475.56042
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.347383265454148e-05,
+      "flagMinWorldZ": 315.8681640625,
+      "projectedBounds": [
+        [
+          0.4139215350151062,
+          0.23427854478359222
+        ],
+        [
+          0.5642185211181641,
+          0.793514609336853
+        ]
+      ],
+      "pivot": [
+        0.4999999403953552,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -159.24359183635383,
+        "endpointErrors": [
+          1.2212990259996125e-05,
+          9.5367431640625e-06
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.0003108025688,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.62939453125e-06,
+          1.52587890625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.510211944580078,
+          -113.11886596679688,
+          386.79693603515625
+        ],
+        "clothUpper": [
+          -28.904529571533203,
+          -127.53650665283203,
+          415.1905822753906
+        ],
+        "shaftLower": [
+          -29.510223388671875,
+          -113.11885833740234,
+          386.7969055175781
+        ],
+        "shaftUpper": [
+          -28.904541015625,
+          -127.53649139404297,
+          415.1905822753906
+        ],
+        "endpointErrors": [
+          3.347383265454148e-05,
+          1.9073486328125e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.932899475097656,
+          39.76624298095703,
+          85.70977783203125
+        ],
+        "woodStripUpper": [
+          -28.88581657409668,
+          -127.98223876953125,
+          416.0683898925781
+        ],
+        "anchorWorld": [
+          -29.207382202148438,
+          -120.32767486572266,
+          400.9937438964844
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          1.7495660781860352,
+          -186.72940063476562,
+          366.38726806640625
+        ],
+        "drapedTip": [
+          -12.748781204223633,
+          -155.630859375,
+          329.94525146484375
+        ],
+        "root": [
+          -29.20737075805664,
+          -120.32768249511719,
+          400.9937744140625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.0755072587198445e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.337451067289791e-05,
+        "triangleAreaRatioRange": [
+          0.7435012997705983,
+          0.8980954459036674
+        ],
+        "faceNormalDotRange": [
+          0.9901380287774373,
+          0.9994368106126785
+        ],
+        "edgeLengthRatioRange": [
+          0.732256177415608,
+          1.164162733113624
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        261.2581481933594,
+        142.957275390625,
+        273.2576904296875,
+        182.604248046875
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          271.4807434082031,
+          159.638427734375
+        ],
+        "clothUpper": [
+          271.1629943847656,
+          142.957275390625
+        ],
+        "shaftLower": [
+          271.4807434082031,
+          159.638427734375
+        ],
+        "shaftUpper": [
+          271.1629943847656,
+          142.957275390625
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d05_q000-001",
+      "nativeSprite": "body_knight-384",
+      "direction": 5,
+      "phase": [
+        0,
+        1
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d05_q000-001.png",
+      "installedColorSha256": "d3409a6f868c200097a985499d2229e3822e17fcbc2c068ef775e9f453b6aa63",
+      "candidateColor": "lc_idle_1_d05_q000-001-upright.png",
+      "candidateColorSha256": "fef2db63414b0932feb3f3de33e5fb17dbfb9a97b0f8e9b45db866f62ab0314b",
+      "candidateMask": "lc_idle_1_d05_q000-001-upright-mask.png",
+      "candidateMaskSha256": "4da4b445aa95a4ab65de5e567e7bde12f3e09257cfb62a037277f6058516cdf8",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87266,
+          -30.14626,
+          222.33765
+        ],
+        "tipBefore": [
+          -42.21187,
+          -316.7688,
+          227.6217
+        ],
+        "tipAfter": [
+          -37.78835,
+          -164.73026,
+          475.56042
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.347383265454148e-05,
+      "flagMinWorldZ": 315.8681640625,
+      "projectedBounds": [
+        [
+          0.4030211567878723,
+          0.23907628655433655
+        ],
+        [
+          0.6522077918052673,
+          0.7593095898628235
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.2870427966117859
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -159.24359183635383,
+        "endpointErrors": [
+          1.2212990259996125e-05,
+          9.5367431640625e-06
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.0003108025688,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.62939453125e-06,
+          1.52587890625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.510211944580078,
+          -113.11886596679688,
+          386.79693603515625
+        ],
+        "clothUpper": [
+          -28.904529571533203,
+          -127.53650665283203,
+          415.1905822753906
+        ],
+        "shaftLower": [
+          -29.510223388671875,
+          -113.11885833740234,
+          386.7969055175781
+        ],
+        "shaftUpper": [
+          -28.904541015625,
+          -127.53649139404297,
+          415.1905822753906
+        ],
+        "endpointErrors": [
+          3.347383265454148e-05,
+          1.9073486328125e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.932899475097656,
+          39.76624298095703,
+          85.70977783203125
+        ],
+        "woodStripUpper": [
+          -28.88581657409668,
+          -127.98223876953125,
+          416.0683898925781
+        ],
+        "anchorWorld": [
+          -29.207382202148438,
+          -120.32767486572266,
+          400.9937438964844
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          1.7495660781860352,
+          -186.72940063476562,
+          366.38726806640625
+        ],
+        "drapedTip": [
+          -12.748781204223633,
+          -155.630859375,
+          329.94525146484375
+        ],
+        "root": [
+          -29.20737075805664,
+          -120.32768249511719,
+          400.9937744140625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.0755072587198445e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.337451067289791e-05,
+        "triangleAreaRatioRange": [
+          0.7435012997705983,
+          0.8980954459036674
+        ],
+        "faceNormalDotRange": [
+          0.9901380287774373,
+          0.9994368106126785
+        ],
+        "edgeLengthRatioRange": [
+          0.732256177415608,
+          1.164162733113624
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        308.6946105957031,
+        158.11614990234375,
+        321.7663879394531,
+        196.44818115234375
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          308.9070129394531,
+          173.80203247070312
+        ],
+        "clothUpper": [
+          314.0304260253906,
+          158.11614990234375
+        ],
+        "shaftLower": [
+          308.9070129394531,
+          173.80203247070312
+        ],
+        "shaftUpper": [
+          314.0304260253906,
+          158.11618041992188
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q000-001",
+      "nativeSprite": "body_knight-385",
+      "direction": 6,
+      "phase": [
+        0,
+        1
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q000-001.png",
+      "installedColorSha256": "4b04710d47b031a3c2f079a7a2ec9d893433e79142bcebe61ec3f7953ec92ce9",
+      "candidateColor": "lc_idle_1_d06_q000-001-upright.png",
+      "candidateColorSha256": "7ce50c75d9af8f6dce1d5544169b93446552ed7fa1af285256d13b4303683ebd",
+      "candidateMask": "lc_idle_1_d06_q000-001-upright-mask.png",
+      "candidateMaskSha256": "d5c43893c7a3a19b6a5d73e4c62f9a1fe1d0b1d183bd4fb63eec6de14af3e5f0",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87266,
+          -30.14626,
+          222.33765
+        ],
+        "tipBefore": [
+          -42.21187,
+          -316.7688,
+          227.6217
+        ],
+        "tipAfter": [
+          -37.78835,
+          -164.73026,
+          475.56042
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.347383265454148e-05,
+      "flagMinWorldZ": 315.8681640625,
+      "projectedBounds": [
+        [
+          0.3637251555919647,
+          0.27041691541671753
+        ],
+        [
+          0.7110058665275574,
+          0.696047842502594
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -159.24359183635383,
+        "endpointErrors": [
+          1.2212990259996125e-05,
+          9.5367431640625e-06
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.0003108025688,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.62939453125e-06,
+          1.52587890625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.510211944580078,
+          -113.11886596679688,
+          386.79693603515625
+        ],
+        "clothUpper": [
+          -28.904529571533203,
+          -127.53650665283203,
+          415.1905822753906
+        ],
+        "shaftLower": [
+          -29.510223388671875,
+          -113.11885833740234,
+          386.7969055175781
+        ],
+        "shaftUpper": [
+          -28.904541015625,
+          -127.53649139404297,
+          415.1905822753906
+        ],
+        "endpointErrors": [
+          3.347383265454148e-05,
+          1.9073486328125e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.932899475097656,
+          39.76624298095703,
+          85.70977783203125
+        ],
+        "woodStripUpper": [
+          -28.88581657409668,
+          -127.98223876953125,
+          416.0683898925781
+        ],
+        "anchorWorld": [
+          -29.207382202148438,
+          -120.32767486572266,
+          400.9937438964844
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          1.7495660781860352,
+          -186.72940063476562,
+          366.38726806640625
+        ],
+        "drapedTip": [
+          -12.748781204223633,
+          -155.630859375,
+          329.94525146484375
+        ],
+        "root": [
+          -29.20737075805664,
+          -120.32768249511719,
+          400.9937744140625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.0755072587198445e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.337451067289791e-05,
+        "triangleAreaRatioRange": [
+          0.7435012997705983,
+          0.8980954459036674
+        ],
+        "faceNormalDotRange": [
+          0.9901380287774373,
+          0.9994368106126785
+        ],
+        "edgeLengthRatioRange": [
+          0.732256177415608,
+          1.164162733113624
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.3410339355469,
+        183.99099731445312,
+        341.4283752441406,
+        224.98611450195312
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.3410339355469,
+          197.04934692382812
+        ],
+        "clothUpper": [
+          322.9043884277344,
+          183.99099731445312
+        ],
+        "shaftLower": [
+          315.3410339355469,
+          197.04934692382812
+        ],
+        "shaftUpper": [
+          322.9043884277344,
+          183.99099731445312
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q001-012",
+      "nativeSprite": "body_knight-393",
+      "direction": 6,
+      "phase": [
+        1,
+        12
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q001-012.png",
+      "installedColorSha256": "3be1c8320f086508f726dec8a563af8af22eac1833b57245b10e3e714b87a9e5",
+      "candidateColor": "lc_idle_1_d06_q001-012-upright.png",
+      "candidateColorSha256": "185ced358f1a7ab6a738edf91753c067f8c9d0c80f45d3adb067f35c8bef6ea0",
+      "candidateMask": "lc_idle_1_d06_q001-012-upright-mask.png",
+      "candidateMaskSha256": "bdffaad8b5954c51470cb9b53165accda3a7de558f5907c01d4441148d839ba0",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87144,
+          -30.14244,
+          222.34515
+        ],
+        "tipBefore": [
+          -42.21066,
+          -316.76501,
+          227.62921
+        ],
+        "tipAfter": [
+          -37.78713,
+          -164.72644,
+          475.56793
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 6.177572151451739e-05,
+      "flagMinWorldZ": 315.2921447753906,
+      "projectedBounds": [
+        [
+          0.35860708355903625,
+          0.27041691541671753
+        ],
+        [
+          0.7043324112892151,
+          0.6960551142692566
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -143.26413065138837,
+        "endpointErrors": [
+          6.198149417599457e-05,
+          6.363230635685836e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00034069714047,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          6.29425048828125e-05,
+          3.057712467552452e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.509010314941406,
+          -113.11504364013672,
+          386.8043518066406
+        ],
+        "clothUpper": [
+          -28.90332794189453,
+          -127.5326919555664,
+          415.1980285644531
+        ],
+        "shaftLower": [
+          -29.509004592895508,
+          -113.11503601074219,
+          386.8044128417969
+        ],
+        "shaftUpper": [
+          -28.903322219848633,
+          -127.53268432617188,
+          415.1980895996094
+        ],
+        "endpointErrors": [
+          6.177572151451739e-05,
+          6.177572151451739e-05
+        ],
+        "edgeLength": 31.85021654400505,
+        "woodStripLower": [
+          -35.93168640136719,
+          39.77006149291992,
+          85.71728515625
+        ],
+        "woodStripUpper": [
+          -28.884597778320312,
+          -127.97842407226562,
+          416.0758972167969
+        ],
+        "anchorWorld": [
+          -29.20616340637207,
+          -120.32386016845703,
+          401.0012512207031
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          10.940237045288086,
+          -184.28143310546875,
+          368.5471496582031
+        ],
+        "drapedTip": [
+          -7.620057106018066,
+          -154.71287536621094,
+          329.5381774902344
+        ],
+        "root": [
+          -29.20616912841797,
+          -120.32386779785156,
+          401.0011901855469
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.104938620777074e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.177572151451739e-05,
+        "triangleAreaRatioRange": [
+          0.6994684309084197,
+          0.9301951648945906
+        ],
+        "faceNormalDotRange": [
+          0.984760747756809,
+          0.9958806857466698
+        ],
+        "edgeLengthRatioRange": [
+          0.6947354821671294,
+          1.1985568576590264
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.3390197753906,
+        183.98727416992188,
+        340.7650146484375,
+        223.92922973632812
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.33905029296875,
+          197.04562377929688
+        ],
+        "clothUpper": [
+          322.90240478515625,
+          183.9873046875
+        ],
+        "shaftLower": [
+          315.3390197753906,
+          197.04562377929688
+        ],
+        "shaftUpper": [
+          322.90240478515625,
+          183.98724365234375
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q001-006",
+      "nativeSprite": "body_knight-401",
+      "direction": 6,
+      "phase": [
+        1,
+        6
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q001-006.png",
+      "installedColorSha256": "aed6e9e281fb87f6890cd63541e739fb5e43a6d9636c3b8563b6c97374090195",
+      "candidateColor": "lc_idle_1_d06_q001-006-upright.png",
+      "candidateColorSha256": "ddc3502f84d996f07a30697f4e63b204e6e89e92884f0f9ab91089d8b26b3386",
+      "candidateMask": "lc_idle_1_d06_q001-006-upright-mask.png",
+      "candidateMaskSha256": "1a8ee221f9245e503df62059809f517c328a5c65ebc8b453c8dd77cfbf7a22e5",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87082,
+          -30.14048,
+          222.34911
+        ],
+        "tipBefore": [
+          -42.21003,
+          -316.76303,
+          227.63316
+        ],
+        "tipAfter": [
+          -37.7865,
+          -164.72447,
+          475.57187
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.1687255336448955e-05,
+      "flagMinWorldZ": 314.8471374511719,
+      "projectedBounds": [
+        [
+          0.3549202084541321,
+          0.27041691541671753
+        ],
+        [
+          0.7006162405014038,
+          0.6960589289665222
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -142.1291990063376,
+        "endpointErrors": [
+          9.5367431640625e-06,
+          3.4332275390625e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00027997377266,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          3.4172960028016885e-05,
+          6.29425048828125e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.50837516784668,
+          -113.11308288574219,
+          386.8083801269531
+        ],
+        "clothUpper": [
+          -28.902692794799805,
+          -127.53072357177734,
+          415.2020263671875
+        ],
+        "shaftLower": [
+          -29.508378982543945,
+          -113.11307525634766,
+          386.8083801269531
+        ],
+        "shaftUpper": [
+          -28.90269660949707,
+          -127.53070831298828,
+          415.2020568847656
+        ],
+        "endpointErrors": [
+          8.529922399520072e-06,
+          3.4332275390625e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.931060791015625,
+          39.772029876708984,
+          85.72123718261719
+        ],
+        "woodStripUpper": [
+          -28.88397216796875,
+          -127.97645568847656,
+          416.0798645019531
+        ],
+        "anchorWorld": [
+          -29.205537796020508,
+          -120.32189178466797,
+          401.0052185058594
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          11.848967552185059,
+          -184.5185546875,
+          368.5053405761719
+        ],
+        "drapedTip": [
+          -7.111241340637207,
+          -154.87060546875,
+          329.02520751953125
+        ],
+        "root": [
+          -29.205533981323242,
+          -120.3218994140625,
+          401.00518798828125
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 1.375408659158321e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 4.1085546929431944e-05,
+        "triangleAreaRatioRange": [
+          0.8029535959100396,
+          0.8695055331302229
+        ],
+        "faceNormalDotRange": [
+          0.9617362385615706,
+          0.9991084858775139
+        ],
+        "edgeLengthRatioRange": [
+          0.7131056106855318,
+          1.2391287905020947
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.3380126953125,
+        183.98529052734375,
+        340.925048828125,
+        223.96527099609375
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.3380126953125,
+          197.04364013671875
+        ],
+        "clothUpper": [
+          322.9013671875,
+          183.98529052734375
+        ],
+        "shaftLower": [
+          315.3380126953125,
+          197.04364013671875
+        ],
+        "shaftUpper": [
+          322.9013671875,
+          183.98529052734375
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q001-004",
+      "nativeSprite": "body_knight-409",
+      "direction": 6,
+      "phase": [
+        1,
+        4
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q001-004.png",
+      "installedColorSha256": "9c29913faab0da4b5b72511002a9671473616e3b889529ff249589aa627f8fd0",
+      "candidateColor": "lc_idle_1_d06_q001-004-upright.png",
+      "candidateColorSha256": "b693bb3620ca9c679d2cc8b1a2ac1e8ee08bf9b0a86833a60553132a1e0eaeb3",
+      "candidateMask": "lc_idle_1_d06_q001-004-upright-mask.png",
+      "candidateMaskSha256": "a1772a6032722221c33421a5954c5b62772b45354acf5e8dc15c029bcef7ab4d",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87079,
+          -30.14042,
+          222.34932
+        ],
+        "tipBefore": [
+          -42.21001,
+          -316.76297,
+          227.63338
+        ],
+        "tipAfter": [
+          -37.78648,
+          -164.72441,
+          475.57208
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 2.3592599633890115e-05,
+      "flagMinWorldZ": 321.9521179199219,
+      "projectedBounds": [
+        [
+          0.3508666753768921,
+          0.27041691541671753
+        ],
+        [
+          0.705005407333374,
+          0.6960591077804565
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -151.8167500978062,
+        "endpointErrors": [
+          1.7993891014207083e-05,
+          1.7059844799040144e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00031083906121,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.864199877963372e-06,
+          0.0
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.508350372314453,
+          -113.11299133300781,
+          386.80859375
+        ],
+        "clothUpper": [
+          -28.902667999267578,
+          -127.53063201904297,
+          415.2022399902344
+        ],
+        "shaftLower": [
+          -29.50835609436035,
+          -113.1130142211914,
+          386.80859375
+        ],
+        "shaftUpper": [
+          -28.902673721313477,
+          -127.53064727783203,
+          415.2022705078125
+        ],
+        "endpointErrors": [
+          2.3592599633890115e-05,
+          3.4596170706209285e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.93103790283203,
+          39.772090911865234,
+          85.72145080566406
+        ],
+        "woodStripUpper": [
+          -28.883949279785156,
+          -127.97639465332031,
+          416.080078125
+        ],
+        "anchorWorld": [
+          -29.205514907836914,
+          -120.32183074951172,
+          401.00543212890625
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          3.02811861038208,
+          -180.12359619140625,
+          370.47625732421875
+        ],
+        "drapedTip": [
+          -11.965351104736328,
+          -152.3068084716797,
+          335.9900817871094
+        ],
+        "root": [
+          -29.205509185791016,
+          -120.32180786132812,
+          401.00543212890625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 4.464988674438334e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 3.4172960028016885e-05,
+        "triangleAreaRatioRange": [
+          0.8317320208742811,
+          0.9886919824999578
+        ],
+        "faceNormalDotRange": [
+          0.9730870388448238,
+          0.9998525381088257
+        ],
+        "edgeLengthRatioRange": [
+          0.7433422727936718,
+          1.2326638952223352
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.3379821777344,
+        183.98516845703125,
+        339.7265930175781,
+        221.99554443359375
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.33795166015625,
+          197.04354858398438
+        ],
+        "clothUpper": [
+          322.90130615234375,
+          183.98519897460938
+        ],
+        "shaftLower": [
+          315.3379821777344,
+          197.04354858398438
+        ],
+        "shaftUpper": [
+          322.9013366699219,
+          183.98516845703125
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q001-003",
+      "nativeSprite": "body_knight-417",
+      "direction": 6,
+      "phase": [
+        1,
+        3
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q001-003.png",
+      "installedColorSha256": "8b4d9d82b888defc14b0eabcd4456ea2d88025de294751ec670fc45fe6eb842f",
+      "candidateColor": "lc_idle_1_d06_q001-003-upright.png",
+      "candidateColorSha256": "87eb04155b5ad3cdef1bd6d4383720722123371634c8e314886308a5589cccf7",
+      "candidateMask": "lc_idle_1_d06_q001-003-upright-mask.png",
+      "candidateMaskSha256": "7fed0c87c1f6023918bb769281f498f3b02ee4187e652adbcd944eb034e4668e",
+      "angleAfterDegrees": 61.99999,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 61.99999,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87119,
+          -30.14167,
+          222.34697
+        ],
+        "tipBefore": [
+          -42.2104,
+          -316.76422,
+          227.63103
+        ],
+        "tipAfter": [
+          -37.78688,
+          -164.72568,
+          475.56973
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 2.2967518956741897e-05,
+      "flagMinWorldZ": 327.7161865234375,
+      "projectedBounds": [
+        [
+          0.35060349106788635,
+          0.27041691541671753
+        ],
+        [
+          0.7099091410636902,
+          0.6960568428039551
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": 192.050141638446,
+        "endpointErrors": [
+          8.529922399520072e-06,
+          1.629639386237627e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00030737714796,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          1.5377536293599222e-05,
+          1.5377536293599222e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.508752822875977,
+          -113.11427307128906,
+          386.8062438964844
+        ],
+        "clothUpper": [
+          -28.90306854248047,
+          -127.53192901611328,
+          415.1999206542969
+        ],
+        "shaftLower": [
+          -29.508752822875977,
+          -113.1142578125,
+          386.8062438964844
+        ],
+        "shaftUpper": [
+          -28.9030704498291,
+          -127.53190612792969,
+          415.1999206542969
+        ],
+        "endpointErrors": [
+          1.52587890625e-05,
+          2.2967518956741897e-05
+        ],
+        "edgeLength": 31.8502201731264,
+        "woodStripLower": [
+          -35.931434631347656,
+          39.770835876464844,
+          85.71910095214844
+        ],
+        "woodStripUpper": [
+          -28.88434600830078,
+          -127.97764587402344,
+          416.0777282714844
+        ],
+        "anchorWorld": [
+          -29.20591163635254,
+          -120.32308197021484,
+          401.0030822753906
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          -7.496743202209473,
+          -177.2091827392578,
+          371.7342529296875
+        ],
+        "drapedTip": [
+          -17.688404083251953,
+          -150.50323486328125,
+          341.66961669921875
+        ],
+        "root": [
+          -29.205909729003906,
+          -120.32310485839844,
+          401.0030822753906
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.1514571460453614e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 3.1514571460453614e-05,
+        "triangleAreaRatioRange": [
+          0.8713112334317482,
+          0.9713537292404136
+        ],
+        "faceNormalDotRange": [
+          0.9811244606971741,
+          0.9982375670224428
+        ],
+        "edgeLengthRatioRange": [
+          0.7840849614558927,
+          1.2069476916619906
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.338623046875,
+        183.98635864257812,
+        338.8543395996094,
+        223.14996337890625
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.338623046875,
+          197.04470825195312
+        ],
+        "clothUpper": [
+          322.9020080566406,
+          183.98635864257812
+        ],
+        "shaftLower": [
+          315.338623046875,
+          197.04470825195312
+        ],
+        "shaftUpper": [
+          322.9019775390625,
+          183.98635864257812
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q005-012",
+      "nativeSprite": "body_knight-425",
+      "direction": 6,
+      "phase": [
+        5,
+        12
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q005-012.png",
+      "installedColorSha256": "cd18b1b502c5cd3570ad9a7cd14980cbd373fab536346e086450e10a153a6d17",
+      "candidateColor": "lc_idle_1_d06_q005-012-upright.png",
+      "candidateColorSha256": "c18f7864b5506cb10a2b9b72e2fb6980b429ea1145a9b86dad77dd36f5c590df",
+      "candidateMask": "lc_idle_1_d06_q005-012-upright-mask.png",
+      "candidateMaskSha256": "cdf0b85f7eb1f2fb81a9527b68dff8a181cd4e25ab82398078577277f0b02a44",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87181,
+          -30.14361,
+          222.34305
+        ],
+        "tipBefore": [
+          -42.21102,
+          -316.76617,
+          227.62711
+        ],
+        "tipAfter": [
+          -37.7875,
+          -164.72762,
+          475.5658
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 6.247840634978942e-05,
+      "flagMinWorldZ": 316.54278564453125,
+      "projectedBounds": [
+        [
+          0.3532988131046295,
+          0.27041691541671753
+        ],
+        [
+          0.7079298496246338,
+          0.6960530877113342
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": 185.39220080439628,
+        "endpointErrors": [
+          6.386058442223819e-05,
+          3.5014266492244376e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00030741364038,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          3.057712467552452e-05,
+          3.4332275390625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.509363174438477,
+          -113.11620330810547,
+          386.8022766113281
+        ],
+        "clothUpper": [
+          -28.9036808013916,
+          -127.53384399414062,
+          415.1959228515625
+        ],
+        "shaftLower": [
+          -29.509376525878906,
+          -113.1162109375,
+          386.80230712890625
+        ],
+        "shaftUpper": [
+          -28.90369415283203,
+          -127.53384399414062,
+          415.19598388671875
+        ],
+        "endpointErrors": [
+          3.4172960028016885e-05,
+          6.247840634978942e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.93205261230469,
+          39.768890380859375,
+          85.71517944335938
+        ],
+        "woodStripUpper": [
+          -28.88496971130371,
+          -127.9795913696289,
+          416.07379150390625
+        ],
+        "anchorWorld": [
+          -29.20653533935547,
+          -120.32502746582031,
+          400.9991455078125
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          -7.262953758239746,
+          -188.3768310546875,
+          365.18634033203125
+        ],
+        "drapedTip": [
+          -17.62262725830078,
+          -156.24923706054688,
+          330.4983215332031
+        ],
+        "root": [
+          -29.20652198791504,
+          -120.32502746582031,
+          400.99908447265625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.833723305176121e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.29425048828125e-05,
+        "triangleAreaRatioRange": [
+          0.766270719633596,
+          0.8997901660769869
+        ],
+        "faceNormalDotRange": [
+          0.9926574137061834,
+          0.9991980195045471
+        ],
+        "edgeLengthRatioRange": [
+          0.7414868500093122,
+          1.1968230847830839
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.33966064453125,
+        183.98834228515625,
+        341.8695068359375,
+        225.9969482421875
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.3396301269531,
+          197.04666137695312
+        ],
+        "clothUpper": [
+          322.90301513671875,
+          183.98834228515625
+        ],
+        "shaftLower": [
+          315.33966064453125,
+          197.04666137695312
+        ],
+        "shaftUpper": [
+          322.90301513671875,
+          183.98831176757812
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q001-002",
+      "nativeSprite": "body_knight-433",
+      "direction": 6,
+      "phase": [
+        1,
+        2
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q001-002.png",
+      "installedColorSha256": "6333a67b03cb6062c9639e89955b1401f2806aa3421bcff7c5fec760e1b73746",
+      "candidateColor": "lc_idle_1_d06_q001-002-upright.png",
+      "candidateColorSha256": "957d70ffdf11efbdceafdb0136e22811ae7e0911309340f3f3589b1ae4966a9d",
+      "candidateMask": "lc_idle_1_d06_q001-002-upright-mask.png",
+      "candidateMaskSha256": "699d207e3020abffa3432e175dde7cc3bfcc2d83dce078d8716a502f1d446c0c",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87266,
+          -30.14626,
+          222.33765
+        ],
+        "tipBefore": [
+          -42.21187,
+          -316.7688,
+          227.6217
+        ],
+        "tipAfter": [
+          -37.78835,
+          -164.73026,
+          475.56042
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.28706511299402e-05,
+      "flagMinWorldZ": 315.3634948730469,
+      "projectedBounds": [
+        [
+          0.35899603366851807,
+          0.27041691541671753
+        ],
+        [
+          0.6994137167930603,
+          0.696047842502594
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": 196.66941280769052,
+        "endpointErrors": [
+          1.2212990259996125e-05,
+          2.1579186437577746e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.0003108025688,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.62939453125e-06,
+          1.52587890625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.510231018066406,
+          -113.11885833740234,
+          386.7969055175781
+        ],
+        "clothUpper": [
+          -28.904552459716797,
+          -127.5364990234375,
+          415.1905517578125
+        ],
+        "shaftLower": [
+          -29.510223388671875,
+          -113.11885833740234,
+          386.79693603515625
+        ],
+        "shaftUpper": [
+          -28.904541015625,
+          -127.53649139404297,
+          415.1905517578125
+        ],
+        "endpointErrors": [
+          3.145679951185349e-05,
+          1.375408659158321e-05
+        ],
+        "edgeLength": 31.850186288990976,
+        "woodStripLower": [
+          -35.932899475097656,
+          39.76624298095703,
+          85.70977783203125
+        ],
+        "woodStripUpper": [
+          -28.88581657409668,
+          -127.98223876953125,
+          416.0683898925781
+        ],
+        "anchorWorld": [
+          -29.207382202148438,
+          -120.32767486572266,
+          400.9937438964844
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          -0.38416433334350586,
+          -187.91844177246094,
+          365.7241516113281
+        ],
+        "drapedTip": [
+          -13.912875175476074,
+          -156.1934814453125,
+          329.41912841796875
+        ],
+        "root": [
+          -29.2073917388916,
+          -120.32768249511719,
+          400.99371337890625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.8573738891900415e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.473755931273323e-05,
+        "triangleAreaRatioRange": [
+          0.7469755045182388,
+          0.9014359856656003
+        ],
+        "faceNormalDotRange": [
+          0.9903641876298934,
+          0.99964240193367
+        ],
+        "edgeLengthRatioRange": [
+          0.7358674508493903,
+          1.1670978815780435
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.3410339355469,
+        183.99102783203125,
+        341.7457580566406,
+        225.51751708984375
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.3410339355469,
+          197.04934692382812
+        ],
+        "clothUpper": [
+          322.9043884277344,
+          183.99099731445312
+        ],
+        "shaftLower": [
+          315.3410339355469,
+          197.04934692382812
+        ],
+        "shaftUpper": [
+          322.9043884277344,
+          183.99099731445312
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q007-012",
+      "nativeSprite": "body_knight-441",
+      "direction": 6,
+      "phase": [
+        7,
+        12
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q007-012.png",
+      "installedColorSha256": "3a0a87c500ee1e65808af2ef936498028ce4b8559fe16685c83c3b25cd3c3c82",
+      "candidateColor": "lc_idle_1_d06_q007-012-upright.png",
+      "candidateColorSha256": "f82f971cf73976e5461202908b520a7d8eaee9825193ad7a9407b6e3fa2b352f",
+      "candidateMask": "lc_idle_1_d06_q007-012-upright-mask.png",
+      "candidateMaskSha256": "6a0bf7603046689dc650804c9bd99ea629c4bedff7d6c87d458ac5618605e13e",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87144,
+          -30.14244,
+          222.34515
+        ],
+        "tipBefore": [
+          -42.21066,
+          -316.76501,
+          227.62921
+        ],
+        "tipAfter": [
+          -37.78713,
+          -164.72644,
+          475.56793
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 3.1972989300232336e-05,
+      "flagMinWorldZ": 315.64569091796875,
+      "projectedBounds": [
+        [
+          0.3647814691066742,
+          0.27041691541671753
+        ],
+        [
+          0.7038730978965759,
+          0.6960551142692566
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -145.31146706980746,
+        "endpointErrors": [
+          3.2368779656366614e-05,
+          3.1972989300232336e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00034069714047,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          6.29425048828125e-05,
+          3.057712467552452e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.50901222229004,
+          -113.11504364013672,
+          386.80438232421875
+        ],
+        "clothUpper": [
+          -28.903331756591797,
+          -127.53267669677734,
+          415.1980285644531
+        ],
+        "shaftLower": [
+          -29.509004592895508,
+          -113.11504364013672,
+          386.804443359375
+        ],
+        "shaftUpper": [
+          -28.903322219848633,
+          -127.53267669677734,
+          415.19805908203125
+        ],
+        "endpointErrors": [
+          6.151014517439689e-05,
+          3.1972989300232336e-05
+        ],
+        "edgeLength": 31.85018297192283,
+        "woodStripLower": [
+          -35.93168640136719,
+          39.77006149291992,
+          85.71728515625
+        ],
+        "woodStripUpper": [
+          -28.884597778320312,
+          -127.97842407226562,
+          416.0758972167969
+        ],
+        "anchorWorld": [
+          -29.20616340637207,
+          -120.32386016845703,
+          401.0012512207031
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          9.63584041595459,
+          -184.36769104003906,
+          368.3716735839844
+        ],
+        "drapedTip": [
+          -8.354715347290039,
+          -154.704345703125,
+          329.88043212890625
+        ],
+        "root": [
+          -29.206172943115234,
+          -120.32386016845703,
+          401.001220703125
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 7.864199877963372e-06,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.177572151451739e-05,
+        "triangleAreaRatioRange": [
+          0.6983389916852455,
+          0.9347301748443398
+        ],
+        "faceNormalDotRange": [
+          0.9860859150066972,
+          0.9978628307580948
+        ],
+        "edgeLengthRatioRange": [
+          0.692448151048462,
+          1.1896632370194864
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.33905029296875,
+        183.9873046875,
+        340.772216796875,
+        223.96533203125
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.33905029296875,
+          197.04562377929688
+        ],
+        "clothUpper": [
+          322.9023742675781,
+          183.9873046875
+        ],
+        "shaftLower": [
+          315.33905029296875,
+          197.04559326171875
+        ],
+        "shaftUpper": [
+          322.9023742675781,
+          183.98727416992188
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q002-003",
+      "nativeSprite": "body_knight-449",
+      "direction": 6,
+      "phase": [
+        2,
+        3
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q002-003.png",
+      "installedColorSha256": "3e00a58e1a7b941c03d7ef583e5e634de9f8175a52aadd3c72018467400a89c5",
+      "candidateColor": "lc_idle_1_d06_q002-003-upright.png",
+      "candidateColorSha256": "eaae91ccb4f0212fc1ce840682cd02ebc7594e6fb80655f23f5f326a2ab4e882",
+      "candidateMask": "lc_idle_1_d06_q002-003-upright-mask.png",
+      "candidateMaskSha256": "b3b79cff0b856a5ca6ab3551d9b5f34bf078db5848c140ddc82825291429c28d",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87082,
+          -30.14048,
+          222.34911
+        ],
+        "tipBefore": [
+          -42.21003,
+          -316.76303,
+          227.63316
+        ],
+        "tipAfter": [
+          -37.7865,
+          -164.72447,
+          475.57187
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.5835827308761474e-05,
+      "flagMinWorldZ": 314.48455810546875,
+      "projectedBounds": [
+        [
+          0.36510059237480164,
+          0.27041691541671753
+        ],
+        [
+          0.711717426776886,
+          0.6960589289665222
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -141.73920488854665,
+        "endpointErrors": [
+          3.496227794613525e-05,
+          3.5987782028414166e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00027997377266,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          3.4172960028016885e-05,
+          6.29425048828125e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.508394241333008,
+          -113.11306762695312,
+          386.8083801269531
+        ],
+        "clothUpper": [
+          -28.9027156829834,
+          -127.53070068359375,
+          415.2020263671875
+        ],
+        "shaftLower": [
+          -29.508378982543945,
+          -113.11307525634766,
+          386.80841064453125
+        ],
+        "shaftUpper": [
+          -28.90269660949707,
+          -127.53070831298828,
+          415.2020263671875
+        ],
+        "endpointErrors": [
+          3.496227794613525e-05,
+          2.0542773464715972e-05
+        ],
+        "edgeLength": 31.8501829354304,
+        "woodStripLower": [
+          -35.931060791015625,
+          39.772029876708984,
+          85.72123718261719
+        ],
+        "woodStripUpper": [
+          -28.88397216796875,
+          -127.97645568847656,
+          416.0798645019531
+        ],
+        "anchorWorld": [
+          -29.205537796020508,
+          -120.32189178466797,
+          401.0052185058594
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          12.259984970092773,
+          -184.75933837890625,
+          368.42974853515625
+        ],
+        "drapedTip": [
+          -6.8815813064575195,
+          -155.01336669921875,
+          328.6806640625
+        ],
+        "root": [
+          -29.205554962158203,
+          -120.32188415527344,
+          401.00518798828125
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 4.517638886385731e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 3.8573738891900415e-05,
+        "triangleAreaRatioRange": [
+          0.8023123439457492,
+          0.8460928190170645
+        ],
+        "faceNormalDotRange": [
+          0.9633367722271942,
+          0.9989261403679848
+        ],
+        "edgeLengthRatioRange": [
+          0.7123484270676124,
+          1.235507924107786
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.3380126953125,
+        183.98529052734375,
+        340.9804382324219,
+        224.07257080078125
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.3380126953125,
+          197.04364013671875
+        ],
+        "clothUpper": [
+          322.9013366699219,
+          183.98529052734375
+        ],
+        "shaftLower": [
+          315.3380126953125,
+          197.04364013671875
+        ],
+        "shaftUpper": [
+          322.9013671875,
+          183.98529052734375
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q003-004",
+      "nativeSprite": "body_knight-457",
+      "direction": 6,
+      "phase": [
+        3,
+        4
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q003-004.png",
+      "installedColorSha256": "c676ab32cf031032ce00a3a9d37ae43a89618da3fc284e24fb3e660c27eaf50e",
+      "candidateColor": "lc_idle_1_d06_q003-004-upright.png",
+      "candidateColorSha256": "da5861c55ed8168c3104295fdaa1de7f8700ead62f845afaf379b29d26ad76d4",
+      "candidateMask": "lc_idle_1_d06_q003-004-upright-mask.png",
+      "candidateMaskSha256": "3d2ef0b87736002ee19c926ca6fdccc6e9c8f5d9a1e97f7c070ed12fbbe7ea16",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87079,
+          -30.14042,
+          222.34932
+        ],
+        "tipBefore": [
+          -42.21001,
+          -316.76297,
+          227.63338
+        ],
+        "tipAfter": [
+          -37.78648,
+          -164.72441,
+          475.57208
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 7.62939453125e-06,
+      "flagMinWorldZ": 320.4251403808594,
+      "projectedBounds": [
+        [
+          0.36383292078971863,
+          0.27041691541671753
+        ],
+        [
+          0.7167805433273315,
+          0.6960591077804565
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -148.95859705214986,
+        "endpointErrors": [
+          1.0789593218788873e-05,
+          3.0755072587198445e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00031083906121,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.864199877963372e-06,
+          0.0
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.50835609436035,
+          -113.11300659179688,
+          386.80859375
+        ],
+        "clothUpper": [
+          -28.902673721313477,
+          -127.53064727783203,
+          415.2022399902344
+        ],
+        "shaftLower": [
+          -29.50835609436035,
+          -113.1130142211914,
+          386.80859375
+        ],
+        "shaftUpper": [
+          -28.902673721313477,
+          -127.53064727783203,
+          415.2022705078125
+        ],
+        "endpointErrors": [
+          7.62939453125e-06,
+          3.0517578125e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.93103790283203,
+          39.772090911865234,
+          85.72145080566406
+        ],
+        "woodStripUpper": [
+          -28.883949279785156,
+          -127.97639465332031,
+          416.080078125
+        ],
+        "anchorWorld": [
+          -29.205514907836914,
+          -120.32183074951172,
+          401.00543212890625
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          5.2585601806640625,
+          -180.94850158691406,
+          370.0680236816406
+        ],
+        "drapedTip": [
+          -10.744095802307129,
+          -152.79782104492188,
+          334.4851989746094
+        ],
+        "root": [
+          -29.205514907836914,
+          -120.32182312011719,
+          401.00543212890625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.28706511299402e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 3.28706511299402e-05,
+        "triangleAreaRatioRange": [
+          0.8187448616740203,
+          0.9778911673037782
+        ],
+        "faceNormalDotRange": [
+          0.9701172187924385,
+          0.9999991208314896
+        ],
+        "edgeLengthRatioRange": [
+          0.7357740661170565,
+          1.2375744609548742
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.33795166015625,
+        183.98516845703125,
+        339.9615478515625,
+        222.3717041015625
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.33795166015625,
+          197.04354858398438
+        ],
+        "clothUpper": [
+          322.9013366699219,
+          183.98519897460938
+        ],
+        "shaftLower": [
+          315.3379821777344,
+          197.04354858398438
+        ],
+        "shaftUpper": [
+          322.9013366699219,
+          183.98516845703125
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q005-006",
+      "nativeSprite": "body_knight-465",
+      "direction": 6,
+      "phase": [
+        5,
+        6
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q005-006.png",
+      "installedColorSha256": "eb27e173f034ffde083363b4d9fb4876776bc43b89579ee0ff3e17b22a77d3b0",
+      "candidateColor": "lc_idle_1_d06_q005-006-upright.png",
+      "candidateColorSha256": "5d5f50da8bb7fda4c4016730a97e08a57f571486cabf0003d70d949b44cd496f",
+      "candidateMask": "lc_idle_1_d06_q005-006-upright-mask.png",
+      "candidateMaskSha256": "e77c23f13bc0f12e0e54509aa1cbc529ae040dc1e1efc7f6d7cf52d4c91cc969",
+      "angleAfterDegrees": 61.99999,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 61.99999,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87119,
+          -30.14167,
+          222.34697
+        ],
+        "tipBefore": [
+          -42.2104,
+          -316.76422,
+          227.63103
+        ],
+        "tipAfter": [
+          -37.78688,
+          -164.72568,
+          475.56973
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 3.057712467552452e-05,
+      "flagMinWorldZ": 327.90545654296875,
+      "projectedBounds": [
+        [
+          0.36372101306915283,
+          0.27041691541671753
+        ],
+        [
+          0.7138402462005615,
+          0.6960568428039551
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": 193.57363740255244,
+        "endpointErrors": [
+          3.057712467552452e-05,
+          3.411968959808029e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00030737714796,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          1.5377536293599222e-05,
+          1.5377536293599222e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.50875473022461,
+          -113.1142578125,
+          386.80621337890625
+        ],
+        "clothUpper": [
+          -28.9030704498291,
+          -127.53190612792969,
+          415.19989013671875
+        ],
+        "shaftLower": [
+          -29.508752822875977,
+          -113.1142578125,
+          386.8062438964844
+        ],
+        "shaftUpper": [
+          -28.9030704498291,
+          -127.53190612792969,
+          415.1999206542969
+        ],
+        "endpointErrors": [
+          3.057712467552452e-05,
+          3.0517578125e-05
+        ],
+        "edgeLength": 31.85021658002959,
+        "woodStripLower": [
+          -35.931434631347656,
+          39.770835876464844,
+          85.71910095214844
+        ],
+        "woodStripUpper": [
+          -28.88434600830078,
+          -127.97764587402344,
+          416.0777282714844
+        ],
+        "anchorWorld": [
+          -29.20591163635254,
+          -120.32308197021484,
+          401.0030822753906
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          -6.827726364135742,
+          -176.8974609375,
+          372.02545166015625
+        ],
+        "drapedTip": [
+          -17.320236206054688,
+          -150.37130737304688,
+          341.86798095703125
+        ],
+        "root": [
+          -29.205913543701172,
+          -120.32308197021484,
+          401.0030517578125
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 2.412626388678268e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 3.8573738891900415e-05,
+        "triangleAreaRatioRange": [
+          0.8666521864583681,
+          0.9873648313870531
+        ],
+        "faceNormalDotRange": [
+          0.981380008161068,
+          0.9988156333565712
+        ],
+        "edgeLengthRatioRange": [
+          0.7798327349662839,
+          1.2078643395994144
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.338623046875,
+        183.98638916015625,
+        338.7803649902344,
+        222.71307373046875
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.338623046875,
+          197.04470825195312
+        ],
+        "clothUpper": [
+          322.9019775390625,
+          183.98638916015625
+        ],
+        "shaftLower": [
+          315.338623046875,
+          197.04470825195312
+        ],
+        "shaftUpper": [
+          322.9019775390625,
+          183.98635864257812
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d06_q011-012",
+      "nativeSprite": "body_knight-473",
+      "direction": 6,
+      "phase": [
+        11,
+        12
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d06_q011-012.png",
+      "installedColorSha256": "e970298d8a87b238451a1ef77d0ab7a3b9a15fcc4126f1f232a6cd7feb5cb7d3",
+      "candidateColor": "lc_idle_1_d06_q011-012-upright.png",
+      "candidateColorSha256": "165e7c9840a767a3f5ef514f0f75342ea84763c0bbbb6f91322a73067beecb02",
+      "candidateMask": "lc_idle_1_d06_q011-012-upright-mask.png",
+      "candidateMaskSha256": "3086f6d6f7093fe81f65f5e2c0a2ef53057fc46a81b09d4022762779ec16523e",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87181,
+          -30.14361,
+          222.34305
+        ],
+        "tipBefore": [
+          -42.21102,
+          -316.76617,
+          227.62711
+        ],
+        "tipAfter": [
+          -37.7875,
+          -164.72762,
+          475.5658
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 6.302914292090723e-05,
+      "flagMinWorldZ": 317.41461181640625,
+      "projectedBounds": [
+        [
+          0.36372268199920654,
+          0.27041691541671753
+        ],
+        [
+          0.7096094489097595,
+          0.6960530877113342
+        ]
+      ],
+      "pivot": [
+        0.5,
+        0.28704285621643066
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": 186.1553707098701,
+        "endpointErrors": [
+          3.411968959808029e-05,
+          1.629639386237627e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00030741364038,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          3.057712467552452e-05,
+          3.4332275390625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.50937843322754,
+          -113.1161880493164,
+          386.8022766113281
+        ],
+        "clothUpper": [
+          -28.90369987487793,
+          -127.53382873535156,
+          415.1959228515625
+        ],
+        "shaftLower": [
+          -29.509376525878906,
+          -113.1162109375,
+          386.80230712890625
+        ],
+        "shaftUpper": [
+          -28.90369415283203,
+          -127.53384399414062,
+          415.19598388671875
+        ],
+        "endpointErrors": [
+          3.8194626606942725e-05,
+          6.317327561065367e-05
+        ],
+        "edgeLength": 31.850186288990976,
+        "woodStripLower": [
+          -35.93205261230469,
+          39.768890380859375,
+          85.71517944335938
+        ],
+        "woodStripUpper": [
+          -28.88496971130371,
+          -127.9795913696289,
+          416.07379150390625
+        ],
+        "anchorWorld": [
+          -29.20653533935547,
+          -120.32502746582031,
+          400.9991455078125
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          -7.106168746948242,
+          -187.44403076171875,
+          365.6737976074219
+        ],
+        "drapedTip": [
+          -17.537151336669922,
+          -155.76502990722656,
+          331.3638610839844
+        ],
+        "root": [
+          -29.206539154052734,
+          -120.32501220703125,
+          400.99908447265625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 8.529922399520072e-06,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.153971025429412e-05,
+        "triangleAreaRatioRange": [
+          0.7773182160133841,
+          0.8977048705120645
+        ],
+        "faceNormalDotRange": [
+          0.9911730171588715,
+          0.998521015048027
+        ],
+        "edgeLengthRatioRange": [
+          0.7479920449495747,
+          1.2020377348951263
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        315.3396301269531,
+        183.98834228515625,
+        341.6200866699219,
+        225.588623046875
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          315.3396301269531,
+          197.04669189453125
+        ],
+        "clothUpper": [
+          322.9029846191406,
+          183.98834228515625
+        ],
+        "shaftLower": [
+          315.33966064453125,
+          197.04666137695312
+        ],
+        "shaftUpper": [
+          322.90301513671875,
+          183.98831176757812
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q000-001",
+      "nativeSprite": "body_knight-386",
+      "direction": 7,
+      "phase": [
+        0,
+        1
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q000-001.png",
+      "installedColorSha256": "11066ddcc5f2dc5897fd667dfcfcb4e1e67ad4e2c484df94a9b7e4154a223539",
+      "candidateColor": "lc_idle_1_d07_q000-001-upright.png",
+      "candidateColorSha256": "b1ba6abcf224e841e443cf733f006f183f0b945f07042f9e60f6a1af33852c61",
+      "candidateMask": "lc_idle_1_d07_q000-001-upright-mask.png",
+      "candidateMaskSha256": "23b101793bc51abe69aa413f23af192b37d7569f48ba53e9cf79e8633f662e2d",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87266,
+          -30.14626,
+          222.33765
+        ],
+        "tipBefore": [
+          -42.21187,
+          -316.7688,
+          227.6217
+        ],
+        "tipAfter": [
+          -37.78835,
+          -164.73026,
+          475.56042
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.347383265454148e-05,
+      "flagMinWorldZ": 315.8681640625,
+      "projectedBounds": [
+        [
+          0.40145373344421387,
+          0.25248411297798157
+        ],
+        [
+          0.6522224545478821,
+          0.6407871842384338
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -159.24359183635383,
+        "endpointErrors": [
+          1.2212990259996125e-05,
+          9.5367431640625e-06
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.0003108025688,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.62939453125e-06,
+          1.52587890625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.510211944580078,
+          -113.11886596679688,
+          386.79693603515625
+        ],
+        "clothUpper": [
+          -28.904529571533203,
+          -127.53650665283203,
+          415.1905822753906
+        ],
+        "shaftLower": [
+          -29.510223388671875,
+          -113.11885833740234,
+          386.7969055175781
+        ],
+        "shaftUpper": [
+          -28.904541015625,
+          -127.53649139404297,
+          415.1905822753906
+        ],
+        "endpointErrors": [
+          3.347383265454148e-05,
+          1.9073486328125e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.932899475097656,
+          39.76624298095703,
+          85.70977783203125
+        ],
+        "woodStripUpper": [
+          -28.88581657409668,
+          -127.98223876953125,
+          416.0683898925781
+        ],
+        "anchorWorld": [
+          -29.207382202148438,
+          -120.32767486572266,
+          400.9937438964844
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          1.7495660781860352,
+          -186.72940063476562,
+          366.38726806640625
+        ],
+        "drapedTip": [
+          -12.748781204223633,
+          -155.630859375,
+          329.94525146484375
+        ],
+        "root": [
+          -29.20737075805664,
+          -120.32768249511719,
+          400.9937744140625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.0755072587198445e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.337451067289791e-05,
+        "triangleAreaRatioRange": [
+          0.7435012997705983,
+          0.8980954459036674
+        ],
+        "faceNormalDotRange": [
+          0.9901380287774373,
+          0.9994368106126785
+        ],
+        "edgeLengthRatioRange": [
+          0.732256177415608,
+          1.164162733113624
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.0138854980469,
+        205.4246826171875,
+        311.8330383300781,
+        251.5009765625
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.0138854980469,
+          215.762451171875
+        ],
+        "clothUpper": [
+          292.586669921875,
+          205.4246826171875
+        ],
+        "shaftLower": [
+          287.0138854980469,
+          215.76248168945312
+        ],
+        "shaftUpper": [
+          292.5866394042969,
+          205.4246826171875
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q001-012",
+      "nativeSprite": "body_knight-394",
+      "direction": 7,
+      "phase": [
+        1,
+        12
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q001-012.png",
+      "installedColorSha256": "ab23c1ec3a085007e8e6165796eae6248c5801e0533bebf4dc35158161a9bede",
+      "candidateColor": "lc_idle_1_d07_q001-012-upright.png",
+      "candidateColorSha256": "0e125d2467379b913aada4f07e7cedfd8258e1e4203f09fcf064ebb524630e95",
+      "candidateMask": "lc_idle_1_d07_q001-012-upright-mask.png",
+      "candidateMaskSha256": "4ae22ed68ac7a7014c919e197457a5ddd53a47271c70120ef80ba5e9b246353d",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87144,
+          -30.14244,
+          222.34515
+        ],
+        "tipBefore": [
+          -42.21066,
+          -316.76501,
+          227.62921
+        ],
+        "tipAfter": [
+          -37.78713,
+          -164.72644,
+          475.56793
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 6.177572151451739e-05,
+      "flagMinWorldZ": 315.2921447753906,
+      "projectedBounds": [
+        [
+          0.38666465878486633,
+          0.25246885418891907
+        ],
+        [
+          0.647970974445343,
+          0.6407956480979919
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -143.26413065138837,
+        "endpointErrors": [
+          6.198149417599457e-05,
+          6.363230635685836e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00034069714047,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          6.29425048828125e-05,
+          3.057712467552452e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.509010314941406,
+          -113.11504364013672,
+          386.8043518066406
+        ],
+        "clothUpper": [
+          -28.90332794189453,
+          -127.5326919555664,
+          415.1980285644531
+        ],
+        "shaftLower": [
+          -29.509004592895508,
+          -113.11503601074219,
+          386.8044128417969
+        ],
+        "shaftUpper": [
+          -28.903322219848633,
+          -127.53268432617188,
+          415.1980895996094
+        ],
+        "endpointErrors": [
+          6.177572151451739e-05,
+          6.177572151451739e-05
+        ],
+        "edgeLength": 31.85021654400505,
+        "woodStripLower": [
+          -35.93168640136719,
+          39.77006149291992,
+          85.71728515625
+        ],
+        "woodStripUpper": [
+          -28.884597778320312,
+          -127.97842407226562,
+          416.0758972167969
+        ],
+        "anchorWorld": [
+          -29.20616340637207,
+          -120.32386016845703,
+          401.0012512207031
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          10.940237045288086,
+          -184.28143310546875,
+          368.5471496582031
+        ],
+        "drapedTip": [
+          -7.620057106018066,
+          -154.71287536621094,
+          329.5381774902344
+        ],
+        "root": [
+          -29.20616912841797,
+          -120.32386779785156,
+          401.0011901855469
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.104938620777074e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.177572151451739e-05,
+        "triangleAreaRatioRange": [
+          0.6994684309084197,
+          0.9301951648945906
+        ],
+        "faceNormalDotRange": [
+          0.984760747756809,
+          0.9958806857466698
+        ],
+        "edgeLengthRatioRange": [
+          0.6947354821671294,
+          1.1985568576590264
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.0129089355469,
+        205.42034912109375,
+        313.30413818359375,
+        250.72430419921875
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.0129089355469,
+          215.75814819335938
+        ],
+        "clothUpper": [
+          292.585693359375,
+          205.42037963867188
+        ],
+        "shaftLower": [
+          287.0129089355469,
+          215.75811767578125
+        ],
+        "shaftUpper": [
+          292.585693359375,
+          205.42034912109375
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q001-006",
+      "nativeSprite": "body_knight-402",
+      "direction": 7,
+      "phase": [
+        1,
+        6
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q001-006.png",
+      "installedColorSha256": "47c806a09872593cb9e7fc4c5a007e4482723d46e62efcfe571d7381a61cffb8",
+      "candidateColor": "lc_idle_1_d07_q001-006-upright.png",
+      "candidateColorSha256": "12d3524d954f1a64d3933f466f6af1487247a25d961f130c93f6fe44482c9b8f",
+      "candidateMask": "lc_idle_1_d07_q001-006-upright-mask.png",
+      "candidateMaskSha256": "b890de7232fe0f6b15313d9c2a2176b9f62c9f1d3ef10c78aa18790f8bc37418",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87082,
+          -30.14048,
+          222.34911
+        ],
+        "tipBefore": [
+          -42.21003,
+          -316.76303,
+          227.63316
+        ],
+        "tipAfter": [
+          -37.7865,
+          -164.72447,
+          475.57187
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.1687255336448955e-05,
+      "flagMinWorldZ": 314.8471374511719,
+      "projectedBounds": [
+        [
+          0.3768056631088257,
+          0.25245630741119385
+        ],
+        [
+          0.6474037170410156,
+          0.6408001184463501
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -142.1291990063376,
+        "endpointErrors": [
+          9.5367431640625e-06,
+          3.4332275390625e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00027997377266,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          3.4172960028016885e-05,
+          6.29425048828125e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.50837516784668,
+          -113.11308288574219,
+          386.8083801269531
+        ],
+        "clothUpper": [
+          -28.902692794799805,
+          -127.53072357177734,
+          415.2020263671875
+        ],
+        "shaftLower": [
+          -29.508378982543945,
+          -113.11307525634766,
+          386.8083801269531
+        ],
+        "shaftUpper": [
+          -28.90269660949707,
+          -127.53070831298828,
+          415.2020568847656
+        ],
+        "endpointErrors": [
+          8.529922399520072e-06,
+          3.4332275390625e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.931060791015625,
+          39.772029876708984,
+          85.72123718261719
+        ],
+        "woodStripUpper": [
+          -28.88397216796875,
+          -127.97645568847656,
+          416.0798645019531
+        ],
+        "anchorWorld": [
+          -29.205537796020508,
+          -120.32189178466797,
+          401.0052185058594
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          11.848967552185059,
+          -184.5185546875,
+          368.5053405761719
+        ],
+        "drapedTip": [
+          -7.111241340637207,
+          -154.87060546875,
+          329.02520751953125
+        ],
+        "root": [
+          -29.205533981323242,
+          -120.3218994140625,
+          401.00518798828125
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 1.375408659158321e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 4.1085546929431944e-05,
+        "triangleAreaRatioRange": [
+          0.8029535959100396,
+          0.8695055331302229
+        ],
+        "faceNormalDotRange": [
+          0.9617362385615706,
+          0.9991084858775139
+        ],
+        "edgeLengthRatioRange": [
+          0.7131056106855318,
+          1.2391287905020947
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.0124206542969,
+        205.41806030273438,
+        313.5598449707031,
+        250.81094360351562
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.0124206542969,
+          215.75582885742188
+        ],
+        "clothUpper": [
+          292.585205078125,
+          205.41806030273438
+        ],
+        "shaftLower": [
+          287.0124206542969,
+          215.75582885742188
+        ],
+        "shaftUpper": [
+          292.5851745605469,
+          205.41806030273438
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q001-004",
+      "nativeSprite": "body_knight-410",
+      "direction": 7,
+      "phase": [
+        1,
+        4
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q001-004.png",
+      "installedColorSha256": "6abb963352cf0d9e6ba7d758623df7390d66307ebfbae7de19b737b88842659c",
+      "candidateColor": "lc_idle_1_d07_q001-004-upright.png",
+      "candidateColorSha256": "aa349ee51dc191df085b06ed7d06a783e0a9c4b9e9bb81226a1c83cef23d2640",
+      "candidateMask": "lc_idle_1_d07_q001-004-upright-mask.png",
+      "candidateMaskSha256": "99938b8a50836c5dc5d2de378a581afa0f4e652de802c445dc7e7fb309386ca8",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87079,
+          -30.14042,
+          222.34932
+        ],
+        "tipBefore": [
+          -42.21001,
+          -316.76297,
+          227.63338
+        ],
+        "tipAfter": [
+          -37.78648,
+          -164.72441,
+          475.57208
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 2.3592599633890115e-05,
+      "flagMinWorldZ": 321.9521179199219,
+      "projectedBounds": [
+        [
+          0.386588990688324,
+          0.2524828612804413
+        ],
+        [
+          0.648589551448822,
+          0.6408002972602844
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -151.8167500978062,
+        "endpointErrors": [
+          1.7993891014207083e-05,
+          1.7059844799040144e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00031083906121,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.864199877963372e-06,
+          0.0
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.508350372314453,
+          -113.11299133300781,
+          386.80859375
+        ],
+        "clothUpper": [
+          -28.902667999267578,
+          -127.53063201904297,
+          415.2022399902344
+        ],
+        "shaftLower": [
+          -29.50835609436035,
+          -113.1130142211914,
+          386.80859375
+        ],
+        "shaftUpper": [
+          -28.902673721313477,
+          -127.53064727783203,
+          415.2022705078125
+        ],
+        "endpointErrors": [
+          2.3592599633890115e-05,
+          3.4596170706209285e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.93103790283203,
+          39.772090911865234,
+          85.72145080566406
+        ],
+        "woodStripUpper": [
+          -28.883949279785156,
+          -127.97639465332031,
+          416.080078125
+        ],
+        "anchorWorld": [
+          -29.205514907836914,
+          -120.32183074951172,
+          401.00543212890625
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          3.02811861038208,
+          -180.12359619140625,
+          370.47625732421875
+        ],
+        "drapedTip": [
+          -11.965351104736328,
+          -152.3068084716797,
+          335.9900817871094
+        ],
+        "root": [
+          -29.205509185791016,
+          -120.32180786132812,
+          401.00543212890625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 4.464988674438334e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 3.4172960028016885e-05,
+        "triangleAreaRatioRange": [
+          0.8317320208742811,
+          0.9886919824999578
+        ],
+        "faceNormalDotRange": [
+          0.9730870388448238,
+          0.9998525381088257
+        ],
+        "edgeLengthRatioRange": [
+          0.7433422727936718,
+          1.2326638952223352
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.0124206542969,
+        205.41793823242188,
+        310.8904724121094,
+        247.94540405273438
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.01239013671875,
+          215.75570678710938
+        ],
+        "clothUpper": [
+          292.5851745605469,
+          205.41793823242188
+        ],
+        "shaftLower": [
+          287.01239013671875,
+          215.75570678710938
+        ],
+        "shaftUpper": [
+          292.5851745605469,
+          205.41793823242188
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q001-003",
+      "nativeSprite": "body_knight-418",
+      "direction": 7,
+      "phase": [
+        1,
+        3
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q001-003.png",
+      "installedColorSha256": "ef4643b7080b3ee16ad80c449189598bf693e15c3f30fafa80b30b283344d58e",
+      "candidateColor": "lc_idle_1_d07_q001-003-upright.png",
+      "candidateColorSha256": "0a81f2b7f038bd622595ca5bf591741d64e4e18248116e93f718b160b0957d6b",
+      "candidateMask": "lc_idle_1_d07_q001-003-upright-mask.png",
+      "candidateMaskSha256": "f62393c6d5d98a119dfa623eb88731199db0c7a13fc33f100deb8d01a6e489a3",
+      "angleAfterDegrees": 61.99999,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 61.99999,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87119,
+          -30.14167,
+          222.34697
+        ],
+        "tipBefore": [
+          -42.2104,
+          -316.76422,
+          227.63103
+        ],
+        "tipAfter": [
+          -37.78688,
+          -164.72568,
+          475.56973
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 2.2967518956741897e-05,
+      "flagMinWorldZ": 327.7161865234375,
+      "projectedBounds": [
+        [
+          0.40145373344421387,
+          0.25250473618507385
+        ],
+        [
+          0.6518781185150146,
+          0.6407976150512695
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": 192.050141638446,
+        "endpointErrors": [
+          8.529922399520072e-06,
+          1.629639386237627e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00030737714796,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          1.5377536293599222e-05,
+          1.5377536293599222e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.508752822875977,
+          -113.11427307128906,
+          386.8062438964844
+        ],
+        "clothUpper": [
+          -28.90306854248047,
+          -127.53192901611328,
+          415.1999206542969
+        ],
+        "shaftLower": [
+          -29.508752822875977,
+          -113.1142578125,
+          386.8062438964844
+        ],
+        "shaftUpper": [
+          -28.9030704498291,
+          -127.53190612792969,
+          415.1999206542969
+        ],
+        "endpointErrors": [
+          1.52587890625e-05,
+          2.2967518956741897e-05
+        ],
+        "edgeLength": 31.8502201731264,
+        "woodStripLower": [
+          -35.931434631347656,
+          39.770835876464844,
+          85.71910095214844
+        ],
+        "woodStripUpper": [
+          -28.88434600830078,
+          -127.97764587402344,
+          416.0777282714844
+        ],
+        "anchorWorld": [
+          -29.20591163635254,
+          -120.32308197021484,
+          401.0030822753906
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          -7.496743202209473,
+          -177.2091827392578,
+          371.7342529296875
+        ],
+        "drapedTip": [
+          -17.688404083251953,
+          -150.50323486328125,
+          341.66961669921875
+        ],
+        "root": [
+          -29.205909729003906,
+          -120.32310485839844,
+          401.0030822753906
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.1514571460453614e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 3.1514571460453614e-05,
+        "triangleAreaRatioRange": [
+          0.8713112334317482,
+          0.9713537292404136
+        ],
+        "faceNormalDotRange": [
+          0.9811244606971741,
+          0.9982375670224428
+        ],
+        "edgeLengthRatioRange": [
+          0.7840849614558927,
+          1.2069476916619906
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.0127258300781,
+        205.4193115234375,
+        308.26226806640625,
+        246.36947631835938
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.0127258300781,
+          215.75711059570312
+        ],
+        "clothUpper": [
+          292.58551025390625,
+          205.4193115234375
+        ],
+        "shaftLower": [
+          287.0127258300781,
+          215.75711059570312
+        ],
+        "shaftUpper": [
+          292.5854797363281,
+          205.4193115234375
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q005-012",
+      "nativeSprite": "body_knight-426",
+      "direction": 7,
+      "phase": [
+        5,
+        12
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q005-012.png",
+      "installedColorSha256": "c99b970edc5d2dcfa825faf10ee88ac1d690290926817c4c15e02c6afb07da56",
+      "candidateColor": "lc_idle_1_d07_q005-012-upright.png",
+      "candidateColorSha256": "05be227533ac6a7a3f20cbfd16167ea6e2360d037754a49281bee8adc5656c8d",
+      "candidateMask": "lc_idle_1_d07_q005-012-upright-mask.png",
+      "candidateMaskSha256": "8979af1662cfaed0b989ebda0fefadbaf9037559e0d1dae0d7269f808815911d",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87181,
+          -30.14361,
+          222.34305
+        ],
+        "tipBefore": [
+          -42.21102,
+          -316.76617,
+          227.62711
+        ],
+        "tipAfter": [
+          -37.7875,
+          -164.72762,
+          475.5658
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 6.247840634978942e-05,
+      "flagMinWorldZ": 316.54278564453125,
+      "projectedBounds": [
+        [
+          0.40145373344421387,
+          0.252469539642334
+        ],
+        [
+          0.6505752205848694,
+          0.6407932639122009
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": 185.39220080439628,
+        "endpointErrors": [
+          6.386058442223819e-05,
+          3.5014266492244376e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00030741364038,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          3.057712467552452e-05,
+          3.4332275390625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.509363174438477,
+          -113.11620330810547,
+          386.8022766113281
+        ],
+        "clothUpper": [
+          -28.9036808013916,
+          -127.53384399414062,
+          415.1959228515625
+        ],
+        "shaftLower": [
+          -29.509376525878906,
+          -113.1162109375,
+          386.80230712890625
+        ],
+        "shaftUpper": [
+          -28.90369415283203,
+          -127.53384399414062,
+          415.19598388671875
+        ],
+        "endpointErrors": [
+          3.4172960028016885e-05,
+          6.247840634978942e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.93205261230469,
+          39.768890380859375,
+          85.71517944335938
+        ],
+        "woodStripUpper": [
+          -28.88496971130371,
+          -127.9795913696289,
+          416.07379150390625
+        ],
+        "anchorWorld": [
+          -29.20653533935547,
+          -120.32502746582031,
+          400.9991455078125
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          -7.262953758239746,
+          -188.3768310546875,
+          365.18634033203125
+        ],
+        "drapedTip": [
+          -17.62262725830078,
+          -156.24923706054688,
+          330.4983215332031
+        ],
+        "root": [
+          -29.20652198791504,
+          -120.32502746582031,
+          400.99908447265625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.833723305176121e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.29425048828125e-05,
+        "triangleAreaRatioRange": [
+          0.766270719633596,
+          0.8997901660769869
+        ],
+        "faceNormalDotRange": [
+          0.9926574137061834,
+          0.9991980195045471
+        ],
+        "edgeLengthRatioRange": [
+          0.7414868500093122,
+          1.1968230847830839
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.0132141113281,
+        205.42160034179688,
+        310.3921203613281,
+        252.19940185546875
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.0132141113281,
+          215.75936889648438
+        ],
+        "clothUpper": [
+          292.5859680175781,
+          205.42160034179688
+        ],
+        "shaftLower": [
+          287.0132141113281,
+          215.75933837890625
+        ],
+        "shaftUpper": [
+          292.5859680175781,
+          205.42156982421875
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q001-002",
+      "nativeSprite": "body_knight-434",
+      "direction": 7,
+      "phase": [
+        1,
+        2
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q001-002.png",
+      "installedColorSha256": "7fcca3a850911a8001e8c100da30d51888d3d1fb2b0dd252fa4bc5378d4aab5b",
+      "candidateColor": "lc_idle_1_d07_q001-002-upright.png",
+      "candidateColorSha256": "a447e8c9e647856dcddfcea09d15e7cc24ac1b73f96f7da52e4f4185059ecae0",
+      "candidateMask": "lc_idle_1_d07_q001-002-upright-mask.png",
+      "candidateMaskSha256": "bf2ae7f2cda9a1007a52f731168c8e704cf79b8efc02c6adcec484e238176e49",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87266,
+          -30.14626,
+          222.33765
+        ],
+        "tipBefore": [
+          -42.21187,
+          -316.7688,
+          227.6217
+        ],
+        "tipAfter": [
+          -37.78835,
+          -164.73026,
+          475.56042
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.28706511299402e-05,
+      "flagMinWorldZ": 315.3634948730469,
+      "projectedBounds": [
+        [
+          0.3988305926322937,
+          0.2525375485420227
+        ],
+        [
+          0.647846519947052,
+          0.6407871842384338
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": 196.66941280769052,
+        "endpointErrors": [
+          1.2212990259996125e-05,
+          2.1579186437577746e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.0003108025688,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.62939453125e-06,
+          1.52587890625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.510231018066406,
+          -113.11885833740234,
+          386.7969055175781
+        ],
+        "clothUpper": [
+          -28.904552459716797,
+          -127.5364990234375,
+          415.1905517578125
+        ],
+        "shaftLower": [
+          -29.510223388671875,
+          -113.11885833740234,
+          386.79693603515625
+        ],
+        "shaftUpper": [
+          -28.904541015625,
+          -127.53649139404297,
+          415.1905517578125
+        ],
+        "endpointErrors": [
+          3.145679951185349e-05,
+          1.375408659158321e-05
+        ],
+        "edgeLength": 31.850186288990976,
+        "woodStripLower": [
+          -35.932899475097656,
+          39.76624298095703,
+          85.70977783203125
+        ],
+        "woodStripUpper": [
+          -28.88581657409668,
+          -127.98223876953125,
+          416.0683898925781
+        ],
+        "anchorWorld": [
+          -29.207382202148438,
+          -120.32767486572266,
+          400.9937438964844
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          -0.38416433334350586,
+          -187.91844177246094,
+          365.7241516113281
+        ],
+        "drapedTip": [
+          -13.912875175476074,
+          -156.1934814453125,
+          329.41912841796875
+        ],
+        "root": [
+          -29.2073917388916,
+          -120.32768249511719,
+          400.99371337890625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.8573738891900415e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.473755931273323e-05,
+        "triangleAreaRatioRange": [
+          0.7469755045182388,
+          0.9014359856656003
+        ],
+        "faceNormalDotRange": [
+          0.9903641876298934,
+          0.99964240193367
+        ],
+        "edgeLengthRatioRange": [
+          0.7358674508493903,
+          1.1670978815780435
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.01385498046875,
+        205.42471313476562,
+        311.6211242675781,
+        252.04037475585938
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.0138854980469,
+          215.76248168945312
+        ],
+        "clothUpper": [
+          292.5866394042969,
+          205.42471313476562
+        ],
+        "shaftLower": [
+          287.0138854980469,
+          215.762451171875
+        ],
+        "shaftUpper": [
+          292.5866394042969,
+          205.4246826171875
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q007-012",
+      "nativeSprite": "body_knight-442",
+      "direction": 7,
+      "phase": [
+        7,
+        12
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q007-012.png",
+      "installedColorSha256": "9ddd2a8371a2d6cacebcec421739db80b21d438539552341139385732fc254c4",
+      "candidateColor": "lc_idle_1_d07_q007-012-upright.png",
+      "candidateColorSha256": "417891310b11960083f812583ef74dd51c67d508eb404ffbb9d9581dc56a3322",
+      "candidateMask": "lc_idle_1_d07_q007-012-upright-mask.png",
+      "candidateMaskSha256": "475fdef1a2aa7bcbee63a2e03679f7e683d8d7dde1b8fea5bc7b2a9e32de4059",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87144,
+          -30.14244,
+          222.34515
+        ],
+        "tipBefore": [
+          -42.21066,
+          -316.76501,
+          227.62921
+        ],
+        "tipAfter": [
+          -37.78713,
+          -164.72644,
+          475.56793
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 3.1972989300232336e-05,
+      "flagMinWorldZ": 315.64569091796875,
+      "projectedBounds": [
+        [
+          0.39210665225982666,
+          0.2524666488170624
+        ],
+        [
+          0.6477081179618835,
+          0.6407956480979919
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -145.31146706980746,
+        "endpointErrors": [
+          3.2368779656366614e-05,
+          3.1972989300232336e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00034069714047,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          6.29425048828125e-05,
+          3.057712467552452e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.50901222229004,
+          -113.11504364013672,
+          386.80438232421875
+        ],
+        "clothUpper": [
+          -28.903331756591797,
+          -127.53267669677734,
+          415.1980285644531
+        ],
+        "shaftLower": [
+          -29.509004592895508,
+          -113.11504364013672,
+          386.804443359375
+        ],
+        "shaftUpper": [
+          -28.903322219848633,
+          -127.53267669677734,
+          415.19805908203125
+        ],
+        "endpointErrors": [
+          6.151014517439689e-05,
+          3.1972989300232336e-05
+        ],
+        "edgeLength": 31.85018297192283,
+        "woodStripLower": [
+          -35.93168640136719,
+          39.77006149291992,
+          85.71728515625
+        ],
+        "woodStripUpper": [
+          -28.884597778320312,
+          -127.97842407226562,
+          416.0758972167969
+        ],
+        "anchorWorld": [
+          -29.20616340637207,
+          -120.32386016845703,
+          401.0012512207031
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          9.63584041595459,
+          -184.36769104003906,
+          368.3716735839844
+        ],
+        "drapedTip": [
+          -8.354715347290039,
+          -154.704345703125,
+          329.88043212890625
+        ],
+        "root": [
+          -29.206172943115234,
+          -120.32386016845703,
+          401.001220703125
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 7.864199877963372e-06,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.177572151451739e-05,
+        "triangleAreaRatioRange": [
+          0.6983389916852455,
+          0.9347301748443398
+        ],
+        "faceNormalDotRange": [
+          0.9860859150066972,
+          0.9978628307580948
+        ],
+        "edgeLengthRatioRange": [
+          0.692448151048462,
+          1.1896632370194864
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.0129089355469,
+        205.42037963867188,
+        313.04241943359375,
+        250.69708251953125
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.0129089355469,
+          215.75811767578125
+        ],
+        "clothUpper": [
+          292.585693359375,
+          205.42037963867188
+        ],
+        "shaftLower": [
+          287.0129089355469,
+          215.75811767578125
+        ],
+        "shaftUpper": [
+          292.585693359375,
+          205.42034912109375
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q002-003",
+      "nativeSprite": "body_knight-450",
+      "direction": 7,
+      "phase": [
+        2,
+        3
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q002-003.png",
+      "installedColorSha256": "9d9b5d9693535149c9889b1686d0629534d317582d44a150a2d1b17eb1c60192",
+      "candidateColor": "lc_idle_1_d07_q002-003-upright.png",
+      "candidateColorSha256": "10ce7f52f5c942c3cb1e11c52495d0174e3911fcad84c0d6e28594fae5f5e976",
+      "candidateMask": "lc_idle_1_d07_q002-003-upright-mask.png",
+      "candidateMaskSha256": "ad9192d6e66774596b9ffc0b90617545704f4d6f663a8c878a3020e39a1d57d3",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87082,
+          -30.14048,
+          222.34911
+        ],
+        "tipBefore": [
+          -42.21003,
+          -316.76303,
+          227.63316
+        ],
+        "tipAfter": [
+          -37.7865,
+          -164.72447,
+          475.57187
+        ],
+        "handError": 1e-05
+      },
+      "pennantRootError": 3.5835827308761474e-05,
+      "flagMinWorldZ": 314.48455810546875,
+      "projectedBounds": [
+        [
+          0.3952394723892212,
+          0.25248900055885315
+        ],
+        [
+          0.6528578400611877,
+          0.6408001184463501
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -141.73920488854665,
+        "endpointErrors": [
+          3.496227794613525e-05,
+          3.5987782028414166e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00027997377266,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          3.4172960028016885e-05,
+          6.29425048828125e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.508394241333008,
+          -113.11306762695312,
+          386.8083801269531
+        ],
+        "clothUpper": [
+          -28.9027156829834,
+          -127.53070068359375,
+          415.2020263671875
+        ],
+        "shaftLower": [
+          -29.508378982543945,
+          -113.11307525634766,
+          386.80841064453125
+        ],
+        "shaftUpper": [
+          -28.90269660949707,
+          -127.53070831298828,
+          415.2020263671875
+        ],
+        "endpointErrors": [
+          3.496227794613525e-05,
+          2.0542773464715972e-05
+        ],
+        "edgeLength": 31.8501829354304,
+        "woodStripLower": [
+          -35.931060791015625,
+          39.772029876708984,
+          85.72123718261719
+        ],
+        "woodStripUpper": [
+          -28.88397216796875,
+          -127.97645568847656,
+          416.0798645019531
+        ],
+        "anchorWorld": [
+          -29.205537796020508,
+          -120.32189178466797,
+          401.0052185058594
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          12.259984970092773,
+          -184.75933837890625,
+          368.42974853515625
+        ],
+        "drapedTip": [
+          -6.8815813064575195,
+          -155.01336669921875,
+          328.6806640625
+        ],
+        "root": [
+          -29.205554962158203,
+          -120.32188415527344,
+          401.00518798828125
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 4.517638886385731e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 3.8573738891900415e-05,
+        "triangleAreaRatioRange": [
+          0.8023123439457492,
+          0.8460928190170645
+        ],
+        "faceNormalDotRange": [
+          0.9633367722271942,
+          0.9989261403679848
+        ],
+        "edgeLengthRatioRange": [
+          0.7123484270676124,
+          1.235507924107786
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.0124206542969,
+        205.41806030273438,
+        313.68817138671875,
+        250.96844482421875
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.01239013671875,
+          215.75582885742188
+        ],
+        "clothUpper": [
+          292.5851745605469,
+          205.41806030273438
+        ],
+        "shaftLower": [
+          287.0124206542969,
+          215.75582885742188
+        ],
+        "shaftUpper": [
+          292.5851745605469,
+          205.41806030273438
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q003-004",
+      "nativeSprite": "body_knight-458",
+      "direction": 7,
+      "phase": [
+        3,
+        4
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q003-004.png",
+      "installedColorSha256": "7b1450fbbd2716bfb180f8fa36621335ccd2f13881e2fe38e918fe7beaa487a9",
+      "candidateColor": "lc_idle_1_d07_q003-004-upright.png",
+      "candidateColorSha256": "a13d01a1b41050773d44b3a9329d4368f80df3ff89fd9cfe37d9bd8737dac28a",
+      "candidateMask": "lc_idle_1_d07_q003-004-upright-mask.png",
+      "candidateMaskSha256": "42805834245d58709782e7deb17fd06c05e1d0347f87e879971b2aeda4fa9ec4",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87079,
+          -30.14042,
+          222.34932
+        ],
+        "tipBefore": [
+          -42.21001,
+          -316.76297,
+          227.63338
+        ],
+        "tipAfter": [
+          -37.78648,
+          -164.72441,
+          475.57208
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 7.62939453125e-06,
+      "flagMinWorldZ": 320.4251403808594,
+      "projectedBounds": [
+        [
+          0.40145373344421387,
+          0.25251033902168274
+        ],
+        [
+          0.6563664078712463,
+          0.6408002972602844
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": -148.95859705214986,
+        "endpointErrors": [
+          1.0789593218788873e-05,
+          3.0755072587198445e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00031083906121,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          7.864199877963372e-06,
+          0.0
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.50835609436035,
+          -113.11300659179688,
+          386.80859375
+        ],
+        "clothUpper": [
+          -28.902673721313477,
+          -127.53064727783203,
+          415.2022399902344
+        ],
+        "shaftLower": [
+          -29.50835609436035,
+          -113.1130142211914,
+          386.80859375
+        ],
+        "shaftUpper": [
+          -28.902673721313477,
+          -127.53064727783203,
+          415.2022705078125
+        ],
+        "endpointErrors": [
+          7.62939453125e-06,
+          3.0517578125e-05
+        ],
+        "edgeLength": 31.85018636197583,
+        "woodStripLower": [
+          -35.93103790283203,
+          39.772090911865234,
+          85.72145080566406
+        ],
+        "woodStripUpper": [
+          -28.883949279785156,
+          -127.97639465332031,
+          416.080078125
+        ],
+        "anchorWorld": [
+          -29.205514907836914,
+          -120.32183074951172,
+          401.00543212890625
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          5.2585601806640625,
+          -180.94850158691406,
+          370.0680236816406
+        ],
+        "drapedTip": [
+          -10.744095802307129,
+          -152.79782104492188,
+          334.4851989746094
+        ],
+        "root": [
+          -29.205514907836914,
+          -120.32182312011719,
+          401.00543212890625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 3.28706511299402e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 3.28706511299402e-05,
+        "triangleAreaRatioRange": [
+          0.8187448616740203,
+          0.9778911673037782
+        ],
+        "faceNormalDotRange": [
+          0.9701172187924385,
+          0.9999991208314896
+        ],
+        "edgeLengthRatioRange": [
+          0.7357740661170565,
+          1.2375744609548742
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.01239013671875,
+        205.41793823242188,
+        311.5135498046875,
+        248.51364135742188
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.01239013671875,
+          215.75570678710938
+        ],
+        "clothUpper": [
+          292.5851745605469,
+          205.41793823242188
+        ],
+        "shaftLower": [
+          287.01239013671875,
+          215.75570678710938
+        ],
+        "shaftUpper": [
+          292.5851745605469,
+          205.41793823242188
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q005-006",
+      "nativeSprite": "body_knight-466",
+      "direction": 7,
+      "phase": [
+        5,
+        6
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q005-006.png",
+      "installedColorSha256": "2f954948bee7be9ff1b7795bff0e397978f39737324904a34c62b6a802cd16e2",
+      "candidateColor": "lc_idle_1_d07_q005-006-upright.png",
+      "candidateColorSha256": "98c084eef163aee515520a1b61e5f33a01c6fc3514dca2a23ab2debe9f1d0e66",
+      "candidateMask": "lc_idle_1_d07_q005-006-upright-mask.png",
+      "candidateMaskSha256": "c6e8caff865f19b4a00fed8bb1bf73c9df05610690f575e344a1ee0d199ca6ca",
+      "angleAfterDegrees": 61.99999,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 61.99999,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87119,
+          -30.14167,
+          222.34697
+        ],
+        "tipBefore": [
+          -42.2104,
+          -316.76422,
+          227.63103
+        ],
+        "tipAfter": [
+          -37.78688,
+          -164.72568,
+          475.56973
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 3.057712467552452e-05,
+      "flagMinWorldZ": 327.90545654296875,
+      "projectedBounds": [
+        [
+          0.40145373344421387,
+          0.2524985074996948
+        ],
+        [
+          0.6543784141540527,
+          0.6407976150512695
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": 193.57363740255244,
+        "endpointErrors": [
+          3.057712467552452e-05,
+          3.411968959808029e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00030737714796,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          1.5377536293599222e-05,
+          1.5377536293599222e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.50875473022461,
+          -113.1142578125,
+          386.80621337890625
+        ],
+        "clothUpper": [
+          -28.9030704498291,
+          -127.53190612792969,
+          415.19989013671875
+        ],
+        "shaftLower": [
+          -29.508752822875977,
+          -113.1142578125,
+          386.8062438964844
+        ],
+        "shaftUpper": [
+          -28.9030704498291,
+          -127.53190612792969,
+          415.1999206542969
+        ],
+        "endpointErrors": [
+          3.057712467552452e-05,
+          3.0517578125e-05
+        ],
+        "edgeLength": 31.85021658002959,
+        "woodStripLower": [
+          -35.931434631347656,
+          39.770835876464844,
+          85.71910095214844
+        ],
+        "woodStripUpper": [
+          -28.88434600830078,
+          -127.97764587402344,
+          416.0777282714844
+        ],
+        "anchorWorld": [
+          -29.20591163635254,
+          -120.32308197021484,
+          401.0030822753906
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          -6.827726364135742,
+          -176.8974609375,
+          372.02545166015625
+        ],
+        "drapedTip": [
+          -17.320236206054688,
+          -150.37130737304688,
+          341.86798095703125
+        ],
+        "root": [
+          -29.205913543701172,
+          -120.32308197021484,
+          401.0030517578125
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 2.412626388678268e-05,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 3.8573738891900415e-05,
+        "triangleAreaRatioRange": [
+          0.8666521864583681,
+          0.9873648313870531
+        ],
+        "faceNormalDotRange": [
+          0.981380008161068,
+          0.9988156333565712
+        ],
+        "edgeLengthRatioRange": [
+          0.7798327349662839,
+          1.2078643395994144
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.0127258300781,
+        205.41934204101562,
+        308.3091125488281,
+        245.88754272460938
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.0127258300781,
+          215.75711059570312
+        ],
+        "clothUpper": [
+          292.5854797363281,
+          205.41934204101562
+        ],
+        "shaftLower": [
+          287.0127258300781,
+          215.75711059570312
+        ],
+        "shaftUpper": [
+          292.5854797363281,
+          205.4193115234375
+        ]
+      }
+    },
+    {
+      "renderKey": "lc_idle_1_d07_q011-012",
+      "nativeSprite": "body_knight-474",
+      "direction": 7,
+      "phase": [
+        11,
+        12
+      ],
+      "installedColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\raw\\color\\lc_idle_1_d07_q011-012.png",
+      "installedColorSha256": "ed7d9939b4a191b6013318057cda43f95282914bfd7e6364f038700893caf5db",
+      "candidateColor": "lc_idle_1_d07_q011-012-upright.png",
+      "candidateColorSha256": "84421992f90d7ef6345f357fc9c5897d3c7c64ab8db609836a62de53f27d7ade",
+      "candidateMask": "lc_idle_1_d07_q011-012-upright-mask.png",
+      "candidateMaskSha256": "5b3516651da4df6138c716f39c26ef63c2d8e005acc1445cbfc3f5a417b96f5c",
+      "angleAfterDegrees": 62.0,
+      "spear": {
+        "angleBeforeDegrees": 1.05572,
+        "angleAfterDegrees": 62.0,
+        "rotationDegrees": 60.94428,
+        "grip": [
+          -33.87181,
+          -30.14361,
+          222.34305
+        ],
+        "tipBefore": [
+          -42.21102,
+          -316.76617,
+          227.62711
+        ],
+        "tipAfter": [
+          -37.7875,
+          -164.72762,
+          475.5658
+        ],
+        "handError": 0.0
+      },
+      "pennantRootError": 6.302914292090723e-05,
+      "flagMinWorldZ": 317.41461181640625,
+      "projectedBounds": [
+        [
+          0.40145373344421387,
+          0.25249022245407104
+        ],
+        [
+          0.6511636972427368,
+          0.6407932639122009
+        ]
+      ],
+      "pivot": [
+        0.49999991059303284,
+        0.2870428264141083
+      ],
+      "shadowTrianglesUnchanged": 1807,
+      "flagHang": {
+        "gravityBlend": 0.7,
+        "extraDegrees": 20.0,
+        "rollDegrees": 186.1553707098701,
+        "endpointErrors": [
+          3.411968959808029e-05,
+          1.629639386237627e-05
+        ]
+      },
+      "flagEdgeAlignment": {
+        "rootEdgeLengthBeforeScale": 49.00030741364038,
+        "rootEdgeAlignDegrees": 27.45780442574731,
+        "clothEndpointErrorsBeforeScale": [
+          3.057712467552452e-05,
+          3.4332275390625e-05
+        ],
+        "anchorLocal": [
+          7.410938739776611,
+          4.188222885131836,
+          199.99998474121094
+        ]
+      },
+      "flagEdgeContact": {
+        "clothLower": [
+          -29.50937843322754,
+          -113.1161880493164,
+          386.8022766113281
+        ],
+        "clothUpper": [
+          -28.90369987487793,
+          -127.53382873535156,
+          415.1959228515625
+        ],
+        "shaftLower": [
+          -29.509376525878906,
+          -113.1162109375,
+          386.80230712890625
+        ],
+        "shaftUpper": [
+          -28.90369415283203,
+          -127.53384399414062,
+          415.19598388671875
+        ],
+        "endpointErrors": [
+          3.8194626606942725e-05,
+          6.317327561065367e-05
+        ],
+        "edgeLength": 31.850186288990976,
+        "woodStripLower": [
+          -35.93205261230469,
+          39.768890380859375,
+          85.71517944335938
+        ],
+        "woodStripUpper": [
+          -28.88496971130371,
+          -127.9795913696289,
+          416.07379150390625
+        ],
+        "anchorWorld": [
+          -29.20653533935547,
+          -120.32502746582031,
+          400.9991455078125
+        ]
+      },
+      "freeClothDrape": {
+        "amount": 0.55,
+        "currentTip": [
+          -7.106168746948242,
+          -187.44403076171875,
+          365.6737976074219
+        ],
+        "drapedTip": [
+          -17.537151336669922,
+          -155.76502990722656,
+          331.3638610839844
+        ],
+        "root": [
+          -29.206539154052734,
+          -120.32501220703125,
+          400.99908447265625
+        ],
+        "rootEdgePinnedVertexIds": [
+          0,
+          4,
+          19,
+          20
+        ],
+        "maxPinnedVertexDisplacement": 8.529922399520072e-06,
+        "maxFrontBackRootDuplicateError": 0.0,
+        "maxActualShaftContactError": 6.153971025429412e-05,
+        "triangleAreaRatioRange": [
+          0.7773182160133841,
+          0.8977048705120645
+        ],
+        "faceNormalDotRange": [
+          0.9911730171588715,
+          0.998521015048027
+        ],
+        "edgeLengthRatioRange": [
+          0.7479920449495747,
+          1.2020377348951263
+        ],
+        "vertices": 22,
+        "faces": 18,
+        "uvLoopCount": 54
+      },
+      "flagProjectedBoundsPixels": [
+        287.01318359375,
+        205.42160034179688,
+        310.2618408203125,
+        251.7032470703125
+      ],
+      "flagContactPixels": {
+        "clothLower": [
+          287.01318359375,
+          215.75936889648438
+        ],
+        "clothUpper": [
+          292.5859680175781,
+          205.42160034179688
+        ],
+        "shaftLower": [
+          287.0132141113281,
+          215.75933837890625
+        ],
+        "shaftUpper": [
+          292.5859680175781,
+          205.42156982421875
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "hobilar-v2-portrait-pose-v1",
+  "purpose": "Barracks icon-only actual SH2 3D pose; world atlas unchanged",
+  "sourceJob": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\job.json",
+  "sourceJobSha256": "59b3065b72016ef3e30cca91484535c5575577bf7598ae4f22e657f9ba8de8f8",
+  "action": "lc_stationary_attack",
+  "phase": [
+    4,
+    17
+  ],
+  "cameraElevationDegrees": 30,
+  "cameraYawDegrees": 300.0,
+  "forwardLean": 0.2,
+  "flagTrailing": false,
+  "spear": {
+    "socket": "Bip01 Prop1",
+    "worldTipDirection": [
+      0.0,
+      -0.1961161345243454,
+      0.9805806875228882
+    ]
+  },
+  "pennant": {
+    "frame": 24,
+    "target": [
+      -16.544,
+      9.048,
+      491.235
+    ],
+    "rootAfter": [
+      -16.544,
+      9.048,
+      491.235
+    ],
+    "rootError": 0.0,
+    "clothTrailingDot": 0.81154,
+    "rigidRotationDegrees": 0.0,
+    "teamSelectedFaces": 18
+  },
+  "flagHang": {
+    "rootError": 1e-05,
+    "axisBefore": [
+      -0.09690336138010025,
+      0.72417151927948,
+      -0.6827776432037354
+    ],
+    "axisAfter": [
+      0.0,
+      0.06894595921039581,
+      -0.9976204037666321
+    ],
+    "targetAxis": [
+      -4.1094976310773745e-09,
+      0.06894592940807343,
+      -0.9976204633712769
+    ],
+    "rotationDegrees": 43.02285273281715,
+    "lanceTipAxis": [
+      1.1689432533046329e-08,
+      -0.1961161494255066,
+      0.9805806875228882
+    ]
+  },
+  "bootTaper": {
+    "scaleAtFoot": 0.85,
+    "seamScaleAtZ12": 1.0,
+    "modifiedVerticesBySide": {
+      "L": 30,
+      "R": 30
+    },
+    "maxDisplacement": 4.0514,
+    "topologyAndSkinWeightsUnchanged": true
+  },
+  "smoothing": [
+    {
+      "mesh": "light_cavalry",
+      "vertexCount": 1050,
+      "movedCount": 1050,
+      "maxDisplacement": 1.5,
+      "meanDisplacement": 0.38155
+    },
+    {
+      "mesh": "horse_LC",
+      "vertexCount": 493,
+      "movedCount": 493,
+      "maxDisplacement": 1.5,
+      "meanDisplacement": 1.05078
+    }
+  ],
+  "outputs": {
+    "color": {
+      "file": "neutral-color.png",
+      "sha256": "6d494d105d487df9bb8403848c0675a0fd637726e2a28bff5c70d9ee4643601a"
+    },
+    "mask": {
+      "file": "team-mask.png",
+      "sha256": "03b0d0038830cf53748cb3b9fd5bb4ddb1840a5d4a8db8fe6cb46d6df1a9d753"
+    }
+  }
+}

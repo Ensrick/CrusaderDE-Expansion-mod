@@ -1,0 +1,93 @@
+{
+  "process": "Pillow alpha-only crop, proportional fit, warm-dark outline, fixed-alpha hover; no AI/image generation",
+  "pillowVersion": "12.2.0",
+  "sourceReferences": {
+    "knight": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ui-capacity-review\\assets\\knight.png",
+      "sha256": "0A5742F2575233EDEAEEEA113A880E523B9C460E77BD454DB08A0AF579946B1D"
+    },
+    "ranger": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\ui-research\\Assets\\ranger-barracks-fullbody.png",
+      "sha256": "117103C6F103CAE8362AEE9C88DD142460BC8FA30B335BB615BA2C6C184392AE"
+    }
+  },
+  "donorSources": {
+    "attack-quarter": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-full-corrected-20260922\\raw\\color\\lc_stationary_attack_d07_q008-017.png",
+      "sha256": "703E2869EDC777780498347A4B1CBF50A29762BB69D8DC55FFDB307CDDA678E5",
+      "pairedMask": {
+        "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-full-corrected-20260922\\raw\\mask\\lc_stationary_attack_d07_q008-017_m.png",
+        "sha256": "0986D5CEBA8EDA9C0F61B73189185C829201AC4D1E2445DE7241BAFFFB98E685"
+      }
+    }
+  },
+  "teamRedSimulation": {
+    "redPaletteLinearMaterialApproximation": [
+      0.8,
+      0.109,
+      0.219
+    ],
+    "selectedPixels": 1536,
+    "alphaIdentical": true,
+    "method": "multiply neutral beauty RGB by the SH2 red palette, blended by unassociated mask R/A"
+  },
+  "iconOnlyTone": {
+    "gamma": 1.0,
+    "unsharpPercent": 0
+  },
+  "measurements": {
+    "attack-quarter": {
+      "sourceAlphaBounds": [
+        155,
+        217,
+        335,
+        390
+      ],
+      "wholeSilhouetteResize": [
+        127,
+        122
+      ],
+      "bodyPosition": [
+        3,
+        95
+      ],
+      "finalAlphaBounds": [
+        0,
+        92,
+        133,
+        219
+      ],
+      "logicalBodySizeAtKnightScale": [
+        32.47,
+        31.19
+      ],
+      "sourceAspect": 1.0405,
+      "iconOnlyToneGamma": 1.0,
+      "iconOnlyUnsharpPercent": 0,
+      "noCroppingExceptTransparentPadding": true
+    }
+  },
+  "nativeKnightLogicalScale": 0.2556390977443609,
+  "outline": "Ranger method: 3x alpha MaxFilter(9), 72% RGB 30/27/19 behind render",
+  "hover": "1.19x body RGB under same outline; exact normal alpha",
+  "outputs": {
+    "attack-quarterNormal": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-attack-d07-p08-20260923\\hobilar-attack-quarter-normal.png",
+      "sha256": "5A799F7BCC436A09A23F4A13A3CD4E8CD7D3AE4AEFF188ADCB9322B9427AAD0C"
+    },
+    "attack-quarterHover": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-attack-d07-p08-20260923\\hobilar-attack-quarter-hover.png",
+      "sha256": "691CBD0F7E06653D4F6DF7BC1F8E652E0E44A4FB597FFB5369C9D3D74A9AD5EF"
+    },
+    "contactSheet": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-attack-d07-p08-20260923\\icon-contact-sheet.png",
+      "sha256": "4C166612E894718E02F06F9CE838E717CC7A2534CB41F92D64A45F0142D985C9"
+    },
+    "actual1x": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-attack-d07-p08-20260923\\icon-actual-1x.png",
+      "sha256": "B1B42788A275177475C29ECFC7605071A8548723F31E410584DE7F714BDE099D"
+    }
+  },
+  "installed": false,
+  "limitation": "At the 34px-wide card, a horizontal lance constrains the whole mounted figure to a short silhouette. Try a dedicated front-quarter 30\u201345\u00b0 stationary-attack pose with the spear raised; never crop the weapon tip to fake fit."
+}

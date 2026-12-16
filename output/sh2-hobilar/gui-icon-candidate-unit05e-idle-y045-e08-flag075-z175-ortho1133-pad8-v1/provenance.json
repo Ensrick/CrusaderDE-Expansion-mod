@@ -1,0 +1,121 @@
+{
+  "process": "Pillow alpha-only crop, proportional fit, warm-dark outline, fixed-alpha hover; no AI/image generation",
+  "pillowVersion": "12.2.0",
+  "sourceReferences": {
+    "knight": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ui-capacity-review\\assets\\knight.png",
+      "sha256": "0A5742F2575233EDEAEEEA113A880E523B9C460E77BD454DB08A0AF579946B1D"
+    },
+    "ranger": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\ui-research\\Assets\\ranger-barracks-fullbody.png",
+      "sha256": "117103C6F103CAE8362AEE9C88DD142460BC8FA30B335BB615BA2C6C184392AE"
+    }
+  },
+  "donorSources": {
+    "unit05e-idle-y045-e08": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\portrait-pose-unit05e-idle-y045-e08-flag075-z175-ortho1133-coexist-v1\\neutral-color.png",
+      "sha256": "3732EB3150BF1D1784C9A7891A0FCAF35B0EA4AD3DEF25C0A4BD23F6140326A9",
+      "pairedMask": {
+        "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\portrait-pose-unit05e-idle-y045-e08-flag075-z175-ortho1133-coexist-v1\\team-mask.png",
+        "sha256": "DBCAAD3B0060EB2DF8A9FDC95BFF03321D29627DCA792A76D3B15C26ADBC3E5F"
+      }
+    }
+  },
+  "teamRedSimulation": {
+    "redPaletteLinearMaterialApproximation": [
+      0.8,
+      0.109,
+      0.219
+    ],
+    "selectedPixels": 467,
+    "alphaIdentical": true,
+    "method": "multiply neutral beauty RGB by the SH2 red palette, blended by unassociated mask R/A"
+  },
+  "iconOnlyTone": {
+    "gamma": 1.0,
+    "unsharpPercent": 0
+  },
+  "portraitBodyPaddingPixels": 8,
+  "measurements": {
+    "unit05e-idle-y045-e08": {
+      "sourceAlphaBounds": [
+        186,
+        201,
+        301,
+        372
+      ],
+      "wholeSilhouetteResize": [
+        117,
+        174
+      ],
+      "bodyPosition": [
+        8,
+        38
+      ],
+      "finalAlphaBounds": [
+        5,
+        36,
+        128,
+        215
+      ],
+      "logicalBodySizeAtKnightScale": [
+        29.91,
+        44.48
+      ],
+      "sourceAspect": 0.6725,
+      "iconOnlyToneGamma": 1.0,
+      "iconOnlyUnsharpPercent": 0,
+      "portraitBodyPaddingPixels": 8,
+      "noCroppingExceptTransparentPadding": true
+    }
+  },
+  "nativeKnightLogicalScale": 0.2556390977443609,
+  "outline": "Ranger method: 3x alpha MaxFilter(9), 72% RGB 30/27/19 behind render",
+  "hover": "1.19x body RGB under same outline; exact normal alpha",
+  "outputs": {
+    "unit05e-idle-y045-e08Normal": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1\\hobilar-unit05e-idle-y045-e08-normal.png",
+      "sha256": "03734AD6301F40724D1B304711D7466F1DDC0453F59CC682A672F58581ACB71C"
+    },
+    "unit05e-idle-y045-e08Hover": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1\\hobilar-unit05e-idle-y045-e08-hover.png",
+      "sha256": "08C7AEA169D23CD1BA57F2878FEC68E7A98CAAD89638FD38F6C4B9CD81A6330F"
+    },
+    "barracksNeutral": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1\\hobilar-barracks-neutral.png",
+      "sha256": "CDCF78B2CCB1AAA1508921FA8434158568FBD5BEB9772F9A05420AA1AC47D80F"
+    },
+    "barracksMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1\\hobilar-barracks-mask.png",
+      "sha256": "B7A26E5392100BA077BD72F946FDE493B0848C4ED696911B7F18E3E8586D0DBE"
+    },
+    "barracksHoverNeutral": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1\\hobilar-barracks-hover-neutral.png",
+      "sha256": "09F9276DE65CDEC516B4C6D7B22E8B81EA12A64DA8C1EBD01CF25298007DF7D0"
+    },
+    "barracksHoverMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1\\hobilar-barracks-hover-mask.png",
+      "sha256": "B7A26E5392100BA077BD72F946FDE493B0848C4ED696911B7F18E3E8586D0DBE"
+    },
+    "editorNeutral": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1\\hobilar-editor-neutral.png",
+      "sha256": "CDCF78B2CCB1AAA1508921FA8434158568FBD5BEB9772F9A05420AA1AC47D80F"
+    },
+    "editorMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1\\hobilar-editor-mask.png",
+      "sha256": "B7A26E5392100BA077BD72F946FDE493B0848C4ED696911B7F18E3E8586D0DBE"
+    },
+    "contactSheet": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1\\icon-contact-sheet.png",
+      "sha256": "A3359CC5A591B57F186806D03E060564C616668A1CE546192BAB367786F05978"
+    },
+    "actual1x": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y045-e08-flag075-z175-ortho1133-pad8-v1\\icon-actual-1x.png",
+      "sha256": "BCE64B0348528E360C0B381F2B4F1A6E68FD1F884B818161E01B17E662903348"
+    }
+  },
+  "installed": false,
+  "runtimeTeamPairs": true,
+  "runtimeTeamPairContract": "six neutral/R-only mask PNGs, identical alpha including outline; editor uses same complete silhouette",
+  "limitation": "At true 34\u00d756 icon size, very small parts such as a pennant cross may collapse to a few pixels. Inspect the 1\u00d7 sheet; keep the complete spear, shield and horse inside the source image rather than cropping them to fake fit."
+}

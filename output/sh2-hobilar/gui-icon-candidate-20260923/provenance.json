@@ -1,0 +1,113 @@
+{
+  "process": "Pillow alpha-only crop, proportional fit, warm-dark outline, fixed-alpha hover; no AI/image generation",
+  "pillowVersion": "12.2.0",
+  "sourceReferences": {
+    "knight": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ui-capacity-review\\assets\\knight.png",
+      "sha256": "0A5742F2575233EDEAEEEA113A880E523B9C460E77BD454DB08A0AF579946B1D"
+    },
+    "ranger": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\ui-research\\Assets\\ranger-barracks-fullbody.png",
+      "sha256": "117103C6F103CAE8362AEE9C88DD142460BC8FA30B335BB615BA2C6C184392AE"
+    }
+  },
+  "donorProofSources": {
+    "front": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\shield-team-render-proof-20260922-v2\\lc_idle_1_d00_f010-red-candidate.png",
+      "sha256": "3766FA570B36BA1E5BB334D736819A3B6D7FA58F461904E6F8AF532E0D856F51"
+    },
+    "flank": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\shield-team-render-proof-20260922-v2\\lc_idle_1_d02_f010-red-candidate.png",
+      "sha256": "61EA35719C226D2B9C672D39B155E4E58954438576EF46577D8CDDD7C280BE68"
+    }
+  },
+  "measurements": {
+    "front": {
+      "sourceAlphaBounds": [
+        221,
+        220,
+        301,
+        386
+      ],
+      "wholeSilhouetteResize": [
+        103,
+        214
+      ],
+      "bodyPosition": [
+        15,
+        3
+      ],
+      "finalAlphaBounds": [
+        12,
+        1,
+        121,
+        220
+      ],
+      "logicalBodySizeAtKnightScale": [
+        26.33,
+        54.71
+      ],
+      "sourceAspect": 0.4819,
+      "noCroppingExceptTransparentPadding": true
+    },
+    "flank": {
+      "sourceAlphaBounds": [
+        89,
+        220,
+        330,
+        374
+      ],
+      "wholeSilhouetteResize": [
+        127,
+        81
+      ],
+      "bodyPosition": [
+        3,
+        136
+      ],
+      "finalAlphaBounds": [
+        1,
+        132,
+        133,
+        220
+      ],
+      "logicalBodySizeAtKnightScale": [
+        32.47,
+        20.71
+      ],
+      "sourceAspect": 1.5649,
+      "noCroppingExceptTransparentPadding": true
+    }
+  },
+  "nativeKnightLogicalScale": 0.2556390977443609,
+  "outline": "Ranger method: 3x alpha MaxFilter(9), 72% RGB 30/27/19 behind render",
+  "hover": "1.19x body RGB under same outline; exact normal alpha",
+  "outputs": {
+    "frontNormal": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-20260923\\hobilar-front-normal.png",
+      "sha256": "AECB3D7C225BE40436BD438D9C60BADF6FEEDECEF93F86EC33DF2BDAC54C8682"
+    },
+    "frontHover": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-20260923\\hobilar-front-hover.png",
+      "sha256": "FD3B1C821A5CE5FED812F54FD1AA600F27178BFA3AF5B8812FDD0085AA345265"
+    },
+    "flankNormal": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-20260923\\hobilar-flank-normal.png",
+      "sha256": "BE5D782D61609E8CE20F75D0793D5EF01D85EF73D8644F56495D1A529C15169A"
+    },
+    "flankHover": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-20260923\\hobilar-flank-hover.png",
+      "sha256": "BB7D678B045D20BB5335CA32D3AC92A5A19654EF730AE1DC4AFD93C3EC5459DB"
+    },
+    "contactSheet": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-20260923\\icon-contact-sheet.png",
+      "sha256": "8321BC07626A9F1751F19E72AEB1A9B8C4E1A1FB1632111DD0906B9170AD50E0"
+    },
+    "actual1x": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-20260923\\icon-actual-1x.png",
+      "sha256": "42B6F50E4C5EB7B3B9366B27E412D173680B9054E873CF0BC405902636D61370"
+    }
+  },
+  "installed": false,
+  "limitation": "At the 34px-wide card, the full side-on lance constrains the whole flank figure to a short silhouette. A later dedicated upright-lance GUI pose would be needed for a larger quarter-view horse."
+}

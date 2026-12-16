@@ -1,0 +1,129 @@
+{
+  "process": "Pillow alpha-only crop, proportional fit, warm-dark outline, fixed-alpha hover; no AI/image generation",
+  "pillowVersion": "12.2.0",
+  "sourceReferences": {
+    "knight": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ui-capacity-review\\assets\\knight.png",
+      "sha256": "0A5742F2575233EDEAEEEA113A880E523B9C460E77BD454DB08A0AF579946B1D"
+    },
+    "ranger": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\ui-research\\Assets\\ranger-barracks-fullbody.png",
+      "sha256": "117103C6F103CAE8362AEE9C88DD142460BC8FA30B335BB615BA2C6C184392AE"
+    }
+  },
+  "donorSources": {
+    "ortho": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\portrait-pose-unit05e-idle-y035-e06-native-carry-full-shield2-v1\\neutral-color.png",
+      "sha256": "9CEDF45D4CB29E7095DEF7CE6C7429FF46140B677EE7CB25C46F04EAC1B98518",
+      "pairedMask": {
+        "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\portrait-pose-unit05e-idle-y035-e06-native-carry-full-shield2-v1\\team-mask.png",
+        "sha256": "B96B45CF9D65DD7029FB32EACD32E4A2EDEB41CA029329CC4C49B2CF80075215"
+      }
+    }
+  },
+  "teamRedSimulation": {
+    "redPaletteLinearMaterialApproximation": [
+      0.8,
+      0.109,
+      0.219
+    ],
+    "selectedPixels": 930,
+    "alphaIdentical": true,
+    "method": "multiply neutral beauty RGB by the SH2 red palette, blended by unassociated mask R/A"
+  },
+  "iconOnlyTone": {
+    "gamma": 1.0,
+    "unsharpPercent": 0
+  },
+  "portraitBodyPaddingPixels": 6,
+  "portraitCanvasSize": [
+    133,
+    296
+  ],
+  "measurements": {
+    "ortho": {
+      "sourceCanvasSize": [
+        133,
+        296
+      ],
+      "sourceAlphaBounds": [
+        198,
+        153,
+        296,
+        371
+      ],
+      "wholeSilhouetteResize": [
+        121,
+        269
+      ],
+      "bodyPosition": [
+        6,
+        21
+      ],
+      "finalAlphaBounds": [
+        3,
+        19,
+        130,
+        294
+      ],
+      "logicalBodySizeAtKnightScale": [
+        30.93,
+        68.77
+      ],
+      "sourceAspect": 0.4495,
+      "iconOnlyToneGamma": 1.0,
+      "iconOnlyUnsharpPercent": 0,
+      "portraitBodyPaddingPixels": 6,
+      "noCroppingExceptTransparentPadding": true
+    }
+  },
+  "nativeKnightLogicalScale": 0.2556390977443609,
+  "outline": "Ranger method: 3x alpha MaxFilter(9), 72% RGB 30/27/19 behind render",
+  "hover": "1.19x body RGB under same outline; exact normal alpha",
+  "outputs": {
+    "orthoNormal": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y035-e06-ortho-full-canvas296-pad6-v1\\hobilar-ortho-normal.png",
+      "sha256": "5FB21532237188FCAA2AA634A94CA35AD1FFFCDF710F818BF72873878FF463FB"
+    },
+    "orthoHover": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y035-e06-ortho-full-canvas296-pad6-v1\\hobilar-ortho-hover.png",
+      "sha256": "224272B7221985291B1B3BF1CDCB01A5CB937B86387DA77E9712F4F05A5EB267"
+    },
+    "barracksNeutral": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y035-e06-ortho-full-canvas296-pad6-v1\\hobilar-barracks-neutral.png",
+      "sha256": "A500B899DD495BC847E7B6A9C6D2057916E60C4B99EE3EEF8DFE3AEFCC6755A7"
+    },
+    "barracksMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y035-e06-ortho-full-canvas296-pad6-v1\\hobilar-barracks-mask.png",
+      "sha256": "D40078FE900C223089A83BB57EC246B57596BDDCA825732EAB4D5E05012BD5D8"
+    },
+    "barracksHoverNeutral": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y035-e06-ortho-full-canvas296-pad6-v1\\hobilar-barracks-hover-neutral.png",
+      "sha256": "F2CE7CDD4748C32689E765D8B202DC9E5AC9800F973E4793196EC4FEE89E2765"
+    },
+    "barracksHoverMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y035-e06-ortho-full-canvas296-pad6-v1\\hobilar-barracks-hover-mask.png",
+      "sha256": "D40078FE900C223089A83BB57EC246B57596BDDCA825732EAB4D5E05012BD5D8"
+    },
+    "editorNeutral": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y035-e06-ortho-full-canvas296-pad6-v1\\hobilar-editor-neutral.png",
+      "sha256": "A500B899DD495BC847E7B6A9C6D2057916E60C4B99EE3EEF8DFE3AEFCC6755A7"
+    },
+    "editorMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y035-e06-ortho-full-canvas296-pad6-v1\\hobilar-editor-mask.png",
+      "sha256": "D40078FE900C223089A83BB57EC246B57596BDDCA825732EAB4D5E05012BD5D8"
+    },
+    "contactSheet": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y035-e06-ortho-full-canvas296-pad6-v1\\icon-contact-sheet.png",
+      "sha256": "CC332212FA48382F92D9248A0E6BD336BBB15E6F272D9E6CC7BEADA364438489"
+    },
+    "actual1x": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-idle-y035-e06-ortho-full-canvas296-pad6-v1\\icon-actual-1x.png",
+      "sha256": "E3D1617B7A04E552C6949E1F781678A8885999DD0A9CAFF939D81CDCAE96C846"
+    }
+  },
+  "installed": false,
+  "runtimeTeamPairs": true,
+  "runtimeTeamPairContract": "six neutral/R-only mask PNGs, identical alpha including outline; editor uses same complete silhouette",
+  "limitation": "At true 34\u00d776 icon size, very small parts such as a pennant cross may collapse to a few pixels. Inspect the 1\u00d7 sheet; keep the complete spear, shield and horse inside the source image rather than cropping them to fake fit. Tall art also requires a matching UI portrait-height change before installation."
+}

@@ -1,0 +1,157 @@
+{
+  "schema": "hobilar-rebake-v3-raw-v1",
+  "key": "lc_death_d04_q010-023",
+  "sourceKey": "lc_death_d04_q010-023",
+  "baseJobSha256": "59b3065b72016ef3e30cca91484535c5575577bf7598ae4f22e657f9ba8de8f8",
+  "pixelsPerUnit": 82.0,
+  "samples": 64,
+  "nativeAliases": [
+    "body_knight-1527",
+    "body_knight-1719"
+  ],
+  "donorClip": "lc_death",
+  "riderClip": "lc_death",
+  "donorDirection": 4,
+  "targetPhaseIndex": 10,
+  "targetPhaseFraction": {
+    "numerator": 10,
+    "denominator": 23
+  },
+  "sourceFrames": {
+    "rider": 34.91304347826087,
+    "horse": 34.91304347826087,
+    "flag": 34.91304347826087
+  },
+  "pivotBottomOrigin": [
+    0.4999999403953552,
+    0.28704285621643066
+  ],
+  "shadowGroups": [
+    "rider",
+    "horse",
+    "shield"
+  ],
+  "shadowTriangleCount": 1807,
+  "shadowIdenticalToFrozenV2": true,
+  "lighting": {
+    "source": "scripts\\hobilar-lighting-native-v7c.json",
+    "spec": {
+      "name": "native-v7c (ART-15): native-v7 key moved further screen-left (calibrated on Hobilar walk facings to the measured native ~135 deg), energy raised to keep body luminance level with the installed Hobilar",
+      "aim": [
+        0,
+        0,
+        180
+      ],
+      "key": {
+        "location": [
+          -640,
+          -180,
+          640
+        ],
+        "energy": 10500000
+      },
+      "fill": {
+        "location": [
+          -40,
+          -500,
+          320
+        ],
+        "energy": 1300000
+      },
+      "worldStrength": 0.22
+    },
+    "lights": {
+      "HobilarKey": {
+        "location": [
+          -640.0,
+          -180.0,
+          640.0
+        ],
+        "energy": 10500000.0,
+        "size": 160.0
+      },
+      "HobilarFill": {
+        "location": [
+          -40.0,
+          -500.0,
+          320.0
+        ],
+        "energy": 1300000.0,
+        "size": 400.0
+      }
+    }
+  },
+  "pennantStyle": "cloth",
+  "pennantAlbedo": 0.72,
+  "flagMinWorldZ": 59.40290451049805,
+  "projectedBounds": [
+    [
+      0.37015795707702637,
+      0.24166573584079742
+    ],
+    [
+      0.6514732241630554,
+      0.6215887665748596
+    ]
+  ],
+  "detail": {
+    "lanceAdjustment": {
+      "gripBefore": [
+        -55.48088455200195,
+        -18.438880920410156,
+        183.1827392578125
+      ],
+      "tipBefore": [
+        -114.16592407226562,
+        -154.393798828125,
+        -62.423095703125
+      ],
+      "minimumTipZ": 60.0,
+      "rotationDegrees": 33.4764,
+      "tipAfter": [
+        -158.120361328125,
+        -256.22247314453125,
+        60.000038146972656
+      ],
+      "gripError": 2e-05
+    },
+    "hang": {
+      "rootError": 2e-05,
+      "axisBefore": [
+        -0.34531739354133606,
+        0.9332479238510132,
+        -0.09901614487171173
+      ],
+      "axisAfter": [
+        0.39407777786254883,
+        0.9129542708396912,
+        0.10591170936822891
+      ],
+      "targetAxis": [
+        0.39407745003700256,
+        0.9129543900489807,
+        0.1059117540717125
+      ],
+      "rotationDegrees": 45.13456963926667,
+      "lanceTipAxis": [
+        -0.35788771510124207,
+        -0.8291140198707581,
+        -0.42951875925064087
+      ]
+    }
+  },
+  "outputs": {
+    "color": {
+      "file": "color\\lc_death_d04_q010-023.png",
+      "sha256": "c420b293c6a9aa25c204aedf186f79bc2813e551534c3c8035577a602d7301b1"
+    },
+    "mask": {
+      "file": "mask\\lc_death_d04_q010-023_m.png",
+      "sha256": "9dffa0220f31025a98bdba71cf8fc6f35c9cf04fe1bf17beb6e85131041f979a"
+    },
+    "shadow": {
+      "file": "shadow\\lc_death_d04_q010-023.json",
+      "sha256": "ba6c123d04e1a648d7ac7c33e7f0ff5ffeb9f08649f9b747d25d5da1bb1104b0"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "process": "Pillow alpha-only crop, proportional fit, warm-dark outline, fixed-alpha hover; no AI/image generation",
+  "pillowVersion": "12.2.0",
+  "sourceReferences": {
+    "knight": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ui-capacity-review\\assets\\knight.png",
+      "sha256": "0A5742F2575233EDEAEEEA113A880E523B9C460E77BD454DB08A0AF579946B1D"
+    },
+    "ranger": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\ui-research\\Assets\\ranger-barracks-fullbody.png",
+      "sha256": "117103C6F103CAE8362AEE9C88DD142460BC8FA30B335BB615BA2C6C184392AE"
+    }
+  },
+  "donorSources": {
+    "quarter-smoke": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-corrected-shield-smoke-20260922\\raw\\color\\lc_walk_d05_q001-032.png",
+      "sha256": "60AF415E8C65400EBB55AEAB335C2A242A67289726F0464C4E9FD644B37EBE58",
+      "pairedMask": {
+        "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-corrected-shield-smoke-20260922\\raw\\mask\\lc_walk_d05_q001-032_m.png",
+        "sha256": "B40A29035AF4622D7BE2CE8EA2144326C57A34D0DE573A799EF13C82260628A1"
+      }
+    }
+  },
+  "teamRedSimulation": {
+    "redPaletteLinearMaterialApproximation": [
+      0.8,
+      0.109,
+      0.219
+    ],
+    "selectedPixels": 1027,
+    "alphaIdentical": true,
+    "method": "multiply neutral beauty RGB by the SH2 red palette, blended by unassociated mask R/A"
+  },
+  "measurements": {
+    "quarter-smoke": {
+      "sourceAlphaBounds": [
+        208,
+        213,
+        409,
+        388
+      ],
+      "wholeSilhouetteResize": [
+        127,
+        111
+      ],
+      "bodyPosition": [
+        3,
+        106
+      ],
+      "finalAlphaBounds": [
+        0,
+        103,
+        132,
+        220
+      ],
+      "logicalBodySizeAtKnightScale": [
+        32.47,
+        28.38
+      ],
+      "sourceAspect": 1.1486,
+      "noCroppingExceptTransparentPadding": true
+    }
+  },
+  "nativeKnightLogicalScale": 0.2556390977443609,
+  "outline": "Ranger method: 3x alpha MaxFilter(9), 72% RGB 30/27/19 behind render",
+  "hover": "1.19x body RGB under same outline; exact normal alpha",
+  "outputs": {
+    "quarter-smokeNormal": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-mask-smoke-20260923\\hobilar-quarter-smoke-normal.png",
+      "sha256": "2293EF33BE0E4B0D7192FE70C544E0E4EC3FC138F07CA89A4AEF4B34E8DAB04E"
+    },
+    "quarter-smokeHover": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-mask-smoke-20260923\\hobilar-quarter-smoke-hover.png",
+      "sha256": "2D5E38E86AA69ABECB899D8473C102E69F4EE962D9F9F27E70186D7C0E77D7E0"
+    },
+    "contactSheet": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-mask-smoke-20260923\\icon-contact-sheet.png",
+      "sha256": "87B8784EFC2F858FC12A0D4975C33380BEBC8DFA77E2FE0A3DC4C3DA0440E7EA"
+    },
+    "actual1x": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-mask-smoke-20260923\\icon-actual-1x.png",
+      "sha256": "48395030DB59BBEFFE4AE04B79D90109A5B51328AE5BC697BD547C02B488143B"
+    }
+  },
+  "installed": false,
+  "limitation": "At the 34px-wide card, the full side-on lance constrains the whole flank figure to a short silhouette. A later dedicated upright-lance GUI pose would be needed for a larger quarter-view horse."
+}

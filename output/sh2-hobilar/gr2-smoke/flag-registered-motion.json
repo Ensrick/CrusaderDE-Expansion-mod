@@ -1,0 +1,449 @@
+{
+  "method": "native GR2 rider + lance + per-action flag; mount lance on Prop1 and register pennant every frame",
+  "actions": [
+    {
+      "rider": "lc_idle_1",
+      "flag": "lc_idle_1_flag",
+      "mount": {
+        "socket": "Bip01 Prop1",
+        "spearheadDirection": [
+          -0.029077501967549324,
+          -0.9994072914123535,
+          0.018424971029162407
+        ],
+        "lanceMeshes": [
+          "LC_lance02"
+        ]
+      },
+      "range": [
+        1.0,
+        39.0
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "target": [
+            -35.616,
+            4.204,
+            220.152
+          ],
+          "rootAfter": [
+            -35.616,
+            4.204,
+            220.152
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 4.284,
+          "teamSelectedFaces": 18,
+          "phase": 0.0
+        },
+        {
+          "frame": 20,
+          "target": [
+            -35.614,
+            4.21,
+            220.164
+          ],
+          "rootAfter": [
+            -35.614,
+            4.21,
+            220.164
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 1.197,
+          "teamSelectedFaces": 18,
+          "phase": 0.5
+        },
+        {
+          "frame": 39,
+          "target": [
+            -35.616,
+            4.204,
+            220.152
+          ],
+          "rootAfter": [
+            -35.616,
+            4.204,
+            220.152
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 8.841,
+          "teamSelectedFaces": 18,
+          "phase": 1.0
+        },
+        {
+          "frame": 10,
+          "target": [
+            -35.614,
+            4.209,
+            220.162
+          ],
+          "rootAfter": [
+            -35.614,
+            4.209,
+            220.162
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 6.421,
+          "teamSelectedFaces": 18,
+          "phase": 0.25
+        },
+        {
+          "frame": 30,
+          "target": [
+            -35.615,
+            4.207,
+            220.16
+          ],
+          "rootAfter": [
+            -35.615,
+            4.207,
+            220.16
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 12.99,
+          "teamSelectedFaces": 18,
+          "phase": 0.75
+        }
+      ]
+    },
+    {
+      "rider": "lc_walk",
+      "flag": "lc_walk_flag",
+      "mount": {
+        "socket": "Bip01 Prop1",
+        "spearheadDirection": [
+          -0.1858862340450287,
+          -0.974685788154602,
+          -0.12423314154148102
+        ],
+        "lanceMeshes": [
+          "LC_lance02"
+        ]
+      },
+      "range": [
+        1.0,
+        81.0
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "target": [
+            -31.644,
+            -16.356,
+            220.108
+          ],
+          "rootAfter": [
+            -31.644,
+            -16.356,
+            220.108
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 15.406,
+          "teamSelectedFaces": 18,
+          "phase": 0.0
+        },
+        {
+          "frame": 41,
+          "target": [
+            -31.541,
+            -13.422,
+            220.495
+          ],
+          "rootAfter": [
+            -31.541,
+            -13.422,
+            220.495
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 16.117,
+          "teamSelectedFaces": 18,
+          "phase": 0.5
+        },
+        {
+          "frame": 81,
+          "target": [
+            -31.644,
+            -16.356,
+            220.108
+          ],
+          "rootAfter": [
+            -31.644,
+            -16.356,
+            220.108
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 15.406,
+          "teamSelectedFaces": 18,
+          "phase": 1.0
+        },
+        {
+          "frame": 21,
+          "target": [
+            -31.98,
+            -13.318,
+            217.571
+          ],
+          "rootAfter": [
+            -31.98,
+            -13.318,
+            217.571
+          ],
+          "rootError": 0.0,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 11.352,
+          "teamSelectedFaces": 18,
+          "phase": 0.25
+        },
+        {
+          "frame": 61,
+          "target": [
+            -31.815,
+            -10.817,
+            220.311
+          ],
+          "rootAfter": [
+            -31.815,
+            -10.817,
+            220.311
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 12.19,
+          "teamSelectedFaces": 18,
+          "phase": 0.75
+        }
+      ]
+    },
+    {
+      "rider": "lc_stationary_attack",
+      "flag": "lc_stationary_atk_flag",
+      "mount": {
+        "socket": "Bip01 Prop1",
+        "spearheadDirection": [
+          -0.020071014761924744,
+          -0.9889743328094482,
+          -0.1467207819223404
+        ],
+        "lanceMeshes": [
+          "LC_lance02"
+        ]
+      },
+      "range": [
+        1.0,
+        81.0
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "target": [
+            -37.01,
+            2.909,
+            254.755
+          ],
+          "rootAfter": [
+            -37.01,
+            2.909,
+            254.755
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 11.051,
+          "teamSelectedFaces": 18,
+          "phase": 0.0
+        },
+        {
+          "frame": 41,
+          "target": [
+            -46.596,
+            -15.551,
+            249.64
+          ],
+          "rootAfter": [
+            -46.596,
+            -15.551,
+            249.64
+          ],
+          "rootError": 3e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 172.405,
+          "teamSelectedFaces": 18,
+          "phase": 0.5
+        },
+        {
+          "frame": 81,
+          "target": [
+            -36.912,
+            6.792,
+            248.291
+          ],
+          "rootAfter": [
+            -36.912,
+            6.792,
+            248.291
+          ],
+          "rootError": 3e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 49.872,
+          "teamSelectedFaces": 18,
+          "phase": 1.0
+        },
+        {
+          "frame": 21,
+          "target": [
+            -15.879,
+            34.945,
+            284.404
+          ],
+          "rootAfter": [
+            -15.879,
+            34.945,
+            284.404
+          ],
+          "rootError": 6e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 160.992,
+          "teamSelectedFaces": 18,
+          "phase": 0.25
+        },
+        {
+          "frame": 61,
+          "target": [
+            -38.152,
+            12.272,
+            260.348
+          ],
+          "rootAfter": [
+            -38.152,
+            12.272,
+            260.348
+          ],
+          "rootError": 4e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 153.031,
+          "teamSelectedFaces": 18,
+          "phase": 0.75
+        }
+      ]
+    },
+    {
+      "rider": "lc_death",
+      "flag": "lc_death_flag",
+      "mount": {
+        "socket": "Bip01 Prop1",
+        "spearheadDirection": [
+          -0.01042459812015295,
+          -0.8386331796646118,
+          -0.544596791267395
+        ],
+        "lanceMeshes": [
+          "LC_lance02"
+        ]
+      },
+      "range": [
+        1.0,
+        79.0
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "target": [
+            -37.469,
+            -15.397,
+            243.445
+          ],
+          "rootAfter": [
+            -37.469,
+            -15.397,
+            243.445
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 64.304,
+          "teamSelectedFaces": 18,
+          "phase": 0.0
+        },
+        {
+          "frame": 40,
+          "target": [
+            -64.365,
+            -8.165,
+            159.061
+          ],
+          "rootAfter": [
+            -64.365,
+            -8.165,
+            159.061
+          ],
+          "rootError": 3e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 80.689,
+          "teamSelectedFaces": 18,
+          "phase": 0.5
+        },
+        {
+          "frame": 79,
+          "target": [
+            -124.16,
+            -30.194,
+            5.118
+          ],
+          "rootAfter": [
+            -124.16,
+            -30.194,
+            5.118
+          ],
+          "rootError": 2e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 103.269,
+          "teamSelectedFaces": 18,
+          "phase": 1.0
+        },
+        {
+          "frame": 20,
+          "target": [
+            -40.331,
+            9.237,
+            317.136
+          ],
+          "rootAfter": [
+            -40.331,
+            9.237,
+            317.136
+          ],
+          "rootError": 1e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 41.987,
+          "teamSelectedFaces": 18,
+          "phase": 0.25
+        },
+        {
+          "frame": 60,
+          "target": [
+            -124.177,
+            -30.207,
+            5.133
+          ],
+          "rootAfter": [
+            -124.177,
+            -30.207,
+            5.133
+          ],
+          "rootError": 1e-05,
+          "clothTrailingDot": 1.0,
+          "rigidRotationDegrees": 103.206,
+          "teamSelectedFaces": 18,
+          "phase": 0.75
+        }
+      ]
+    }
+  ]
+}

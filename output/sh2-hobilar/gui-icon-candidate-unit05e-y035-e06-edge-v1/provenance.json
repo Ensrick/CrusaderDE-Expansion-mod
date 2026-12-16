@@ -1,0 +1,119 @@
+{
+  "process": "Pillow alpha-only crop, proportional fit, warm-dark outline, fixed-alpha hover; no AI/image generation",
+  "pillowVersion": "12.2.0",
+  "sourceReferences": {
+    "knight": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ui-capacity-review\\assets\\knight.png",
+      "sha256": "0A5742F2575233EDEAEEEA113A880E523B9C460E77BD454DB08A0AF579946B1D"
+    },
+    "ranger": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\ui-research\\Assets\\ranger-barracks-fullbody.png",
+      "sha256": "117103C6F103CAE8362AEE9C88DD142460BC8FA30B335BB615BA2C6C184392AE"
+    }
+  },
+  "donorSources": {
+    "unit05e-y035-e06": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\portrait-pose-unit05e-y035-e06-edge-v1\\neutral-color.png",
+      "sha256": "D1486DBDD7472BB29E6760C8D7DF91DE0710B6286854FF209B8D905FDBB51A18",
+      "pairedMask": {
+        "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\portrait-pose-unit05e-y035-e06-edge-v1\\team-mask.png",
+        "sha256": "2EF618AF2A226D36759D2B290CBA37471FE49622784E9E7EB1AA4CF017C35DC0"
+      }
+    }
+  },
+  "teamRedSimulation": {
+    "redPaletteLinearMaterialApproximation": [
+      0.8,
+      0.109,
+      0.219
+    ],
+    "selectedPixels": 286,
+    "alphaIdentical": true,
+    "method": "multiply neutral beauty RGB by the SH2 red palette, blended by unassociated mask R/A"
+  },
+  "iconOnlyTone": {
+    "gamma": 1.0,
+    "unsharpPercent": 0
+  },
+  "measurements": {
+    "unit05e-y035-e06": {
+      "sourceAlphaBounds": [
+        190,
+        170,
+        299,
+        387
+      ],
+      "wholeSilhouetteResize": [
+        107,
+        214
+      ],
+      "bodyPosition": [
+        13,
+        3
+      ],
+      "finalAlphaBounds": [
+        10,
+        1,
+        124,
+        220
+      ],
+      "logicalBodySizeAtKnightScale": [
+        27.35,
+        54.71
+      ],
+      "sourceAspect": 0.5023,
+      "iconOnlyToneGamma": 1.0,
+      "iconOnlyUnsharpPercent": 0,
+      "noCroppingExceptTransparentPadding": true
+    }
+  },
+  "nativeKnightLogicalScale": 0.2556390977443609,
+  "outline": "Ranger method: 3x alpha MaxFilter(9), 72% RGB 30/27/19 behind render",
+  "hover": "1.19x body RGB under same outline; exact normal alpha",
+  "outputs": {
+    "unit05e-y035-e06Normal": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-y035-e06-edge-v1\\hobilar-unit05e-y035-e06-normal.png",
+      "sha256": "971BC1FEFED889F579A4B6F34952BFDAAC9CB647726A0731349A6A57040DA6B3"
+    },
+    "unit05e-y035-e06Hover": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-y035-e06-edge-v1\\hobilar-unit05e-y035-e06-hover.png",
+      "sha256": "C76FBE028ED35618839B45231297DA73A56292B50392BCEA8690983590E6A715"
+    },
+    "barracksNeutral": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-y035-e06-edge-v1\\hobilar-barracks-neutral.png",
+      "sha256": "D93A68ACB929D4ADB477E8738C0980BCF2C62EF3DC5EE32CEE3AD9EC278B39ED"
+    },
+    "barracksMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-y035-e06-edge-v1\\hobilar-barracks-mask.png",
+      "sha256": "66D03E672B7CBDE7298AD6AA3CA76D441BD1CC9F9C1C25BDCB8DED84873CCE54"
+    },
+    "barracksHoverNeutral": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-y035-e06-edge-v1\\hobilar-barracks-hover-neutral.png",
+      "sha256": "A23301A6C3AE945805EF2913E93C82A60977ADD104DB75BFDF1B78501D057D5C"
+    },
+    "barracksHoverMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-y035-e06-edge-v1\\hobilar-barracks-hover-mask.png",
+      "sha256": "66D03E672B7CBDE7298AD6AA3CA76D441BD1CC9F9C1C25BDCB8DED84873CCE54"
+    },
+    "editorNeutral": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-y035-e06-edge-v1\\hobilar-editor-neutral.png",
+      "sha256": "D93A68ACB929D4ADB477E8738C0980BCF2C62EF3DC5EE32CEE3AD9EC278B39ED"
+    },
+    "editorMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-y035-e06-edge-v1\\hobilar-editor-mask.png",
+      "sha256": "66D03E672B7CBDE7298AD6AA3CA76D441BD1CC9F9C1C25BDCB8DED84873CCE54"
+    },
+    "contactSheet": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-y035-e06-edge-v1\\icon-contact-sheet.png",
+      "sha256": "DF25CF53478EF13D452756BB3E993052D5D79EA42D2DAB8328E9FDF900ED2C11"
+    },
+    "actual1x": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\gui-icon-candidate-unit05e-y035-e06-edge-v1\\icon-actual-1x.png",
+      "sha256": "B51C7F6931BAE13F4D464A1D9661D6C1318D782651A089F438E68087D818974B"
+    }
+  },
+  "installed": false,
+  "runtimeTeamPairs": true,
+  "runtimeTeamPairContract": "six neutral/R-only mask PNGs, identical alpha including outline; editor uses same complete silhouette",
+  "limitation": "At the 34px-wide card, a horizontal lance constrains the whole mounted figure to a short silhouette. Try a dedicated front-quarter 30\u201345\u00b0 stationary-attack pose with the spear raised; never crop the weapon tip to fake fit."
+}

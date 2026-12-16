@@ -1,0 +1,222 @@
+{
+  "schema": "hobilar-v2-portrait-pose-v1",
+  "purpose": "Barracks icon-only actual SH2 3D pose; world atlas unchanged",
+  "sourceJob": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\candidates\\hobilar-knight-target-v2-20260923\\job.json",
+  "sourceJobSha256": "59b3065b72016ef3e30cca91484535c5575577bf7598ae4f22e657f9ba8de8f8",
+  "action": "lc_idle_1",
+  "phase": [
+    0,
+    12
+  ],
+  "cameraElevationDegrees": 6.0,
+  "cameraYawDegrees": 35.0,
+  "cameraDistance": 850.0,
+  "cameraOrthoScale": 1106.13330078125,
+  "cameraOrthoScaleFactor": 1.1333333333333333,
+  "forwardLean": 0.2,
+  "flagClip": "lc_idle_1",
+  "flagTrailing": false,
+  "flagAnchorPolicy": "opposite-surface",
+  "flagAnchorLanceLocal": [
+    5.980748176574707,
+    -3.0142743587493896,
+    175.00001525878906
+  ],
+  "flagAnchorLocalZ": 175.0,
+  "shieldMount": {
+    "mode": "native",
+    "outwardOffset": 2.0,
+    "thinLocalAxis": "Z",
+    "sign": 1.0,
+    "strapToForearmAxis": 1.9999956786585853,
+    "strapForearmParam": 1.4090267913254864e-07
+  },
+  "spear": {
+    "socket": "Bip01 Prop1",
+    "worldTipDirection": [
+      0.0,
+      -0.1961161345243454,
+      0.9805806875228882
+    ],
+    "portraitLengthFactor": 0.5
+  },
+  "pennant": {
+    "frame": 1,
+    "target": [
+      -27.892,
+      -50.262,
+      307.547
+    ],
+    "rootAfter": [
+      -27.892,
+      -50.262,
+      307.547
+    ],
+    "rootError": 3e-05,
+    "clothTrailingDot": 0.20529,
+    "rigidRotationDegrees": 0.0,
+    "teamSelectedFaces": 18
+  },
+  "flagEdgeAlignment": {
+    "rootEdgeLengthBeforeScale": 49.000300036698995,
+    "rootEdgeAlignDegrees": 12.471666731028469,
+    "clothEndpointErrorsBeforeScale": [
+      3.814697265625e-06,
+      7.864199877963372e-06
+    ],
+    "anchorLocal": [
+      5.980748176574707,
+      -3.0142743587493896,
+      175.00001525878906
+    ]
+  },
+  "flagWind": {
+    "rollDegrees": -2.923135340034236,
+    "extraDegrees": 0.0,
+    "rearRadialWorld": [
+      0.02156849391758442,
+      0.9803727865219116,
+      0.19596950709819794
+    ],
+    "endpointErrors": [
+      9.5367431640625e-06,
+      3.0814160197073956e-05
+    ]
+  },
+  "iconFlagScale": 0.75,
+  "flagEdgeContact": {
+    "clothLower": [
+      -29.86281967163086,
+      -46.63945770263672,
+      289.6410217285156
+    ],
+    "clothUpper": [
+      -25.92099380493164,
+      -53.88486862182617,
+      325.4536437988281
+    ],
+    "shaftLower": [
+      -29.862821578979492,
+      -46.63945388793945,
+      289.6410217285156
+    ],
+    "shaftUpper": [
+      -25.920995712280273,
+      -53.88486099243164,
+      325.4536437988281
+    ],
+    "endpointErrors": [
+      4.264961199760036e-06,
+      7.864199877963372e-06
+    ],
+    "edgeLength": 36.75020974287527,
+    "woodStripLower": [
+      -45.589256286621094,
+      -17.732934951782227,
+      146.76174926757812
+    ],
+    "woodStripUpper": [
+      -25.628978729248047,
+      -54.42161560058594,
+      328.106689453125
+    ],
+    "anchorWorld": [
+      -27.891908645629883,
+      -50.26215744018555,
+      307.5473327636719
+    ]
+  },
+  "flagDrape": {
+    "amount": 0.3,
+    "currentTip": [
+      -25.90070915222168,
+      41.43994140625,
+      325.6392517089844
+    ],
+    "drapedTip": [
+      -25.918201446533203,
+      40.63439178466797,
+      285.7652587890625
+    ],
+    "root": [
+      -27.89190673828125,
+      -50.26216125488281,
+      307.5473327636719
+    ],
+    "rootEdgePinnedVertexIds": [
+      0,
+      4,
+      19,
+      20
+    ],
+    "maxPinnedVertexDisplacement": 8.529922399520072e-06,
+    "maxFrontBackRootDuplicateError": 0.0,
+    "maxActualShaftContactError": 1.5728399755926745e-05,
+    "triangleAreaRatioRange": [
+      0.8756963201743716,
+      0.9481148172261634
+    ],
+    "faceNormalDotRange": [
+      0.9980981219559908,
+      0.9999045000149636
+    ],
+    "edgeLengthRatioRange": [
+      0.8179871376418121,
+      1.118973986978086
+    ],
+    "vertices": 22,
+    "faces": 18,
+    "uvLoopCount": 54,
+    "minimumFreeLength": 20.0
+  },
+  "horseAxes": {
+    "headBones": [
+      "Bip01 Head",
+      "Bip01 HeadNub"
+    ],
+    "rearBones": [
+      "Bip01 Pelvis"
+    ],
+    "forwardWorld": [
+      0.0,
+      -1.0,
+      0.0
+    ]
+  },
+  "bootTaper": {
+    "scaleAtFoot": 0.85,
+    "seamScaleAtZ12": 1.0,
+    "modifiedVerticesBySide": {
+      "L": 30,
+      "R": 30
+    },
+    "maxDisplacement": 4.0514,
+    "topologyAndSkinWeightsUnchanged": true
+  },
+  "smoothing": [
+    {
+      "mesh": "light_cavalry",
+      "vertexCount": 1050,
+      "movedCount": 1050,
+      "maxDisplacement": 1.5,
+      "meanDisplacement": 0.38155
+    },
+    {
+      "mesh": "horse_LC",
+      "vertexCount": 493,
+      "movedCount": 493,
+      "maxDisplacement": 1.5,
+      "meanDisplacement": 1.05078
+    }
+  ],
+  "outputs": {
+    "color": {
+      "file": "neutral-color.png",
+      "sha256": "05d3b44a99a79d90412a358d2bdc05ff654b9bd7deddd671e9286b4af64d7f0f"
+    },
+    "mask": {
+      "file": "team-mask.png",
+      "sha256": "3390fe3a056b88688f794cd75a8b1acb4643cf952259407614c1d648e953e61f"
+    }
+  }
+}

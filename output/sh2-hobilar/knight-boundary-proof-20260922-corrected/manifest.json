@@ -1,0 +1,111 @@
+{
+  "schema": "hobilar-knight-state3-boundary-proof-v1",
+  "status": "diagnostic only",
+  "sourcePlan": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\knight-target-plan-20260922-camera-orbit-corrected.json",
+  "sourcePlanSha256": "540f8618e6c9efb053ae0f157ac3b5e2ee557132ccf368d31a2bdb3350d2c074",
+  "state3Facing": 7,
+  "state3LastRequestedIndices": [
+    568,
+    576
+  ],
+  "sharedSlotProblem": "576 is also stationary-attack phase0/facing0; static atlas cannot encode both",
+  "labels": [
+    "state3 facing7: penultimate request 568",
+    "guard facing7: authored last phase 575",
+    "state3 facing7: final request 576 (shared)",
+    "attack facing7: first phase 583",
+    "attack facing7: next phase 591"
+  ],
+  "rows": [
+    {
+      "sprite": "body_knight-568",
+      "nativeFacing": 0,
+      "donorClip": "lc_idle_1",
+      "donorDirection": 5,
+      "renderKey": "lc_idle_1_d05_q011-012",
+      "targetPhaseFraction": {
+        "numerator": 11,
+        "denominator": 12
+      },
+      "image": "body_knight-568.png",
+      "sha256": "20b7ae0082b3603f6e31e923c77408e40cea65db1cafa86c870bfa2a535fdcef",
+      "pivotBottomOrigin": [
+        0.5,
+        0.2870427966117859
+      ],
+      "pennantRootError": 2e-05
+    },
+    {
+      "sprite": "body_knight-575",
+      "nativeFacing": 7,
+      "donorClip": "lc_idle_1",
+      "donorDirection": 4,
+      "renderKey": "lc_idle_1_d04_q011-012",
+      "targetPhaseFraction": {
+        "numerator": 11,
+        "denominator": 12
+      },
+      "image": "body_knight-575.png",
+      "sha256": "104d412974a178d7dfe752979fc8bf10d82af4f31092762ac6f9011bf6d593b9",
+      "pivotBottomOrigin": [
+        0.4999999403953552,
+        0.28704285621643066
+      ],
+      "pennantRootError": 2e-05
+    },
+    {
+      "sprite": "body_knight-576",
+      "nativeFacing": 0,
+      "donorClip": "lc_stationary_attack",
+      "donorDirection": 5,
+      "renderKey": "lc_stationary_attack_d05_q000-001",
+      "targetPhaseFraction": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "image": "body_knight-576.png",
+      "sha256": "292679476817e24cb95f501456aaba6f9221a7cfbfcb778b149c9d633e968f69",
+      "pivotBottomOrigin": [
+        0.5,
+        0.2870427966117859
+      ],
+      "pennantRootError": 2e-05
+    },
+    {
+      "sprite": "body_knight-583",
+      "nativeFacing": 7,
+      "donorClip": "lc_stationary_attack",
+      "donorDirection": 4,
+      "renderKey": "lc_stationary_attack_d04_q000-001",
+      "targetPhaseFraction": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "image": "body_knight-583.png",
+      "sha256": "97653cd6586867a42cc759e4a081f496b8c428e79e1ef76244ca782ce7f3e8b0",
+      "pivotBottomOrigin": [
+        0.4999999403953552,
+        0.28704285621643066
+      ],
+      "pennantRootError": 2e-05
+    },
+    {
+      "sprite": "body_knight-591",
+      "nativeFacing": 7,
+      "donorClip": "lc_stationary_attack",
+      "donorDirection": 4,
+      "renderKey": "lc_stationary_attack_d04_q001-017",
+      "targetPhaseFraction": {
+        "numerator": 1,
+        "denominator": 17
+      },
+      "image": "body_knight-591.png",
+      "sha256": "b4d0b982206f83184606dea10474ffe435efef7096aaf2ba11583f6b920a74f4",
+      "pivotBottomOrigin": [
+        0.4999999403953552,
+        0.28704285621643066
+      ],
+      "pennantRootError": 0.0
+    }
+  ]
+}

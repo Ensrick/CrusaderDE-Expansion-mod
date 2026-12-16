@@ -1,0 +1,273 @@
+{
+  "schema": "hobilar-mounted-carry-raw-v1",
+  "key": "lc_walk_d07_q001-032",
+  "sourceKey": "lc_walk_d07_q001-032",
+  "baseJobSha256": "59b3065b72016ef3e30cca91484535c5575577bf7598ae4f22e657f9ba8de8f8",
+  "pixelsPerUnit": 82.0,
+  "samples": 16,
+  "nativeAliases": [
+    "body_knight-2x",
+    "body_knight-722x"
+  ],
+  "donorClip": "lc_walk",
+  "donorDirection": 7,
+  "targetPhaseFraction": {
+    "numerator": 1,
+    "denominator": 32
+  },
+  "sourceFrames": {
+    "rider": 3.5,
+    "horse": 3.5,
+    "flag": 3.5
+  },
+  "pivotBottomOrigin": [
+    0.49999991059303284,
+    0.2870428264141083
+  ],
+  "shadowGroups": [
+    "rider",
+    "horse",
+    "shield"
+  ],
+  "shadowTriangleCount": 1807,
+  "frozenRawMetaSha256": "0b309872d390a70530d25d2af3305b20a8186ce0b62909b86e5f0f84972c5d41",
+  "frozenShadowSha256": "1792375f9a1847700de42ed2ea61e62e87055e50059db244442cea6c87608d5d",
+  "carry": {
+    "elevationDegrees": 62.0,
+    "azimuthDegrees": -1.66654,
+    "flagSide": "opposite-surface",
+    "clothDrape": 0.3,
+    "windRollDegrees": 0.0,
+    "pennantScale": 0.65
+  },
+  "spear": {
+    "angleBeforeDegrees": -6.98289,
+    "azimuthBeforeDegrees": -10.65212,
+    "angleAfterDegrees": 61.99998,
+    "azimuthAfterDegrees": -1.66654,
+    "rotationDegrees": 69.49371,
+    "grip": [
+      -35.64306,
+      -50.53826,
+      217.54941
+    ],
+    "tipBefore": [
+      -88.26212,
+      -330.298,
+      182.6832
+    ],
+    "tipAfter": [
+      -39.55876,
+      -185.12231,
+      470.77209
+    ],
+    "handError": 4e-06
+  },
+  "horse": {
+    "headBones": [
+      "Bip01 Head",
+      "Bip01 HeadNub"
+    ],
+    "rearBones": [
+      "Bip01 Pelvis"
+    ],
+    "forwardWorld": [
+      -0.00372,
+      -0.99999,
+      0.0
+    ]
+  },
+  "pennantRootError": 1.9073486328125e-06,
+  "flagEdgeAlignment": {
+    "rootEdgeLengthBeforeScale": 49.000254683903144,
+    "rootEdgeAlignDegrees": 28.037412571167298,
+    "clothEndpointErrorsBeforeScale": [
+      3.814697265625e-06,
+      3.4172960028016885e-05
+    ],
+    "anchorLocal": [
+      7.329280376434326,
+      -3.0420784950256348,
+      200.0
+    ]
+  },
+  "flagEdgeContact": {
+    "clothLower": [
+      -31.276596069335938,
+      -138.6693878173828,
+      379.28045654296875
+    ],
+    "clothUpper": [
+      -30.012969970703125,
+      -153.38674926757812,
+      407.49810791015625
+    ],
+    "shaftLower": [
+      -31.276594161987305,
+      -138.66940307617188,
+      379.28045654296875
+    ],
+    "shaftUpper": [
+      -30.012968063354492,
+      -153.38674926757812,
+      407.49810791015625
+    ],
+    "endpointErrors": [
+      1.5377536293599222e-05,
+      1.9073486328125e-06
+    ],
+    "edgeLength": 31.85016976540324,
+    "woodStripLower": [
+      -44.67347717285156,
+      17.36325454711914,
+      80.11846160888672
+    ],
+    "woodStripUpper": [
+      -29.97126007080078,
+      -153.87254333496094,
+      408.42950439453125
+    ],
+    "anchorWorld": [
+      -30.6447811126709,
+      -146.028076171875,
+      393.3892822265625
+    ]
+  },
+  "flagWind": {
+    "rollDegrees": 0.9856878848083842,
+    "extraDegrees": 0.0,
+    "rearRadialWorld": [
+      0.024854227900505066,
+      0.8868299126625061,
+      0.4614270329475403
+    ],
+    "endpointErrors": [
+      1.5728399755926745e-05,
+      3.4172960028016885e-05
+    ]
+  },
+  "freeClothDrape": {
+    "amount": 0.3,
+    "currentTip": [
+      -28.629987716674805,
+      -74.32240295410156,
+      430.8094482421875
+    ],
+    "drapedTip": [
+      -28.37399673461914,
+      -65.21171569824219,
+      396.4840393066406
+    ],
+    "root": [
+      -30.64478302001953,
+      -146.028076171875,
+      393.3892822265625
+    ],
+    "rootEdgePinnedVertexIds": [
+      0,
+      4,
+      19,
+      20
+    ],
+    "maxPinnedVertexDisplacement": 3.411968959808029e-05,
+    "maxFrontBackRootDuplicateError": 0.0,
+    "maxActualShaftContactError": 4.320049916422319e-05,
+    "triangleAreaRatioRange": [
+      0.8853809784144893,
+      0.9442066175048457
+    ],
+    "faceNormalDotRange": [
+      0.9985457919538021,
+      0.9996066140010953
+    ],
+    "edgeLengthRatioRange": [
+      0.8237423161567788,
+      1.143592650687714
+    ],
+    "vertices": 22,
+    "faces": 18,
+    "uvLoopCount": 54
+  },
+  "rearward": {
+    "root": [
+      -30.64478302001953,
+      -146.02806091308594,
+      393.3892517089844
+    ],
+    "freeTip": [
+      -28.37399673461914,
+      -65.21171569824219,
+      396.4840393066406
+    ],
+    "freeVector": [
+      2.2707862854003906,
+      80.81634521484375,
+      3.09478759765625
+    ],
+    "rearProjection": 80.8242287170142,
+    "rearProjectionNormalized": 0.9989713669011198,
+    "freeEdgeMinRearProjection": 73.50297771394253,
+    "vertexRearProjectionRange": [
+      -7.356289378600195,
+      88.14548735599965
+    ],
+    "tieFaceOutwardWorld": [
+      0.15324214100837708,
+      -0.8735790252685547,
+      -0.4619269073009491
+    ],
+    "tieFaceOutwardDotFree": -0.8859634916298091,
+    "minClothToRiderDistance": 84.09540557861328
+  },
+  "flagMinWorldZ": 379.2804260253906,
+  "projectedBounds": [
+    [
+      0.3892083764076233,
+      0.24208658933639526
+    ],
+    [
+      0.6600438952445984,
+      0.6296809315681458
+    ]
+  ],
+  "projectedPixels": {
+    "grip": [
+      261.52520751953125,
+      282.1836395263672
+    ],
+    "tip": [
+      309.99554443359375,
+      192.83004760742188
+    ],
+    "clothRoot": [
+      298.8004150390625,
+      219.08163452148438
+    ],
+    "clothTip": [
+      269.66461181640625,
+      202.26541137695312
+    ],
+    "pivot": [
+      255.9999542236328,
+      365.03407287597656
+    ],
+    "horseRearArrow": [
+      211.65272521972656,
+      342.6950378417969
+    ]
+  },
+  "outputs": {
+    "color": {
+      "file": "color\\lc_walk_d07_q001-032.png",
+      "sha256": "412a08326c30185a40a685524d8ab6baa53eba2fb5d11812f4e13b44a19a8341"
+    },
+    "mask": {
+      "file": "mask\\lc_walk_d07_q001-032_m.png",
+      "sha256": "6f5795783c3b9c88dc368f0a7b87e26ee3b2f0e1f976b27d6e2a91ba8c394acf"
+    },
+    "shadow": {
+      "file": "shadow\\lc_walk_d07_q001-032.json",
+      "sha256": "1792375f9a1847700de42ed2ea61e62e87055e50059db244442cea6c87608d5d"
+    }
+  }
+}

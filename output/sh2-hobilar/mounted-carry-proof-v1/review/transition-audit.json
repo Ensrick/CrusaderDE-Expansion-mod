@@ -1,0 +1,645 @@
+{
+  "schema": "hobilar-carry-transition-audit-v1",
+  "carry": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\mounted-carry-proof-v1",
+  "units": "donor world units unless *Pixels",
+  "facings": {
+    "d00": {
+      "idle->walk": {
+        "from": "lc_idle_1_d00_q000-001",
+        "to": "lc_walk_d00_q000-001",
+        "oldSpearRotationDegrees": 69.5,
+        "oldTipMove": 340.62,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 20.94,
+        "newClothTipMove": 19.89,
+        "newTipMovePixels": 7.46,
+        "newClothTipMovePixels": 7.22
+      },
+      "idle->canter": {
+        "from": "lc_idle_1_d00_q000-001",
+        "to": "lc_canter_d00_q000-001",
+        "oldSpearRotationDegrees": 73.29,
+        "oldTipMove": 371.79,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 34.47,
+        "newClothTipMove": 42.78,
+        "newTipMovePixels": 15.97,
+        "newClothTipMovePixels": 21.82
+      },
+      "walk->canter": {
+        "from": "lc_walk_d00_q000-001",
+        "to": "lc_canter_d00_q000-001",
+        "oldSpearRotationDegrees": 7.27,
+        "oldTipMove": 45.92,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 16.26,
+        "newClothTipMove": 28.22,
+        "newTipMovePixels": 8.52,
+        "newClothTipMovePixels": 14.62
+      },
+      "walk loop 31/32->0": {
+        "from": "lc_walk_d00_q031-032",
+        "to": "lc_walk_d00_q000-001",
+        "oldSpearRotationDegrees": 0.68,
+        "oldTipMove": 4.74,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 2.16,
+        "newClothTipMove": 3.24,
+        "newTipMovePixels": 0.29,
+        "newClothTipMovePixels": 0.62
+      },
+      "canter loop 31/32->0": {
+        "from": "lc_canter_d00_q031-032",
+        "to": "lc_canter_d00_q000-001",
+        "oldSpearRotationDegrees": 2.33,
+        "oldTipMove": 17.88,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 7.21,
+        "newClothTipMove": 7.3,
+        "newTipMovePixels": 3.78,
+        "newClothTipMovePixels": 3.83
+      },
+      "idle loop 11/12->0": {
+        "from": "lc_idle_1_d00_q011-012",
+        "to": "lc_idle_1_d00_q000-001",
+        "oldSpearRotationDegrees": 0.0,
+        "oldTipMove": 0.01,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 0.01,
+        "newClothTipMove": 2.08,
+        "newTipMovePixels": 0.0,
+        "newClothTipMovePixels": 0.79
+      }
+    },
+    "d01": {
+      "idle->walk": {
+        "from": "lc_idle_1_d01_q000-001",
+        "to": "lc_walk_d01_q000-001",
+        "oldSpearRotationDegrees": 69.5,
+        "oldTipMove": 340.62,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 20.94,
+        "newClothTipMove": 19.89,
+        "newTipMovePixels": 9.89,
+        "newClothTipMovePixels": 9.41
+      },
+      "idle->canter": {
+        "from": "lc_idle_1_d01_q000-001",
+        "to": "lc_canter_d01_q000-001",
+        "oldSpearRotationDegrees": 73.29,
+        "oldTipMove": 371.79,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 34.47,
+        "newClothTipMove": 42.78,
+        "newTipMovePixels": 17.69,
+        "newClothTipMovePixels": 22.43
+      },
+      "walk->canter": {
+        "from": "lc_walk_d01_q000-001",
+        "to": "lc_canter_d01_q000-001",
+        "oldSpearRotationDegrees": 7.27,
+        "oldTipMove": 45.92,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 16.26,
+        "newClothTipMove": 28.22,
+        "newTipMovePixels": 8.47,
+        "newClothTipMovePixels": 14.33
+      },
+      "walk loop 31/32->0": {
+        "from": "lc_walk_d01_q031-032",
+        "to": "lc_walk_d01_q000-001",
+        "oldSpearRotationDegrees": 0.68,
+        "oldTipMove": 4.74,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 2.16,
+        "newClothTipMove": 3.24,
+        "newTipMovePixels": 0.77,
+        "newClothTipMovePixels": 1.05
+      },
+      "canter loop 31/32->0": {
+        "from": "lc_canter_d01_q031-032",
+        "to": "lc_canter_d01_q000-001",
+        "oldSpearRotationDegrees": 2.33,
+        "oldTipMove": 17.88,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 7.21,
+        "newClothTipMove": 7.3,
+        "newTipMovePixels": 3.7,
+        "newClothTipMovePixels": 3.79
+      },
+      "idle loop 11/12->0": {
+        "from": "lc_idle_1_d01_q011-012",
+        "to": "lc_idle_1_d01_q000-001",
+        "oldSpearRotationDegrees": 0.0,
+        "oldTipMove": 0.01,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 0.01,
+        "newClothTipMove": 2.08,
+        "newTipMovePixels": 0.0,
+        "newClothTipMovePixels": 0.99
+      }
+    },
+    "d02": {
+      "idle->walk": {
+        "from": "lc_idle_1_d02_q000-001",
+        "to": "lc_walk_d02_q000-001",
+        "oldSpearRotationDegrees": 69.5,
+        "oldTipMove": 340.62,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 20.94,
+        "newClothTipMove": 19.89,
+        "newTipMovePixels": 10.8,
+        "newClothTipMovePixels": 10.26
+      },
+      "idle->canter": {
+        "from": "lc_idle_1_d02_q000-001",
+        "to": "lc_canter_d02_q000-001",
+        "oldSpearRotationDegrees": 73.29,
+        "oldTipMove": 371.79,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 34.47,
+        "newClothTipMove": 42.78,
+        "newTipMovePixels": 17.08,
+        "newClothTipMovePixels": 20.6
+      },
+      "walk->canter": {
+        "from": "lc_walk_d02_q000-001",
+        "to": "lc_canter_d02_q000-001",
+        "oldSpearRotationDegrees": 7.27,
+        "oldTipMove": 45.92,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 16.26,
+        "newClothTipMove": 28.22,
+        "newTipMovePixels": 7.57,
+        "newClothTipMovePixels": 13.04
+      },
+      "walk loop 31/32->0": {
+        "from": "lc_walk_d02_q031-032",
+        "to": "lc_walk_d02_q000-001",
+        "oldSpearRotationDegrees": 0.68,
+        "oldTipMove": 4.74,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 2.16,
+        "newClothTipMove": 3.24,
+        "newTipMovePixels": 1.12,
+        "newClothTipMovePixels": 1.65
+      },
+      "canter loop 31/32->0": {
+        "from": "lc_canter_d02_q031-032",
+        "to": "lc_canter_d02_q000-001",
+        "oldSpearRotationDegrees": 2.33,
+        "oldTipMove": 17.88,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 7.21,
+        "newClothTipMove": 7.3,
+        "newTipMovePixels": 3.28,
+        "newClothTipMovePixels": 3.41
+      },
+      "idle loop 11/12->0": {
+        "from": "lc_idle_1_d02_q011-012",
+        "to": "lc_idle_1_d02_q000-001",
+        "oldSpearRotationDegrees": 0.0,
+        "oldTipMove": 0.01,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 0.01,
+        "newClothTipMove": 2.08,
+        "newTipMovePixels": 0.0,
+        "newClothTipMovePixels": 1.08
+      }
+    },
+    "d03": {
+      "idle->walk": {
+        "from": "lc_idle_1_d03_q000-001",
+        "to": "lc_walk_d03_q000-001",
+        "oldSpearRotationDegrees": 69.5,
+        "oldTipMove": 340.62,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 20.94,
+        "newClothTipMove": 19.89,
+        "newTipMovePixels": 7.19,
+        "newClothTipMovePixels": 6.83
+      },
+      "idle->canter": {
+        "from": "lc_idle_1_d03_q000-001",
+        "to": "lc_canter_d03_q000-001",
+        "oldSpearRotationDegrees": 73.29,
+        "oldTipMove": 371.79,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 34.47,
+        "newClothTipMove": 42.78,
+        "newTipMovePixels": 10.15,
+        "newClothTipMovePixels": 13.23
+      },
+      "walk->canter": {
+        "from": "lc_walk_d03_q000-001",
+        "to": "lc_canter_d03_q000-001",
+        "oldSpearRotationDegrees": 7.27,
+        "oldTipMove": 45.92,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 16.26,
+        "newClothTipMove": 28.22,
+        "newTipMovePixels": 5.32,
+        "newClothTipMovePixels": 10.69
+      },
+      "walk loop 31/32->0": {
+        "from": "lc_walk_d03_q031-032",
+        "to": "lc_walk_d03_q000-001",
+        "oldSpearRotationDegrees": 0.68,
+        "oldTipMove": 4.74,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 2.16,
+        "newClothTipMove": 3.24,
+        "newTipMovePixels": 1.01,
+        "newClothTipMovePixels": 1.55
+      },
+      "canter loop 31/32->0": {
+        "from": "lc_canter_d03_q031-032",
+        "to": "lc_canter_d03_q000-001",
+        "oldSpearRotationDegrees": 2.33,
+        "oldTipMove": 17.88,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 7.21,
+        "newClothTipMove": 7.3,
+        "newTipMovePixels": 2.45,
+        "newClothTipMovePixels": 2.5
+      },
+      "idle loop 11/12->0": {
+        "from": "lc_idle_1_d03_q011-012",
+        "to": "lc_idle_1_d03_q000-001",
+        "oldSpearRotationDegrees": 0.0,
+        "oldTipMove": 0.01,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 0.01,
+        "newClothTipMove": 2.08,
+        "newTipMovePixels": 0.0,
+        "newClothTipMovePixels": 0.72
+      }
+    },
+    "d04": {
+      "idle->walk": {
+        "from": "lc_idle_1_d04_q000-001",
+        "to": "lc_walk_d04_q000-001",
+        "oldSpearRotationDegrees": 69.5,
+        "oldTipMove": 340.62,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 20.94,
+        "newClothTipMove": 19.89,
+        "newTipMovePixels": 3.41,
+        "newClothTipMovePixels": 3.03
+      },
+      "idle->canter": {
+        "from": "lc_idle_1_d04_q000-001",
+        "to": "lc_canter_d04_q000-001",
+        "oldSpearRotationDegrees": 73.29,
+        "oldTipMove": 371.79,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 34.47,
+        "newClothTipMove": 42.78,
+        "newTipMovePixels": 1.48,
+        "newClothTipMovePixels": 6.43
+      },
+      "walk->canter": {
+        "from": "lc_walk_d04_q000-001",
+        "to": "lc_canter_d04_q000-001",
+        "oldSpearRotationDegrees": 7.27,
+        "oldTipMove": 45.92,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 16.26,
+        "newClothTipMove": 28.22,
+        "newTipMovePixels": 3.91,
+        "newClothTipMovePixels": 9.3
+      },
+      "walk loop 31/32->0": {
+        "from": "lc_walk_d04_q031-032",
+        "to": "lc_walk_d04_q000-001",
+        "oldSpearRotationDegrees": 0.68,
+        "oldTipMove": 4.74,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 2.16,
+        "newClothTipMove": 3.24,
+        "newTipMovePixels": 0.8,
+        "newClothTipMovePixels": 1.13
+      },
+      "canter loop 31/32->0": {
+        "from": "lc_canter_d04_q031-032",
+        "to": "lc_canter_d04_q000-001",
+        "oldSpearRotationDegrees": 2.33,
+        "oldTipMove": 17.88,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 7.21,
+        "newClothTipMove": 7.3,
+        "newTipMovePixels": 2.05,
+        "newClothTipMovePixels": 1.9
+      },
+      "idle loop 11/12->0": {
+        "from": "lc_idle_1_d04_q011-012",
+        "to": "lc_idle_1_d04_q000-001",
+        "oldSpearRotationDegrees": 0.0,
+        "oldTipMove": 0.01,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 0.01,
+        "newClothTipMove": 2.08,
+        "newTipMovePixels": 0.0,
+        "newClothTipMovePixels": 0.26
+      }
+    },
+    "d05": {
+      "idle->walk": {
+        "from": "lc_idle_1_d05_q000-001",
+        "to": "lc_walk_d05_q000-001",
+        "oldSpearRotationDegrees": 69.5,
+        "oldTipMove": 340.62,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 20.94,
+        "newClothTipMove": 19.89,
+        "newTipMovePixels": 8.33,
+        "newClothTipMovePixels": 7.78
+      },
+      "idle->canter": {
+        "from": "lc_idle_1_d05_q000-001",
+        "to": "lc_canter_d05_q000-001",
+        "oldSpearRotationDegrees": 73.29,
+        "oldTipMove": 371.79,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 34.47,
+        "newClothTipMove": 42.78,
+        "newTipMovePixels": 12.24,
+        "newClothTipMovePixels": 14.6
+      },
+      "walk->canter": {
+        "from": "lc_walk_d05_q000-001",
+        "to": "lc_canter_d05_q000-001",
+        "oldSpearRotationDegrees": 7.27,
+        "oldTipMove": 45.92,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 16.26,
+        "newClothTipMove": 28.22,
+        "newTipMovePixels": 5.9,
+        "newClothTipMovePixels": 10.83
+      },
+      "walk loop 31/32->0": {
+        "from": "lc_walk_d05_q031-032",
+        "to": "lc_walk_d05_q000-001",
+        "oldSpearRotationDegrees": 0.68,
+        "oldTipMove": 4.74,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 2.16,
+        "newClothTipMove": 3.24,
+        "newTipMovePixels": 1.0,
+        "newClothTipMovePixels": 1.35
+      },
+      "canter loop 31/32->0": {
+        "from": "lc_canter_d05_q031-032",
+        "to": "lc_canter_d05_q000-001",
+        "oldSpearRotationDegrees": 2.33,
+        "oldTipMove": 17.88,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 7.21,
+        "newClothTipMove": 7.3,
+        "newTipMovePixels": 2.75,
+        "newClothTipMovePixels": 2.65
+      },
+      "idle loop 11/12->0": {
+        "from": "lc_idle_1_d05_q011-012",
+        "to": "lc_idle_1_d05_q000-001",
+        "oldSpearRotationDegrees": 0.0,
+        "oldTipMove": 0.01,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 0.01,
+        "newClothTipMove": 2.08,
+        "newTipMovePixels": 0.0,
+        "newClothTipMovePixels": 0.77
+      }
+    },
+    "d06": {
+      "idle->walk": {
+        "from": "lc_idle_1_d06_q000-001",
+        "to": "lc_walk_d06_q000-001",
+        "oldSpearRotationDegrees": 69.5,
+        "oldTipMove": 340.62,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 20.94,
+        "newClothTipMove": 19.89,
+        "newTipMovePixels": 10.98,
+        "newClothTipMovePixels": 10.42
+      },
+      "idle->canter": {
+        "from": "lc_idle_1_d06_q000-001",
+        "to": "lc_canter_d06_q000-001",
+        "oldSpearRotationDegrees": 73.29,
+        "oldTipMove": 371.79,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 34.47,
+        "newClothTipMove": 42.78,
+        "newTipMovePixels": 17.72,
+        "newClothTipMovePixels": 21.2
+      },
+      "walk->canter": {
+        "from": "lc_walk_d06_q000-001",
+        "to": "lc_canter_d06_q000-001",
+        "oldSpearRotationDegrees": 7.27,
+        "oldTipMove": 45.92,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 16.26,
+        "newClothTipMove": 28.22,
+        "newTipMovePixels": 7.9,
+        "newClothTipMovePixels": 13.15
+      },
+      "walk loop 31/32->0": {
+        "from": "lc_walk_d06_q031-032",
+        "to": "lc_walk_d06_q000-001",
+        "oldSpearRotationDegrees": 0.68,
+        "oldTipMove": 4.74,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 2.16,
+        "newClothTipMove": 3.24,
+        "newTipMovePixels": 1.12,
+        "newClothTipMovePixels": 1.7
+      },
+      "canter loop 31/32->0": {
+        "from": "lc_canter_d06_q031-032",
+        "to": "lc_canter_d06_q000-001",
+        "oldSpearRotationDegrees": 2.33,
+        "oldTipMove": 17.88,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 7.21,
+        "newClothTipMove": 7.3,
+        "newTipMovePixels": 3.48,
+        "newClothTipMovePixels": 3.5
+      },
+      "idle loop 11/12->0": {
+        "from": "lc_idle_1_d06_q011-012",
+        "to": "lc_idle_1_d06_q000-001",
+        "oldSpearRotationDegrees": 0.0,
+        "oldTipMove": 0.01,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 0.01,
+        "newClothTipMove": 2.08,
+        "newTipMovePixels": 0.0,
+        "newClothTipMovePixels": 1.09
+      }
+    },
+    "d07": {
+      "idle->walk": {
+        "from": "lc_idle_1_d07_q000-001",
+        "to": "lc_walk_d07_q000-001",
+        "oldSpearRotationDegrees": 69.5,
+        "oldTipMove": 340.62,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 20.94,
+        "newClothTipMove": 19.89,
+        "newTipMovePixels": 9.25,
+        "newClothTipMovePixels": 8.9
+      },
+      "idle->canter": {
+        "from": "lc_idle_1_d07_q000-001",
+        "to": "lc_canter_d07_q000-001",
+        "oldSpearRotationDegrees": 73.29,
+        "oldTipMove": 371.79,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 34.47,
+        "newClothTipMove": 42.78,
+        "newTipMovePixels": 17.25,
+        "newClothTipMovePixels": 22.36
+      },
+      "walk->canter": {
+        "from": "lc_walk_d07_q000-001",
+        "to": "lc_canter_d07_q000-001",
+        "oldSpearRotationDegrees": 7.27,
+        "oldTipMove": 45.92,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 16.26,
+        "newClothTipMove": 28.22,
+        "newTipMovePixels": 8.52,
+        "newClothTipMovePixels": 14.37
+      },
+      "walk loop 31/32->0": {
+        "from": "lc_walk_d07_q031-032",
+        "to": "lc_walk_d07_q000-001",
+        "oldSpearRotationDegrees": 0.68,
+        "oldTipMove": 4.74,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 2.16,
+        "newClothTipMove": 3.24,
+        "newTipMovePixels": 0.8,
+        "newClothTipMovePixels": 1.38
+      },
+      "canter loop 31/32->0": {
+        "from": "lc_canter_d07_q031-032",
+        "to": "lc_canter_d07_q000-001",
+        "oldSpearRotationDegrees": 2.33,
+        "oldTipMove": 17.88,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 7.21,
+        "newClothTipMove": 7.3,
+        "newTipMovePixels": 3.75,
+        "newClothTipMovePixels": 3.81
+      },
+      "idle loop 11/12->0": {
+        "from": "lc_idle_1_d07_q011-012",
+        "to": "lc_idle_1_d07_q000-001",
+        "oldSpearRotationDegrees": 0.0,
+        "oldTipMove": 0.01,
+        "newSpearRotationDegrees": 0.0,
+        "newTipMove": 0.01,
+        "newClothTipMove": 2.08,
+        "newTipMovePixels": 0.0,
+        "newClothTipMovePixels": 0.96
+      }
+    }
+  },
+  "spearElevationDegrees": {
+    "idle": {
+      "old": [
+        62.0,
+        62.0
+      ],
+      "new": [
+        62.0,
+        62.0
+      ],
+      "newSamples": 24
+    },
+    "walk": {
+      "old": [
+        -8.96,
+        -6.19
+      ],
+      "new": [
+        62.0,
+        62.0
+      ],
+      "newSamples": 32
+    },
+    "canter": {
+      "old": [
+        -22.15,
+        -6.55
+      ],
+      "new": [
+        62.0,
+        62.0
+      ],
+      "newSamples": 32
+    }
+  },
+  "pennantRearDotNormalized": {
+    "idle": {
+      "old": [
+        -0.43,
+        -0.39
+      ],
+      "new": [
+        1.0,
+        1.0
+      ]
+    },
+    "walk": {
+      "old": [
+        0.49,
+        0.49
+      ],
+      "new": [
+        1.0,
+        1.0
+      ]
+    },
+    "canter": {
+      "old": [
+        0.49,
+        0.53
+      ],
+      "new": [
+        0.98,
+        0.99
+      ]
+    }
+  },
+  "worst": {
+    "canter loop 31/32->0: newClothTipMovePixels": 3.83,
+    "canter loop 31/32->0: newSpearRotationDegrees": 0,
+    "canter loop 31/32->0: newTipMovePixels": 3.78,
+    "canter loop 31/32->0: oldSpearRotationDegrees": 2.33,
+    "idle loop 11/12->0: newClothTipMovePixels": 1.09,
+    "idle loop 11/12->0: newSpearRotationDegrees": 0,
+    "idle loop 11/12->0: newTipMovePixels": 0,
+    "idle loop 11/12->0: oldSpearRotationDegrees": 0,
+    "idle->canter: newClothTipMovePixels": 22.43,
+    "idle->canter: newSpearRotationDegrees": 0,
+    "idle->canter: newTipMovePixels": 17.72,
+    "idle->canter: oldSpearRotationDegrees": 73.29,
+    "idle->walk: newClothTipMovePixels": 10.42,
+    "idle->walk: newSpearRotationDegrees": 0,
+    "idle->walk: newTipMovePixels": 10.98,
+    "idle->walk: oldSpearRotationDegrees": 69.5,
+    "walk loop 31/32->0: newClothTipMovePixels": 1.7,
+    "walk loop 31/32->0: newSpearRotationDegrees": 0,
+    "walk loop 31/32->0: newTipMovePixels": 1.12,
+    "walk loop 31/32->0: oldSpearRotationDegrees": 0.68,
+    "walk->canter: newClothTipMovePixels": 14.62,
+    "walk->canter: newSpearRotationDegrees": 0,
+    "walk->canter: newTipMovePixels": 8.52,
+    "walk->canter: oldSpearRotationDegrees": 7.27
+  },
+  "maxAdjacentPhaseMovePixels": {}
+}

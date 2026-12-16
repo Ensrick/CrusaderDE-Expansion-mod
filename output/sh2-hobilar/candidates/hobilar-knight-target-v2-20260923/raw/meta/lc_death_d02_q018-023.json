@@ -1,0 +1,150 @@
+{
+  "schema": "hobilar-knight-target-raw-v1",
+  "renderKey": "lc_death_d02_q018-023",
+  "jobSha256": "59b3065b72016ef3e30cca91484535c5575577bf7598ae4f22e657f9ba8de8f8",
+  "representativeSprite": "body_knight-1589",
+  "nativeAliases": [
+    "body_knight-1589",
+    "body_knight-1781"
+  ],
+  "donorClip": "lc_death",
+  "donorDirection": 2,
+  "targetPhaseFraction": {
+    "numerator": 18,
+    "denominator": 23
+  },
+  "donorTimeSeconds": 1.0173912670301355,
+  "sourceFrames": {
+    "rider": 62.04347826086957,
+    "horse": 62.04347826086957,
+    "flag": 62.04347826086957
+  },
+  "timelineFrame": 79.26086956521739,
+  "pivotBottomOrigin": [
+    0.5,
+    0.28704285621643066
+  ],
+  "projectedBounds": [
+    [
+      0.1495032012462616,
+      0.23820510506629944
+    ],
+    [
+      0.5459823608398438,
+      0.406358927488327
+    ]
+  ],
+  "pennant": {
+    "frame": 79,
+    "target": [
+      132.382,
+      32.931,
+      58.526
+    ],
+    "rootAfter": [
+      132.382,
+      32.931,
+      58.526
+    ],
+    "rootError": 0.0,
+    "clothTrailingDot": -0.21776,
+    "rigidRotationDegrees": 0.0,
+    "teamSelectedFaces": 18
+  },
+  "pennantScale": 0.65,
+  "shieldRigLocalX": 103.23002624511719,
+  "artVariant": "hobilar-v2-white-cross-tip-banner",
+  "flagHang": {
+    "rootError": 2e-05,
+    "axisBefore": [
+      0.00048681136104278266,
+      0.994279682636261,
+      -0.10680697113275528
+    ],
+    "axisAfter": [
+      -0.8631789088249207,
+      -0.21412624418735504,
+      -0.4572440981864929
+    ],
+    "targetAxis": [
+      -0.8631790280342102,
+      -0.21412600576877594,
+      -0.45724400877952576
+    ],
+    "rotationDegrees": 99.46727990170865,
+    "lanceTipAxis": [
+      0.9559397101402283,
+      0.2371368408203125,
+      0.17304793000221252
+    ]
+  },
+  "flagWorldMinZ": 19.15635,
+  "flagGravityBlend": 0.25,
+  "lanceAdjustment": {
+    "gripBefore": [
+      -90.85320281982422,
+      -23.01537322998047,
+      10.37116813659668
+    ],
+    "tipBefore": [
+      186.861572265625,
+      45.87646484375,
+      29.821868896484375
+    ],
+    "minimumTipZ": 60.0,
+    "rotationDegrees": 6.0762,
+    "tipAfter": [
+      183.30307006835938,
+      44.99365997314453,
+      60.0
+    ],
+    "gripError": 2e-05
+  },
+  "bootTaper": {
+    "scaleAtFoot": 0.85,
+    "seamScaleAtZ12": 1.0,
+    "modifiedVerticesBySide": {
+      "L": 30,
+      "R": 30
+    },
+    "maxDisplacement": 4.0514,
+    "topologyAndSkinWeightsUnchanged": true
+  },
+  "smoothing": [
+    {
+      "mesh": "light_cavalry",
+      "vertexCount": 1050,
+      "movedCount": 1050,
+      "maxDisplacement": 1.5,
+      "meanDisplacement": 0.38155
+    },
+    {
+      "mesh": "horse_LC",
+      "vertexCount": 493,
+      "movedCount": 493,
+      "maxDisplacement": 1.5,
+      "meanDisplacement": 1.05078
+    }
+  ],
+  "shieldMaterialPolicy": "face-neutral-uvmask-v1",
+  "shadowGroups": [
+    "rider",
+    "horse",
+    "shield"
+  ],
+  "shadowTriangleCount": 1807,
+  "outputs": {
+    "color": {
+      "file": "color\\lc_death_d02_q018-023.png",
+      "sha256": "81fa6d2c694ee00071334c01b1c90bf15a2e32c9ee3f31a444d0e3c9b4248f95"
+    },
+    "mask": {
+      "file": "mask\\lc_death_d02_q018-023_m.png",
+      "sha256": "d12d8b61c7c75b4ba830824ad1ee2f65eb4d42e8461cf0b3fff6317213669843"
+    },
+    "shadow": {
+      "file": "shadow\\lc_death_d02_q018-023.json",
+      "sha256": "738eb2b3f0f4721c77c7c9c95cc42aa7bc3e105d8754a4a00816d05779885f26"
+    }
+  }
+}
