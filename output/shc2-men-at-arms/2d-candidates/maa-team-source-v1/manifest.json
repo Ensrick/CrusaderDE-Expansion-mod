@@ -1,0 +1,41 @@
+{
+  "schema": "sc2-maa-team-source-review-v1",
+  "status": "review-only source-art and team-mask candidate; unlit bind-pose projections, not game render",
+  "sourceDiffuse": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\2d-sources-v1\\man_of_arms-unaltered-decode.png",
+  "sourceDiffuseSha256": "52962effb346cb31636ad28d50171be6f3f90560b203762352a39f878724b4da",
+  "modelSha256": "fd522ab23ad7a1860f58bee48b530888adb9fec6e1fe796246e0d61e1556f327",
+  "neutralDiffuse": "maa-neutral-diffuse.png",
+  "neutralDiffuseSha256": "12b81303a48cb5c5c6b272e8177cd4b59bad813aba71a2f6270156fb7f717717",
+  "teamMask": "maa-team-uvmask.png",
+  "teamMaskSha256": "8ffefe2402646725d8dbb7d6d3c550150a08a7d2c36389da9d77cc9c2f3eaa61",
+  "contact": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\2d-candidates\\maa-team-source-v1\\maa-team-review-contact.png",
+  "contactSha256": "aed3489b0b5bcd9d0eedb8025b0725fabc6cef1c0a9c7b1fe153f278a4196206",
+  "alphaPreserved": true,
+  "crossSelectedPixels": 4418,
+  "sleeveSelectedPixels": 105889,
+  "trouserSelectedPixels": 128980,
+  "unalteredDiffuseGroups": [
+    "boots",
+    "gloves_and_vambraces",
+    "helmet_cap",
+    "tunic",
+    "face_skin",
+    "waist_sheath",
+    "neck_coif"
+  ],
+  "teamMaskAbsentFrom": [
+    "boots",
+    "gloves_and_vambraces",
+    "helmet_cap",
+    "tunic_back",
+    "face_skin",
+    "waist_sheath",
+    "neck_coif"
+  ],
+  "cross": "front-only geometric x\u00b13.5/z140..170 vertical and x\u00b116/z153..160 horizontal, low-luminance laces excluded",
+  "limitations": [
+    "Unlit unposed projection only; inspect normal-map/lighting and animations in hidden render before production.",
+    "Dark chest laces visibly interrupt cross vertical bar; a later texture revision may inpaint them.",
+    "Actual game palette response must be checked; red/blue are illustrative multiplicative previews."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "source": "ranger-neutral-cloth-512-shoulder20-cool.png",
+  "sourceSHA256": "328cbba468ffa467552b8aee0dd349b527ca64fca4d27b683b7bb6dfad9a2c37",
+  "output": "ranger-cloth-512-archer-matched.png",
+  "outputSHA256": "2506a643e42c6738b2e8a3abba8a5b8b4240d8a1151369cb1c055430a8315c0a",
+  "linearFactor": [
+    0.5043,
+    0.5038,
+    0.467
+  ],
+  "teamAlphaMax": 63,
+  "teamTexels": 21126,
+  "teamMeanBefore": [
+    204.797,
+    204.698,
+    211.294
+  ],
+  "teamMeanAfter": [
+    150.457,
+    150.377,
+    150.03
+  ],
+  "nonTeamTexelsByteExact": true,
+  "nonTeamAlphaByteExact": true,
+  "teamAlphaZeroed": true,
+  "teamAlphaMeanBefore": 27.85,
+  "expectedMaskRBefore": 0.875,
+  "expectedMaskRAfter": 1.0,
+  "note": "Value half of ART-10. The saturation half is the maskR clamp in render_ranger_refinement.py; neither alone reaches the Archer."
+}

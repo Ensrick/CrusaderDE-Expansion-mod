@@ -1,0 +1,569 @@
+{
+  "purpose": "Offline model/attachment motion proof only; no game build or final sprite atlas",
+  "modelSha256": "edd3b70f153edd485e4488687ca623394831fb2f72c1f81251610d37db615035",
+  "animationSha256": "80f8ffc6bbb83bd1b0578b0cfd68ec4e227ab755f816f9e0068560b581960d70",
+  "diffuseSha256": "12b81303a48cb5c5c6b272e8177cd4b59bad813aba71a2f6270156fb7f717717",
+  "teamMaskSha256": "8ffefe2402646725d8dbb7d6d3c550150a08a7d2c36389da9d77cc9c2f3eaa61",
+  "quality": "draft",
+  "baseFrameCountPerDonor": 9,
+  "shieldPolicy": "Attached in every action; visual visibility and clearance require review",
+  "limitations": [
+    "Native donor poses with rigid attached props are unapproved candidates.",
+    "The generic stab has 0.45s blended entry and exit, but needs visual approval.",
+    "spear_thrust_native_alt is a short endpoint-matched comparator, not an approved spear motion.",
+    "Lord right-arm draw/sheath retarget is a candidate; scabbard grip fit needs visual approval.",
+    "No spear stow transition or thrown projectile is animated here.",
+    "Draw-sword preview assumes the right hand is empty after spear release; it is not a seamless spear-to-sword action.",
+    "The draw helper's transfer grip is reset before isolated sword attacks; draw-to-attack continuity is unproven.",
+    "This review timing does not prove DE runtime animation timing or mechanics."
+  ],
+  "actions": [
+    {
+      "name": "spear_thrust",
+      "donorClip": "soldier.generic.attack_stab",
+      "secondDonorClip": null,
+      "loadout": "spear",
+      "precondition": null,
+      "durationSeconds": 3.3629166126251224,
+      "donorDurationSeconds": 2.462916612625122,
+      "transitionSeconds": 0.45,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 17,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_000.png",
+          "sha256": "7bbd92dcfe998fc73b9db355d69ce177b75748a667f5f6c2916875cecb47b97d"
+        },
+        {
+          "seconds": 0.1125,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_001.png",
+          "sha256": "49cce6371343a617ac146c0dac50645903a4a376b1bd3fe6c94ad31a211ff8e4"
+        },
+        {
+          "seconds": 0.225,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_002.png",
+          "sha256": "22457c04395f5af7a19d56cc3714d3e8ae1de58b79dac3b38ea7e425183c626c"
+        },
+        {
+          "seconds": 0.3375,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_003.png",
+          "sha256": "ff6aac507c0820943e6916235790a4031319c35f54cb75f5fd0c2e0a6e07c58d"
+        },
+        {
+          "seconds": 0.45,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_004.png",
+          "sha256": "e5ef50c4655af6b5f291c5680acdc7899247eb72a84ea6178e6896ef9251f894"
+        },
+        {
+          "seconds": 0.757865,
+          "phase": "donor",
+          "sourceSeconds": 0.307865,
+          "image": "spear_thrust\\frame_005.png",
+          "sha256": "5ef7a51a5eae395cd0172c89d03fa746306d790cd6ebd726299ba6c291905ca8"
+        },
+        {
+          "seconds": 1.065729,
+          "phase": "donor",
+          "sourceSeconds": 0.615729,
+          "image": "spear_thrust\\frame_006.png",
+          "sha256": "d14f95f26d82574ff2fd12dcb493ae8278d8f506b35b01f40db82510a110a33d"
+        },
+        {
+          "seconds": 1.373594,
+          "phase": "donor",
+          "sourceSeconds": 0.923594,
+          "image": "spear_thrust\\frame_007.png",
+          "sha256": "bf2d950119b31a714de4853ebbc680209e8e85070307e783427105afb9ef40fc"
+        },
+        {
+          "seconds": 1.681458,
+          "phase": "donor",
+          "sourceSeconds": 1.231458,
+          "image": "spear_thrust\\frame_008.png",
+          "sha256": "1992133e37a42142e3ed67de5bc295d19d487dd0f8f78c886a733c08252210cc"
+        },
+        {
+          "seconds": 1.989323,
+          "phase": "donor",
+          "sourceSeconds": 1.539323,
+          "image": "spear_thrust\\frame_009.png",
+          "sha256": "707d4906b73d989e22a9764e8abcbb36d06108262a0f07d29c18c3bc6503d817"
+        },
+        {
+          "seconds": 2.297187,
+          "phase": "donor",
+          "sourceSeconds": 1.847187,
+          "image": "spear_thrust\\frame_010.png",
+          "sha256": "8eab0b6759f35ac2bb6b5c4725622a5e324fb1ec97193aa05cf798566f5522c6"
+        },
+        {
+          "seconds": 2.605052,
+          "phase": "donor",
+          "sourceSeconds": 2.155052,
+          "image": "spear_thrust\\frame_011.png",
+          "sha256": "a517f97ab99c171865cef1e2d1351219a46d956cc330780bde6dca886ee85ee5"
+        },
+        {
+          "seconds": 2.912917,
+          "phase": "donor",
+          "sourceSeconds": 2.462917,
+          "image": "spear_thrust\\frame_012.png",
+          "sha256": "b2cf5d3e10927ae6755dc18a33acf8a74de93650034ee4510f5b7a2bb6aad01a"
+        },
+        {
+          "seconds": 3.025417,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_013.png",
+          "sha256": "ed3cf1ee76b9749679e5e6cefd083aded363c571d18b8886a8c255e3dd5dcb13"
+        },
+        {
+          "seconds": 3.137917,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_014.png",
+          "sha256": "ffb558116d867443e1b8e08d6cea6b54c600b883f635acf2a90888a6f2326e5d"
+        },
+        {
+          "seconds": 3.250417,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_015.png",
+          "sha256": "d91b5faadf8afa2c9b979b2660dcfb99381b8a96ff6fbc87c4c505a0a3b61dd3"
+        },
+        {
+          "seconds": 3.362917,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_016.png",
+          "sha256": "bd7b86674a75e97374dabbfdd339433b25af30321452053e47b7d4300046a97f"
+        }
+      ]
+    },
+    {
+      "name": "spear_thrust_native_alt",
+      "donorClip": "soldier.man_of_arms.attack_front_02",
+      "secondDonorClip": null,
+      "loadout": "spear",
+      "precondition": null,
+      "durationSeconds": 0.9333333373069763,
+      "donorDurationSeconds": 0.9333333373069763,
+      "transitionSeconds": 0,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 9,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "donor",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust_native_alt\\frame_000.png",
+          "sha256": "8533d6356660553a4e5ba3ed3ae37b9e46ccc07ffbe245056cedefb47d440eb9"
+        },
+        {
+          "seconds": 0.116667,
+          "phase": "donor",
+          "sourceSeconds": 0.116667,
+          "image": "spear_thrust_native_alt\\frame_001.png",
+          "sha256": "e08d0b45496d9b14b9380cc1c8269964d0148572fa6b10346a7f032e509bb980"
+        },
+        {
+          "seconds": 0.233333,
+          "phase": "donor",
+          "sourceSeconds": 0.233333,
+          "image": "spear_thrust_native_alt\\frame_002.png",
+          "sha256": "63fa6d0473612379c7717847e9fe4cbf282b5fa7d15e1aee8cc28784ef0eb029"
+        },
+        {
+          "seconds": 0.35,
+          "phase": "donor",
+          "sourceSeconds": 0.35,
+          "image": "spear_thrust_native_alt\\frame_003.png",
+          "sha256": "1449ec86a5899dad668342bfa379cbfa59e4b9a41de3625cfa531252e957018d"
+        },
+        {
+          "seconds": 0.466667,
+          "phase": "donor",
+          "sourceSeconds": 0.466667,
+          "image": "spear_thrust_native_alt\\frame_004.png",
+          "sha256": "89ceb0d740305e7efdab561e97880183181126af6a32715cd0332734520c3634"
+        },
+        {
+          "seconds": 0.583333,
+          "phase": "donor",
+          "sourceSeconds": 0.583333,
+          "image": "spear_thrust_native_alt\\frame_005.png",
+          "sha256": "a98e41bbf1c6ccf37c308b4b33c940576f0424ed10629fda3622b5302d8136cd"
+        },
+        {
+          "seconds": 0.7,
+          "phase": "donor",
+          "sourceSeconds": 0.7,
+          "image": "spear_thrust_native_alt\\frame_006.png",
+          "sha256": "868f507eb466f521232699c882309318cd24ab8f12b57693c253deb2c4213e7e"
+        },
+        {
+          "seconds": 0.816667,
+          "phase": "donor",
+          "sourceSeconds": 0.816667,
+          "image": "spear_thrust_native_alt\\frame_007.png",
+          "sha256": "03a8a2483d1ad78f8edff4fd468080dc995abfe7e2ad2139bc689dcea498e07d"
+        },
+        {
+          "seconds": 0.933333,
+          "phase": "donor",
+          "sourceSeconds": 0.933333,
+          "image": "spear_thrust_native_alt\\frame_008.png",
+          "sha256": "e7e52281cc7b6d24c36ee24c0d29a4ea596cf6e1831a6c5a7a00ee2879a08523"
+        }
+      ]
+    },
+    {
+      "name": "sword_swing",
+      "donorClip": "soldier.man_of_arms.attack_front_01",
+      "secondDonorClip": null,
+      "loadout": "sword",
+      "precondition": null,
+      "durationSeconds": 0.9333333373069763,
+      "donorDurationSeconds": 0.9333333373069763,
+      "transitionSeconds": 0,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 9,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "donor",
+          "sourceSeconds": 0.0,
+          "image": "sword_swing\\frame_000.png",
+          "sha256": "38efae4049bbcb3066fe2b3cc5e35aab69ffdf1a5d2af309172e93e5612a3653"
+        },
+        {
+          "seconds": 0.116667,
+          "phase": "donor",
+          "sourceSeconds": 0.116667,
+          "image": "sword_swing\\frame_001.png",
+          "sha256": "b303365ddb18a32c3cdfdcbc5b11cbfcb086644bc939993d104e63a94c962cd3"
+        },
+        {
+          "seconds": 0.233333,
+          "phase": "donor",
+          "sourceSeconds": 0.233333,
+          "image": "sword_swing\\frame_002.png",
+          "sha256": "6a52aa68c09b50ebdc345a3d94789ae0f52b39324e1d54d8211f4bf5178b2436"
+        },
+        {
+          "seconds": 0.35,
+          "phase": "donor",
+          "sourceSeconds": 0.35,
+          "image": "sword_swing\\frame_003.png",
+          "sha256": "b4b4c652065db7efaf4e267c3d7976ed3e9ad6ef25e4926c2d5e2da03e3426dc"
+        },
+        {
+          "seconds": 0.466667,
+          "phase": "donor",
+          "sourceSeconds": 0.466667,
+          "image": "sword_swing\\frame_004.png",
+          "sha256": "db9c18de3e7523d24827fdfa2c0e0b6e4b73a1b0c5715c84bff0fb8b7e58f293"
+        },
+        {
+          "seconds": 0.583333,
+          "phase": "donor",
+          "sourceSeconds": 0.583333,
+          "image": "sword_swing\\frame_005.png",
+          "sha256": "a9c81bf5a6a63c7b696e35c7befec659c284984be90f72a5fbff0eb9b6168719"
+        },
+        {
+          "seconds": 0.7,
+          "phase": "donor",
+          "sourceSeconds": 0.7,
+          "image": "sword_swing\\frame_006.png",
+          "sha256": "8954e306bdcfd0b53213f5a826d6355be11760cab7450df51e70f0daa92d506f"
+        },
+        {
+          "seconds": 0.816667,
+          "phase": "donor",
+          "sourceSeconds": 0.816667,
+          "image": "sword_swing\\frame_007.png",
+          "sha256": "4d21be8b774d2dee39705ee47e3f5779c2a91a36182bb7a8572d2565e0ef2fb7"
+        },
+        {
+          "seconds": 0.933333,
+          "phase": "donor",
+          "sourceSeconds": 0.933333,
+          "image": "sword_swing\\frame_008.png",
+          "sha256": "70bc6ae6d92bcf8c257430f1a59b7b0a767c1066bbcaf9e784d1c1fc7330a4a6"
+        }
+      ]
+    },
+    {
+      "name": "sword_stab",
+      "donorClip": "soldier.generic.attack_stab",
+      "secondDonorClip": null,
+      "loadout": "sword",
+      "precondition": null,
+      "durationSeconds": 3.3629166126251224,
+      "donorDurationSeconds": 2.462916612625122,
+      "transitionSeconds": 0.45,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 17,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab\\frame_000.png",
+          "sha256": "a5766e3abdca003edb5dcfe065214d7aaba7557ab72e1a0fa1b7f9599395466a"
+        },
+        {
+          "seconds": 0.1125,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab\\frame_001.png",
+          "sha256": "285a07a6201f451eb11a31c37e1b394e54d1b45172b20c8426cda7e0b5b9eb5b"
+        },
+        {
+          "seconds": 0.225,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab\\frame_002.png",
+          "sha256": "bd607f758028d1fa569d75187d4266d7ab843621cefe36b6d754cd01e8220bca"
+        },
+        {
+          "seconds": 0.3375,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab\\frame_003.png",
+          "sha256": "9c510001f3e7a80c1b507450f72cf810ad669eca8832fed440d0ed51c9de4f29"
+        },
+        {
+          "seconds": 0.45,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab\\frame_004.png",
+          "sha256": "952b4922e68c631600279d8af52df687243096895e4a3a3d7925647c0d0bc05d"
+        },
+        {
+          "seconds": 0.757865,
+          "phase": "donor",
+          "sourceSeconds": 0.307865,
+          "image": "sword_stab\\frame_005.png",
+          "sha256": "92382b281154e064607683bb66e86d04a3733f412d55a12a75aa9e7e40d4ad61"
+        },
+        {
+          "seconds": 1.065729,
+          "phase": "donor",
+          "sourceSeconds": 0.615729,
+          "image": "sword_stab\\frame_006.png",
+          "sha256": "53d42fd75c121e34905ce58f09976a42fe7ec19c2010e3f36e24cdeda9a1fded"
+        },
+        {
+          "seconds": 1.373594,
+          "phase": "donor",
+          "sourceSeconds": 0.923594,
+          "image": "sword_stab\\frame_007.png",
+          "sha256": "d21497e5835db90ca13a46831b0b6ff115de33913b84a4faa6c8baeaed27f54b"
+        },
+        {
+          "seconds": 1.681458,
+          "phase": "donor",
+          "sourceSeconds": 1.231458,
+          "image": "sword_stab\\frame_008.png",
+          "sha256": "df2570a44bf39508eb22a015a43c17870994b7d38cc01397238d6abb2a5dce97"
+        },
+        {
+          "seconds": 1.989323,
+          "phase": "donor",
+          "sourceSeconds": 1.539323,
+          "image": "sword_stab\\frame_009.png",
+          "sha256": "a0464238af3f6bfccd845da8371b01a0b0364e78f90167cc039e0da7c154d0db"
+        },
+        {
+          "seconds": 2.297187,
+          "phase": "donor",
+          "sourceSeconds": 1.847187,
+          "image": "sword_stab\\frame_010.png",
+          "sha256": "9835e8fbf49975c88a6653014a28e7bc816d9aad720f4dba48324f66b848a493"
+        },
+        {
+          "seconds": 2.605052,
+          "phase": "donor",
+          "sourceSeconds": 2.155052,
+          "image": "sword_stab\\frame_011.png",
+          "sha256": "a7db4897a47f9b9118b2e300da8dd7de85b430838a758f5a1cd0af8fc4333dcf"
+        },
+        {
+          "seconds": 2.912917,
+          "phase": "donor",
+          "sourceSeconds": 2.462917,
+          "image": "sword_stab\\frame_012.png",
+          "sha256": "4bd4fe2903fa9e99a5b5f509af1a3643be6b9b18652ae7c55777498363bf3363"
+        },
+        {
+          "seconds": 3.025417,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab\\frame_013.png",
+          "sha256": "e8f308392d4f63f77c035d9a58eb2d53a367a19377a88afaaada1c35827d11df"
+        },
+        {
+          "seconds": 3.137917,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab\\frame_014.png",
+          "sha256": "bb96747741e60378ef3a56fa4b9f6e12731dd7783a5750ece591c15f5da5331d"
+        },
+        {
+          "seconds": 3.250417,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab\\frame_015.png",
+          "sha256": "3f6d2512cdea6fc2159cc59be8881d6e949f1e46aa1f811e7910adbb2b53802a"
+        },
+        {
+          "seconds": 3.362917,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab\\frame_016.png",
+          "sha256": "78469b48c5526909cfddbdc57e516f4257334dfdbaf6bdd290e40eeb0c1e60aa"
+        }
+      ]
+    }
+  ],
+  "props": {
+    "sword": {
+      "sourceBounds": {
+        "min": [
+          -0.08606544137001038,
+          -3.25840425491333,
+          -0.07466916739940643
+        ],
+        "max": [
+          0.08605782687664032,
+          -2.3483760356903076,
+          -0.05102042108774185
+        ]
+      },
+      "longAxis": "Y",
+      "hiltAtLowEnd": false,
+      "endWidths": {
+        "low": 0.030836421996355057,
+        "high": 0.1721232682466507
+      },
+      "scale": 95.60143099109627,
+      "totalLengthTarget": 87.0,
+      "normalizedBounds": {
+        "min": [
+          -8.227615356445312,
+          -1.1304266452789307,
+          -13.92000961303711
+        ],
+        "max": [
+          8.227615356445312,
+          1.130427360534668,
+          73.07999420166016
+        ]
+      },
+      "parts": [
+        "Box1399",
+        "Box1400",
+        "Box1401",
+        "Box1402",
+        "Cylinder1000"
+      ]
+    },
+    "sourceFiles": {
+      "output\\shc2-men-at-arms\\props-proof-v1\\spear-high-model.json": "85af6c3dbd2f5735ac7779881be44f91c6af7cfdb9740b8465c177020a9ebcef",
+      "output\\shc2-men-at-arms\\shield-source-v1\\Kite_Shield_OBJ.obj": "f7134b8810b8743c77fa0b2d6e0b5dcd142f332ab83dcf6cb1ebdba72be39ae1",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-neutral-basecolor.png": "ee3f35c3aecc2890f8df239b9c83cfbc3eb36c97caac0c6d8c5b669370ff1582",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-cross-team-mask.png": "779642d7368f06de2e89d98ad8786508fc4ed4723eccb4b8a933fc9a85c022c1",
+      "output\\shc2-men-at-arms\\sword-source-v1\\source\\arming sword 241012.fbx": "8a0c9a7bff246b20b967b92b8fa85509d08dbf35aebf609da22fc7ac55e38e5f"
+    },
+    "geometryBounds": {
+      "spear": {
+        "min": [
+          -11.754049301147461,
+          -2.342787504196167,
+          -114.86450958251953
+        ],
+        "max": [
+          9.233858108520508,
+          3.4188737869262695,
+          144.2545166015625
+        ]
+      },
+      "shield": {
+        "min": [
+          -16.717920303344727,
+          -3.106675148010254,
+          -41.97102355957031
+        ],
+        "max": [
+          16.717920303344727,
+          3.106675148010254,
+          41.97102355957031
+        ]
+      },
+      "sword": {
+        "min": [
+          -8.227615356445312,
+          -1.1304266452789307,
+          -13.92000961303711
+        ],
+        "max": [
+          8.227615356445312,
+          1.130427360534668,
+          73.07999420166016
+        ]
+      },
+      "sheath": {
+        "min": [
+          -6.400000095367432,
+          -3.5199999809265137,
+          -75.0
+        ],
+        "max": [
+          6.400000095367432,
+          3.5199999809265137,
+          1.5
+        ]
+      }
+    },
+    "rightSocket": [
+      -36.07511520385742,
+      -11.882776260375977,
+      106.37535095214844
+    ],
+    "leftSocket": [
+      44.232147216796875,
+      -12.87844181060791,
+      117.78156280517578
+    ],
+    "pelvisSocket": [
+      0.018315106630325317,
+      4.619665145874023,
+      112.84990692138672
+    ]
+  }
+}

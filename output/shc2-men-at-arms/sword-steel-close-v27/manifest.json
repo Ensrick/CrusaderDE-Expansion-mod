@@ -1,0 +1,651 @@
+{
+  "purpose": "Offline model/attachment motion proof only; no game build or final sprite atlas",
+  "modelSha256": "edd3b70f153edd485e4488687ca623394831fb2f72c1f81251610d37db615035",
+  "animationSha256": "80f8ffc6bbb83bd1b0578b0cfd68ec4e227ab755f816f9e0068560b581960d70",
+  "swordsmanAnimationSha256": null,
+  "diffuseSha256": "12b81303a48cb5c5c6b272e8177cd4b59bad813aba71a2f6270156fb7f717717",
+  "teamMaskSha256": "8ffefe2402646725d8dbb7d6d3c550150a08a7d2c36389da9d77cc9c2f3eaa61",
+  "quality": "full",
+  "baseFrameCountPerDonor": 5,
+  "previewTeam": "red",
+  "previewView": "three_quarter",
+  "previewOrthoScale": 150.0,
+  "previewFocus": "body",
+  "hideShieldForDiagnostic": true,
+  "shieldPolicy": "Bent neutral guard; fixed left-forearm-local shell/cuff/handle; left fist held on the handle; walk uses 12% native arm swing",
+  "limitations": [
+    "Native donor poses with rigid attached props are unapproved candidates.",
+    "The generic stab has 0.45s blended entry and exit, but needs visual approval.",
+    "spear_thrust_native_alt is a short endpoint-matched comparator, not an approved spear motion.",
+    "Lord right-arm draw/sheath retarget is a candidate; scabbard grip fit needs visual approval.",
+    "No spear stow transition or thrown projectile is animated here.",
+    "Draw-sword preview assumes the right hand is empty after spear release; it is not a seamless spear-to-sword action.",
+    "The draw helper's transfer grip is reset before isolated sword attacks; draw-to-attack continuity is unproven.",
+    "The shield and sword block poses are stationary left-arm proofs only; defensive gameplay, hit response, and attack transitions are unimplemented.",
+    "The Swordsman block donor has not yet been adapted to the new bent guard; it is a rejected pose comparator, not an approved shield-block action.",
+    "Other unmodified donor attack and throw poses can likewise overturn the rigid shield; their left-arm poses must be authored before final sprites.",
+    "Swordsman sword-attack comparators transfer bind-corrected upper-body rotations only; MAA root, pelvis, spine, legs, and limb lengths remain native, so donor footwork is omitted.",
+    "Swordsman attack_side_01 and attack_front_01 are candidate swing/stab mappings; weapon path, shield clearance, contact timing, and handoff from draw require visual and in-game approval.",
+    "This review timing does not prove DE runtime animation timing or mechanics."
+  ],
+  "actions": [
+    {
+      "name": "sword_idle",
+      "donorClip": "soldier.man_of_arms.attack_idle_01",
+      "donorSource": "source-assets\\animations\\characters\\soldier_master.anim",
+      "referenceIdleClip": null,
+      "donorGuardSampleSeconds": null,
+      "authoredGuardNativeSwing": 0.0,
+      "retargetedBones": null,
+      "prop2Alignment": null,
+      "prop1Alignment": null,
+      "rootDisplacementSuppressed": false,
+      "blockPhaseSeconds": null,
+      "swordsmanAttackPhaseSeconds": null,
+      "secondDonorClip": null,
+      "loadout": "sword",
+      "precondition": null,
+      "durationSeconds": 1.1666667461395264,
+      "donorDurationSeconds": 1.1666667461395264,
+      "transitionSeconds": 0,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 5,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "donor",
+          "sourceSeconds": 0.0,
+          "image": "sword_idle\\frame_000.png",
+          "sha256": "9e41629d71b96d599cf191a02fbe740e1c4b8d688c0ffa5ff2c4228dd58f15eb",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.4964,
+            "maximumForearmCenterlineBehindBack": 19.1154,
+            "fistClearanceBehindBack": 2.000006914138794,
+            "cuffMountDrift": 1.088116994450689e-05,
+            "fistGripDrift": 1.1162471686095834e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 7.999982508475005,
+            "upWorld": [
+              -0.036,
+              0.1344,
+              0.9903
+            ],
+            "faceNormalWorld": [
+              0.2563,
+              -0.9565,
+              0.1392
+            ],
+            "worldHeight": {
+              "min": 20.60502052307129,
+              "max": 208.15957641601562
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              28.2073,
+              0.3119,
+              164.9786
+            ],
+            "elbow": [
+              42.8817,
+              -9.9177,
+              145.1554
+            ],
+            "wrist": [
+              20.1183,
+              -27.7323,
+              148.1244
+            ],
+            "forearmAngleAboveHorizontalDegrees": 5.864,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          }
+        },
+        {
+          "seconds": 0.291667,
+          "phase": "donor",
+          "sourceSeconds": 0.291667,
+          "image": "sword_idle\\frame_001.png",
+          "sha256": "e241012147b76029e6430dacdf0d8b1a74eb709834dbabffee8151d0ace68f74",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.4964,
+            "maximumForearmCenterlineBehindBack": 19.1154,
+            "fistClearanceBehindBack": 2.000005006790161,
+            "cuffMountDrift": 2.9638971668728645e-05,
+            "fistGripDrift": 1.5407080098536978e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 7.999982508475005,
+            "upWorld": [
+              -0.036,
+              0.1344,
+              0.9903
+            ],
+            "faceNormalWorld": [
+              0.2563,
+              -0.9565,
+              0.1392
+            ],
+            "worldHeight": {
+              "min": 22.115251541137695,
+              "max": 209.6697998046875
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              28.2073,
+              3.2163,
+              166.4888
+            ],
+            "elbow": [
+              42.8817,
+              -7.0133,
+              146.6656
+            ],
+            "wrist": [
+              20.1183,
+              -24.8278,
+              149.6346
+            ],
+            "forearmAngleAboveHorizontalDegrees": 5.864,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          }
+        },
+        {
+          "seconds": 0.583333,
+          "phase": "donor",
+          "sourceSeconds": 0.583333,
+          "image": "sword_idle\\frame_002.png",
+          "sha256": "c049be83f51678f8e904643d7e5ce357beccdf97012b07e178e11dd570bddbc4",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.4964,
+            "maximumForearmCenterlineBehindBack": 19.1154,
+            "fistClearanceBehindBack": 1.9999926090240479,
+            "cuffMountDrift": 2.0850056102078778e-05,
+            "fistGripDrift": 1.1444091796875e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 8.000007046958206,
+            "upWorld": [
+              -0.036,
+              0.1344,
+              0.9903
+            ],
+            "faceNormalWorld": [
+              0.2563,
+              -0.9565,
+              0.1392
+            ],
+            "worldHeight": {
+              "min": 22.45884895324707,
+              "max": 210.013427734375
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              28.2073,
+              3.9422,
+              166.8324
+            ],
+            "elbow": [
+              42.8817,
+              -6.2874,
+              147.0093
+            ],
+            "wrist": [
+              20.1183,
+              -24.102,
+              149.9782
+            ],
+            "forearmAngleAboveHorizontalDegrees": 5.864,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          }
+        },
+        {
+          "seconds": 0.875,
+          "phase": "donor",
+          "sourceSeconds": 0.875,
+          "image": "sword_idle\\frame_003.png",
+          "sha256": "b2bfdc2eb8916786df34b386de76edcb22ba27798175b8c8acc930dc9795e64a",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.4964,
+            "maximumForearmCenterlineBehindBack": 19.1154,
+            "fistClearanceBehindBack": 1.9999973773956299,
+            "cuffMountDrift": 3.078658045301096e-05,
+            "fistGripDrift": 2.9130028437235382e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 8.000007046958206,
+            "upWorld": [
+              -0.036,
+              0.1344,
+              0.9903
+            ],
+            "faceNormalWorld": [
+              0.2563,
+              -0.9565,
+              0.1392
+            ],
+            "worldHeight": {
+              "min": 21.196840286254883,
+              "max": 208.7513427734375
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              28.2073,
+              1.4007,
+              165.5704
+            ],
+            "elbow": [
+              42.8817,
+              -8.8289,
+              145.7472
+            ],
+            "wrist": [
+              20.1183,
+              -26.6435,
+              148.7161
+            ],
+            "forearmAngleAboveHorizontalDegrees": 5.864,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          }
+        },
+        {
+          "seconds": 1.166667,
+          "phase": "donor",
+          "sourceSeconds": 1.166667,
+          "image": "sword_idle\\frame_004.png",
+          "sha256": "7c8899f089bfb5f7388eab083686d1942115491c791b2c98ec210e476d9d060a",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.4964,
+            "maximumForearmCenterlineBehindBack": 19.1154,
+            "fistClearanceBehindBack": 2.000006914138794,
+            "cuffMountDrift": 1.088116994450689e-05,
+            "fistGripDrift": 1.1162471686095834e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 7.999982508475005,
+            "upWorld": [
+              -0.036,
+              0.1344,
+              0.9903
+            ],
+            "faceNormalWorld": [
+              0.2563,
+              -0.9565,
+              0.1392
+            ],
+            "worldHeight": {
+              "min": 20.60502052307129,
+              "max": 208.15957641601562
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              28.2073,
+              0.3119,
+              164.9786
+            ],
+            "elbow": [
+              42.8817,
+              -9.9177,
+              145.1554
+            ],
+            "wrist": [
+              20.1183,
+              -27.7323,
+              148.1244
+            ],
+            "forearmAngleAboveHorizontalDegrees": 5.864,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          }
+        }
+      ]
+    }
+  ],
+  "props": {
+    "sword": {
+      "sourceBounds": {
+        "min": [
+          -0.08606544137001038,
+          -3.25840425491333,
+          -0.07466916739940643
+        ],
+        "max": [
+          0.08605782687664032,
+          -2.3483760356903076,
+          -0.05102042108774185
+        ]
+      },
+      "longAxis": "Y",
+      "hiltAtLowEnd": false,
+      "endWidths": {
+        "low": 0.030836421996355057,
+        "high": 0.1721232682466507
+      },
+      "scale": 109.9416456397607,
+      "totalLengthTarget": 100.05,
+      "normalizedBounds": {
+        "min": [
+          -9.46175765991211,
+          -1.2999906539916992,
+          -16.008010864257812
+        ],
+        "max": [
+          9.46175765991211,
+          1.2999913692474365,
+          84.04198455810547
+        ]
+      },
+      "parts": [
+        "Box1399",
+        "Box1400",
+        "Box1401",
+        "Box1402",
+        "Cylinder1000"
+      ],
+      "partBounds": {
+        "Box1399": {
+          "min": [
+            -1.3632957935333252,
+            -0.3573136329650879,
+            -9.622262954711914
+          ],
+          "max": [
+            1.3632570505142212,
+            0.35731348395347595,
+            1.1581305265426636
+          ]
+        },
+        "Box1400": {
+          "min": [
+            -3.017876625061035,
+            -0.4914553761482239,
+            1.168694019317627
+          ],
+          "max": [
+            3.0178298950195312,
+            0.49145403504371643,
+            84.04198455810547
+          ]
+        },
+        "Box1401": {
+          "min": [
+            -9.46175765991211,
+            -1.2448947429656982,
+            -16.008010864257812
+          ],
+          "max": [
+            9.46175765991211,
+            1.2448554039001465,
+            5.399332046508789
+          ]
+        },
+        "Box1402": {
+          "min": [
+            -2.0559849739074707,
+            -1.2999906539916992,
+            -9.348529815673828
+          ],
+          "max": [
+            2.0560009479522705,
+            1.2999913692474365,
+            0.32647210359573364
+          ]
+        },
+        "Cylinder1000": {
+          "min": [
+            -0.3294095993041992,
+            -0.32982444763183594,
+            -15.116561889648438
+          ],
+          "max": [
+            0.32957693934440613,
+            0.3284974694252014,
+            -9.619484901428223
+          ]
+        }
+      },
+      "assignedMaterials": {
+        "Box1399": "MAA_ArmingSword_LeatherGrip",
+        "Box1400": "MAA_ArmingSword_Steel",
+        "Box1401": "MAA_ArmingSword_Steel",
+        "Box1402": "MAA_ArmingSword_Steel",
+        "Cylinder1000": "MAA_ArmingSword_Steel"
+      }
+    },
+    "sheathFit": {
+      "guardPart": "Box1401",
+      "bladePart": "Box1400",
+      "guardHighZ": 5.399332046508789,
+      "guardFitReferenceZ": 1.5,
+      "hiltLift": 9.899332046508789,
+      "guardNeckVerticalOverlapUnits": 4.730638027191162,
+      "bladeTipFromGrip": 84.04198455810547,
+      "bladeInsertedLength": 74.14265251159668,
+      "cavityLength": 79.14265251159668,
+      "tipClearanceInsideCavity": 5.0,
+      "bladeShoulderZ": 8.730638027191162,
+      "collarTopZ": 9.230638027191162,
+      "mouthCoversBladeShoulderBy": 0.5,
+      "swordAxialRotationDegrees": 90.0,
+      "rolledBladeHalfWidthAlongY": 3.017876625061035,
+      "rolledBladeHalfThicknessAlongX": 0.4914553761482239,
+      "mouthInnerHalfDepthY": 3.45,
+      "mouthInnerHalfWidthX": 2.6500000000000004,
+      "mouthDepthMargin": 0.432123374938965,
+      "mouthWidthMargin": 2.1585446238517765,
+      "continuousOpenMouth": true,
+      "separateTonguesOrUpperBand": false,
+      "hipAngleDegrees": 5.0,
+      "backwardAngleDegrees": 27.0,
+      "hiltUpAxisWorld": [
+        0.08715572208166122,
+        -0.45226290822029114,
+        0.887615978717804
+      ],
+      "beltHangerCount": 2,
+      "hipWorld": [
+        23.0,
+        4.0,
+        113.0
+      ]
+    },
+    "sourceFiles": {
+      "output\\shc2-men-at-arms\\props-proof-v1\\spear-high-model.json": "85af6c3dbd2f5735ac7779881be44f91c6af7cfdb9740b8465c177020a9ebcef",
+      "output\\shc2-men-at-arms\\shield-source-v1\\Kite_Shield_OBJ.obj": "f7134b8810b8743c77fa0b2d6e0b5dcd142f332ab83dcf6cb1ebdba72be39ae1",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-neutral-basecolor.png": "ee3f35c3aecc2890f8df239b9c83cfbc3eb36c97caac0c6d8c5b669370ff1582",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-cross-team-mask.png": "779642d7368f06de2e89d98ad8786508fc4ed4723eccb4b8a933fc9a85c022c1",
+      "output\\shc2-men-at-arms\\sword-source-v1\\source\\arming sword 241012.fbx": "8a0c9a7bff246b20b967b92b8fa85509d08dbf35aebf609da22fc7ac55e38e5f",
+      "output\\shc2-men-at-arms\\sword-source-v1\\textures\\MetalStainlessSteelBrushedWorn004_COL_4K_M.jpg": "b5069843344c1395c0969ea56fbdd324842fc53ab05d2bf97e75c646901d0547",
+      "output\\shc2-men-at-arms\\sword-source-v1\\textures\\MetalStainlessSteelBrushedWorn004_ROUGHNES.jpg": "d173a7ef09f0496746d1dce7b3c12809acd1408fdb6c1685cae97a88d0897119",
+      "output\\shc2-men-at-arms\\sword-source-v1\\textures\\MetalStainlessSteelBrushedWorn004_METALNES.jpg": "beea0c05d709a66be011117399fa9fd7ce91ea9a056f275a1fc3a80655994afd",
+      "output\\shc2-men-at-arms\\sword-source-v1\\textures\\MetalStainlessSteelBrushedWorn004_NRM16_4K.jpg": "91856276cb070d18fe1f882bda19bac8d38e0bf6a53fb54e3b66be338c5c2725"
+    },
+    "geometryBounds": {
+      "spear": {
+        "min": [
+          -11.754049301147461,
+          -2.342787504196167,
+          -114.86450958251953
+        ],
+        "max": [
+          9.233858108520508,
+          3.4188737869262695,
+          144.2545166015625
+        ]
+      },
+      "shield": {
+        "min": [
+          -37.61532211303711,
+          -6.990018844604492,
+          -94.43479919433594
+        ],
+        "max": [
+          37.61532211303711,
+          -2.955393075942993,
+          94.43479919433594
+        ]
+      },
+      "sword": {
+        "min": [
+          -9.46175765991211,
+          -1.2999906539916992,
+          -16.008010864257812
+        ],
+        "max": [
+          9.46175765991211,
+          1.2999913692474365,
+          84.04198455810547
+        ]
+      },
+      "sheath": {
+        "min": [
+          -7.909852027893066,
+          -4.179999828338623,
+          -79.14265441894531
+        ],
+        "max": [
+          4.099999904632568,
+          4.179999828338623,
+          10.185799598693848
+        ]
+      }
+    },
+    "shieldFitPolicy": {
+      "guardPitchDegrees": -8.0,
+      "guardYawDegrees": 15.0,
+      "guardRollDegrees": 0.0,
+      "armBackClearanceAtStrap": 12.0,
+      "minimumArmBackClearance": 7.0,
+      "strapLocalZ": 32.0,
+      "leatherCuffCount": 1,
+      "handGripLoopCount": 1,
+      "handGripHalfWidth": 8.5,
+      "handGripBarCenterToFist": 1.25,
+      "gripHandBoneLocal": [
+        8.149999618530273,
+        2.4200000762939453,
+        2.6500000953674316
+      ],
+      "forearmCuffRadius": 10.2,
+      "forearmCuffBoneLocal": [
+        11.899999618530273,
+        2.5,
+        -0.800000011920929
+      ],
+      "mount": "fixed left-forearm-local shell and straps after bent-guard calibration",
+      "handGrip": "fixed hand-to-forearm wrist orientation while shield equipped"
+    },
+    "rightSocket": [
+      -36.07511520385742,
+      -11.882776260375977,
+      106.37535095214844
+    ],
+    "leftSocket": [
+      44.232147216796875,
+      -12.87844181060791,
+      117.78156280517578
+    ],
+    "pelvisSocket": [
+      0.018315106630325317,
+      4.619665145874023,
+      112.84990692138672
+    ],
+    "shieldFitIdle": {
+      "height": 188.86959838867188,
+      "width": 75.23064422607422,
+      "backPlaneLocalY": -2.955393075942993,
+      "forearm": [
+        {
+          "armFractionElbowToHand": 0.0,
+          "shieldLocal": [
+            10.8782,
+            16.16,
+            34.0437
+          ],
+          "centerlineBehindBack": 19.1154,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.25,
+          "shieldLocal": [
+            4.2285,
+            13.2553,
+            34.385
+          ],
+          "centerlineBehindBack": 16.2107,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.5,
+          "shieldLocal": [
+            -2.4211,
+            10.3505,
+            34.7263
+          ],
+          "centerlineBehindBack": 13.3059,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.75,
+          "shieldLocal": [
+            -9.0707,
+            7.4458,
+            35.0676
+          ],
+          "centerlineBehindBack": 10.4012,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 1.0,
+          "shieldLocal": [
+            -15.7204,
+            4.541,
+            35.4088
+          ],
+          "centerlineBehindBack": 7.4964,
+          "insideShieldXY": true
+        }
+      ],
+      "minimumForearmCenterlineBehindBack": 7.4964,
+      "maximumForearmCenterlineBehindBack": 19.1154,
+      "fistCenterShieldLocal": [
+        -24.0796,
+        4.0446,
+        32.3793
+      ],
+      "cuffCenterShieldLocal": [
+        -0.0,
+        11.0621,
+        32.0
+      ],
+      "cuffMountDrift": 5.898149908472529e-06,
+      "fistGripDrift": 7.864199877963372e-06,
+      "fistCenterlineBehindBack": 6.9999964237213135,
+      "fistRadiusAllowance": 5.0,
+      "fistClearanceBehindBack": 1.9999964237213135,
+      "forwardSafetyShift": 2.0175206661224365,
+      "tiltFromVerticalDegrees": 7.999982508475005,
+      "upWorld": [
+        -0.036,
+        0.1344,
+        0.9903
+      ],
+      "faceNormalWorld": [
+        0.2563,
+        -0.9565,
+        0.1392
+      ],
+      "worldHeight": {
+        "min": 20.605005264282227,
+        "max": 208.15956115722656
+      },
+      "sourceScale": 18.0
+    }
+  }
+}

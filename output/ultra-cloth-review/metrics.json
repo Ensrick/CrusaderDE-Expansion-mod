@@ -1,0 +1,1216 @@
+{
+  "method": "Exact UI-agent semantic rectangles, alpha>=250 and teamR<=32. Bright/shade are upper/lower luma quartiles inside those cloth samples. Detail metrics are byte-luma gradients, not an absolute sharpness score; native and donor folds differ. Point resampling to64world pixels may depend on sample phase.",
+  "cases": {
+    "Native Swordsman": {
+      "source": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\color-detail-review\\native-military\\body_swordsman-3.png",
+      "ppu": 64,
+      "rectangles": [
+        [
+          13,
+          50,
+          19,
+          67
+        ],
+        [
+          25,
+          51,
+          30,
+          64
+        ]
+      ],
+      "sourceCloth": {
+        "pixels": 167,
+        "meanRGB": [
+          189.695,
+          189.659,
+          198.347
+        ],
+        "medianRGB": [
+          203.0,
+          203.0,
+          211.0
+        ],
+        "lumaPercentiles": {
+          "10": 141.794,
+          "25": 151.753,
+          "50": 203.505,
+          "75": 224.65,
+          "90": 237.706
+        },
+        "shadedQuartileMeanRGB": [
+          140.452,
+          140.548,
+          147.143
+        ],
+        "brightQuartileMeanRGB": [
+          236.048,
+          235.905,
+          244.667
+        ],
+        "medianRedMinusBlue": -8.0,
+        "allRGBAtLeast254": 0
+      },
+      "sourceDetail": {
+        "adjacentLumaMean": 8.814,
+        "adjacentLumaP90": 23.0,
+        "laplacianRMS": 25.193,
+        "pairs": 293,
+        "laplacianSamples": 93
+      },
+      "at64WorldPixelsCloth": {
+        "pixels": 167,
+        "meanRGB": [
+          189.695,
+          189.659,
+          198.347
+        ],
+        "medianRGB": [
+          203.0,
+          203.0,
+          211.0
+        ],
+        "lumaPercentiles": {
+          "10": 141.794,
+          "25": 151.753,
+          "50": 203.505,
+          "75": 224.65,
+          "90": 237.706
+        },
+        "shadedQuartileMeanRGB": [
+          140.452,
+          140.548,
+          147.143
+        ],
+        "brightQuartileMeanRGB": [
+          236.048,
+          235.905,
+          244.667
+        ],
+        "medianRedMinusBlue": -8.0,
+        "allRGBAtLeast254": 0
+      },
+      "at64WorldPixelsDetail": {
+        "adjacentLumaMean": 8.814,
+        "adjacentLumaP90": 23.0,
+        "laplacianRMS": 25.193,
+        "pairs": 293,
+        "laplacianSamples": 93
+      },
+      "panels": [
+        {
+          "rect": [
+            13,
+            50,
+            19,
+            67
+          ],
+          "colour": {
+            "pixels": 102,
+            "meanRGB": [
+              217.735,
+              217.588,
+              228.039
+            ],
+            "medianRGB": [
+              218.0,
+              218.0,
+              231.0
+            ],
+            "lumaPercentiles": {
+              "10": 188.382,
+              "25": 205.939,
+              "50": 218.975,
+              "75": 234.704,
+              "90": 243.09
+            },
+            "shadedQuartileMeanRGB": [
+              192.308,
+              192.154,
+              201.962
+            ],
+            "brightQuartileMeanRGB": [
+              240.692,
+              240.615,
+              248.038
+            ],
+            "medianRedMinusBlue": -10.0,
+            "allRGBAtLeast254": 0
+          }
+        },
+        {
+          "rect": [
+            25,
+            51,
+            30,
+            64
+          ],
+          "colour": {
+            "pixels": 65,
+            "meanRGB": [
+              145.692,
+              145.831,
+              151.754
+            ],
+            "medianRGB": [
+              148.0,
+              148.0,
+              154.0
+            ],
+            "lumaPercentiles": {
+              "10": 130.949,
+              "25": 141.794,
+              "50": 148.501,
+              "75": 154.293,
+              "90": 157.231
+            },
+            "shadedQuartileMeanRGB": [
+              132.444,
+              132.889,
+              138.944
+            ],
+            "brightQuartileMeanRGB": [
+              156.353,
+              156.471,
+              161.059
+            ],
+            "medianRedMinusBlue": -5.0,
+            "allRGBAtLeast254": 0
+          }
+        }
+      ]
+    },
+    "Rejected": {
+      "source": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-direct-preview\\walk_01_d00_f00.png",
+      "ppu": 82,
+      "rectangles": [
+        [
+          117,
+          139,
+          124,
+          152
+        ],
+        [
+          130,
+          139,
+          138,
+          151
+        ]
+      ],
+      "sourceCloth": {
+        "pixels": 187,
+        "meanRGB": [
+          182.567,
+          174.545,
+          162.193
+        ],
+        "medianRGB": [
+          176.0,
+          167.0,
+          155.0
+        ],
+        "lumaPercentiles": {
+          "10": 150.23,
+          "25": 158.413,
+          "50": 168.047,
+          "75": 195.12,
+          "90": 211.263
+        },
+        "shadedQuartileMeanRGB": [
+          155.404,
+          149.234,
+          139.34
+        ],
+        "brightQuartileMeanRGB": [
+          215.404,
+          208.191,
+          195.702
+        ],
+        "medianRedMinusBlue": 20.0,
+        "allRGBAtLeast254": 0
+      },
+      "sourceDetail": {
+        "adjacentLumaMean": 5.057,
+        "adjacentLumaP90": 10.053,
+        "laplacianRMS": 10.645,
+        "pairs": 334,
+        "laplacianSamples": 115
+      },
+      "at64WorldPixelsCloth": {
+        "pixels": 114,
+        "meanRGB": [
+          182.833,
+          174.904,
+          162.5
+        ],
+        "medianRGB": [
+          177.5,
+          167.5,
+          154.5
+        ],
+        "lumaPercentiles": {
+          "10": 153.813,
+          "25": 159.957,
+          "50": 168.302,
+          "75": 195.23,
+          "90": 209.152
+        },
+        "shadedQuartileMeanRGB": [
+          155.759,
+          150.276,
+          141.034
+        ],
+        "brightQuartileMeanRGB": [
+          213.897,
+          206.724,
+          194.207
+        ],
+        "medianRedMinusBlue": 20.0,
+        "allRGBAtLeast254": 0
+      },
+      "at64WorldPixelsDetail": {
+        "adjacentLumaMean": 5.86,
+        "adjacentLumaP90": 12.959,
+        "laplacianRMS": 14.997,
+        "pairs": 197,
+        "laplacianSamples": 60
+      },
+      "panels": [
+        {
+          "rect": [
+            117,
+            139,
+            124,
+            152
+          ],
+          "colour": {
+            "pixels": 91,
+            "meanRGB": [
+              203.033,
+              193.648,
+              179.33
+            ],
+            "medianRGB": [
+              204.0,
+              195.0,
+              181.0
+            ],
+            "lumaPercentiles": {
+              "10": 171.03,
+              "25": 180.464,
+              "50": 195.899,
+              "75": 209.977,
+              "90": 213.618
+            },
+            "shadedQuartileMeanRGB": [
+              182.739,
+              170.174,
+              152.957
+            ],
+            "brightQuartileMeanRGB": [
+              220.261,
+              213.609,
+              201.348
+            ],
+            "medianRedMinusBlue": 23.0,
+            "allRGBAtLeast254": 0
+          }
+        },
+        {
+          "rect": [
+            130,
+            139,
+            138,
+            151
+          ],
+          "colour": {
+            "pixels": 96,
+            "meanRGB": [
+              163.167,
+              156.438,
+              145.948
+            ],
+            "medianRGB": [
+              165.0,
+              158.0,
+              148.0
+            ],
+            "lumaPercentiles": {
+              "10": 143.415,
+              "25": 153.857,
+              "50": 158.877,
+              "75": 163.485,
+              "90": 167.834
+            },
+            "shadedQuartileMeanRGB": [
+              148.792,
+              143.167,
+              133.917
+            ],
+            "brightQuartileMeanRGB": [
+              173.12,
+              166.2,
+              155.56
+            ],
+            "medianRedMinusBlue": 18.0,
+            "allRGBAtLeast254": 0
+          }
+        }
+      ]
+    },
+    "Ultra raw": {
+      "source": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-ultra-cloth20-raw\\walk_01_d00_f00.png",
+      "ppu": 82,
+      "rectangles": [
+        [
+          117,
+          139,
+          124,
+          152
+        ],
+        [
+          130,
+          139,
+          138,
+          151
+        ]
+      ],
+      "sourceCloth": {
+        "pixels": 187,
+        "meanRGB": [
+          201.091,
+          200.904,
+          206.396
+        ],
+        "medianRGB": [
+          194.0,
+          194.0,
+          200.0
+        ],
+        "lumaPercentiles": {
+          "10": 172.433,
+          "25": 183.969,
+          "50": 194.433,
+          "75": 223.469,
+          "90": 238.289
+        },
+        "shadedQuartileMeanRGB": [
+          170.404,
+          170.021,
+          174.553
+        ],
+        "brightQuartileMeanRGB": [
+          235.957,
+          235.936,
+          241.255
+        ],
+        "medianRedMinusBlue": -5.0,
+        "allRGBAtLeast254": 0
+      },
+      "sourceDetail": {
+        "adjacentLumaMean": 6.509,
+        "adjacentLumaP90": 13.906,
+        "laplacianRMS": 17.212,
+        "pairs": 334,
+        "laplacianSamples": 115
+      },
+      "at64WorldPixelsCloth": {
+        "pixels": 114,
+        "meanRGB": [
+          201.404,
+          201.211,
+          206.702
+        ],
+        "medianRGB": [
+          196.5,
+          196.5,
+          201.0
+        ],
+        "lumaPercentiles": {
+          "10": 173.91,
+          "25": 185.325,
+          "50": 196.825,
+          "75": 223.237,
+          "90": 236.412
+        },
+        "shadedQuartileMeanRGB": [
+          171.0,
+          170.552,
+          174.828
+        ],
+        "brightQuartileMeanRGB": [
+          234.621,
+          234.586,
+          240.069
+        ],
+        "medianRedMinusBlue": -6.0,
+        "allRGBAtLeast254": 0
+      },
+      "at64WorldPixelsDetail": {
+        "adjacentLumaMean": 7.525,
+        "adjacentLumaP90": 15.342,
+        "laplacianRMS": 21.283,
+        "pairs": 197,
+        "laplacianSamples": 60
+      },
+      "panels": [
+        {
+          "rect": [
+            117,
+            139,
+            124,
+            152
+          ],
+          "colour": {
+            "pixels": 91,
+            "meanRGB": [
+              222.659,
+              222.648,
+              228.714
+            ],
+            "medianRGB": [
+              225.0,
+              225.0,
+              231.0
+            ],
+            "lumaPercentiles": {
+              "10": 200.505,
+              "25": 210.505,
+              "50": 225.433,
+              "75": 237.325,
+              "90": 241.289
+            },
+            "shadedQuartileMeanRGB": [
+              200.304,
+              200.304,
+              207.348
+            ],
+            "brightQuartileMeanRGB": [
+              241.043,
+              241.043,
+              245.87
+            ],
+            "medianRedMinusBlue": -6.0,
+            "allRGBAtLeast254": 0
+          }
+        },
+        {
+          "rect": [
+            130,
+            139,
+            138,
+            151
+          ],
+          "colour": {
+            "pixels": 96,
+            "meanRGB": [
+              180.646,
+              180.292,
+              185.24
+            ],
+            "medianRGB": [
+              185.0,
+              185.0,
+              189.5
+            ],
+            "lumaPercentiles": {
+              "10": 156.323,
+              "25": 176.415,
+              "50": 185.361,
+              "75": 190.451,
+              "90": 193.646
+            },
+            "shadedQuartileMeanRGB": [
+              161.0,
+              160.625,
+              164.625
+            ],
+            "brightQuartileMeanRGB": [
+              193.583,
+              193.167,
+              198.25
+            ],
+            "medianRedMinusBlue": -5.0,
+            "allRGBAtLeast254": 0
+          }
+        }
+      ]
+    },
+    "Ultra finished": {
+      "source": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-ultra-cloth20\\walk_01_d00_f00.png",
+      "ppu": 82,
+      "rectangles": [
+        [
+          117,
+          139,
+          124,
+          152
+        ],
+        [
+          130,
+          139,
+          138,
+          151
+        ]
+      ],
+      "sourceCloth": {
+        "pixels": 187,
+        "meanRGB": [
+          201.283,
+          201.08,
+          207.171
+        ],
+        "medianRGB": [
+          196.0,
+          196.0,
+          201.0
+        ],
+        "lumaPercentiles": {
+          "10": 172.033,
+          "25": 183.431,
+          "50": 196.361,
+          "75": 224.541,
+          "90": 239.505
+        },
+        "shadedQuartileMeanRGB": [
+          170.17,
+          169.766,
+          174.766
+        ],
+        "brightQuartileMeanRGB": [
+          236.766,
+          236.745,
+          242.638
+        ],
+        "medianRedMinusBlue": -6.0,
+        "allRGBAtLeast254": 0
+      },
+      "sourceDetail": {
+        "adjacentLumaMean": 7.351,
+        "adjacentLumaP90": 15.856,
+        "laplacianRMS": 20.952,
+        "pairs": 334,
+        "laplacianSamples": 115
+      },
+      "at64WorldPixelsCloth": {
+        "pixels": 114,
+        "meanRGB": [
+          201.456,
+          201.237,
+          207.333
+        ],
+        "medianRGB": [
+          197.5,
+          197.5,
+          203.0
+        ],
+        "lumaPercentiles": {
+          "10": 172.886,
+          "25": 183.951,
+          "50": 197.969,
+          "75": 223.291,
+          "90": 237.104
+        },
+        "shadedQuartileMeanRGB": [
+          170.586,
+          170.103,
+          174.897
+        ],
+        "brightQuartileMeanRGB": [
+          235.172,
+          235.138,
+          241.241
+        ],
+        "medianRedMinusBlue": -6.0,
+        "allRGBAtLeast254": 0
+      },
+      "at64WorldPixelsDetail": {
+        "adjacentLumaMean": 8.318,
+        "adjacentLumaP90": 17.614,
+        "laplacianRMS": 24.475,
+        "pairs": 197,
+        "laplacianSamples": 60
+      },
+      "panels": [
+        {
+          "rect": [
+            117,
+            139,
+            124,
+            152
+          ],
+          "colour": {
+            "pixels": 91,
+            "meanRGB": [
+              222.901,
+              222.89,
+              229.626
+            ],
+            "medianRGB": [
+              226.0,
+              226.0,
+              232.0
+            ],
+            "lumaPercentiles": {
+              "10": 200.505,
+              "25": 210.114,
+              "50": 226.433,
+              "75": 237.361,
+              "90": 242.361
+            },
+            "shadedQuartileMeanRGB": [
+              199.565,
+              199.565,
+              207.304
+            ],
+            "brightQuartileMeanRGB": [
+              241.92,
+              241.92,
+              247.28
+            ],
+            "medianRedMinusBlue": -7.0,
+            "allRGBAtLeast254": 0
+          }
+        },
+        {
+          "rect": [
+            130,
+            139,
+            138,
+            151
+          ],
+          "colour": {
+            "pixels": 96,
+            "meanRGB": [
+              180.792,
+              180.406,
+              185.885
+            ],
+            "medianRGB": [
+              185.0,
+              185.0,
+              189.5
+            ],
+            "lumaPercentiles": {
+              "10": 155.501,
+              "25": 175.433,
+              "50": 185.397,
+              "75": 190.861,
+              "90": 194.218
+            },
+            "shadedQuartileMeanRGB": [
+              161.0,
+              160.68,
+              165.2
+            ],
+            "brightQuartileMeanRGB": [
+              194.292,
+              193.917,
+              199.5
+            ],
+            "medianRedMinusBlue": -5.0,
+            "allRGBAtLeast254": 0
+          }
+        }
+      ]
+    },
+    "Normal": {
+      "source": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-ultra-cloth20-normal\\walk_01_d00_f00.png",
+      "ppu": 82,
+      "rectangles": [
+        [
+          117,
+          139,
+          124,
+          152
+        ],
+        [
+          130,
+          139,
+          138,
+          151
+        ]
+      ],
+      "sourceCloth": {
+        "pixels": 187,
+        "meanRGB": [
+          201.979,
+          201.743,
+          207.866
+        ],
+        "medianRGB": [
+          194.0,
+          194.0,
+          201.0
+        ],
+        "lumaPercentiles": {
+          "10": 174.19,
+          "25": 184.897,
+          "50": 194.578,
+          "75": 226.933,
+          "90": 239.361
+        },
+        "shadedQuartileMeanRGB": [
+          171.447,
+          170.894,
+          175.957
+        ],
+        "brightQuartileMeanRGB": [
+          237.489,
+          237.468,
+          243.596
+        ],
+        "medianRedMinusBlue": -6.0,
+        "allRGBAtLeast254": 0
+      },
+      "sourceDetail": {
+        "adjacentLumaMean": 7.261,
+        "adjacentLumaP90": 16.072,
+        "laplacianRMS": 21.393,
+        "pairs": 334,
+        "laplacianSamples": 115
+      },
+      "at64WorldPixelsCloth": {
+        "pixels": 114,
+        "meanRGB": [
+          202.553,
+          202.298,
+          208.421
+        ],
+        "medianRGB": [
+          196.0,
+          196.0,
+          202.5
+        ],
+        "lumaPercentiles": {
+          "10": 175.361,
+          "25": 185.737,
+          "50": 196.397,
+          "75": 226.523,
+          "90": 238.205
+        },
+        "shadedQuartileMeanRGB": [
+          171.552,
+          170.966,
+          175.724
+        ],
+        "brightQuartileMeanRGB": [
+          236.931,
+          236.931,
+          243.207
+        ],
+        "medianRedMinusBlue": -6.5,
+        "allRGBAtLeast254": 0
+      },
+      "at64WorldPixelsDetail": {
+        "adjacentLumaMean": 8.239,
+        "adjacentLumaP90": 18.101,
+        "laplacianRMS": 24.627,
+        "pairs": 197,
+        "laplacianSamples": 60
+      },
+      "panels": [
+        {
+          "rect": [
+            117,
+            139,
+            124,
+            152
+          ],
+          "colour": {
+            "pixels": 91,
+            "meanRGB": [
+              223.385,
+              223.352,
+              230.165
+            ],
+            "medianRGB": [
+              228.0,
+              228.0,
+              235.0
+            ],
+            "lumaPercentiles": {
+              "10": 198.505,
+              "25": 211.005,
+              "50": 228.505,
+              "75": 237.505,
+              "90": 243.574
+            },
+            "shadedQuartileMeanRGB": [
+              198.913,
+              198.826,
+              206.522
+            ],
+            "brightQuartileMeanRGB": [
+              241.96,
+              241.92,
+              247.48
+            ],
+            "medianRedMinusBlue": -7.0,
+            "allRGBAtLeast254": 0
+          }
+        },
+        {
+          "rect": [
+            130,
+            139,
+            138,
+            151
+          ],
+          "colour": {
+            "pixels": 96,
+            "meanRGB": [
+              181.688,
+              181.26,
+              186.729
+            ],
+            "medianRGB": [
+              186.0,
+              186.0,
+              192.0
+            ],
+            "lumaPercentiles": {
+              "10": 158.538,
+              "25": 176.504,
+              "50": 186.469,
+              "75": 190.505,
+              "90": 194.148
+            },
+            "shadedQuartileMeanRGB": [
+              162.292,
+              161.75,
+              166.042
+            ],
+            "brightQuartileMeanRGB": [
+              193.407,
+              193.185,
+              199.444
+            ],
+            "medianRedMinusBlue": -5.0,
+            "allRGBAtLeast254": 0
+          }
+        }
+      ]
+    },
+    "Normal flipped": {
+      "source": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-ultra-cloth20-normalflip\\walk_01_d00_f00.png",
+      "ppu": 82,
+      "rectangles": [
+        [
+          117,
+          139,
+          124,
+          152
+        ],
+        [
+          130,
+          139,
+          138,
+          151
+        ]
+      ],
+      "sourceCloth": {
+        "pixels": 187,
+        "meanRGB": [
+          199.46,
+          199.214,
+          205.273
+        ],
+        "medianRGB": [
+          194.0,
+          193.0,
+          200.0
+        ],
+        "lumaPercentiles": {
+          "10": 169.662,
+          "25": 182.541,
+          "50": 193.574,
+          "75": 223.005,
+          "90": 237.419
+        },
+        "shadedQuartileMeanRGB": [
+          166.745,
+          166.213,
+          171.0
+        ],
+        "brightQuartileMeanRGB": [
+          235.404,
+          235.362,
+          241.404
+        ],
+        "medianRedMinusBlue": -6.0,
+        "allRGBAtLeast254": 0
+      },
+      "sourceDetail": {
+        "adjacentLumaMean": 7.672,
+        "adjacentLumaP90": 15.935,
+        "laplacianRMS": 23.275,
+        "pairs": 334,
+        "laplacianSamples": 115
+      },
+      "at64WorldPixelsCloth": {
+        "pixels": 114,
+        "meanRGB": [
+          200.123,
+          199.886,
+          205.956
+        ],
+        "medianRGB": [
+          197.5,
+          197.5,
+          203.5
+        ],
+        "lumaPercentiles": {
+          "10": 172.532,
+          "25": 183.719,
+          "50": 198.005,
+          "75": 222.005,
+          "90": 236.462
+        },
+        "shadedQuartileMeanRGB": [
+          167.793,
+          167.207,
+          171.69
+        ],
+        "brightQuartileMeanRGB": [
+          234.586,
+          234.586,
+          240.931
+        ],
+        "medianRedMinusBlue": -6.0,
+        "allRGBAtLeast254": 0
+      },
+      "at64WorldPixelsDetail": {
+        "adjacentLumaMean": 8.772,
+        "adjacentLumaP90": 17.928,
+        "laplacianRMS": 28.089,
+        "pairs": 197,
+        "laplacianSamples": 60
+      },
+      "panels": [
+        {
+          "rect": [
+            117,
+            139,
+            124,
+            152
+          ],
+          "colour": {
+            "pixels": 91,
+            "meanRGB": [
+              222.0,
+              221.956,
+              228.692
+            ],
+            "medianRGB": [
+              223.0,
+              223.0,
+              230.0
+            ],
+            "lumaPercentiles": {
+              "10": 201.505,
+              "25": 210.114,
+              "50": 223.505,
+              "75": 236.325,
+              "90": 241.361
+            },
+            "shadedQuartileMeanRGB": [
+              199.826,
+              199.783,
+              207.348
+            ],
+            "brightQuartileMeanRGB": [
+              240.609,
+              240.522,
+              246.261
+            ],
+            "medianRedMinusBlue": -7.0,
+            "allRGBAtLeast254": 0
+          }
+        },
+        {
+          "rect": [
+            130,
+            139,
+            138,
+            151
+          ],
+          "colour": {
+            "pixels": 96,
+            "meanRGB": [
+              178.094,
+              177.656,
+              183.073
+            ],
+            "medianRGB": [
+              183.0,
+              182.5,
+              188.5
+            ],
+            "lumaPercentiles": {
+              "10": 155.893,
+              "25": 173.359,
+              "50": 182.933,
+              "75": 188.505,
+              "90": 192.648
+            },
+            "shadedQuartileMeanRGB": [
+              156.0,
+              155.583,
+              160.125
+            ],
+            "brightQuartileMeanRGB": [
+              192.222,
+              191.704,
+              197.667
+            ],
+            "medianRedMinusBlue": -5.0,
+            "allRGBAtLeast254": 0
+          }
+        }
+      ]
+    }
+  },
+  "deltas": {
+    "Ultra finished": {
+      "against": "Ultra raw",
+      "clothMeanAbsoluteChannelDifference": [
+        0.695,
+        0.679,
+        1.118
+      ],
+      "clothMaxAbsoluteByte": 6.0
+    },
+    "Normal": {
+      "against": "Ultra finished",
+      "clothMeanAbsoluteChannelDifference": [
+        2.888,
+        2.888,
+        3.08
+      ],
+      "clothMaxAbsoluteByte": 13.0
+    },
+    "Normal flipped": {
+      "against": "Ultra finished",
+      "clothMeanAbsoluteChannelDifference": [
+        3.214,
+        3.235,
+        3.289
+      ],
+      "clothMaxAbsoluteByte": 16.0
+    }
+  },
+  "wholeSpriteHighlightAudit": [
+    {
+      "candidate": "ranger-direct-preview",
+      "direction": 0,
+      "opaquePixels": 2476,
+      "allRGBAtLeast254": 0,
+      "anyChannel255": 0
+    },
+    {
+      "candidate": "ranger-direct-preview",
+      "direction": 2,
+      "opaquePixels": 2142,
+      "allRGBAtLeast254": 0,
+      "anyChannel255": 0
+    },
+    {
+      "candidate": "ranger-direct-preview",
+      "direction": 3,
+      "opaquePixels": 2222,
+      "allRGBAtLeast254": 0,
+      "anyChannel255": 0
+    },
+    {
+      "candidate": "ranger-direct-preview",
+      "direction": 6,
+      "opaquePixels": 2276,
+      "allRGBAtLeast254": 0,
+      "anyChannel255": 0
+    },
+    {
+      "candidate": "ranger-ultra-cloth20",
+      "direction": 0,
+      "opaquePixels": 2667,
+      "allRGBAtLeast254": 0,
+      "anyChannel255": 2
+    },
+    {
+      "candidate": "ranger-ultra-cloth20",
+      "direction": 2,
+      "opaquePixels": 2317,
+      "allRGBAtLeast254": 9,
+      "anyChannel255": 27
+    },
+    {
+      "candidate": "ranger-ultra-cloth20",
+      "direction": 3,
+      "opaquePixels": 2383,
+      "allRGBAtLeast254": 11,
+      "anyChannel255": 21
+    },
+    {
+      "candidate": "ranger-ultra-cloth20",
+      "direction": 6,
+      "opaquePixels": 2489,
+      "allRGBAtLeast254": 9,
+      "anyChannel255": 23
+    },
+    {
+      "candidate": "ranger-ultra-cloth20-normal",
+      "direction": 0,
+      "opaquePixels": 2667,
+      "allRGBAtLeast254": 1,
+      "anyChannel255": 2
+    },
+    {
+      "candidate": "ranger-ultra-cloth20-normal",
+      "direction": 2,
+      "opaquePixels": 2317,
+      "allRGBAtLeast254": 11,
+      "anyChannel255": 24
+    },
+    {
+      "candidate": "ranger-ultra-cloth20-normal",
+      "direction": 3,
+      "opaquePixels": 2383,
+      "allRGBAtLeast254": 11,
+      "anyChannel255": 21
+    },
+    {
+      "candidate": "ranger-ultra-cloth20-normal",
+      "direction": 6,
+      "opaquePixels": 2489,
+      "allRGBAtLeast254": 11,
+      "anyChannel255": 25
+    },
+    {
+      "candidate": "ranger-ultra-cloth20-normalflip",
+      "direction": 0,
+      "opaquePixels": 2667,
+      "allRGBAtLeast254": 0,
+      "anyChannel255": 2
+    },
+    {
+      "candidate": "ranger-ultra-cloth20-normalflip",
+      "direction": 2,
+      "opaquePixels": 2317,
+      "allRGBAtLeast254": 8,
+      "anyChannel255": 25
+    },
+    {
+      "candidate": "ranger-ultra-cloth20-normalflip",
+      "direction": 3,
+      "opaquePixels": 2383,
+      "allRGBAtLeast254": 10,
+      "anyChannel255": 23
+    },
+    {
+      "candidate": "ranger-ultra-cloth20-normalflip",
+      "direction": 6,
+      "opaquePixels": 2489,
+      "allRGBAtLeast254": 12,
+      "anyChannel255": 25
+    }
+  ]
+}

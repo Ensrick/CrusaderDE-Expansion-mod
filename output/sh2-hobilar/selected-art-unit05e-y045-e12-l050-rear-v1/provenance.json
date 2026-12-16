@@ -1,0 +1,219 @@
+{
+  "schema": "hobilar-selected-art-v1",
+  "installed": false,
+  "method": "actual SH2 3D portrait, Ranger warm-outline transform, native K027-measured whole silhouette, composited on recovered native plate; no AI image editing",
+  "pillowVersion": "12.2.0",
+  "numpyVersion": "2.5.1",
+  "sourceHelper": {
+    "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\scripts\\build-hobilar-barracks-icon-candidate.py",
+    "sha256": "E2E52CEA9CA52FCDCEA243E243ABE4622879DCCA7B0E31297B318609000E31C6"
+  },
+  "inputs": {
+    "portraitNeutral": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\portrait-pose-unit05e-y045-e12-l050-rear-v1\\neutral-color.png",
+      "sha256": "81CC89E24742079E9C6B6FD71972409C6EC4EC211FC613241C2BF42C4110F515"
+    },
+    "portraitMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\portrait-pose-unit05e-y045-e12-l050-rear-v1\\team-mask.png",
+      "sha256": "ABDFD9452A8003079789E6512B5F7A0561BCB64317320AC3061CA2421080BE59"
+    },
+    "knightNormal": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\native-troop-shields\\knight-normal.png",
+      "sha256": "296C22CEEDC3C7C5F4ABE4ED4186ED20E2E234470ADDEE680EDF5CC6D9646BE6"
+    },
+    "knightHover": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\native-troop-shields\\knight-hover.png",
+      "sha256": "65B1B91DD06645BCA92DD4886DE79580C9474CE256E859349C9912C8B55DC199"
+    },
+    "plateNormal": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-troop-shield\\plate-normal.png",
+      "sha256": "37C417A000C0FFA2A15623AD099F95B39CA9114C1067F6A52B26546A06DA5CC4"
+    },
+    "plateHover": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-troop-shield\\plate-hover.png",
+      "sha256": "E23E093B3F2794366B6D5867BD90AA65C1E1D3097D489F4C988740B75509DFF3"
+    }
+  },
+  "inputManifests": {
+    "portrait": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\portrait-pose-unit05e-y045-e12-l050-rear-v1\\manifest.json",
+      "sha256": "124B2BAC856615E1A8CCCF685E6B2F28CA1D5352FF0B309EDFCAE3A01BD25B21",
+      "sourceJobSha256": "59b3065b72016ef3e30cca91484535c5575577bf7598ae4f22e657f9ba8de8f8"
+    },
+    "nativeKnight": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\native-troop-shields\\measurements.json",
+      "sha256": "C96E20CBC6B30881B5385EF4505834F47A09A5ED62AEEF488E808B94655160E9",
+      "keys": [
+        "UI-Buttons K027",
+        "UI-Buttons K028"
+      ]
+    },
+    "plate": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-troop-shield\\provenance.json",
+      "sha256": "7E438F41B68D4CE694DF1E900EF2D1D7D7F06307BFED311AE19914D47D74308F",
+      "method": "densest per-pixel colour cluster over all 34 native troop shields, majority alpha, torso residue inpainted"
+    }
+  },
+  "nativeKnightFullFigureBox": [
+    6,
+    11,
+    86,
+    147
+  ],
+  "nativeButtonLogical": [
+    45,
+    86
+  ],
+  "detail": {
+    "measurements": {
+      "sourceAlphaBounds": [
+        177,
+        169,
+        306,
+        389
+      ],
+      "wholeSilhouetteResize": [
+        125,
+        214
+      ],
+      "bodyPosition": [
+        4,
+        3
+      ],
+      "finalAlphaBounds": [
+        1,
+        2,
+        133,
+        220
+      ],
+      "logicalBodySizeAtKnightScale": [
+        31.95,
+        54.71
+      ],
+      "sourceAspect": 0.5864,
+      "iconOnlyToneGamma": 1.0,
+      "iconOnlyUnsharpPercent": 0,
+      "noCroppingExceptTransparentPadding": true
+    },
+    "validation": {
+      "size": [
+        133,
+        220
+      ],
+      "alphaIdentical": true,
+      "maskROnly": true,
+      "visibleTeamPixels": 913
+    }
+  },
+  "troop": {
+    "normalPlacement": {
+      "sourceAlphaBounds": [
+        1,
+        2,
+        133,
+        220
+      ],
+      "scaledCompleteFigure": [
+        80,
+        132
+      ],
+      "position": [
+        6,
+        15
+      ],
+      "fitScale": 0.606061,
+      "footBaselineMatchesKnight": true,
+      "portraitClipped": false
+    },
+    "hoverPlacement": {
+      "sourceAlphaBounds": [
+        1,
+        2,
+        133,
+        220
+      ],
+      "scaledCompleteFigure": [
+        80,
+        132
+      ],
+      "position": [
+        6,
+        15
+      ],
+      "fitScale": 0.606061,
+      "footBaselineMatchesKnight": true,
+      "portraitClipped": false
+    },
+    "pairValidation": {
+      "normal": {
+        "size": [
+          100,
+          190
+        ],
+        "alphaIdentical": true,
+        "maskROnly": true,
+        "visibleTeamPixels": 422
+      },
+      "hover": {
+        "size": [
+          100,
+          190
+        ],
+        "alphaIdentical": true,
+        "maskROnly": true,
+        "visibleTeamPixels": 422
+      }
+    },
+    "plateMaskRZero": true,
+    "maskMethod": "R from scaled donor figure, attenuated by figure alpha/final composite alpha; G/B=0; A copied from complete shield"
+  },
+  "outputs": {
+    "hobilar-detail-neutral.png": {
+      "sha256": "443667F77289B9EB944D331A53121B56BAF926C00F33002E6BEA3F68B63499EF",
+      "size": [
+        133,
+        220
+      ]
+    },
+    "hobilar-detail-mask.png": {
+      "sha256": "1BF8D6767323A09713DA45A5D82DA10A9AE370031660795DDB01D7011D85CA19",
+      "size": [
+        133,
+        220
+      ]
+    },
+    "hobilar-troop-normal-neutral.png": {
+      "sha256": "210917B2DA301271FB895328016338D13A25C03F83CAC6E86163E530C14BE56D",
+      "size": [
+        100,
+        190
+      ]
+    },
+    "hobilar-troop-normal-mask.png": {
+      "sha256": "9A1B35D356FFF4EAA2B9550D0F679DDB600036CFF77B89B98D26ED146D073AE3",
+      "size": [
+        100,
+        190
+      ]
+    },
+    "hobilar-troop-hover-neutral.png": {
+      "sha256": "34198B6B9E3FDC93E3D09DBBD75A43CE9012710741471641725BC01B1D1CD607",
+      "size": [
+        100,
+        190
+      ]
+    },
+    "hobilar-troop-hover-mask.png": {
+      "sha256": "65ABECDC36577DDAA8B177E0D7D1B920AEEFA76138C296D64EDB8CC12E2A1EE4",
+      "size": [
+        100,
+        190
+      ]
+    }
+  },
+  "review": {
+    "file": "selected-art-contact-sheet.png",
+    "sha256": "17A8753160D0F26D37C838C71DF819521E133138620CA9246C2B72A8A071EF9C",
+    "status": "offline visual candidate; user in-game QA required"
+  }
+}

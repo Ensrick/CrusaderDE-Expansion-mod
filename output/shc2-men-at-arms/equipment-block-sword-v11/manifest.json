@@ -1,0 +1,1348 @@
+{
+  "purpose": "Offline model/attachment motion proof only; no game build or final sprite atlas",
+  "modelSha256": "edd3b70f153edd485e4488687ca623394831fb2f72c1f81251610d37db615035",
+  "animationSha256": "80f8ffc6bbb83bd1b0578b0cfd68ec4e227ab755f816f9e0068560b581960d70",
+  "swordsmanAnimationSha256": "bd1e643b0425fe57f847f8449a824cb008fc00b76d93acfa5f60d69cd8200a19",
+  "diffuseSha256": "12b81303a48cb5c5c6b272e8177cd4b59bad813aba71a2f6270156fb7f717717",
+  "teamMaskSha256": "8ffefe2402646725d8dbb7d6d3c550150a08a7d2c36389da9d77cc9c2f3eaa61",
+  "quality": "full",
+  "baseFrameCountPerDonor": 9,
+  "previewTeam": "red",
+  "previewView": "three_quarter",
+  "previewOrthoScale": 350.0,
+  "previewFocus": "body",
+  "hideShieldForDiagnostic": false,
+  "shieldPolicy": "Attached in every action; visual visibility and clearance require review",
+  "limitations": [
+    "Native donor poses with rigid attached props are unapproved candidates.",
+    "The generic stab has 0.45s blended entry and exit, but needs visual approval.",
+    "spear_thrust_native_alt is a short endpoint-matched comparator, not an approved spear motion.",
+    "Lord right-arm draw/sheath retarget is a candidate; scabbard grip fit needs visual approval.",
+    "No spear stow transition or thrown projectile is animated here.",
+    "Draw-sword preview assumes the right hand is empty after spear release; it is not a seamless spear-to-sword action.",
+    "The draw helper's transfer grip is reset before isolated sword attacks; draw-to-attack continuity is unproven.",
+    "The shield and sword block poses are stationary left-arm proofs only; defensive gameplay, hit response, and attack transitions are unimplemented.",
+    "Swordsman sword-attack comparators transfer bind-corrected upper-body rotations only; MAA root, pelvis, spine, legs, and limb lengths remain native, so donor footwork is omitted.",
+    "Swordsman attack_side_01 and attack_front_01 are candidate swing/stab mappings; weapon path, shield clearance, contact timing, and handoff from draw require visual and in-game approval.",
+    "This review timing does not prove DE runtime animation timing or mechanics."
+  ],
+  "actions": [
+    {
+      "name": "sword_swing_swordsman",
+      "donorClip": "soldier.swordsman.attack_side_01",
+      "donorSource": "source-assets\\animations\\characters\\soldier_master_02.anim",
+      "referenceIdleClip": "soldier.swordsman.idle_01",
+      "donorGuardSampleSeconds": null,
+      "retargetedBones": [
+        "Bip01 Spine1",
+        "Bip01 Neck",
+        "Bip01 Head",
+        "Bip01 L Clavicle",
+        "Bip01 L UpperArm",
+        "Bip01 L Forearm",
+        "Bip01 L Hand",
+        "Bip01 R Clavicle",
+        "Bip01 R UpperArm",
+        "Bip01 R Forearm",
+        "Bip01 R Hand"
+      ],
+      "prop2Alignment": "Preserve idle hand-to-Prop2 grip transform every frame",
+      "prop1Alignment": "Preserve idle hand-to-Prop1 sword grip transform every frame",
+      "rootDisplacementSuppressed": true,
+      "blockPhaseSeconds": null,
+      "swordsmanAttackPhaseSeconds": {
+        "entry": 0.18,
+        "donor": 1.0333333015441895,
+        "recovery": 0.22
+      },
+      "secondDonorClip": null,
+      "loadout": "sword",
+      "precondition": null,
+      "durationSeconds": 1.4333333015441894,
+      "donorDurationSeconds": 1.0333333015441895,
+      "transitionSeconds": 0.4,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 15,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "attack_entry",
+          "sourceSeconds": 0.0,
+          "image": "sword_swing_swordsman\\frame_000.png",
+          "sha256": "902131deb71a9d0191d04b0d4f0a3ed791d2fd4de596788e00dc0273e6a3beee",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964895486831665,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        },
+        {
+          "seconds": 0.06,
+          "phase": "attack_entry",
+          "sourceSeconds": 0.0,
+          "image": "sword_swing_swordsman\\frame_001.png",
+          "sha256": "94faacf5cf50a9c322b79185f685e751b7d6000f3f122108b5b7a4475a60a923",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.9648916721344,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        },
+        {
+          "seconds": 0.12,
+          "phase": "attack_entry",
+          "sourceSeconds": 0.0,
+          "image": "sword_swing_swordsman\\frame_002.png",
+          "sha256": "474b1ab54769f407ef92bbb70c8d48b479ddf023830faf86612fcd05a95a1ac8",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964881181716919,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.02726364135742,
+              "max": 187.1780242919922
+            }
+          }
+        },
+        {
+          "seconds": 0.18,
+          "phase": "attack_entry",
+          "sourceSeconds": 0.0,
+          "image": "sword_swing_swordsman\\frame_003.png",
+          "sha256": "9bfed1efb41831f63e3839fa05ca33169ad56e9af49541f343974d26396aa9dd",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.96489930152893,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        },
+        {
+          "seconds": 0.309167,
+          "phase": "attack_donor",
+          "sourceSeconds": 0.129167,
+          "image": "sword_swing_swordsman\\frame_004.png",
+          "sha256": "8bdf8d01c8d749cd5fd94d82728513757d658c9be5a558c12836da30d5599bed",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 4.163379907608032,
+            "forwardSafetyShift": 1.605339765548706,
+            "worldHeight": {
+              "min": 66.26014709472656,
+              "max": 190.07931518554688
+            }
+          }
+        },
+        {
+          "seconds": 0.438333,
+          "phase": "attack_donor",
+          "sourceSeconds": 0.258333,
+          "image": "sword_swing_swordsman\\frame_005.png",
+          "sha256": "88543220dd24c2be5f51c243aba9aae0e02125a79669d6dbe49b982b8e1cba6e",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.075,
+            "fistClearanceBehindBack": 2.0000054836273193,
+            "forwardSafetyShift": 4.467112302780151,
+            "worldHeight": {
+              "min": 78.52593231201172,
+              "max": 202.34507751464844
+            }
+          }
+        },
+        {
+          "seconds": 0.5675,
+          "phase": "attack_donor",
+          "sourceSeconds": 0.3875,
+          "image": "sword_swing_swordsman\\frame_006.png",
+          "sha256": "853f5c6cf541b5e715b861a10ccd1a62dbd110a8861696539f3a4da16d3ceb3e",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 8.5361,
+            "fistClearanceBehindBack": 5.577595949172974,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 79.22431182861328,
+              "max": 203.04345703125
+            }
+          }
+        },
+        {
+          "seconds": 0.696667,
+          "phase": "attack_donor",
+          "sourceSeconds": 0.516667,
+          "image": "sword_swing_swordsman\\frame_007.png",
+          "sha256": "b7d73f2bb15b3957dc93e908cb76879550b832a4120d8b4ade2fce5fc30f1dd9",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0213539600372314,
+            "forwardSafetyShift": 1.8905868530273438,
+            "worldHeight": {
+              "min": 84.16730499267578,
+              "max": 207.9864501953125
+            }
+          }
+        },
+        {
+          "seconds": 0.825833,
+          "phase": "attack_donor",
+          "sourceSeconds": 0.645833,
+          "image": "sword_swing_swordsman\\frame_008.png",
+          "sha256": "478eb41599315d3d684c3923c9347beddc9f721142b3bdb2ffe0598154fd02a5",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 8.6994,
+            "fistClearanceBehindBack": 2.000002145767212,
+            "forwardSafetyShift": 9.231904745101929,
+            "worldHeight": {
+              "min": 83.3812255859375,
+              "max": 207.2003936767578
+            }
+          }
+        },
+        {
+          "seconds": 0.955,
+          "phase": "attack_donor",
+          "sourceSeconds": 0.775,
+          "image": "sword_swing_swordsman\\frame_009.png",
+          "sha256": "57ef8d5d13db962f79beba5ee0ee74e018b0d983654601d1b15e85bba4cadfd8",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 8.2789,
+            "fistClearanceBehindBack": 5.22591233253479,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 25.278308868408203,
+              "max": 206.95899963378906
+            }
+          }
+        },
+        {
+          "seconds": 1.084167,
+          "phase": "attack_donor",
+          "sourceSeconds": 0.904167,
+          "image": "sword_swing_swordsman\\frame_010.png",
+          "sha256": "4feeb46fecd0c4da0016c3208e16e9f0ce940a80a68407b8c80e9d835f01bd46",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 3.6373941898345947,
+            "forwardSafetyShift": 1.7443692684173584,
+            "worldHeight": {
+              "min": 16.566905975341797,
+              "max": 198.24758911132812
+            }
+          }
+        },
+        {
+          "seconds": 1.213333,
+          "phase": "attack_donor",
+          "sourceSeconds": 1.033333,
+          "image": "sword_swing_swordsman\\frame_011.png",
+          "sha256": "9a4d5e1d215c297623803021e631d0e6554befde8deeda1a988c191986417c89",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964881181716919,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.02730178833008,
+              "max": 187.1780242919922
+            }
+          }
+        },
+        {
+          "seconds": 1.286667,
+          "phase": "attack_recovery",
+          "sourceSeconds": 1.033333,
+          "image": "sword_swing_swordsman\\frame_012.png",
+          "sha256": "493f78bbe58bea4b3d3735e7de5e2a719d85704f33ceb36a6940c41cedb66971",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964897394180298,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.02726364135742,
+              "max": 187.1780242919922
+            }
+          }
+        },
+        {
+          "seconds": 1.36,
+          "phase": "attack_recovery",
+          "sourceSeconds": 1.033333,
+          "image": "sword_swing_swordsman\\frame_013.png",
+          "sha256": "5dff4e7b49ec655e537ba6d054ec04be03d28bf5424d7165bcb69b98671e2e17",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964893579483032,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        },
+        {
+          "seconds": 1.433333,
+          "phase": "attack_recovery",
+          "sourceSeconds": 1.033333,
+          "image": "sword_swing_swordsman\\frame_014.png",
+          "sha256": "43c69408e53471f1189ffcb585fba0ae2d4c8817d88e8c4c6178d2abe58c8743",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964895486831665,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "sword_stab_swordsman",
+      "donorClip": "soldier.swordsman.attack_front_01",
+      "donorSource": "source-assets\\animations\\characters\\soldier_master_02.anim",
+      "referenceIdleClip": "soldier.swordsman.idle_01",
+      "donorGuardSampleSeconds": null,
+      "retargetedBones": [
+        "Bip01 Spine1",
+        "Bip01 Neck",
+        "Bip01 Head",
+        "Bip01 L Clavicle",
+        "Bip01 L UpperArm",
+        "Bip01 L Forearm",
+        "Bip01 L Hand",
+        "Bip01 R Clavicle",
+        "Bip01 R UpperArm",
+        "Bip01 R Forearm",
+        "Bip01 R Hand"
+      ],
+      "prop2Alignment": "Preserve idle hand-to-Prop2 grip transform every frame",
+      "prop1Alignment": "Preserve idle hand-to-Prop1 sword grip transform every frame",
+      "rootDisplacementSuppressed": true,
+      "blockPhaseSeconds": null,
+      "swordsmanAttackPhaseSeconds": {
+        "entry": 0.18,
+        "donor": 2.1666667461395264,
+        "recovery": 0.22
+      },
+      "secondDonorClip": null,
+      "loadout": "sword",
+      "precondition": null,
+      "durationSeconds": 2.5666667461395267,
+      "donorDurationSeconds": 2.1666667461395264,
+      "transitionSeconds": 0.4,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 15,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "attack_entry",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab_swordsman\\frame_000.png",
+          "sha256": "ed1df2b53985210af999c479c1a2703ec7e4c1051bad2e18b57e346cb4ac4e06",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964895486831665,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        },
+        {
+          "seconds": 0.06,
+          "phase": "attack_entry",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab_swordsman\\frame_001.png",
+          "sha256": "02381b582a5d9298d881372a87ecf9a3238ac98af2ea6a2aa6c93527094c402d",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.9648916721344,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        },
+        {
+          "seconds": 0.12,
+          "phase": "attack_entry",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab_swordsman\\frame_002.png",
+          "sha256": "e40d1b63614002ad8b17717070c1d8607fe1b7298aa21ae59d3d9dd84189b4c3",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964881181716919,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.02726364135742,
+              "max": 187.1780242919922
+            }
+          }
+        },
+        {
+          "seconds": 0.18,
+          "phase": "attack_entry",
+          "sourceSeconds": 0.0,
+          "image": "sword_stab_swordsman\\frame_003.png",
+          "sha256": "3bc2a9ddadd6dffe00d0514adf9144eeb80ff5395edbc936ccd0109392f6825f",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.96489930152893,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        },
+        {
+          "seconds": 0.450833,
+          "phase": "attack_donor",
+          "sourceSeconds": 0.270833,
+          "image": "sword_stab_swordsman\\frame_004.png",
+          "sha256": "9344ec38a69b5e005afd0733e4a6b030697443ad4a9353495373cefb96d89118",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.6412,
+            "fistClearanceBehindBack": 9.174681901931763,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 60.35835647583008,
+              "max": 184.17752075195312
+            }
+          }
+        },
+        {
+          "seconds": 0.721667,
+          "phase": "attack_donor",
+          "sourceSeconds": 0.541667,
+          "image": "sword_stab_swordsman\\frame_005.png",
+          "sha256": "3163e2e3a05c17834ac9b45e303f331be59c4be44e8592c6b5fdc8f8825cc60e",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 3.558293581008911,
+            "forwardSafetyShift": 2.1970059871673584,
+            "worldHeight": {
+              "min": 71.2227554321289,
+              "max": 195.04190063476562
+            }
+          }
+        },
+        {
+          "seconds": 0.9925,
+          "phase": "attack_donor",
+          "sourceSeconds": 0.8125,
+          "image": "sword_stab_swordsman\\frame_006.png",
+          "sha256": "834769d5e41318ef684b47f30ebe089cbf8510d78415855065f799697d5c589e",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 8.4357,
+            "fistClearanceBehindBack": 5.5938050746917725,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 78.27063751220703,
+              "max": 202.08978271484375
+            }
+          }
+        },
+        {
+          "seconds": 1.263333,
+          "phase": "attack_donor",
+          "sourceSeconds": 1.083333,
+          "image": "sword_stab_swordsman\\frame_007.png",
+          "sha256": "e2fff545dac8a212d932746e5bcfaf0f149f02c8fb1da23d73f71142c3d5bcbd",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 8.389,
+            "fistClearanceBehindBack": 1.9999821186065674,
+            "forwardSafetyShift": 8.363609075546265,
+            "worldHeight": {
+              "min": 85.6639404296875,
+              "max": 209.4831085205078
+            }
+          }
+        },
+        {
+          "seconds": 1.534167,
+          "phase": "attack_donor",
+          "sourceSeconds": 1.354167,
+          "image": "sword_stab_swordsman\\frame_008.png",
+          "sha256": "7447fde9a3149b24761fa4d6a2a324dc1fdae2f93f53fe8e593e0e54cd2b6486",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 3.826540231704712,
+            "forwardSafetyShift": 0.4657247066497803,
+            "worldHeight": {
+              "min": 20.660419464111328,
+              "max": 202.3411102294922
+            }
+          }
+        },
+        {
+          "seconds": 1.805,
+          "phase": "attack_donor",
+          "sourceSeconds": 1.625,
+          "image": "sword_stab_swordsman\\frame_009.png",
+          "sha256": "59482611372291425c1a66fcac7d22e862303a74d848f17c087b7478e3b16ce0",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.915065050125122,
+            "forwardSafetyShift": 1.9891688823699951,
+            "worldHeight": {
+              "min": 15.470011711120605,
+              "max": 197.15069580078125
+            }
+          }
+        },
+        {
+          "seconds": 2.075833,
+          "phase": "attack_donor",
+          "sourceSeconds": 1.895833,
+          "image": "sword_stab_swordsman\\frame_010.png",
+          "sha256": "a83d3db1329b39ad632d0ed62e4f9400a34222059a06336ebc645ee8bb3b4e22",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 4.495182752609253,
+            "forwardSafetyShift": 0.24208950996398926,
+            "worldHeight": {
+              "min": 22.72603988647461,
+              "max": 193.1534881591797
+            }
+          }
+        },
+        {
+          "seconds": 2.346667,
+          "phase": "attack_donor",
+          "sourceSeconds": 2.166667,
+          "image": "sword_stab_swordsman\\frame_011.png",
+          "sha256": "719baa413f9334916320cc6637ca337be28dec348df85589370a1a1ae05684b3",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964881181716919,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.02730178833008,
+              "max": 187.1780242919922
+            }
+          }
+        },
+        {
+          "seconds": 2.42,
+          "phase": "attack_recovery",
+          "sourceSeconds": 2.166667,
+          "image": "sword_stab_swordsman\\frame_012.png",
+          "sha256": "88c2a270ebee2ee504725889c6369baaa6735c777d3d43cb3c4ac1a981c84175",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964897394180298,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.02726364135742,
+              "max": 187.1780242919922
+            }
+          }
+        },
+        {
+          "seconds": 2.493333,
+          "phase": "attack_recovery",
+          "sourceSeconds": 2.166667,
+          "image": "sword_stab_swordsman\\frame_013.png",
+          "sha256": "bcf4dd5adff6f20231f0cf0ce55846fbe9fcc4b7cd346599f3d3ebaac90c35be",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964893579483032,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        },
+        {
+          "seconds": 2.566667,
+          "phase": "attack_recovery",
+          "sourceSeconds": 2.166667,
+          "image": "sword_stab_swordsman\\frame_014.png",
+          "sha256": "997241978f329dccf5f2714a7bd70c5c7ba340fcb06ae8078bda883d9b7d8162",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964895486831665,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "shield_block",
+      "donorClip": "soldier.swordsman.defend_front_02",
+      "donorSource": "source-assets\\animations\\characters\\soldier_master_02.anim",
+      "referenceIdleClip": "soldier.swordsman.idle_01",
+      "donorGuardSampleSeconds": 1.11,
+      "retargetedBones": [
+        "Bip01 L Clavicle",
+        "Bip01 L UpperArm",
+        "Bip01 L Forearm",
+        "Bip01 L Hand"
+      ],
+      "prop2Alignment": "Preserve idle hand-to-Prop2 grip transform every frame",
+      "prop1Alignment": null,
+      "rootDisplacementSuppressed": true,
+      "blockPhaseSeconds": {
+        "raise": 0.15,
+        "hold": 0.2,
+        "recovery": 0.2
+      },
+      "swordsmanAttackPhaseSeconds": null,
+      "secondDonorClip": null,
+      "loadout": "spear",
+      "precondition": null,
+      "durationSeconds": 0.55,
+      "donorDurationSeconds": 1.933333396911621,
+      "transitionSeconds": 0,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 11,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "block_raise",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_000.png",
+          "sha256": "4d7591eab216bd9446831e6f5d7ab30c19696b342bf4657430516dae9bb9fb2a",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964895486831665,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        },
+        {
+          "seconds": 0.06875,
+          "phase": "block_raise",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_001.png",
+          "sha256": "4d21264a25034d13bbd9fc2194745d47d03e249ce84e324ece49832cd5682d1d",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.5273,
+            "fistClearanceBehindBack": 5.717531442642212,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 64.04764556884766,
+              "max": 187.86680603027344
+            }
+          }
+        },
+        {
+          "seconds": 0.1375,
+          "phase": "block_raise",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_002.png",
+          "sha256": "4d104594d1c68d6dae84a665d146b5b8eb877b4619d7695871928f9125d57dca",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.4179537296295166,
+            "forwardSafetyShift": 4.647095441818237,
+            "worldHeight": {
+              "min": 78.06903076171875,
+              "max": 201.88819885253906
+            }
+          }
+        },
+        {
+          "seconds": 0.15,
+          "phase": "block_hold",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_003.png",
+          "sha256": "c839586be036e2a8ed0ded9a87a06e64f38e11fc3271c2e19579385d0b5fafb5",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.33355450630188,
+            "forwardSafetyShift": 4.782727956771851,
+            "worldHeight": {
+              "min": 78.58056640625,
+              "max": 202.3997344970703
+            }
+          }
+        },
+        {
+          "seconds": 0.20625,
+          "phase": "block_hold",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_004.png",
+          "sha256": "2b28627f2eae3baeda9a702667cd405f4337c9a59a646f9abcb7e14c20faa03c",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.33355450630188,
+            "forwardSafetyShift": 4.782727956771851,
+            "worldHeight": {
+              "min": 78.58056640625,
+              "max": 202.3997344970703
+            }
+          }
+        },
+        {
+          "seconds": 0.275,
+          "phase": "block_hold",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_005.png",
+          "sha256": "add0af0c0f62720f7e4ecd9947586c7cb91c2a598f58572aad0684274aac0ffd",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.33355450630188,
+            "forwardSafetyShift": 4.782727956771851,
+            "worldHeight": {
+              "min": 78.58056640625,
+              "max": 202.3997344970703
+            }
+          }
+        },
+        {
+          "seconds": 0.34375,
+          "phase": "block_hold",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_006.png",
+          "sha256": "9e0bf539a5fb995b3c9890787496e2cbd8b9524e14b3aea3465c9dbf23892540",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.33355450630188,
+            "forwardSafetyShift": 4.782727956771851,
+            "worldHeight": {
+              "min": 78.58056640625,
+              "max": 202.3997344970703
+            }
+          }
+        },
+        {
+          "seconds": 0.35,
+          "phase": "block_hold",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_007.png",
+          "sha256": "3435ea10f1f18250175864b38e9bfc229fc765eb5ce5cce87c9d8b957166bde1",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.33355450630188,
+            "forwardSafetyShift": 4.782727956771851,
+            "worldHeight": {
+              "min": 78.58056640625,
+              "max": 202.3997344970703
+            }
+          }
+        },
+        {
+          "seconds": 0.4125,
+          "phase": "block_recovery",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_008.png",
+          "sha256": "1d86fd6e617a898cf37838c3ab5208bef3423255e8e0db18f600e5930c4f0417",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 3.413844347000122,
+            "forwardSafetyShift": 2.944208860397339,
+            "worldHeight": {
+              "min": 72.4435806274414,
+              "max": 196.26272583007812
+            }
+          }
+        },
+        {
+          "seconds": 0.48125,
+          "phase": "block_recovery",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_009.png",
+          "sha256": "4ff65423b530f05809b3ac209c55dd09597b7b28d7c83201650d52bfdf715a47",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.5571,
+            "fistClearanceBehindBack": 8.676249742507935,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 61.431884765625,
+              "max": 185.25103759765625
+            }
+          }
+        },
+        {
+          "seconds": 0.55,
+          "phase": "block_recovery",
+          "sourceSeconds": 1.11,
+          "image": "shield_block\\frame_010.png",
+          "sha256": "a33488ef86413f272d6cf162ae6edaa1e8a13ef64cd871022a6fa68bad116d70",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964895486831665,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "sword_block",
+      "donorClip": "soldier.swordsman.defend_front_02",
+      "donorSource": "source-assets\\animations\\characters\\soldier_master_02.anim",
+      "referenceIdleClip": "soldier.swordsman.idle_01",
+      "donorGuardSampleSeconds": 1.11,
+      "retargetedBones": [
+        "Bip01 L Clavicle",
+        "Bip01 L UpperArm",
+        "Bip01 L Forearm",
+        "Bip01 L Hand"
+      ],
+      "prop2Alignment": "Preserve idle hand-to-Prop2 grip transform every frame",
+      "prop1Alignment": null,
+      "rootDisplacementSuppressed": true,
+      "blockPhaseSeconds": {
+        "raise": 0.15,
+        "hold": 0.2,
+        "recovery": 0.2
+      },
+      "swordsmanAttackPhaseSeconds": null,
+      "secondDonorClip": null,
+      "loadout": "sword",
+      "precondition": null,
+      "durationSeconds": 0.55,
+      "donorDurationSeconds": 1.933333396911621,
+      "transitionSeconds": 0,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 11,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "block_raise",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_000.png",
+          "sha256": "21b33d08abe5fc75e87c13189ce6858f5ba29b7eaa83d7f9a92e897004b04ed4",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964895486831665,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        },
+        {
+          "seconds": 0.06875,
+          "phase": "block_raise",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_001.png",
+          "sha256": "a405f5ae063b81295311799a5c0555df261606bbd14144484f8b375e0af8e6d5",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.5273,
+            "fistClearanceBehindBack": 5.717531442642212,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 64.04764556884766,
+              "max": 187.86680603027344
+            }
+          }
+        },
+        {
+          "seconds": 0.1375,
+          "phase": "block_raise",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_002.png",
+          "sha256": "3d83c021c55c6cbbf3032485354c51fe714c6baf2ff1ba102098c9397ae87442",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.4179537296295166,
+            "forwardSafetyShift": 4.647095441818237,
+            "worldHeight": {
+              "min": 78.06903076171875,
+              "max": 201.88819885253906
+            }
+          }
+        },
+        {
+          "seconds": 0.15,
+          "phase": "block_hold",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_003.png",
+          "sha256": "1ce27bea6d4088688357a58418ccb9bf1fdd2c66ddcb715b8b143c6f817c23bd",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.33355450630188,
+            "forwardSafetyShift": 4.782727956771851,
+            "worldHeight": {
+              "min": 78.58056640625,
+              "max": 202.3997344970703
+            }
+          }
+        },
+        {
+          "seconds": 0.20625,
+          "phase": "block_hold",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_004.png",
+          "sha256": "3f1226c032bdaf973dea1694cf5ea6fc5f66fd5082c087ac6c544e8f0272eaf6",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.33355450630188,
+            "forwardSafetyShift": 4.782727956771851,
+            "worldHeight": {
+              "min": 78.58056640625,
+              "max": 202.3997344970703
+            }
+          }
+        },
+        {
+          "seconds": 0.275,
+          "phase": "block_hold",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_005.png",
+          "sha256": "12076957b31815fd69874bd051e750f2f8a8f91315abf3a20a170d998eb602ec",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.33355450630188,
+            "forwardSafetyShift": 4.782727956771851,
+            "worldHeight": {
+              "min": 78.58056640625,
+              "max": 202.3997344970703
+            }
+          }
+        },
+        {
+          "seconds": 0.34375,
+          "phase": "block_hold",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_006.png",
+          "sha256": "234193fdb3f62306b3307dca4b9bc8308d644974e084dae6fd11d7297610b709",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.33355450630188,
+            "forwardSafetyShift": 4.782727956771851,
+            "worldHeight": {
+              "min": 78.58056640625,
+              "max": 202.3997344970703
+            }
+          }
+        },
+        {
+          "seconds": 0.35,
+          "phase": "block_hold",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_007.png",
+          "sha256": "98d9fd39f36cce634e0afdb7d8f4dbad86a1f070dcde9424f83a4a94967e00af",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.33355450630188,
+            "forwardSafetyShift": 4.782727956771851,
+            "worldHeight": {
+              "min": 78.58056640625,
+              "max": 202.3997344970703
+            }
+          }
+        },
+        {
+          "seconds": 0.4125,
+          "phase": "block_recovery",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_008.png",
+          "sha256": "15cc3cf47e530e923ee16438da301eec779186591ca68b4d8fb3c1ab7fb481af",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 3.413844347000122,
+            "forwardSafetyShift": 2.944208860397339,
+            "worldHeight": {
+              "min": 72.4435806274414,
+              "max": 196.26272583007812
+            }
+          }
+        },
+        {
+          "seconds": 0.48125,
+          "phase": "block_recovery",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_009.png",
+          "sha256": "9b3057e0a78a304d716ce91bad1e7b6a3c5699365a619940c2404e9d521c2b90",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.5571,
+            "fistClearanceBehindBack": 8.676249742507935,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 61.431884765625,
+              "max": 185.25103759765625
+            }
+          }
+        },
+        {
+          "seconds": 0.55,
+          "phase": "block_recovery",
+          "sourceSeconds": 1.11,
+          "image": "sword_block\\frame_010.png",
+          "sha256": "2c4b81aff17adb409dae65656b55093a768fbf9a53637027ccaf1ba8b9889120",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.125,
+            "fistClearanceBehindBack": 9.964895486831665,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 42.027286529541016,
+              "max": 187.17800903320312
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "props": {
+    "sword": {
+      "sourceBounds": {
+        "min": [
+          -0.08606544137001038,
+          -3.25840425491333,
+          -0.07466916739940643
+        ],
+        "max": [
+          0.08605782687664032,
+          -2.3483760356903076,
+          -0.05102042108774185
+        ]
+      },
+      "longAxis": "Y",
+      "hiltAtLowEnd": false,
+      "endWidths": {
+        "low": 0.030836421996355057,
+        "high": 0.1721232682466507
+      },
+      "scale": 109.9416456397607,
+      "totalLengthTarget": 100.05,
+      "normalizedBounds": {
+        "min": [
+          -9.46175765991211,
+          -1.2999906539916992,
+          -16.008010864257812
+        ],
+        "max": [
+          9.46175765991211,
+          1.2999913692474365,
+          84.04198455810547
+        ]
+      },
+      "parts": [
+        "Box1399",
+        "Box1400",
+        "Box1401",
+        "Box1402",
+        "Cylinder1000"
+      ],
+      "partBounds": {
+        "Box1399": {
+          "min": [
+            -1.3632957935333252,
+            -0.3573136329650879,
+            -9.622262954711914
+          ],
+          "max": [
+            1.3632570505142212,
+            0.35731348395347595,
+            1.1581305265426636
+          ]
+        },
+        "Box1400": {
+          "min": [
+            -3.017876625061035,
+            -0.4914553761482239,
+            1.168694019317627
+          ],
+          "max": [
+            3.0178298950195312,
+            0.49145403504371643,
+            84.04198455810547
+          ]
+        },
+        "Box1401": {
+          "min": [
+            -9.46175765991211,
+            -1.2448947429656982,
+            -16.008010864257812
+          ],
+          "max": [
+            9.46175765991211,
+            1.2448554039001465,
+            5.399332046508789
+          ]
+        },
+        "Box1402": {
+          "min": [
+            -2.0559849739074707,
+            -1.2999906539916992,
+            -9.348529815673828
+          ],
+          "max": [
+            2.0560009479522705,
+            1.2999913692474365,
+            0.32647210359573364
+          ]
+        },
+        "Cylinder1000": {
+          "min": [
+            -0.3294095993041992,
+            -0.32982444763183594,
+            -15.116561889648438
+          ],
+          "max": [
+            0.32957693934440613,
+            0.3284974694252014,
+            -9.619484901428223
+          ]
+        }
+      },
+      "assignedMaterials": {
+        "Box1399": "MAA_ArmingSword_LeatherGrip",
+        "Box1400": "MAA_ArmingSword_Steel",
+        "Box1401": "MAA_ArmingSword_Steel",
+        "Box1402": "MAA_ArmingSword_Steel",
+        "Cylinder1000": "MAA_ArmingSword_Steel"
+      }
+    },
+    "sheathFit": {
+      "guardPart": "Box1401",
+      "bladePart": "Box1400",
+      "guardHighZ": 5.399332046508789,
+      "mouthHighZ": 1.5,
+      "hiltLift": 9.899332046508789,
+      "guardClearanceAboveMouth": 3.0,
+      "bladeTipFromGrip": 84.04198455810547,
+      "bladeInsertedLength": 74.14265251159668,
+      "cavityLength": 79.14265251159668,
+      "tipClearanceInsideCavity": 5.0,
+      "bladeBaseAboveMouth": 7.230638027191162,
+      "collarTopZ": 9.230638027191162,
+      "collarCoversBladeBaseBy": 0.5,
+      "collarHalfWidthAlongY": 3.3,
+      "collarPanelsX": [
+        -2.0,
+        2.0
+      ],
+      "swordAxialRotationDegrees": 90.0,
+      "cavityDepthRatio": 0.88,
+      "rolledBladeHalfWidthAlongY": 3.017876625061035,
+      "cavityHalfDepthAtTop": 3.6079999999999997,
+      "mouthHalfDepth": 3.9160000000000004,
+      "topBladeHalfDepthMargin": 0.5901233749389645,
+      "mouthBladeHalfDepthMargin": 0.8981233749389652,
+      "hipAngleDegrees": 5.0,
+      "backwardAngleDegrees": 15.0,
+      "hiltUpAxisWorld": [
+        0.08715572208166122,
+        -0.2578341066837311,
+        0.9622501730918884
+      ],
+      "beltHangerCount": 2,
+      "hipWorld": [
+        23.0,
+        4.0,
+        113.0
+      ]
+    },
+    "sourceFiles": {
+      "output\\shc2-men-at-arms\\props-proof-v1\\spear-high-model.json": "85af6c3dbd2f5735ac7779881be44f91c6af7cfdb9740b8465c177020a9ebcef",
+      "output\\shc2-men-at-arms\\shield-source-v1\\Kite_Shield_OBJ.obj": "f7134b8810b8743c77fa0b2d6e0b5dcd142f332ab83dcf6cb1ebdba72be39ae1",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-neutral-basecolor.png": "ee3f35c3aecc2890f8df239b9c83cfbc3eb36c97caac0c6d8c5b669370ff1582",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-cross-team-mask.png": "779642d7368f06de2e89d98ad8786508fc4ed4723eccb4b8a933fc9a85c022c1",
+      "output\\shc2-men-at-arms\\sword-source-v1\\source\\arming sword 241012.fbx": "8a0c9a7bff246b20b967b92b8fa85509d08dbf35aebf609da22fc7ac55e38e5f"
+    },
+    "geometryBounds": {
+      "spear": {
+        "min": [
+          -11.754049301147461,
+          -2.342787504196167,
+          -114.86450958251953
+        ],
+        "max": [
+          9.233858108520508,
+          3.4188737869262695,
+          144.2545166015625
+        ]
+      },
+      "shield": {
+        "min": [
+          -37.61532211303711,
+          -6.990018844604492,
+          -94.43479919433594
+        ],
+        "max": [
+          37.61532211303711,
+          -2.955393075942993,
+          94.43479919433594
+        ]
+      },
+      "sword": {
+        "min": [
+          -9.46175765991211,
+          -1.2999906539916992,
+          -16.008010864257812
+        ],
+        "max": [
+          9.46175765991211,
+          1.2999913692474365,
+          84.04198455810547
+        ]
+      },
+      "sheath": {
+        "min": [
+          -7.909852027893066,
+          -3.9159998893737793,
+          -80.14265441894531
+        ],
+        "max": [
+          4.449999809265137,
+          3.9159998893737793,
+          10.185799598693848
+        ]
+      }
+    },
+    "shieldFitPolicy": {
+      "pitchBiasDegrees": -3.5,
+      "pitchLimitDegrees": [
+        -50.0,
+        -16.0
+      ],
+      "faceYawBaseDegrees": 15.0,
+      "yawLimitDegrees": [
+        15.0,
+        45.0
+      ],
+      "rollLimitDegrees": 8.0,
+      "armBackClearanceAtStrap": 12.0,
+      "minimumArmBackClearance": 7.0,
+      "strapLocalZ": 32.0,
+      "leatherCuffCount": 1,
+      "handGripLoopCount": 1,
+      "handGripHalfWidth": 8.5,
+      "handGripBarCenterToFist": 1.25,
+      "gripHandBoneLocal": [
+        8.149999618530273,
+        2.4200000762939453,
+        2.6500000953674316
+      ],
+      "forearmCuffRadius": 10.2,
+      "forearmCuffBoneLocal": [
+        11.899999618530273,
+        2.5,
+        -0.800000011920929
+      ]
+    },
+    "rightSocket": [
+      -36.07511520385742,
+      -11.882776260375977,
+      106.37535095214844
+    ],
+    "leftSocket": [
+      44.232147216796875,
+      -12.87844181060791,
+      117.78156280517578
+    ],
+    "pelvisSocket": [
+      0.018315106630325317,
+      4.619665145874023,
+      112.84990692138672
+    ],
+    "shieldFitIdle": {
+      "height": 188.86959838867188,
+      "width": 75.23064422607422,
+      "backPlaneLocalY": -2.955393075942993,
+      "forearm": [
+        {
+          "armFractionElbowToHand": 0.0,
+          "shieldLocal": [
+            -0.907,
+            6.1696,
+            43.8073
+          ],
+          "centerlineBehindBack": 9.125,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.25,
+          "shieldLocal": [
+            -1.0818,
+            6.4982,
+            36.5524
+          ],
+          "centerlineBehindBack": 9.4536,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.5,
+          "shieldLocal": [
+            -1.2566,
+            6.8269,
+            29.2975
+          ],
+          "centerlineBehindBack": 9.7823,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.75,
+          "shieldLocal": [
+            -1.4314,
+            7.1555,
+            22.0427
+          ],
+          "centerlineBehindBack": 10.1109,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 1.0,
+          "shieldLocal": [
+            -1.6062,
+            7.4841,
+            14.7878
+          ],
+          "centerlineBehindBack": 10.4395,
+          "insideShieldXY": true
+        }
+      ],
+      "minimumForearmCenterlineBehindBack": 9.125,
+      "maximumForearmCenterlineBehindBack": 10.4395,
+      "fistCenterShieldLocal": [
+        -3.3387,
+        12.0095,
+        7.3165
+      ],
+      "fistCenterlineBehindBack": 14.964876413345337,
+      "fistRadiusAllowance": 5.0,
+      "fistClearanceBehindBack": 9.964876413345337,
+      "forwardSafetyShift": 0.0,
+      "pitchDegrees": -40.64249434077737,
+      "yawDegrees": 35.61247372501923,
+      "rollDegrees": 8.0,
+      "worldHeight": {
+        "min": 42.02730178833008,
+        "max": 187.1780242919922
+      },
+      "sourceScale": 18.0
+    }
+  }
+}

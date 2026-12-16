@@ -1,0 +1,211 @@
+{
+  "sourceBarracksPanel": {
+    "Name": "BarracksPanel",
+    "Width": "800",
+    "Height": "195",
+    "Visibility": "Hidden",
+    "HorizontalAlignment": "Right",
+    "VerticalAlignment": "Bottom"
+  },
+  "nativeRecruitButtons": [
+    {
+      "Width": "53",
+      "Height": "120",
+      "Margin": "19,0,0,47",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "CHIMP_TYPE_ARCHER",
+      "Visibility": "{Binding Path=Show_BarracksArcher, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "72",
+      "Height": "120",
+      "Margin": "89,0,0,47",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "CHIMP_TYPE_SPEARMAN",
+      "Visibility": "{Binding Path=Show_BarracksSpearman, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "72",
+      "Height": "120",
+      "Margin": "167,0,0,47",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "CHIMP_TYPE_MACEMAN",
+      "Visibility": "{Binding Path=Show_BarracksMaceman, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "72",
+      "Height": "120",
+      "Margin": "246,0,0,47",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "CHIMP_TYPE_XBOWMAN",
+      "Visibility": "{Binding Path=Show_BarracksXbowman, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "72",
+      "Height": "120",
+      "Margin": "323,0,0,47",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "CHIMP_TYPE_PIKEMAN",
+      "Visibility": "{Binding Path=Show_BarracksPikeman, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "72",
+      "Height": "120",
+      "Margin": "400,0,0,47",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "CHIMP_TYPE_SWORDSMAN",
+      "Visibility": "{Binding Path=Show_BarracksSwordsman, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "72",
+      "Height": "120",
+      "Margin": "474,0,0,47",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "CHIMP_TYPE_KNIGHT",
+      "Visibility": "{Binding Path=Show_BarracksKnight, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Style": "{StaticResource BTN_Image}"
+    }
+  ],
+  "nativeRallyButtons": [
+    {
+      "Width": "19",
+      "Height": "19",
+      "Margin": "70,0,0,150",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite1": "{StaticResource UI-Buttons L018}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite2": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite3": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite4": "{StaticResource UI-Buttons L018}",
+      "Visibility": "{Binding Path=Show_BarracksArcher, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "MAPPER_PLACE_ASSEMBLY_POINT1",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "19",
+      "Height": "19",
+      "Margin": "147,0,0,150",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite1": "{StaticResource UI-Buttons L018}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite2": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite3": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite4": "{StaticResource UI-Buttons L018}",
+      "Visibility": "{Binding Path=Show_BarracksSpearman, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "MAPPER_PLACE_ASSEMBLY_POINT3",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "19",
+      "Height": "19",
+      "Margin": "224,0,0,150",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite1": "{StaticResource UI-Buttons L018}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite2": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite3": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite4": "{StaticResource UI-Buttons L018}",
+      "Visibility": "{Binding Path=Show_BarracksMaceman, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "MAPPER_PLACE_ASSEMBLY_POINT4",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "19",
+      "Height": "19",
+      "Margin": "301,0,0,150",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite1": "{StaticResource UI-Buttons L018}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite2": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite3": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite4": "{StaticResource UI-Buttons L018}",
+      "Visibility": "{Binding Path=Show_BarracksXbowman, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "MAPPER_PLACE_ASSEMBLY_POINT2",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "19",
+      "Height": "19",
+      "Margin": "378,0,0,150",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite1": "{StaticResource UI-Buttons L018}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite2": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite3": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite4": "{StaticResource UI-Buttons L018}",
+      "Visibility": "{Binding Path=Show_BarracksPikeman, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "MAPPER_PLACE_ASSEMBLY_POINT5",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "19",
+      "Height": "19",
+      "Margin": "455,0,0,150",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite1": "{StaticResource UI-Buttons L018}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite2": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite3": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite4": "{StaticResource UI-Buttons L018}",
+      "Visibility": "{Binding Path=Show_BarracksSwordsman, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "MAPPER_PLACE_ASSEMBLY_POINT6",
+      "Style": "{StaticResource BTN_Image}"
+    },
+    {
+      "Width": "19",
+      "Height": "19",
+      "Margin": "532,0,0,150",
+      "HorizontalAlignment": "Left",
+      "VerticalAlignment": "Bottom",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite1": "{StaticResource UI-Buttons L018}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite2": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite3": "{StaticResource UI-Buttons L019}",
+      "{clr-namespace:CrusaderDE}PropEx.Sprite4": "{StaticResource UI-Buttons L018}",
+      "Visibility": "{Binding Path=Show_BarracksKnight, Converter={StaticResource booleanToVisibilityConverter}}",
+      "Command": "{Binding ButtonCreateTroopCommand}",
+      "CommandParameter": "MAPPER_PLACE_ASSEMBLY_POINT7",
+      "Style": "{StaticResource BTN_Image}"
+    }
+  ],
+  "logicalRosterWidths": {
+    "ten": 538,
+    "sixteen": 540
+  },
+  "svgXmlValid": true,
+  "javascriptSyntaxValid": true,
+  "reportLinksExist": 22,
+  "gameOrBrowserLaunched": false,
+  "rangerSourceUnchanged": true,
+  "previewIsExactSourceCrop": true,
+  "singleRowOpaquePortraitHeights": {
+    "originalPadded": 34,
+    "derivedPortrait": 67,
+    "nativeSwordsman": 63
+  }
+}

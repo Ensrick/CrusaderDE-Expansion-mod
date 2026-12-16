@@ -1,0 +1,712 @@
+{
+  "purpose": "Offline model/attachment motion proof only; no game build or final sprite atlas",
+  "modelSha256": "edd3b70f153edd485e4488687ca623394831fb2f72c1f81251610d37db615035",
+  "animationSha256": "80f8ffc6bbb83bd1b0578b0cfd68ec4e227ab755f816f9e0068560b581960d70",
+  "diffuseSha256": "12b81303a48cb5c5c6b272e8177cd4b59bad813aba71a2f6270156fb7f717717",
+  "teamMaskSha256": "8ffefe2402646725d8dbb7d6d3c550150a08a7d2c36389da9d77cc9c2f3eaa61",
+  "quality": "full",
+  "baseFrameCountPerDonor": 5,
+  "previewTeam": "red",
+  "previewView": "side",
+  "previewOrthoScale": 450.0,
+  "shieldPolicy": "Attached in every action; visual visibility and clearance require review",
+  "limitations": [
+    "Native donor poses with rigid attached props are unapproved candidates.",
+    "The generic stab has 0.45s blended entry and exit, but needs visual approval.",
+    "spear_thrust_native_alt is a short endpoint-matched comparator, not an approved spear motion.",
+    "Lord right-arm draw/sheath retarget is a candidate; scabbard grip fit needs visual approval.",
+    "No spear stow transition or thrown projectile is animated here.",
+    "Draw-sword preview assumes the right hand is empty after spear release; it is not a seamless spear-to-sword action.",
+    "The draw helper's transfer grip is reset before isolated sword attacks; draw-to-attack continuity is unproven.",
+    "This review timing does not prove DE runtime animation timing or mechanics."
+  ],
+  "actions": [
+    {
+      "name": "idle",
+      "donorClip": "soldier.man_of_arms.attack_idle_01",
+      "secondDonorClip": null,
+      "loadout": "spear",
+      "precondition": null,
+      "durationSeconds": 1.1666667461395264,
+      "donorDurationSeconds": 1.1666667461395264,
+      "transitionSeconds": 0,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 5,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "donor",
+          "sourceSeconds": 0.0,
+          "image": "idle\\frame_000.png",
+          "sha256": "789d4f45f6ddbeea33748c8eb6799dd8a35604f56a301eccd6e0b5595a409fea",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 0.4176483154296875,
+            "worldHeight": {
+              "min": 8.940800666809082,
+              "max": 194.4821319580078
+            }
+          }
+        },
+        {
+          "seconds": 0.291667,
+          "phase": "donor",
+          "sourceSeconds": 0.291667,
+          "image": "idle\\frame_001.png",
+          "sha256": "a32a4241998a19b6e45faa670f341f974ac09cdde3052a42f07ff198105f387b",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 0.4120311737060547,
+            "worldHeight": {
+              "min": 10.414021492004395,
+              "max": 195.95535278320312
+            }
+          }
+        },
+        {
+          "seconds": 0.583333,
+          "phase": "donor",
+          "sourceSeconds": 0.583333,
+          "image": "idle\\frame_002.png",
+          "sha256": "ef8927b2e24ea9eec8b410bf5829c32661041eca8527b27a383cb677e793cda0",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 0.41367530822753906,
+            "worldHeight": {
+              "min": 10.767682075500488,
+              "max": 196.3090057373047
+            }
+          }
+        },
+        {
+          "seconds": 0.875,
+          "phase": "donor",
+          "sourceSeconds": 0.875,
+          "image": "idle\\frame_003.png",
+          "sha256": "66868875fd1ffabf581cbb02bcc72152d2b68ab26eed0d3bbb28553f580eaa07",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 0.41300392150878906,
+            "worldHeight": {
+              "min": 9.504178047180176,
+              "max": 195.04550170898438
+            }
+          }
+        },
+        {
+          "seconds": 1.166667,
+          "phase": "donor",
+          "sourceSeconds": 1.166667,
+          "image": "idle\\frame_004.png",
+          "sha256": "64cd4370b424829715d1afeea008c6b934c17a83262411b7b26464df8df76be7",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 0.4176483154296875,
+            "worldHeight": {
+              "min": 8.940800666809082,
+              "max": 194.4821319580078
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "spear_thrust",
+      "donorClip": "soldier.generic.attack_stab",
+      "secondDonorClip": null,
+      "loadout": "spear",
+      "precondition": null,
+      "durationSeconds": 3.3629166126251224,
+      "donorDurationSeconds": 2.462916612625122,
+      "transitionSeconds": 0.45,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 13,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_000.png",
+          "sha256": "3ec547d09151ab0610df16984587ca4442b8fb6bf7fbf9b54fff5ddd2d7bcbf3",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 0.4176521301269531,
+            "worldHeight": {
+              "min": 8.94078540802002,
+              "max": 194.48211669921875
+            }
+          }
+        },
+        {
+          "seconds": 0.1125,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_001.png",
+          "sha256": "e941a3e1cc821414685c81c0f94c206c9ab260a27139cac92a0b7059ee17f6c8",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 2.4311466217041016,
+            "worldHeight": {
+              "min": 10.538365364074707,
+              "max": 196.07969665527344
+            }
+          }
+        },
+        {
+          "seconds": 0.225,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_002.png",
+          "sha256": "88e614d499adaabde14e617146aeaffdce62971d8ade23e8ffdade8ffc7faabb",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 4.54766845703125,
+            "worldHeight": {
+              "min": 16.040653228759766,
+              "max": 201.5819854736328
+            }
+          }
+        },
+        {
+          "seconds": 0.3375,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_003.png",
+          "sha256": "44bd6b229219e79664bcafda96bd294d9861200bd5a2404d26ae161ed724300d",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 3.6843719482421875,
+            "worldHeight": {
+              "min": 24.781925201416016,
+              "max": 210.32325744628906
+            }
+          }
+        },
+        {
+          "seconds": 0.45,
+          "phase": "anticipation",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_004.png",
+          "sha256": "f90d7129908aae22cfa8bb7ce18c8c71d465aee4468401df1f1eec3c8a73a1c1",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 2.5395889282226562,
+            "worldHeight": {
+              "min": 29.82644271850586,
+              "max": 215.36776733398438
+            }
+          }
+        },
+        {
+          "seconds": 1.065729,
+          "phase": "donor",
+          "sourceSeconds": 0.615729,
+          "image": "spear_thrust\\frame_005.png",
+          "sha256": "5fdc639360fd6c0a4c639d4ccd73efa99633e115d758963ffb668ca70965f242",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 1.855916976928711,
+            "worldHeight": {
+              "min": 22.121143341064453,
+              "max": 207.6624755859375
+            }
+          }
+        },
+        {
+          "seconds": 1.681458,
+          "phase": "donor",
+          "sourceSeconds": 1.231458,
+          "image": "spear_thrust\\frame_006.png",
+          "sha256": "4d31b92775f19f67df2becdb9a5aa4451cb72ea6a7a2f341dc7f339340fc2e1f",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 5.334239959716797,
+            "worldHeight": {
+              "min": 13.25981616973877,
+              "max": 198.8011474609375
+            }
+          }
+        },
+        {
+          "seconds": 2.297187,
+          "phase": "donor",
+          "sourceSeconds": 1.847187,
+          "image": "spear_thrust\\frame_007.png",
+          "sha256": "79f0d2cf894e507fd86d0f1b0251c2309786f0eb9f4952a3a7e939dc4eef8ae7",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 5.882652282714844,
+            "worldHeight": {
+              "min": 25.094738006591797,
+              "max": 210.6360626220703
+            }
+          }
+        },
+        {
+          "seconds": 2.912917,
+          "phase": "donor",
+          "sourceSeconds": 2.462917,
+          "image": "spear_thrust\\frame_008.png",
+          "sha256": "78086fd2f0f867dfcb28c10600d922f39dd792bb2d8641ab4f0cb08826340432",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 3.413148880004883,
+            "worldHeight": {
+              "min": 28.889293670654297,
+              "max": 214.4306182861328
+            }
+          }
+        },
+        {
+          "seconds": 3.025417,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_009.png",
+          "sha256": "45c7d1b17d037081a8404aebf829881ad25af8c635380634c2c70d18c61189ef",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 4.4197235107421875,
+            "worldHeight": {
+              "min": 24.57291030883789,
+              "max": 210.11424255371094
+            }
+          }
+        },
+        {
+          "seconds": 3.137917,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_010.png",
+          "sha256": "d7aa1bf9a1f24d906afbf86e05ad377472cf1206ed77a0d475e3666889d18e97",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 4.810052871704102,
+            "worldHeight": {
+              "min": 16.53658676147461,
+              "max": 202.07791137695312
+            }
+          }
+        },
+        {
+          "seconds": 3.250417,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_011.png",
+          "sha256": "168dab07afc5e1f666e382680c93d400e6c0e46b9eadb6a9b39ea6d3a7cf2ee9",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 2.404754638671875,
+            "worldHeight": {
+              "min": 10.789898872375488,
+              "max": 196.3312225341797
+            }
+          }
+        },
+        {
+          "seconds": 3.362917,
+          "phase": "recovery",
+          "sourceSeconds": 0.0,
+          "image": "spear_thrust\\frame_012.png",
+          "sha256": "3cb1f5611355e5a05fecaa97a2d22df72db21a72e87f7078c72c4b95ce209b14",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 0.4176521301269531,
+            "worldHeight": {
+              "min": 8.94078540802002,
+              "max": 194.48211669921875
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "sword_swing",
+      "donorClip": "soldier.man_of_arms.attack_front_01",
+      "secondDonorClip": null,
+      "loadout": "sword",
+      "precondition": null,
+      "durationSeconds": 0.9333333373069763,
+      "donorDurationSeconds": 0.9333333373069763,
+      "transitionSeconds": 0,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 5,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "donor",
+          "sourceSeconds": 0.0,
+          "image": "sword_swing\\frame_000.png",
+          "sha256": "fe32b823fb5320e712a8298a879f1e992c5857749b8e1fd7a22c7be9f133276d",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 0.4176483154296875,
+            "worldHeight": {
+              "min": 8.940800666809082,
+              "max": 194.4821319580078
+            }
+          }
+        },
+        {
+          "seconds": 0.233333,
+          "phase": "donor",
+          "sourceSeconds": 0.233333,
+          "image": "sword_swing\\frame_001.png",
+          "sha256": "dddd0dcd5ce88be6930d26db6c31ba343dcbcc7aee18dfa5ee465d868f754ba5",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 7.220125198364258,
+            "worldHeight": {
+              "min": 27.79378890991211,
+              "max": 213.33511352539062
+            }
+          }
+        },
+        {
+          "seconds": 0.466667,
+          "phase": "donor",
+          "sourceSeconds": 0.466667,
+          "image": "sword_swing\\frame_002.png",
+          "sha256": "c15b9687fad842e1f9f36f2aadc77410b26fc42fccdb850c6101ba67242470bc",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 11.499,
+            "fistClearanceBehindBack": 7.4099,
+            "forwardSafetyShift": 0.0,
+            "worldHeight": {
+              "min": 13.464543342590332,
+              "max": 199.00587463378906
+            }
+          }
+        },
+        {
+          "seconds": 0.7,
+          "phase": "donor",
+          "sourceSeconds": 0.7,
+          "image": "sword_swing\\frame_003.png",
+          "sha256": "c95d72cffb0776be1dafffcc435a92ac528f5f3a684c7fbe8d9e909c47e79013",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 16.1982,
+            "forwardSafetyShift": 2.8090200424194336,
+            "worldHeight": {
+              "min": 12.91875171661377,
+              "max": 198.4600830078125
+            }
+          }
+        },
+        {
+          "seconds": 0.933333,
+          "phase": "donor",
+          "sourceSeconds": 0.933333,
+          "image": "sword_swing\\frame_004.png",
+          "sha256": "ecbe1b0797dbcc7a1b0d4fa8d83b328a80b2fe20ceb42d55d5fd3ba2d0bb6a0d",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 7.0,
+            "fistClearanceBehindBack": 2.0,
+            "forwardSafetyShift": 0.4176483154296875,
+            "worldHeight": {
+              "min": 8.940800666809082,
+              "max": 194.4821319580078
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "props": {
+    "sword": {
+      "sourceBounds": {
+        "min": [
+          -0.08606544137001038,
+          -3.25840425491333,
+          -0.07466916739940643
+        ],
+        "max": [
+          0.08605782687664032,
+          -2.3483760356903076,
+          -0.05102042108774185
+        ]
+      },
+      "longAxis": "Y",
+      "hiltAtLowEnd": false,
+      "endWidths": {
+        "low": 0.030836421996355057,
+        "high": 0.1721232682466507
+      },
+      "scale": 109.9416456397607,
+      "totalLengthTarget": 100.05,
+      "normalizedBounds": {
+        "min": [
+          -9.46175765991211,
+          -1.2999906539916992,
+          -16.008010864257812
+        ],
+        "max": [
+          9.46175765991211,
+          1.2999913692474365,
+          84.04198455810547
+        ]
+      },
+      "parts": [
+        "Box1399",
+        "Box1400",
+        "Box1401",
+        "Box1402",
+        "Cylinder1000"
+      ],
+      "partBounds": {
+        "Box1399": {
+          "min": [
+            -1.3632957935333252,
+            -0.3573136329650879,
+            -9.622262954711914
+          ],
+          "max": [
+            1.3632570505142212,
+            0.35731348395347595,
+            1.1581305265426636
+          ]
+        },
+        "Box1400": {
+          "min": [
+            -3.017876625061035,
+            -0.4914553761482239,
+            1.168694019317627
+          ],
+          "max": [
+            3.0178298950195312,
+            0.49145403504371643,
+            84.04198455810547
+          ]
+        },
+        "Box1401": {
+          "min": [
+            -9.46175765991211,
+            -1.2448947429656982,
+            -16.008010864257812
+          ],
+          "max": [
+            9.46175765991211,
+            1.2448554039001465,
+            5.399332046508789
+          ]
+        },
+        "Box1402": {
+          "min": [
+            -2.0559849739074707,
+            -1.2999906539916992,
+            -9.348529815673828
+          ],
+          "max": [
+            2.0560009479522705,
+            1.2999913692474365,
+            0.32647210359573364
+          ]
+        },
+        "Cylinder1000": {
+          "min": [
+            -0.3294095993041992,
+            -0.32982444763183594,
+            -15.116561889648438
+          ],
+          "max": [
+            0.32957693934440613,
+            0.3284974694252014,
+            -9.619484901428223
+          ]
+        }
+      },
+      "assignedMaterials": {
+        "Box1399": "MAA_ArmingSword_LeatherGrip",
+        "Box1400": "MAA_ArmingSword_Steel",
+        "Box1401": "MAA_ArmingSword_Steel",
+        "Box1402": "MAA_ArmingSword_Steel",
+        "Cylinder1000": "MAA_ArmingSword_Steel"
+      }
+    },
+    "sheathFit": {
+      "guardPart": "Box1401",
+      "guardHighZ": 5.399332046508789,
+      "mouthHighZ": 1.5,
+      "hiltLift": 9.899332046508789,
+      "guardClearanceAboveMouth": 3.0,
+      "bladeTipFromGrip": 84.04198455810547,
+      "bladeInsertedLength": 74.14265251159668,
+      "cavityLength": 79.14265251159668,
+      "tipClearanceInsideCavity": 5.0,
+      "hipAngleDegrees": 18.0
+    },
+    "sourceFiles": {
+      "output\\shc2-men-at-arms\\props-proof-v1\\spear-high-model.json": "85af6c3dbd2f5735ac7779881be44f91c6af7cfdb9740b8465c177020a9ebcef",
+      "output\\shc2-men-at-arms\\shield-source-v1\\Kite_Shield_OBJ.obj": "f7134b8810b8743c77fa0b2d6e0b5dcd142f332ab83dcf6cb1ebdba72be39ae1",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-neutral-basecolor.png": "ee3f35c3aecc2890f8df239b9c83cfbc3eb36c97caac0c6d8c5b669370ff1582",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-cross-team-mask.png": "779642d7368f06de2e89d98ad8786508fc4ed4723eccb4b8a933fc9a85c022c1",
+      "output\\shc2-men-at-arms\\sword-source-v1\\source\\arming sword 241012.fbx": "8a0c9a7bff246b20b967b92b8fa85509d08dbf35aebf609da22fc7ac55e38e5f"
+    },
+    "geometryBounds": {
+      "spear": {
+        "min": [
+          -11.754049301147461,
+          -2.342787504196167,
+          -114.86450958251953
+        ],
+        "max": [
+          9.233858108520508,
+          3.4188737869262695,
+          144.2545166015625
+        ]
+      },
+      "shield": {
+        "min": [
+          -37.61532211303711,
+          -6.990018844604492,
+          -94.43479919433594
+        ],
+        "max": [
+          37.61532211303711,
+          6.990018844604492,
+          94.43479919433594
+        ]
+      },
+      "sword": {
+        "min": [
+          -9.46175765991211,
+          -1.2999906539916992,
+          -16.008010864257812
+        ],
+        "max": [
+          9.46175765991211,
+          1.2999913692474365,
+          84.04198455810547
+        ]
+      },
+      "sheath": {
+        "min": [
+          -4.449999809265137,
+          -3.115000009536743,
+          -80.14265441894531
+        ],
+        "max": [
+          4.449999809265137,
+          3.115000009536743,
+          1.5
+        ]
+      }
+    },
+    "shieldFitPolicy": {
+      "pitchDegrees": -12.0,
+      "armBackClearanceAtStrap": 12.0,
+      "minimumArmBackClearance": 7.0,
+      "strapLocalZ": 32.0
+    },
+    "rightSocket": [
+      -36.07511520385742,
+      -11.882776260375977,
+      106.37535095214844
+    ],
+    "leftSocket": [
+      44.232147216796875,
+      -12.87844181060791,
+      117.78156280517578
+    ],
+    "pelvisSocket": [
+      0.018315106630325317,
+      4.619665145874023,
+      112.84990692138672
+    ],
+    "shieldFitIdle": {
+      "height": 188.86959838867188,
+      "width": 75.23064422607422,
+      "backPlaneLocalY": 6.990018844604492,
+      "forearm": [
+        {
+          "armFractionElbowToHand": 0.0,
+          "shieldLocal": [
+            -3.5394,
+            26.0292,
+            46.1082
+          ],
+          "centerlineBehindBack": 19.0392,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.25,
+          "shieldLocal": [
+            -1.9306,
+            23.0194,
+            39.6954
+          ],
+          "centerlineBehindBack": 16.0294,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.5,
+          "shieldLocal": [
+            -0.3218,
+            20.0096,
+            33.2826
+          ],
+          "centerlineBehindBack": 13.0196,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.75,
+          "shieldLocal": [
+            1.2871,
+            16.9998,
+            26.8697
+          ],
+          "centerlineBehindBack": 10.0098,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 1.0,
+          "shieldLocal": [
+            2.8959,
+            13.99,
+            20.4569
+          ],
+          "centerlineBehindBack": 7.0,
+          "insideShieldXY": true
+        }
+      ],
+      "minimumForearmCenterlineBehindBack": 7.0,
+      "fistRadiusAllowance": 5.0,
+      "fistClearanceBehindBack": 2.0,
+      "forwardSafetyShift": 0.4176483154296875,
+      "worldHeight": {
+        "min": 8.940800666809082,
+        "max": 194.4821319580078
+      },
+      "sourceScale": 18.0
+    }
+  }
+}

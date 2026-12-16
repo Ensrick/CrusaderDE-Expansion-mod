@@ -1,0 +1,1354 @@
+{
+  "purpose": "Offline model/attachment motion proof only; no game build or final sprite atlas",
+  "modelSha256": "edd3b70f153edd485e4488687ca623394831fb2f72c1f81251610d37db615035",
+  "animationSha256": "80f8ffc6bbb83bd1b0578b0cfd68ec4e227ab755f816f9e0068560b581960d70",
+  "swordsmanAnimationSha256": null,
+  "diffuseSha256": "12b81303a48cb5c5c6b272e8177cd4b59bad813aba71a2f6270156fb7f717717",
+  "teamMaskSha256": "8ffefe2402646725d8dbb7d6d3c550150a08a7d2c36389da9d77cc9c2f3eaa61",
+  "quality": "draft",
+  "baseFrameCountPerDonor": 17,
+  "previewTeam": "red",
+  "previewView": "front",
+  "previewOrthoScale": 350.0,
+  "previewFocus": "body",
+  "hideShieldForDiagnostic": false,
+  "shieldPolicy": "Open bent guard for leg clearance; fixed left-forearm-local shell/cuff/handle; left fist held on the handle; walk uses 12% native arm swing",
+  "limitations": [
+    "Native donor poses with rigid attached props are unapproved candidates.",
+    "The generic stab has 0.45s blended entry and exit, but needs visual approval.",
+    "spear_thrust_native_alt is a short endpoint-matched comparator, not an approved spear motion.",
+    "Lord right-arm draw/sheath retarget is a candidate; scabbard grip fit needs visual approval.",
+    "No spear stow transition or thrown projectile is animated here.",
+    "Draw-sword preview assumes the right hand is empty after spear release; it is not a seamless spear-to-sword action.",
+    "The draw helper's transfer grip is reset before isolated sword attacks; draw-to-attack continuity is unproven.",
+    "The shield and sword block poses are stationary left-arm proofs only; defensive gameplay, hit response, and attack transitions are unimplemented.",
+    "The Swordsman block donor has not yet been adapted to the new bent guard; it is a rejected pose comparator, not an approved shield-block action.",
+    "Other unmodified donor attack and throw poses can likewise overturn the rigid shield; their left-arm poses must be authored before final sprites.",
+    "Swordsman sword-attack comparators transfer bind-corrected upper-body rotations only; MAA root, pelvis, spine, legs, and limb lengths remain native, so donor footwork is omitted.",
+    "Swordsman attack_side_01 and attack_front_01 are candidate swing/stab mappings; weapon path, shield clearance, contact timing, and handoff from draw require visual and in-game approval.",
+    "This review timing does not prove DE runtime animation timing or mechanics."
+  ],
+  "actions": [
+    {
+      "name": "walk",
+      "donorClip": "soldier.man_of_arms.walk_01",
+      "donorSource": "source-assets\\animations\\characters\\soldier_master.anim",
+      "referenceIdleClip": null,
+      "donorGuardSampleSeconds": null,
+      "authoredGuardNativeSwing": 0.12,
+      "retargetedBones": null,
+      "prop2Alignment": null,
+      "prop1Alignment": null,
+      "rootDisplacementSuppressed": false,
+      "blockPhaseSeconds": null,
+      "swordsmanAttackPhaseSeconds": null,
+      "secondDonorClip": null,
+      "loadout": "spear",
+      "precondition": null,
+      "durationSeconds": 1.0666667222976685,
+      "donorDurationSeconds": 1.0666667222976685,
+      "transitionSeconds": 0,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 17,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "donor",
+          "sourceSeconds": 0.0,
+          "image": "walk\\frame_000.png",
+          "sha256": "3c83144d1213e91391324c8379cace76ff4d716f05e50f23e366fbdaa18414aa",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2292,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.0000088214874268,
+            "cuffMountDrift": 1.1246203787357093e-05,
+            "fistGripDrift": 1.2971373089538044e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 11.432992212687845,
+            "upWorld": [
+              0.086,
+              -0.1786,
+              0.9802
+            ],
+            "faceNormalWorld": [
+              0.2825,
+              -0.9391,
+              -0.1959
+            ],
+            "worldHeight": {
+              "min": 18.724288940429688,
+              "max": 204.78192138671875
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              28.0771,
+              -3.2252,
+              169.181
+            ],
+            "elbow": [
+              44.9339,
+              -10.9123,
+              149.9535
+            ],
+            "wrist": [
+              25.8438,
+              -32.7996,
+              149.0239
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.833,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 17.8513
+          }
+        },
+        {
+          "seconds": 0.066667,
+          "phase": "donor",
+          "sourceSeconds": 0.066667,
+          "image": "walk\\frame_001.png",
+          "sha256": "646716254c2696f513fba00a9de70c6c64bd200906362f7b04228bac0cd527ee",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2291,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.0000078678131104,
+            "cuffMountDrift": 1.548728548104833e-05,
+            "fistGripDrift": 7.864199877963372e-06,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 13.21440257375898,
+            "upWorld": [
+              0.1173,
+              -0.1962,
+              0.9735
+            ],
+            "faceNormalWorld": [
+              0.2927,
+              -0.9299,
+              -0.2227
+            ],
+            "worldHeight": {
+              "min": 17.071157455444336,
+              "max": 202.08457946777344
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              27.7145,
+              -3.0002,
+              167.2843
+            ],
+            "elbow": [
+              44.4238,
+              -11.0102,
+              148.0605
+            ],
+            "wrist": [
+              25.6927,
+              -33.209,
+              147.2362
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.626,
+            "upperArmLength": 26.7005,
+            "forearmLength": 29.0571
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 18.6263
+          }
+        },
+        {
+          "seconds": 0.133333,
+          "phase": "donor",
+          "sourceSeconds": 0.133333,
+          "image": "walk\\frame_002.png",
+          "sha256": "e44154b0ad163d976f9952f2acfbf8bb12e20375c4cd5f569d6cc2430c4754e1",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2292,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.000011682510376,
+            "cuffMountDrift": 1.0304226030000528e-05,
+            "fistGripDrift": 2.09808349609375e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 14.423873643889943,
+            "upWorld": [
+              0.1444,
+              -0.203,
+              0.9685
+            ],
+            "faceNormalWorld": [
+              0.3023,
+              -0.9229,
+              -0.2385
+            ],
+            "worldHeight": {
+              "min": 15.540444374084473,
+              "max": 199.76797485351562
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              27.354,
+              -2.7817,
+              165.3735
+            ],
+            "elbow": [
+              43.9457,
+              -11.1316,
+              146.1919
+            ],
+            "wrist": [
+              25.5656,
+              -33.6302,
+              145.6185
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.131,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 18.0081
+          }
+        },
+        {
+          "seconds": 0.2,
+          "phase": "donor",
+          "sourceSeconds": 0.2,
+          "image": "walk\\frame_003.png",
+          "sha256": "5cd0e809fb330fd2544aefde30a4f0c8272cadf9b6d9504d87ebda8a6a9087b4",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2291,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.0000131130218506,
+            "cuffMountDrift": 2.5403998087860048e-05,
+            "fistGripDrift": 1.6022012344752733e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 14.881490635132707,
+            "upWorld": [
+              0.1609,
+              -0.2002,
+              0.9665
+            ],
+            "faceNormalWorld": [
+              0.31,
+              -0.9194,
+              -0.242
+            ],
+            "worldHeight": {
+              "min": 13.805667877197266,
+              "max": 197.729248046875
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              27.0706,
+              -2.3984,
+              163.315
+            ],
+            "elbow": [
+              43.602,
+              -11.0058,
+              144.1961
+            ],
+            "wrist": [
+              25.489,
+              -33.7244,
+              143.9097
+            ],
+            "forearmAngleAboveHorizontalDegrees": -0.565,
+            "upperArmLength": 26.7002,
+            "forearmLength": 29.0568
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 16.7746
+          }
+        },
+        {
+          "seconds": 0.266667,
+          "phase": "donor",
+          "sourceSeconds": 0.266667,
+          "image": "walk\\frame_004.png",
+          "sha256": "dfeb86f4551d587ae8e84aa0b57505a82d132b46b54d5647128345bc4277e5b9",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2291,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.0000054836273193,
+            "cuffMountDrift": 1.648398904951004e-05,
+            "fistGripDrift": 9.452928353118424e-06,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 15.083799528324791,
+            "upWorld": [
+              0.175,
+              -0.1926,
+              0.9655
+            ],
+            "faceNormalWorld": [
+              0.3172,
+              -0.9174,
+              -0.2405
+            ],
+            "worldHeight": {
+              "min": 12.08332633972168,
+              "max": 195.90025329589844
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              26.7852,
+              -2.0187,
+              161.2562
+            ],
+            "elbow": [
+              43.2756,
+              -10.8861,
+              142.22
+            ],
+            "wrist": [
+              25.414,
+              -33.8057,
+              142.2897
+            ],
+            "forearmAngleAboveHorizontalDegrees": 0.137,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 15.9488
+          }
+        },
+        {
+          "seconds": 0.333333,
+          "phase": "donor",
+          "sourceSeconds": 0.333333,
+          "image": "walk\\frame_005.png",
+          "sha256": "f268b1203cdcf8ecf344a2a66d17df43c2eba0f9f4e0f0c2dc48ed9df7e3e0f4",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2292,
+            "maximumForearmCenterlineBehindBack": 24.5725,
+            "fistClearanceBehindBack": 1.9999806880950928,
+            "cuffMountDrift": 0.00011227412976816968,
+            "fistGripDrift": 0.00018039386852970035,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 14.208824161856668,
+            "upWorld": [
+              0.161,
+              -0.1853,
+              0.9694
+            ],
+            "faceNormalWorld": [
+              0.3204,
+              -0.9192,
+              -0.2289
+            ],
+            "worldHeight": {
+              "min": 13.616204261779785,
+              "max": 198.05874633789062
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              26.6584,
+              -0.9806,
+              163.0262
+            ],
+            "elbow": [
+              43.2381,
+              -9.6808,
+              143.9905
+            ],
+            "wrist": [
+              25.3716,
+              -32.5958,
+              143.9782
+            ],
+            "forearmAngleAboveHorizontalDegrees": -0.024,
+            "upperArmLength": 26.7008,
+            "forearmLength": 29.057
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 13.6741
+          }
+        },
+        {
+          "seconds": 0.4,
+          "phase": "donor",
+          "sourceSeconds": 0.4,
+          "image": "walk\\frame_006.png",
+          "sha256": "b593db6ae1d3ae4aa1434fa721754e2cfc2ab60e55137bcacd7651b24ab226c4",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2291,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.00000262260437,
+            "cuffMountDrift": 1.462463818865864e-05,
+            "fistGripDrift": 8.436110502698007e-06,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 12.834411667675596,
+            "upWorld": [
+              0.1349,
+              -0.1765,
+              0.975
+            ],
+            "faceNormalWorld": [
+              0.3209,
+              -0.9232,
+              -0.2115
+            ],
+            "worldHeight": {
+              "min": 15.84150505065918,
+              "max": 201.17544555664062
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              26.5397,
+              0.2902,
+              165.6436
+            ],
+            "elbow": [
+              43.2796,
+              -8.0556,
+              146.5895
+            ],
+            "wrist": [
+              25.2887,
+              -30.8725,
+              146.3397
+            ],
+            "forearmAngleAboveHorizontalDegrees": -0.492,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0576
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 3.9858
+          }
+        },
+        {
+          "seconds": 0.466667,
+          "phase": "donor",
+          "sourceSeconds": 0.466667,
+          "image": "walk\\frame_007.png",
+          "sha256": "18572d6e686c5a6656e02d4ca789ac27dee91e112fd1f695a20bad8d8f9ff1c4",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2291,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 1.9999067783355713,
+            "cuffMountDrift": 2.7292239978313174e-05,
+            "fistGripDrift": 9.646735089417871e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 11.060906517549283,
+            "upWorld": [
+              0.098,
+              -0.165,
+              0.9814
+            ],
+            "faceNormalWorld": [
+              0.3128,
+              -0.9311,
+              -0.1877
+            ],
+            "worldHeight": {
+              "min": 17.50482177734375,
+              "max": 203.8130645751953
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              26.5366,
+              1.0646,
+              167.678
+            ],
+            "elbow": [
+              43.4757,
+              -6.8009,
+              148.5957
+            ],
+            "wrist": [
+              25.1311,
+              -29.3283,
+              148.0226
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.13,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0575
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 20,
+            "legShieldMinimumSampledVertexDistanceUnits": 0.0
+          }
+        },
+        {
+          "seconds": 0.533333,
+          "phase": "donor",
+          "sourceSeconds": 0.533333,
+          "image": "walk\\frame_008.png",
+          "sha256": "51c4c023bc4ebc51ede21e3d8ccd6d27c8b244548bc05b4979533d7f9e5f76e8",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2291,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 1.9999959468841553,
+            "cuffMountDrift": 1.3487093109271009e-05,
+            "fistGripDrift": 2.5806539779157274e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 8.799933317966332,
+            "upWorld": [
+              0.0585,
+              -0.1414,
+              0.9882
+            ],
+            "faceNormalWorld": [
+              0.3014,
+              -0.9412,
+              -0.1525
+            ],
+            "worldHeight": {
+              "min": 19.458675384521484,
+              "max": 206.77867126464844
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              26.522,
+              1.8508,
+              169.6636
+            ],
+            "elbow": [
+              43.6915,
+              -5.5726,
+              150.6099
+            ],
+            "wrist": [
+              24.9461,
+              -27.7645,
+              149.9177
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.365,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 17,
+            "legShieldMinimumSampledVertexDistanceUnits": 0.0
+          }
+        },
+        {
+          "seconds": 0.6,
+          "phase": "donor",
+          "sourceSeconds": 0.6,
+          "image": "walk\\frame_009.png",
+          "sha256": "b39a516d368cb3e3188adda106ae6d7690bf613dda26db58e8320a31203bd7c2",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2292,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.000014543533325,
+            "cuffMountDrift": 2.4733482739207415e-05,
+            "fistGripDrift": 1.9936127624861597e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 8.102538498774084,
+            "upWorld": [
+              0.0417,
+              -0.1346,
+              0.99
+            ],
+            "faceNormalWorld": [
+              0.2842,
+              -0.9484,
+              -0.1409
+            ],
+            "worldHeight": {
+              "min": 17.322933197021484,
+              "max": 204.87933349609375
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              26.774,
+              0.7638,
+              167.5627
+            ],
+            "elbow": [
+              43.9473,
+              -6.5068,
+              148.4537
+            ],
+            "wrist": [
+              24.7632,
+              -28.3173,
+              147.6647
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.556,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 1.7454
+          }
+        },
+        {
+          "seconds": 0.666667,
+          "phase": "donor",
+          "sourceSeconds": 0.666667,
+          "image": "walk\\frame_010.png",
+          "sha256": "f1347f8ff82a06be1e5d0782f2a1b9643fbeb6a53fa3a98c0a9a06bc0a39680f",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2291,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.000009298324585,
+            "cuffMountDrift": 1.1620052909537607e-05,
+            "fistGripDrift": 1.0715582396623722e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 6.90592049302257,
+            "upWorld": [
+              0.0212,
+              -0.1184,
+              0.9927
+            ],
+            "faceNormalWorld": [
+              0.2668,
+              -0.9563,
+              -0.1197
+            ],
+            "worldHeight": {
+              "min": 15.24087905883789,
+              "max": 203.27639770507812
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              26.9936,
+              -0.3135,
+              165.4119
+            ],
+            "elbow": [
+              44.1881,
+              -7.4314,
+              146.2645
+            ],
+            "wrist": [
+              24.5702,
+              -28.8533,
+              145.4962
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.515,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 3.0897
+          }
+        },
+        {
+          "seconds": 0.733333,
+          "phase": "donor",
+          "sourceSeconds": 0.733333,
+          "image": "walk\\frame_011.png",
+          "sha256": "42ecac9ebb9155f1907af61eb9be27a93233a1a9e737b9f19ce7b5a9a0101851",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2292,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.000007390975952,
+            "cuffMountDrift": 2.132491082007163e-05,
+            "fistGripDrift": 2.428126727385333e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 6.312021550201796,
+            "upWorld": [
+              0.0109,
+              -0.1094,
+              0.9939
+            ],
+            "faceNormalWorld": [
+              0.2555,
+              -0.9607,
+              -0.1085
+            ],
+            "worldHeight": {
+              "min": 13.047033309936523,
+              "max": 201.29348754882812
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              27.2319,
+              -1.671,
+              163.1798
+            ],
+            "elbow": [
+              44.3849,
+              -8.7534,
+              143.9821
+            ],
+            "wrist": [
+              24.5,
+              -29.9283,
+              143.2335
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.476,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0576
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 6.3859
+          }
+        },
+        {
+          "seconds": 0.8,
+          "phase": "donor",
+          "sourceSeconds": 0.8,
+          "image": "walk\\frame_012.png",
+          "sha256": "98c838cc32a2a754e8eb2415b6d4332fa0f7f9f7c153a45347addacf748a29be",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2292,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.0000131130218506,
+            "cuffMountDrift": 2.4331044796625778e-05,
+            "fistGripDrift": 1.395919911222882e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 5.565071597595072,
+            "upWorld": [
+              -0.0005,
+              -0.097,
+              0.9953
+            ],
+            "faceNormalWorld": [
+              0.2443,
+              -0.9652,
+              -0.0939
+            ],
+            "worldHeight": {
+              "min": 10.858306884765625,
+              "max": 199.3336944580078
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              27.4224,
+              -3.0027,
+              160.8776
+            ],
+            "elbow": [
+              44.5386,
+              -10.0436,
+              141.6318
+            ],
+            "wrist": [
+              24.3927,
+              -30.9724,
+              140.9447
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.355,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0576
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 9.2156
+          }
+        },
+        {
+          "seconds": 0.866667,
+          "phase": "donor",
+          "sourceSeconds": 0.866667,
+          "image": "walk\\frame_013.png",
+          "sha256": "56713e3fe1d9629bdd4bfc67a2c4b57924a1ed1f05944248bc000f460874c55a",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2289,
+            "maximumForearmCenterlineBehindBack": 24.5724,
+            "fistClearanceBehindBack": 1.9997079372406006,
+            "cuffMountDrift": 0.00010737029811153056,
+            "fistGripDrift": 0.0002969562504278619,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 6.9419266043453955,
+            "upWorld": [
+              0.0184,
+              -0.1195,
+              0.9927
+            ],
+            "faceNormalWorld": [
+              0.2513,
+              -0.9604,
+              -0.1202
+            ],
+            "worldHeight": {
+              "min": 12.1141357421875,
+              "max": 200.13540649414062
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              27.5792,
+              -3.2027,
+              162.4116
+            ],
+            "elbow": [
+              44.6288,
+              -10.3614,
+              143.1514
+            ],
+            "wrist": [
+              24.6665,
+              -31.46,
+              142.3478
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.585,
+            "upperArmLength": 26.7,
+            "forearmLength": 29.0566
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 9.0018
+          }
+        },
+        {
+          "seconds": 0.933333,
+          "phase": "donor",
+          "sourceSeconds": 0.933333,
+          "image": "walk\\frame_014.png",
+          "sha256": "49cf231b793bfd99da480709f199cba096c395078ce8be35af333b663d731b1f",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2291,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.0000011920928955,
+            "cuffMountDrift": 2.4476003516549357e-05,
+            "fistGripDrift": 2.3066304440398834e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 8.254808103307514,
+            "upWorld": [
+              0.0362,
+              -0.1389,
+              0.9896
+            ],
+            "faceNormalWorld": [
+              0.2581,
+              -0.9554,
+              -0.1436
+            ],
+            "worldHeight": {
+              "min": 13.494244575500488,
+              "max": 200.9897003173828
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              27.7389,
+              -3.4055,
+              163.946
+            ],
+            "elbow": [
+              44.7259,
+              -10.6887,
+              144.6759
+            ],
+            "wrist": [
+              24.9483,
+              -31.9583,
+              143.7849
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.757,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 8.9652
+          }
+        },
+        {
+          "seconds": 1.0,
+          "phase": "donor",
+          "sourceSeconds": 1.0,
+          "image": "walk\\frame_015.png",
+          "sha256": "f1f9756a7402dceb315f85776c1e12c4cddf4a088dbd58ab1dcad4485ee98b0a",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.229,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 1.9998462200164795,
+            "cuffMountDrift": 6.183100330183209e-05,
+            "fistGripDrift": 0.0001550190194263909,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 10.022187078762473,
+            "upWorld": [
+              0.0623,
+              -0.1625,
+              0.9847
+            ],
+            "faceNormalWorld": [
+              0.2706,
+              -0.947,
+              -0.1734
+            ],
+            "worldHeight": {
+              "min": 16.034067153930664,
+              "max": 202.78781127929688
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              27.906,
+              -3.3142,
+              166.5697
+            ],
+            "elbow": [
+              44.822,
+              -10.7949,
+              147.3135
+            ],
+            "wrist": [
+              25.3878,
+              -32.3754,
+              146.36
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.881,
+            "upperArmLength": 26.7005,
+            "forearmLength": 29.0571
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 14.2753
+          }
+        },
+        {
+          "seconds": 1.066667,
+          "phase": "donor",
+          "sourceSeconds": 1.066667,
+          "image": "walk\\frame_016.png",
+          "sha256": "082363e2a6e25147fe89fa3aaacfd6d29e8d3ff12166f9f2f52c0dbc67daf2a4",
+          "shieldFit": {
+            "minimumForearmCenterlineBehindBack": 9.2292,
+            "maximumForearmCenterlineBehindBack": 24.5723,
+            "fistClearanceBehindBack": 2.0000126361846924,
+            "cuffMountDrift": 1.8026811253291757e-05,
+            "fistGripDrift": 3.4923235747529135e-05,
+            "forwardSafetyShift": 0.0,
+            "tiltFromVerticalDegrees": 11.433009441330519,
+            "upWorld": [
+              0.086,
+              -0.1786,
+              0.9802
+            ],
+            "faceNormalWorld": [
+              0.2825,
+              -0.9391,
+              -0.1959
+            ],
+            "worldHeight": {
+              "min": 18.724403381347656,
+              "max": 204.7819366455078
+            }
+          },
+          "leftArmGuard": {
+            "shoulder": [
+              28.0771,
+              -3.2252,
+              169.181
+            ],
+            "elbow": [
+              44.9339,
+              -10.9123,
+              149.9535
+            ],
+            "wrist": [
+              25.8437,
+              -32.7995,
+              149.024
+            ],
+            "forearmAngleAboveHorizontalDegrees": -1.833,
+            "upperArmLength": 26.7009,
+            "forearmLength": 29.0577
+          },
+          "shieldLegClearance": {
+            "legTriangleCount": 426,
+            "shieldTriangleCount": 396,
+            "legShieldTriangleOverlapCount": 0,
+            "legShieldMinimumSampledVertexDistanceUnits": 17.8514
+          }
+        }
+      ]
+    }
+  ],
+  "props": {
+    "sword": {
+      "sourceBounds": {
+        "min": [
+          -0.08606544137001038,
+          -3.25840425491333,
+          -0.07466916739940643
+        ],
+        "max": [
+          0.08605782687664032,
+          -2.3483760356903076,
+          -0.05102042108774185
+        ]
+      },
+      "longAxis": "Y",
+      "hiltAtLowEnd": false,
+      "endWidths": {
+        "low": 0.030836421996355057,
+        "high": 0.1721232682466507
+      },
+      "scale": 109.9416456397607,
+      "totalLengthTarget": 100.05,
+      "normalizedBounds": {
+        "min": [
+          -9.46175765991211,
+          -1.2999906539916992,
+          -16.008010864257812
+        ],
+        "max": [
+          9.46175765991211,
+          1.2999913692474365,
+          84.04198455810547
+        ]
+      },
+      "parts": [
+        "Box1399",
+        "Box1400",
+        "Box1401",
+        "Box1402",
+        "Cylinder1000"
+      ],
+      "partBounds": {
+        "Box1399": {
+          "min": [
+            -1.3632957935333252,
+            -0.3573136329650879,
+            -9.622262954711914
+          ],
+          "max": [
+            1.3632570505142212,
+            0.35731348395347595,
+            1.1581305265426636
+          ]
+        },
+        "Box1400": {
+          "min": [
+            -3.017876625061035,
+            -0.4914553761482239,
+            1.168694019317627
+          ],
+          "max": [
+            3.0178298950195312,
+            0.49145403504371643,
+            84.04198455810547
+          ]
+        },
+        "Box1401": {
+          "min": [
+            -9.46175765991211,
+            -1.2448947429656982,
+            -16.008010864257812
+          ],
+          "max": [
+            9.46175765991211,
+            1.2448554039001465,
+            5.399332046508789
+          ]
+        },
+        "Box1402": {
+          "min": [
+            -2.0559849739074707,
+            -1.2999906539916992,
+            -9.348529815673828
+          ],
+          "max": [
+            2.0560009479522705,
+            1.2999913692474365,
+            0.32647210359573364
+          ]
+        },
+        "Cylinder1000": {
+          "min": [
+            -0.3294095993041992,
+            -0.32982444763183594,
+            -15.116561889648438
+          ],
+          "max": [
+            0.32957693934440613,
+            0.3284974694252014,
+            -9.619484901428223
+          ]
+        }
+      },
+      "assignedMaterials": {
+        "Box1399": "MAA_ArmingSword_LeatherGrip",
+        "Box1400": "MAA_ArmingSword_Steel",
+        "Box1401": "MAA_ArmingSword_Steel",
+        "Box1402": "MAA_ArmingSword_Steel",
+        "Cylinder1000": "MAA_ArmingSword_Steel"
+      }
+    },
+    "sheathFit": {
+      "guardPart": "Box1401",
+      "bladePart": "Box1400",
+      "guardHighZ": 5.399332046508789,
+      "guardFitReferenceZ": 1.5,
+      "hiltLift": 11.149332046508789,
+      "extraHiltLiftUnits": 1.25,
+      "guardNeckVerticalOverlapUnits": 4.330638027191162,
+      "bladeTipFromGrip": 84.04198455810547,
+      "bladeInsertedLength": 72.89265251159668,
+      "cavityLength": 78.0,
+      "tipClearanceInsideCavity": 5.10734748840332,
+      "bladeShoulderZ": 9.980638027191162,
+      "collarTopZ": 10.080638027191162,
+      "mouthCoversBladeShoulderBy": 0.09999999999999964,
+      "swordAxialRotationDegrees": 90.0,
+      "rolledBladeHalfWidthAlongY": 3.017876625061035,
+      "rolledBladeHalfThicknessAlongX": 0.4914553761482239,
+      "mouthInnerHalfDepthY": 3.45,
+      "mouthInnerHalfWidthX": 2.6500000000000004,
+      "mouthDepthMargin": 0.432123374938965,
+      "mouthWidthMargin": 2.1585446238517765,
+      "continuousOpenMouth": true,
+      "separateTonguesOrUpperBand": false,
+      "hipAngleDegrees": 5.0,
+      "backwardAngleDegrees": 32.0,
+      "hiltUpAxisWorld": [
+        0.08715572208166122,
+        -0.5279027223587036,
+        0.8448210954666138
+      ],
+      "beltHangerCount": 2,
+      "hipWorld": [
+        23.0,
+        4.0,
+        113.0
+      ]
+    },
+    "sourceFiles": {
+      "output\\shc2-men-at-arms\\props-proof-v1\\spear-high-model.json": "85af6c3dbd2f5735ac7779881be44f91c6af7cfdb9740b8465c177020a9ebcef",
+      "output\\shc2-men-at-arms\\shield-source-v1\\Kite_Shield_OBJ.obj": "f7134b8810b8743c77fa0b2d6e0b5dcd142f332ab83dcf6cb1ebdba72be39ae1",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-neutral-basecolor.png": "ee3f35c3aecc2890f8df239b9c83cfbc3eb36c97caac0c6d8c5b669370ff1582",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-cross-team-mask.png": "779642d7368f06de2e89d98ad8786508fc4ed4723eccb4b8a933fc9a85c022c1",
+      "output\\shc2-men-at-arms\\sword-source-v1\\source\\arming sword 241012.fbx": "8a0c9a7bff246b20b967b92b8fa85509d08dbf35aebf609da22fc7ac55e38e5f",
+      "output\\shc2-men-at-arms\\sword-source-v1\\textures\\MetalStainlessSteelBrushedWorn004_COL_4K_M.jpg": "b5069843344c1395c0969ea56fbdd324842fc53ab05d2bf97e75c646901d0547",
+      "output\\shc2-men-at-arms\\sword-source-v1\\textures\\MetalStainlessSteelBrushedWorn004_ROUGHNES.jpg": "d173a7ef09f0496746d1dce7b3c12809acd1408fdb6c1685cae97a88d0897119",
+      "output\\shc2-men-at-arms\\sword-source-v1\\textures\\MetalStainlessSteelBrushedWorn004_METALNES.jpg": "beea0c05d709a66be011117399fa9fd7ce91ea9a056f275a1fc3a80655994afd",
+      "output\\shc2-men-at-arms\\sword-source-v1\\textures\\MetalStainlessSteelBrushedWorn004_NRM16_4K.jpg": "91856276cb070d18fe1f882bda19bac8d38e0bf6a53fb54e3b66be338c5c2725"
+    },
+    "geometryBounds": {
+      "spear": {
+        "min": [
+          -11.754049301147461,
+          -2.342787504196167,
+          -114.86450958251953
+        ],
+        "max": [
+          9.233858108520508,
+          3.4188737869262695,
+          144.2545166015625
+        ]
+      },
+      "shield": {
+        "min": [
+          -37.61532211303711,
+          -6.990018844604492,
+          -94.43479919433594
+        ],
+        "max": [
+          37.61532211303711,
+          -2.955393075942993,
+          94.43479919433594
+        ]
+      },
+      "sword": {
+        "min": [
+          -9.46175765991211,
+          -1.2999906539916992,
+          -16.008010864257812
+        ],
+        "max": [
+          9.46175765991211,
+          1.2999913692474365,
+          84.04198455810547
+        ]
+      },
+      "sheath": {
+        "min": [
+          -7.909852027893066,
+          -4.179999828338623,
+          -78.0
+        ],
+        "max": [
+          4.099999904632568,
+          4.179999828338623,
+          10.185799598693848
+        ]
+      }
+    },
+    "shieldFitPolicy": {
+      "guardPitchDegrees": -8.0,
+      "guardYawDegrees": 15.0,
+      "guardRollDegrees": 0.0,
+      "armBackClearanceAtStrap": 12.0,
+      "minimumArmBackClearance": 7.0,
+      "strapLocalZ": 32.0,
+      "leatherCuffCount": 1,
+      "handGripLoopCount": 1,
+      "handGripHalfWidth": 8.5,
+      "handGripBarCenterToFist": 1.25,
+      "gripHandBoneLocal": [
+        8.149999618530273,
+        2.4200000762939453,
+        2.6500000953674316
+      ],
+      "forearmCuffRadius": 10.2,
+      "forearmCuffBoneLocal": [
+        11.899999618530273,
+        2.5,
+        -0.800000011920929
+      ],
+      "mount": "fixed left-forearm-local shell and straps after bent-guard calibration",
+      "handGrip": "fixed hand-to-forearm wrist orientation while shield equipped"
+    },
+    "rightSocket": [
+      -36.07511520385742,
+      -11.882776260375977,
+      106.37535095214844
+    ],
+    "leftSocket": [
+      44.232147216796875,
+      -12.87844181060791,
+      117.78156280517578
+    ],
+    "pelvisSocket": [
+      0.018315106630325317,
+      4.619665145874023,
+      112.84990692138672
+    ],
+    "shieldFitIdle": {
+      "height": 188.86959838867188,
+      "width": 75.23064422607422,
+      "backPlaneLocalY": -2.955393075942993,
+      "forearm": [
+        {
+          "armFractionElbowToHand": 0.0,
+          "shieldLocal": [
+            9.7937,
+            21.6169,
+            33.9573
+          ],
+          "centerlineBehindBack": 24.5723,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.25,
+          "shieldLocal": [
+            3.6338,
+            17.7811,
+            34.2963
+          ],
+          "centerlineBehindBack": 20.7365,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.5,
+          "shieldLocal": [
+            -2.526,
+            13.9453,
+            34.6354
+          ],
+          "centerlineBehindBack": 16.9007,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 0.75,
+          "shieldLocal": [
+            -8.6858,
+            10.1095,
+            34.9744
+          ],
+          "centerlineBehindBack": 13.0649,
+          "insideShieldXY": true
+        },
+        {
+          "armFractionElbowToHand": 1.0,
+          "shieldLocal": [
+            -14.8457,
+            6.2737,
+            35.3134
+          ],
+          "centerlineBehindBack": 9.2291,
+          "insideShieldXY": true
+        }
+      ],
+      "minimumForearmCenterlineBehindBack": 9.2291,
+      "maximumForearmCenterlineBehindBack": 24.5723,
+      "fistCenterShieldLocal": [
+        -22.7386,
+        4.0446,
+        31.8445
+      ],
+      "cuffCenterShieldLocal": [
+        -0.0,
+        14.6346,
+        32.0
+      ],
+      "cuffMountDrift": 1.244353137083043e-05,
+      "fistGripDrift": 1.2794883599280108e-05,
+      "fistCenterlineBehindBack": 6.999990701675415,
+      "fistRadiusAllowance": 5.0,
+      "fistClearanceBehindBack": 1.999990701675415,
+      "forwardSafetyShift": 5.589946508407593,
+      "tiltFromVerticalDegrees": 7.999982508475005,
+      "upWorld": [
+        -0.036,
+        0.1344,
+        0.9903
+      ],
+      "faceNormalWorld": [
+        0.2563,
+        -0.9565,
+        0.1392
+      ],
+      "worldHeight": {
+        "min": 23.209321975708008,
+        "max": 210.76388549804688
+      },
+      "sourceScale": 18.0
+    }
+  }
+}

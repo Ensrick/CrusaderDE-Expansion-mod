@@ -1,0 +1,219 @@
+{
+  "source": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\source-assets\\textures\\characters\\ranger\\ranger.colour.dds",
+  "sourceSHA256": "d10311003e342598b2fdfef938778333370705762993d97af973a2ab78a72b92",
+  "supportPolygons256": [
+    [
+      [
+        5,
+        95
+      ],
+      [
+        31,
+        66
+      ],
+      [
+        66,
+        63
+      ],
+      [
+        96,
+        80
+      ],
+      [
+        76,
+        112
+      ],
+      [
+        38,
+        121
+      ]
+    ],
+    [
+      [
+        168,
+        84
+      ],
+      [
+        198,
+        73
+      ],
+      [
+        228,
+        73
+      ],
+      [
+        255,
+        94
+      ],
+      [
+        255,
+        108
+      ],
+      [
+        226,
+        126
+      ],
+      [
+        184,
+        117
+      ]
+    ],
+    [
+      [
+        73,
+        148
+      ],
+      [
+        84,
+        116
+      ],
+      [
+        99,
+        123
+      ],
+      [
+        126,
+        139
+      ],
+      [
+        160,
+        123
+      ],
+      [
+        177,
+        149
+      ],
+      [
+        164,
+        176
+      ],
+      [
+        148,
+        180
+      ],
+      [
+        88,
+        179
+      ]
+    ],
+    [
+      [
+        0,
+        167
+      ],
+      [
+        37,
+        171
+      ],
+      [
+        72,
+        173
+      ],
+      [
+        108,
+        187
+      ],
+      [
+        145,
+        184
+      ],
+      [
+        181,
+        174
+      ],
+      [
+        214,
+        172
+      ],
+      [
+        255,
+        167
+      ],
+      [
+        255,
+        247
+      ],
+      [
+        213,
+        246
+      ],
+      [
+        159,
+        235
+      ],
+      [
+        117,
+        220
+      ],
+      [
+        77,
+        239
+      ],
+      [
+        1,
+        245
+      ]
+    ]
+  ],
+  "maskFormula": "semanticSupport * (1-smoothstep(.20,.34,HSV_S)) * smoothstep(.22,.45,HSV_V)",
+  "neutralFormula": "mix(linearRGB, linearLuminance*gain, clothWeight)",
+  "variants": [
+    {
+      "file": "ranger-neutral-cloth-100.png",
+      "linearLuminanceGain": 1.0,
+      "alphaUnchanged": true,
+      "pixelsOutsideClothSupportUnchanged": true,
+      "pixelsModified": 20566,
+      "strongClothPixels": 18141,
+      "sourceStrongRGBMean": [
+        171.5847527699686,
+        163.08511107436195,
+        150.07728350146078
+      ],
+      "resultStrongRGBMean": [
+        164.09812028002867,
+        164.06647924590706,
+        164.02028554103964
+      ],
+      "maxAbsoluteChannelChange": 27
+    },
+    {
+      "file": "ranger-neutral-cloth-108.png",
+      "linearLuminanceGain": 1.08,
+      "alphaUnchanged": true,
+      "pixelsOutsideClothSupportUnchanged": true,
+      "pixelsModified": 20631,
+      "strongClothPixels": 18141,
+      "sourceStrongRGBMean": [
+        171.5847527699686,
+        163.08511107436195,
+        150.07728350146078
+      ],
+      "resultStrongRGBMean": [
+        169.89195744446283,
+        169.86086764786947,
+        169.8172647593848
+      ],
+      "maxAbsoluteChannelChange": 33
+    },
+    {
+      "file": "ranger-neutral-cloth-116.png",
+      "linearLuminanceGain": 1.16,
+      "alphaUnchanged": true,
+      "pixelsOutsideClothSupportUnchanged": true,
+      "pixelsModified": 20652,
+      "strongClothPixels": 18141,
+      "sourceStrongRGBMean": [
+        171.5847527699686,
+        163.08511107436195,
+        150.07728350146078
+      ],
+      "resultStrongRGBMean": [
+        175.43525715230692,
+        175.40526983077007,
+        175.34926409789978
+      ],
+      "maxAbsoluteChannelChange": 38
+    }
+  ]
+}

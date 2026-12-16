@@ -1,0 +1,46 @@
+{
+  "schema": "men-at-arms-kite-shield-team-cross-v1",
+  "status": "offline 2D art candidate only; not fitted, rendered, or installed",
+  "sourceBaseColor": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\shield-source-v1\\1K\\Kite_shield_low_Kite_Shield_BaseColor.tga",
+  "sourceBaseColorSha256": "17f53b06acbde4f0f8b00b1d0575e0de0873b94942b17b0e90464a5012364c27",
+  "modelAuthor": "bucklerowe",
+  "license": "CGTrader Royalty Free License (no AI); deterministic pixel edit only",
+  "selection": "Three seeded connected red-pigment components plus 3px antialias support; excludes separate stains, wood, straps, and rear face",
+  "maskMeaning": "8-bit coverage of painted large cross and two small crosses; use to tint neutral base in renderer",
+  "neutralization": "source RGB + selection coverage * (35,100,97), derived from source red/adjacent off-white",
+  "validationNeeded": "3D UV/material preview, including edge seams, under production lighting and team palettes",
+  "componentPixels": [
+    25653,
+    475,
+    472
+  ],
+  "maskNonzeroPixels": 29475,
+  "fullySelectedPixels": 13852,
+  "changedRgbPixels": 29475,
+  "files": {
+    "neutralBaseColor": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-neutral-basecolor.png",
+      "sha256": "ee3f35c3aecc2890f8df239b9c83cfbc3eb36c97caac0c6d8c5b669370ff1582"
+    },
+    "crossTeamMask": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-cross-team-mask.png",
+      "sha256": "779642d7368f06de2e89d98ad8786508fc4ed4723eccb4b8a933fc9a85c022c1"
+    },
+    "originalBaseColorReview": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-original-review.png",
+      "sha256": "2da60892175fec0c2f53cb7a9084eb1ff4843fd59e9eec0db9576ff516fe87da"
+    },
+    "redPreview": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-red-preview.png",
+      "sha256": "55a997249a15278c62d4c17f63ed7121c21a41c19e3c3825a3af446eb008f567"
+    },
+    "bluePreview": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-blue-preview.png",
+      "sha256": "628a03ce1717673f23ea3d2ffa8270e68a69c5de4480c16d1572138530dbc5bf"
+    },
+    "contactSheet": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-cross-contact.png",
+      "sha256": "79f7b962000a8ebd2f4a0ed55ae61b37015dbc00a37b923a12e5348eafbac858"
+    }
+  }
+}

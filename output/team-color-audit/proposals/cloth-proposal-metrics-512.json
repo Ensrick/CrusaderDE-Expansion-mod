@@ -1,0 +1,293 @@
+{
+  "source": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\normal-map-audit\\ranger.colour.dds",
+  "sourceSHA256": "a22624e0641b585917905fd374165c267f1fb573a2a44e35fd6c554f321328d1",
+  "size": [
+    512,
+    512
+  ],
+  "original256LayoutCheck": {
+    "rgbCorrelation": 0.9938552366488167,
+    "alphaCorrelation": 0.9975904427605727,
+    "downsampleRGBMeanAbsoluteError": 4.1062876383463545
+  },
+  "supportPolygons256ScaledExactly2": [
+    [
+      [
+        5,
+        95
+      ],
+      [
+        31,
+        66
+      ],
+      [
+        66,
+        63
+      ],
+      [
+        96,
+        80
+      ],
+      [
+        76,
+        112
+      ],
+      [
+        38,
+        121
+      ]
+    ],
+    [
+      [
+        168,
+        84
+      ],
+      [
+        198,
+        73
+      ],
+      [
+        228,
+        73
+      ],
+      [
+        255,
+        94
+      ],
+      [
+        255,
+        108
+      ],
+      [
+        226,
+        126
+      ],
+      [
+        184,
+        117
+      ]
+    ],
+    [
+      [
+        73,
+        148
+      ],
+      [
+        84,
+        116
+      ],
+      [
+        99,
+        123
+      ],
+      [
+        126,
+        139
+      ],
+      [
+        160,
+        123
+      ],
+      [
+        177,
+        149
+      ],
+      [
+        164,
+        176
+      ],
+      [
+        148,
+        180
+      ],
+      [
+        88,
+        179
+      ]
+    ],
+    [
+      [
+        0,
+        167
+      ],
+      [
+        37,
+        171
+      ],
+      [
+        72,
+        173
+      ],
+      [
+        108,
+        187
+      ],
+      [
+        145,
+        184
+      ],
+      [
+        181,
+        174
+      ],
+      [
+        214,
+        172
+      ],
+      [
+        255,
+        167
+      ],
+      [
+        255,
+        247
+      ],
+      [
+        213,
+        246
+      ],
+      [
+        159,
+        235
+      ],
+      [
+        117,
+        220
+      ],
+      [
+        77,
+        239
+      ],
+      [
+        1,
+        245
+      ]
+    ]
+  ],
+  "maskFormula": "support512*(1-smoothstep(.20,.34,saturation512))*smoothstep(.22,.45,value512)",
+  "variants": [
+    {
+      "file": "ranger-neutral-cloth-512-116.png",
+      "formulaLinear": "Ytarget=min(1,1.16*Y); neutral RGB=Ytarget",
+      "alphaUnchanged": true,
+      "outsideClothSupportUnchanged": true,
+      "zeroWeightPixelsUnchanged": true,
+      "pixelsModified": 82025,
+      "strongClothPixels": 72835,
+      "sourceStrongRGBMean": [
+        173.20204571977757,
+        164.74605615432142,
+        151.7529896341045
+      ],
+      "resultStrongRGBMean": [
+        177.18561131324225,
+        177.1580009610764,
+        177.10048740303426
+      ],
+      "sourceStrongRGBMedian": [
+        175.0,
+        166.0,
+        153.0
+      ],
+      "resultStrongRGBMedian": [
+        179.0,
+        179.0,
+        179.0
+      ],
+      "sourceStrongAnyChannel255": 6,
+      "resultStrongAnyChannel255": 32,
+      "sourceStrongAllChannels255": 0,
+      "resultStrongAllChannels255": 32,
+      "strongHighlightPixelsSourceYAtLeastPoint7": 679,
+      "strongHighlightResultRGBMean": [
+        239.69661266568482,
+        239.69661266568482,
+        239.69661266568482
+      ],
+      "maxAbsoluteChannelChange": 43,
+      "pngSHA256": "ca4d12926694a67d43fb7cdc289df09cb3d69563c5ae8e4a4dea5f0bd27a7c01"
+    },
+    {
+      "file": "ranger-neutral-cloth-512-shoulder20-cool.png",
+      "formulaLinear": "Ytarget=Y+0.2*sin(pi*Y); R=G=Ytarget; B=Ytarget*(1+.09*sin(pi*Ytarget))",
+      "alphaUnchanged": true,
+      "outsideClothSupportUnchanged": true,
+      "zeroWeightPixelsUnchanged": true,
+      "pixelsModified": 82288,
+      "strongClothPixels": 72835,
+      "sourceStrongRGBMean": [
+        173.20204571977757,
+        164.74605615432142,
+        151.7529896341045
+      ],
+      "resultStrongRGBMean": [
+        196.23734468318804,
+        196.21006384293267,
+        202.81360609597036
+      ],
+      "sourceStrongRGBMedian": [
+        175.0,
+        166.0,
+        153.0
+      ],
+      "resultStrongRGBMedian": [
+        199.0,
+        199.0,
+        207.0
+      ],
+      "sourceStrongAnyChannel255": 6,
+      "resultStrongAnyChannel255": 2,
+      "sourceStrongAllChannels255": 0,
+      "resultStrongAllChannels255": 2,
+      "strongHighlightPixelsSourceYAtLeastPoint7": 679,
+      "strongHighlightResultRGBMean": [
+        242.4079528718704,
+        242.4079528718704,
+        245.3475699558174
+      ],
+      "maxAbsoluteChannelChange": 67,
+      "pngSHA256": "328cbba468ffa467552b8aee0dd349b527ca64fca4d27b683b7bb6dfad9a2c37"
+    },
+    {
+      "file": "ranger-neutral-cloth-512-shoulder28-cool.png",
+      "formulaLinear": "Ytarget=Y+0.28*sin(pi*Y); R=G=Ytarget; B=Ytarget*(1+.09*sin(pi*Ytarget))",
+      "alphaUnchanged": true,
+      "outsideClothSupportUnchanged": true,
+      "zeroWeightPixelsUnchanged": true,
+      "pixelsModified": 82321,
+      "strongClothPixels": 72835,
+      "sourceStrongRGBMean": [
+        173.20204571977757,
+        164.74605615432142,
+        151.7529896341045
+      ],
+      "resultStrongRGBMean": [
+        206.77757946042425,
+        206.75955241298826,
+        213.06411752591472
+      ],
+      "sourceStrongRGBMedian": [
+        175.0,
+        166.0,
+        153.0
+      ],
+      "resultStrongRGBMedian": [
+        211.0,
+        211.0,
+        218.0
+      ],
+      "sourceStrongAnyChannel255": 6,
+      "resultStrongAnyChannel255": 6,
+      "sourceStrongAllChannels255": 0,
+      "resultStrongAllChannels255": 2,
+      "strongHighlightPixelsSourceYAtLeastPoint7": 679,
+      "strongHighlightResultRGBMean": [
+        248.85272459499262,
+        248.85272459499262,
+        250.46097201767304
+      ],
+      "maxAbsoluteChannelChange": 77,
+      "pngSHA256": "47bfa4e6e3442b4f2af40b34c8842386b149b807befe0ad367fdf0a2185fdbfa"
+    }
+  ]
+}

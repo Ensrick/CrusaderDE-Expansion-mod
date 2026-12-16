@@ -1,0 +1,470 @@
+{
+  "schema": "sc2-men-at-arms-semantic-uv-guide-v1",
+  "status": "offline bind-pose UV/source-art audit only; no new diffuse, mask, shield, render, or game integration",
+  "model": {
+    "source": "installed Stronghold Crusader 2 assets/assets.v:meshes/characters/man_of_arms/man_of_arms.high.model",
+    "extractedPath": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\man_of_arms.high.model",
+    "sha256": "fd522ab23ad7a1860f58bee48b530888adb9fec6e1fe796246e0d61e1556f327",
+    "parsedPath": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\man_of_arms-model.json",
+    "parsedSha256": "edd3b70f153edd485e4488687ca623394831fb2f72c1f81251610d37db615035",
+    "vertices": 1616,
+    "triangles": 1693,
+    "bones": 23
+  },
+  "diffuse": {
+    "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\2d-sources-v1\\man_of_arms-unaltered-decode.png",
+    "sha256": "52962effb346cb31636ad28d50171be6f3f90560b203762352a39f878724b4da",
+    "size": [
+      1024,
+      1024
+    ],
+    "alphaNote": "original packed material channel; preserve RGBA alpha exactly in edits"
+  },
+  "axis": {
+    "x": "body left/right width; use x-positive/x-negative instead of anatomical labels",
+    "y": "body front is negative y, back is positive y",
+    "z": "body height"
+  },
+  "semanticGroups": {
+    "boots": {
+      "firstFace": 0,
+      "lastFace": 167,
+      "faces": 168,
+      "uvBoundsXY": [
+        440,
+        11,
+        1020,
+        532
+      ],
+      "pixelCount": 57979,
+      "geometryBounds": {
+        "min": [
+          -25.7,
+          -23.27,
+          0.0
+        ],
+        "max": [
+          25.7,
+          17.88,
+          20.28
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\boots-uvmask.png",
+      "maskSha256": "7474923c62d0a0ffc9ba54341a0f8098576306a8313621f3ec50b42248b29178"
+    },
+    "gloves_and_vambraces": {
+      "firstFace": 168,
+      "lastFace": 835,
+      "faces": 668,
+      "uvBoundsXY": [
+        1,
+        27,
+        1020,
+        1003
+      ],
+      "pixelCount": 59846,
+      "geometryBounds": {
+        "min": [
+          -97.74,
+          -5.76,
+          162.19
+        ],
+        "max": [
+          97.74,
+          12.68,
+          178.53
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\gloves_and_vambraces-uvmask.png",
+      "maskSha256": "ee8737e71c33baf0268fd1cfcc1eab21f66aaa9f18329ad43935eac595e20530"
+    },
+    "helmet_cap": {
+      "firstFace": 836,
+      "lastFace": 927,
+      "faces": 92,
+      "uvBoundsXY": [
+        30,
+        470,
+        482,
+        1003
+      ],
+      "pixelCount": 25408,
+      "geometryBounds": {
+        "min": [
+          -11.85,
+          -19.79,
+          199.15
+        ],
+        "max": [
+          11.85,
+          13.91,
+          220.98
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\helmet_cap-uvmask.png",
+      "maskSha256": "9374224f8eb88a3b24187d71a29a3c0e84011babf1f2b437d81abdea162f8f93"
+    },
+    "tunic": {
+      "firstFace": 928,
+      "lastFace": 1107,
+      "faces": 180,
+      "uvBoundsXY": [
+        30,
+        598,
+        958,
+        926
+      ],
+      "pixelCount": 207707,
+      "geometryBounds": {
+        "min": [
+          -26.91,
+          -21.12,
+          80.52
+        ],
+        "max": [
+          26.91,
+          23.27,
+          185.05
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\tunic-uvmask.png",
+      "maskSha256": "68d08a40686a181ae8e0e26b70c6495544e80a17f4e02d62c1f9d62e7fcec0b1"
+    },
+    "sleeve_x_positive": {
+      "firstFace": 1108,
+      "lastFace": 1201,
+      "faces": 94,
+      "uvBoundsXY": [
+        85,
+        30,
+        441,
+        297
+      ],
+      "pixelCount": 52893,
+      "geometryBounds": {
+        "min": [
+          5.24,
+          -15.94,
+          147.84
+        ],
+        "max": [
+          71.28,
+          16.54,
+          183.25
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\sleeve_x_positive-uvmask.png",
+      "maskSha256": "ad8f6342bc71ab7701c39f684ac46b10fd703299aa2bc995f7a740985a06bc6f"
+    },
+    "sleeve_x_negative": {
+      "firstFace": 1202,
+      "lastFace": 1295,
+      "faces": 94,
+      "uvBoundsXY": [
+        339,
+        152,
+        636,
+        464
+      ],
+      "pixelCount": 52996,
+      "geometryBounds": {
+        "min": [
+          -71.28,
+          -15.94,
+          147.84
+        ],
+        "max": [
+          -5.24,
+          16.54,
+          183.25
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\sleeve_x_negative-uvmask.png",
+      "maskSha256": "0e628fc3abd084da7d63770277108b400547d69b8bcd2c492e02ebb365b1675e"
+    },
+    "face_skin": {
+      "firstFace": 1296,
+      "lastFace": 1359,
+      "faces": 64,
+      "uvBoundsXY": [
+        165,
+        899,
+        303,
+        1020
+      ],
+      "pixelCount": 13181,
+      "geometryBounds": {
+        "min": [
+          -9.79,
+          -19.0,
+          188.22
+        ],
+        "max": [
+          9.79,
+          -3.47,
+          215.4
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\face_skin-uvmask.png",
+      "maskSha256": "5f74153c78ad768d418519898b8cb9433f1a25c557d3a82f402410959709176d"
+    },
+    "waist_sheath": {
+      "firstFace": 1360,
+      "lastFace": 1403,
+      "faces": 44,
+      "uvBoundsXY": [
+        718,
+        892,
+        873,
+        1001
+      ],
+      "pixelCount": 14140,
+      "geometryBounds": {
+        "min": [
+          16.75,
+          -11.29,
+          107.14
+        ],
+        "max": [
+          26.89,
+          6.66,
+          137.38
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\waist_sheath-uvmask.png",
+      "maskSha256": "cf391ab4e78e44314e6676e3ec070b7fdd6a0775c314c60322d26c25696c23c8"
+    },
+    "neck_coif": {
+      "firstFace": 1404,
+      "lastFace": 1500,
+      "faces": 97,
+      "uvBoundsXY": [
+        391,
+        455,
+        762,
+        660
+      ],
+      "pixelCount": 42047,
+      "geometryBounds": {
+        "min": [
+          -24.18,
+          -21.07,
+          170.41
+        ],
+        "max": [
+          24.18,
+          20.39,
+          206.7
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\neck_coif-uvmask.png",
+      "maskSha256": "e343e5fceaef814d513a8ea4d4c23a095671b7492ad1088c08601565ce61c97c"
+    },
+    "trouser_x_negative": {
+      "firstFace": 1501,
+      "lastFace": 1596,
+      "faces": 96,
+      "uvBoundsXY": [
+        644,
+        220,
+        958,
+        494
+      ],
+      "pixelCount": 64545,
+      "geometryBounds": {
+        "min": [
+          -23.78,
+          -13.61,
+          18.91
+        ],
+        "max": [
+          -4.05,
+          15.33,
+          96.28
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\trouser_x_negative-uvmask.png",
+      "maskSha256": "dca7f9bc31821126c6ae9236b42598c1de499f6cfad3f2a22635bb3a7fb0b3f1"
+    },
+    "trouser_x_positive": {
+      "firstFace": 1597,
+      "lastFace": 1692,
+      "faces": 96,
+      "uvBoundsXY": [
+        30,
+        284,
+        366,
+        568
+      ],
+      "pixelCount": 64435,
+      "geometryBounds": {
+        "min": [
+          4.05,
+          -13.61,
+          18.91
+        ],
+        "max": [
+          23.78,
+          15.33,
+          96.28
+        ]
+      },
+      "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\trouser_x_positive-uvmask.png",
+      "maskSha256": "1838e428234b90112a52ba42829568927dc2ec55a881853cd73a86104d4096f8"
+    }
+  },
+  "uvOverlap": {
+    "betweenAnySemanticGroups": {
+      "boots x gloves_and_vambraces": 0,
+      "boots x helmet_cap": 0,
+      "boots x tunic": 0,
+      "boots x sleeve_x_positive": 0,
+      "boots x sleeve_x_negative": 0,
+      "boots x face_skin": 0,
+      "boots x waist_sheath": 0,
+      "boots x neck_coif": 0,
+      "boots x trouser_x_negative": 0,
+      "boots x trouser_x_positive": 0,
+      "gloves_and_vambraces x helmet_cap": 0,
+      "gloves_and_vambraces x tunic": 0,
+      "gloves_and_vambraces x sleeve_x_positive": 0,
+      "gloves_and_vambraces x sleeve_x_negative": 0,
+      "gloves_and_vambraces x face_skin": 0,
+      "gloves_and_vambraces x waist_sheath": 0,
+      "gloves_and_vambraces x neck_coif": 0,
+      "gloves_and_vambraces x trouser_x_negative": 0,
+      "gloves_and_vambraces x trouser_x_positive": 0,
+      "helmet_cap x tunic": 0,
+      "helmet_cap x sleeve_x_positive": 0,
+      "helmet_cap x sleeve_x_negative": 0,
+      "helmet_cap x face_skin": 0,
+      "helmet_cap x waist_sheath": 0,
+      "helmet_cap x neck_coif": 0,
+      "helmet_cap x trouser_x_negative": 0,
+      "helmet_cap x trouser_x_positive": 0,
+      "tunic x sleeve_x_positive": 0,
+      "tunic x sleeve_x_negative": 0,
+      "tunic x face_skin": 0,
+      "tunic x waist_sheath": 0,
+      "tunic x neck_coif": 0,
+      "tunic x trouser_x_negative": 0,
+      "tunic x trouser_x_positive": 0,
+      "sleeve_x_positive x sleeve_x_negative": 0,
+      "sleeve_x_positive x face_skin": 0,
+      "sleeve_x_positive x waist_sheath": 0,
+      "sleeve_x_positive x neck_coif": 0,
+      "sleeve_x_positive x trouser_x_negative": 0,
+      "sleeve_x_positive x trouser_x_positive": 0,
+      "sleeve_x_negative x face_skin": 0,
+      "sleeve_x_negative x waist_sheath": 0,
+      "sleeve_x_negative x neck_coif": 0,
+      "sleeve_x_negative x trouser_x_negative": 0,
+      "sleeve_x_negative x trouser_x_positive": 0,
+      "face_skin x waist_sheath": 0,
+      "face_skin x neck_coif": 0,
+      "face_skin x trouser_x_negative": 0,
+      "face_skin x trouser_x_positive": 0,
+      "waist_sheath x neck_coif": 0,
+      "waist_sheath x trouser_x_negative": 0,
+      "waist_sheath x trouser_x_positive": 0,
+      "neck_coif x trouser_x_negative": 0,
+      "neck_coif x trouser_x_positive": 0,
+      "trouser_x_negative x trouser_x_positive": 0
+    },
+    "summary": "all group-pair 1024px mask overlaps are zero; no shared/mirrored UV islands between opposite sleeves/legs or boots/gloves/tunic",
+    "tunicFrontVsBackAtRasterBoundaryPixels": 20,
+    "tunicFrontVsEdgeAtRasterBoundaryPixels": 312,
+    "interpretation": "front/back/edge are adjacent zones in one tunic island; 20 and 312 pixels are raster boundary contacts, not area-scale UV mirroring"
+  },
+  "frontTunic": {
+    "faceSelection": "tunic faces 928..1107 with outward normal y < -0.25 (86 faces)",
+    "mask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\tunic_front-uvmask.png",
+    "maskSha256": "beecc061dcd24f5fb1ec4540268ae057ec8c12eaa2d78d1ed4b46d4ff520466b",
+    "uvBoundsXY": [
+      30,
+      618,
+      499,
+      906
+    ],
+    "backMask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\tunic_back-uvmask.png",
+    "backMaskSha256": "0be40e6b2c945b8a85e64c47f17deaf1157572da79069e38064e95fb912417a1",
+    "backUvBoundsXY": [
+      496,
+      609,
+      958,
+      914
+    ],
+    "edgeMask": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\tunic_edge-uvmask.png",
+    "edgeMaskSha256": "63ddbd6761948369a6613b0540d4042797ee1d8ab6d04f355fb3f915bf77381e",
+    "geometryToUvSamplePixelXY": {
+      "center_x0_z155": [
+        331,
+        761
+      ],
+      "vertical_top_x0_z170": [
+        389,
+        761
+      ],
+      "vertical_bottom_x0_z140": [
+        276,
+        761
+      ],
+      "horizontal_left_xminus15_z155": [
+        333,
+        697
+      ],
+      "horizontal_right_xplus15_z155": [
+        333,
+        825
+      ]
+    },
+    "suggestedCrossGuideOnly": {
+      "anchorXZ": [
+        0,
+        157
+      ],
+      "verticalBar": {
+        "xRange": [
+          -3.5,
+          3.5
+        ],
+        "zRange": [
+          140,
+          170
+        ]
+      },
+      "horizontalBar": {
+        "xRange": [
+          -16,
+          16
+        ],
+        "zRange": [
+          153,
+          160
+        ]
+      },
+      "approxTextureBoundsXY": [
+        276,
+        692,
+        389,
+        830
+      ],
+      "placementReason": "centered on front chest below neck opening and above waist belt",
+      "textureConflict": "dark front chest laces currently run along center line and intersect proposed vertical bar; source-art edit should deliberately remove/inpaint them or retain them as a raised detail. No cross was painted in this guide."
+    },
+    "teamColorFeasibility": "paint cross in front diffuse UV and corresponding normal team-color mask, preserving original alpha; per-face runtime selector is not needed for front/back isolation on this donor"
+  },
+  "contact": {
+    "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\semantic-uv-contact.png",
+    "sha256": "52fb86a13f224a2f97e9747e657673f66076bfb9bdd2cf1d8192118dca111d3d"
+  },
+  "fullMapping": {
+    "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\shc2-men-at-arms\\uv-guide-v1\\front-chest-world-to-uv.json",
+    "sha256": "ef7563cea9776ba06205d30d7cb7f2508bde99eb2297e7c700d1561fa6bdd35e"
+  },
+  "limitations": [
+    "Bind pose and texture-space only; no real 3D lighting, animation deformation, or game sprite QA.",
+    "An existing right-hip 44-face brown vertical prop resembles a short sheath, but its intended donor function needs 3D/animation confirmation.",
+    "Mask rasterizer includes edge texels; keep team-color cross away from tunic UV border for a clean result."
+  ]
+}

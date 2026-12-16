@@ -1,0 +1,1049 @@
+{
+  "schema": "hobilar-shield-closeup-v1",
+  "status": "offline diagnostic only; no rebake/atlas/install",
+  "installedBaseline": "0.8.32 hobilar-knight-atlas-carry-upright-rear-v1 (frozen v2 shield mount)",
+  "closeOrthoScale": 244.0,
+  "spriteOrthoScale": 976.0,
+  "samples": 32,
+  "turntables": [
+    0,
+    45,
+    90,
+    135
+  ],
+  "correction": {
+    "forearmRadius": 10.853340318719042,
+    "rimOffsetFromForearmAxis": 0.0,
+    "centreParam": 0.7,
+    "normalTiltRemovedDegrees": 37.14453238591572,
+    "centreMove": 48.87803004401759
+  },
+  "correctionBoneSpace": [
+    [
+      9.648501873016357e-07,
+      -0.9999999403953552,
+      -4.842877388000488e-08,
+      24.093433380126953
+    ],
+    [
+      1.0000001192092896,
+      7.487833499908447e-07,
+      2.4139881134033203e-06,
+      -31.405073165893555
+    ],
+    [
+      -1.519918441772461e-06,
+      -1.7136335372924805e-07,
+      1.0000004768371582,
+      4.048219680786133
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "rows": [
+    {
+      "pose": "idle_1-q00-01",
+      "action": "lc_idle_1",
+      "fraction": [
+        0,
+        1
+      ],
+      "variant": "installed",
+      "spearRotationDegrees": 60.94428,
+      "measure": {
+        "elbow": [
+          36.86281967163086,
+          -6.761603832244873,
+          245.7219696044922
+        ],
+        "wrist": [
+          35.38640594482422,
+          -30.49460220336914,
+          229.0212860107422
+        ],
+        "forearmLength": 29.057663828947454,
+        "forearmRadiusMedian": 10.853340318719042,
+        "armVertexCount": 112,
+        "shieldNormal": [
+          0.7750803232192993,
+          0.2996120750904083,
+          0.5563120245933533
+        ],
+        "shieldCentre": [
+          57.02406692504883,
+          19.244110107421875,
+          224.2313690185547
+        ],
+        "shieldStrapOrigin": [
+          38.98676300048828,
+          -3.621251106262207,
+          241.07147216796875
+        ],
+        "shieldRadius": 44.6170257367712,
+        "shieldThickness": 28.8196063041687,
+        "forearmToShieldPlaneAngleDegrees": 37.144531966348666,
+        "backPlaneToElbowMidWrist": [
+          4.048195838928223,
+          -4.7247185707092285,
+          -13.497627973556519
+        ],
+        "armSurfaceMinGapToShield": 5.894357681274414,
+        "armSurfaceMedianGapToShield": 39.18430709838867,
+        "armVerticesPenetratingShield": 9,
+        "armVerticesThroughShell": 0,
+        "armMaxPenetrationDepth": 10.594231605529785,
+        "strapOriginToForearmAxis": 6.000004450478492,
+        "strapOriginForearmParam": 8.123787732752353e-07,
+        "shieldCentreToForearmAxis": 39.301641034912386,
+        "shieldCentreForearmParam": 0.0,
+        "handToShieldSurface": 33.382591247558594,
+        "shieldInForearmBoneSpace": [
+          [
+            6.202608346939087e-07,
+            -0.7971146702766418,
+            -0.603827714920044,
+            4.220008850097656e-05
+          ],
+          [
+            1.0000001192092896,
+            -4.917383193969727e-07,
+            1.4156103134155273e-06,
+            6.0000104904174805
+          ],
+          [
+            -5.662441253662109e-07,
+            -0.6038281917572021,
+            0.7971152067184448,
+            -1.2874603271484375e-05
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "images": {
+        "close0": "idle_1-q00-01-installed-t000-close4x.png",
+        "sprite0": "idle_1-q00-01-installed-t000-sprite1x.png",
+        "sprite0Focus": [
+          285.9142761230469,
+          258.1162109375
+        ],
+        "close45": "idle_1-q00-01-installed-t045-close4x.png",
+        "sprite45": "idle_1-q00-01-installed-t045-sprite1x.png",
+        "sprite45Focus": [
+          284.2909851074219,
+          270.17091369628906
+        ],
+        "close90": "idle_1-q00-01-installed-t090-close4x.png",
+        "sprite90": "idle_1-q00-01-installed-t090-sprite1x.png",
+        "sprite90Focus": [
+          266.09527587890625,
+          278.1209716796875
+        ],
+        "close135": "idle_1-q00-01-installed-t135-close4x.png",
+        "sprite135": "idle_1-q00-01-installed-t135-sprite1x.png",
+        "sprite135Focus": [
+          241.98585510253906,
+          277.30938720703125
+        ]
+      }
+    },
+    {
+      "pose": "idle_1-q00-01",
+      "action": "lc_idle_1",
+      "fraction": [
+        0,
+        1
+      ],
+      "variant": "corrected",
+      "spearRotationDegrees": 60.94428,
+      "measure": {
+        "elbow": [
+          36.86281967163086,
+          -6.761603832244873,
+          245.7219696044922
+        ],
+        "wrist": [
+          35.38640594482422,
+          -30.49460220336914,
+          229.0212860107422
+        ],
+        "forearmLength": 29.057663828947454,
+        "forearmRadiusMedian": 10.853340318719042,
+        "armVertexCount": 112,
+        "shieldNormal": [
+          0.9338679909706116,
+          -0.24283500015735626,
+          0.2625298798084259
+        ],
+        "shieldCentre": [
+          50.31447219848633,
+          -27.14130401611328,
+          238.10354614257812
+        ],
+        "shieldStrapOrigin": [
+          28.30199432373047,
+          -43.860321044921875,
+          257.2786560058594
+        ],
+        "shieldRadius": 44.61706746011255,
+        "shieldThickness": 28.81960203498602,
+        "forearmToShieldPlaneAngleDegrees": 2.5613209387547825e-06,
+        "backPlaneToElbowMidWrist": [
+          -3.084540367126465e-06,
+          -5.304813385009766e-06,
+          -4.51505184173584e-06
+        ],
+        "armSurfaceMinGapToShield": 0.08400843292474747,
+        "armSurfaceMedianGapToShield": 14.731924533843994,
+        "armVerticesPenetratingShield": 41,
+        "armVerticesThroughShell": 4,
+        "armMaxPenetrationDepth": 11.40282155573368,
+        "strapOriginToForearmAxis": 31.664909300644876,
+        "strapOriginForearmParam": 0.8291588851926747,
+        "shieldCentreToForearmAxis": 15.510907119501418,
+        "shieldCentreForearmParam": 0.700000653884437,
+        "handToShieldSurface": 11.314187049865723,
+        "shieldInForearmBoneSpace": [
+          [
+            9.611248970031738e-07,
+            -0.9999997615814209,
+            -1.0058283805847168e-07,
+            24.093460083007812
+          ],
+          [
+            0.9999999403953552,
+            7.729977369308472e-07,
+            2.294778823852539e-06,
+            -31.405052185058594
+          ],
+          [
+            -1.4007091522216797e-06,
+            -2.0116567611694336e-07,
+            1.0000004768371582,
+            4.0482072830200195
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "images": {
+        "close0": "idle_1-q00-01-corrected-t000-close4x.png",
+        "close45": "idle_1-q00-01-corrected-t045-close4x.png",
+        "close90": "idle_1-q00-01-corrected-t090-close4x.png",
+        "close135": "idle_1-q00-01-corrected-t135-close4x.png"
+      }
+    },
+    {
+      "pose": "walk-q01-04",
+      "action": "lc_walk",
+      "fraction": [
+        1,
+        4
+      ],
+      "variant": "installed",
+      "spearRotationDegrees": 68.77026,
+      "measure": {
+        "elbow": [
+          36.21831512451172,
+          -19.3091983795166,
+          236.088134765625
+        ],
+        "wrist": [
+          35.21192169189453,
+          -48.235862731933594,
+          233.52244567871094
+        ],
+        "forearmLength": 29.057657857746886,
+        "forearmRadiusMedian": 10.853356777424867,
+        "armVertexCount": 112,
+        "shieldNormal": [
+          0.9743537306785583,
+          0.06694083660840988,
+          0.2148340940475464
+        ],
+        "shieldCentre": [
+          54.91298294067383,
+          -11.848119735717773,
+          202.3322296142578
+        ],
+        "shieldStrapOrigin": [
+          37.475032806396484,
+          -18.834253311157227,
+          230.24049377441406
+        ],
+        "shieldRadius": 44.617045022065355,
+        "shieldThickness": 28.81960393488407,
+        "forearmToShieldPlaneAngleDegrees": 6.854837811155335,
+        "backPlaneToElbowMidWrist": [
+          4.048158258199692,
+          2.3140820264816284,
+          0.5800025463104248
+        ],
+        "armSurfaceMinGapToShield": 4.6540021896362305,
+        "armSurfaceMedianGapToShield": 24.86885929107666,
+        "armVerticesPenetratingShield": 10,
+        "armVerticesThroughShell": 0,
+        "armMaxPenetrationDepth": 12.37873911857605,
+        "strapOriginToForearmAxis": 5.9999847113891365,
+        "strapOriginForearmParam": 0.0,
+        "shieldCentreToForearmAxis": 39.301647246882155,
+        "shieldCentreForearmParam": 0.0,
+        "handToShieldSurface": 20.81443977355957,
+        "shieldInForearmBoneSpace": [
+          [
+            9.592622518539429e-08,
+            -0.9928516745567322,
+            -0.11935469508171082,
+            -4.410743713378906e-06
+          ],
+          [
+            1.000000238418579,
+            6.705522537231445e-08,
+            5.792826414108276e-07,
+            5.9999847412109375
+          ],
+          [
+            4.377216100692749e-08,
+            -0.11935462802648544,
+            0.9928524494171143,
+            8.344650268554688e-06
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "images": {
+        "close0": "walk-q01-04-installed-t000-close4x.png",
+        "sprite0": "walk-q01-04-installed-t000-sprite1x.png",
+        "sprite0Focus": [
+          284.80682373046875,
+          276.22052001953125
+        ],
+        "close45": "walk-q01-04-installed-t045-close4x.png",
+        "sprite45": "walk-q01-04-installed-t045-sprite1x.png",
+        "sprite45Focus": [
+          271.9745178222656,
+          285.4950408935547
+        ],
+        "close90": "walk-q01-04-installed-t090-close4x.png",
+        "sprite90": "walk-q01-04-installed-t090-sprite1x.png",
+        "sprite90Focus": [
+          249.7845916748047,
+          287.51622009277344
+        ],
+        "close135": "walk-q01-04-installed-t135-close4x.png",
+        "sprite135": "walk-q01-04-installed-t135-sprite1x.png",
+        "sprite135Focus": [
+          231.2355499267578,
+          281.10011291503906
+        ]
+      }
+    },
+    {
+      "pose": "walk-q01-04",
+      "action": "lc_walk",
+      "fraction": [
+        1,
+        4
+      ],
+      "variant": "corrected",
+      "spearRotationDegrees": 68.77026,
+      "measure": {
+        "elbow": [
+          36.21831512451172,
+          -19.3091983795166,
+          236.088134765625
+        ],
+        "wrist": [
+          35.21192169189453,
+          -48.235862731933594,
+          233.52244567871094
+        ],
+        "forearmLength": 29.057657857746886,
+        "forearmRadiusMedian": 10.853356777424867,
+        "armVertexCount": 112,
+        "shieldNormal": [
+          0.9772056937217712,
+          -0.052249085158109665,
+          0.2057647854089737
+        ],
+        "shieldCentre": [
+          50.671165466308594,
+          -40.36830139160156,
+          237.4837188720703
+        ],
+        "shieldStrapOrigin": [
+          32.761924743652344,
+          -45.991477966308594,
+          265.4014587402344
+        ],
+        "shieldRadius": 44.61712629380501,
+        "shieldThickness": 28.819607473909855,
+        "forearmToShieldPlaneAngleDegrees": 1.9423350452224132e-05,
+        "backPlaneToElbowMidWrist": [
+          1.6689300537109375e-06,
+          7.987022399902344e-06,
+          1.1235475540161133e-05
+        ],
+        "armSurfaceMinGapToShield": 0.08401302248239517,
+        "armSurfaceMedianGapToShield": 14.731932640075684,
+        "armVerticesPenetratingShield": 41,
+        "armVerticesThroughShell": 4,
+        "armMaxPenetrationDepth": 11.402814865112305,
+        "strapOriginToForearmAxis": 31.66492839526247,
+        "strapOriginForearmParam": 0.8291597633190764,
+        "shieldCentreToForearmAxis": 15.510881636238352,
+        "shieldCentreForearmParam": 0.7000005826850562,
+        "handToShieldSurface": 11.314178466796875,
+        "shieldInForearmBoneSpace": [
+          [
+            7.422640919685364e-07,
+            -0.9999999403953552,
+            -8.568167686462402e-08,
+            24.093435287475586
+          ],
+          [
+            1.0000001192092896,
+            7.888302206993103e-07,
+            2.235639840364456e-06,
+            -31.40509796142578
+          ],
+          [
+            -1.6260892152786255e-06,
+            7.450580596923828e-08,
+            1.0000004768371582,
+            4.048227310180664
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "images": {
+        "close0": "walk-q01-04-corrected-t000-close4x.png",
+        "close45": "walk-q01-04-corrected-t045-close4x.png",
+        "close90": "walk-q01-04-corrected-t090-close4x.png",
+        "close135": "walk-q01-04-corrected-t135-close4x.png"
+      }
+    },
+    {
+      "pose": "canter-q01-02",
+      "action": "lc_canter",
+      "fraction": [
+        1,
+        2
+      ],
+      "variant": "installed",
+      "spearRotationDegrees": 79.18389,
+      "measure": {
+        "elbow": [
+          35.65388488769531,
+          -42.53353500366211,
+          230.0635528564453
+        ],
+        "wrist": [
+          40.35182571411133,
+          -70.67642974853516,
+          224.56314086914062
+        ],
+        "forearmLength": 29.057661675130834,
+        "forearmRadiusMedian": 10.853364817034109,
+        "armVertexCount": 112,
+        "shieldNormal": [
+          0.9864553809165955,
+          0.02657388523221016,
+          0.16186310350894928
+        ],
+        "shieldCentre": [
+          52.4412727355957,
+          -30.558002471923828,
+          196.60626220703125
+        ],
+        "shieldStrapOrigin": [
+          36.56918716430664,
+          -41.24929428100586,
+          224.27450561523438
+        ],
+        "shieldRadius": 44.617031807177796,
+        "shieldThickness": 28.81959967315197,
+        "forearmToShieldPlaneAngleDegrees": 5.918274158815038,
+        "backPlaneToElbowMidWrist": [
+          4.0481593906879425,
+          5.546223282814026,
+          7.0442880392074585
+        ],
+        "armSurfaceMinGapToShield": 3.367910146713257,
+        "armSurfaceMedianGapToShield": 19.584991455078125,
+        "armVerticesPenetratingShield": 12,
+        "armVerticesThroughShell": 0,
+        "armMaxPenetrationDepth": 14.229063272476196,
+        "strapOriginToForearmAxis": 6.000010137748101,
+        "strapOriginForearmParam": 0.0,
+        "shieldCentreToForearmAxis": 39.30165404122295,
+        "shieldCentreForearmParam": 0.0,
+        "handToShieldSurface": 14.864278793334961,
+        "shieldInForearmBoneSpace": [
+          [
+            -1.2479722499847412e-07,
+            -0.9946697950363159,
+            0.10310991108417511,
+            -6.4373016357421875e-06
+          ],
+          [
+            0.9999995827674866,
+            -9.313225746154785e-08,
+            8.731149137020111e-07,
+            6.00001859664917
+          ],
+          [
+            -2.2351741790771484e-07,
+            0.10310986638069153,
+            0.994670569896698,
+            4.76837158203125e-06
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "images": {
+        "close0": "canter-q01-02-installed-t000-close4x.png",
+        "sprite0": "canter-q01-02-installed-t000-sprite1x.png",
+        "sprite0Focus": [
+          283.5101623535156,
+          283.72938537597656
+        ],
+        "close45": "canter-q01-02-installed-t045-close4x.png",
+        "sprite45": "canter-q01-02-installed-t045-sprite1x.png",
+        "sprite45Focus": [
+          264.1174011230469,
+          291.10809326171875
+        ],
+        "close90": "canter-q01-02-installed-t090-close4x.png",
+        "sprite90": "canter-q01-02-installed-t090-sprite1x.png",
+        "sprite90Focus": [
+          239.96957397460938,
+          289.46925354003906
+        ],
+        "close135": "canter-q01-02-installed-t135-close4x.png",
+        "sprite135": "canter-q01-02-installed-t135-sprite1x.png",
+        "sprite135Focus": [
+          225.21214294433594,
+          279.7729034423828
+        ]
+      }
+    },
+    {
+      "pose": "canter-q01-02",
+      "action": "lc_canter",
+      "fraction": [
+        1,
+        2
+      ],
+      "variant": "corrected",
+      "spearRotationDegrees": 79.18389,
+      "measure": {
+        "elbow": [
+          35.65388488769531,
+          -42.53353500366211,
+          230.0635528564453
+        ],
+        "wrist": [
+          40.35182571411133,
+          -70.67642974853516,
+          224.56314086914062
+        ],
+        "forearmLength": 29.057661675130834,
+        "forearmRadiusMedian": 10.853364817034109,
+        "armVertexCount": 112,
+        "shieldNormal": [
+          0.9749818444252014,
+          0.12711577117443085,
+          0.18235157430171967
+        ],
+        "shieldCentre": [
+          54.06528854370117,
+          -60.261898040771484,
+          229.04171752929688
+        ],
+        "shieldStrapOrigin": [
+          38.70530319213867,
+          -72.07582092285156,
+          256.54193115234375
+        ],
+        "shieldRadius": 44.61706656237713,
+        "shieldThickness": 28.819596454501152,
+        "forearmToShieldPlaneAngleDegrees": 1.4727595397840155e-05,
+        "backPlaneToElbowMidWrist": [
+          -2.2798776626586914e-06,
+          -5.841255187988281e-06,
+          -9.715557098388672e-06
+        ],
+        "armSurfaceMinGapToShield": 0.08403302729129791,
+        "armSurfaceMedianGapToShield": 14.731924533843994,
+        "armVerticesPenetratingShield": 41,
+        "armVerticesThroughShell": 4,
+        "armMaxPenetrationDepth": 11.402793973684311,
+        "strapOriginToForearmAxis": 31.66494152280539,
+        "strapOriginForearmParam": 0.8291594260185805,
+        "shieldCentreToForearmAxis": 15.51090276950004,
+        "shieldCentreForearmParam": 0.7000003143344402,
+        "handToShieldSurface": 11.314188003540039,
+        "shieldInForearmBoneSpace": [
+          [
+            8.642673492431641e-07,
+            -0.9999998211860657,
+            -9.313225746154785e-08,
+            24.093427658081055
+          ],
+          [
+            1.0000001192092896,
+            8.121132850646973e-07,
+            2.419576048851013e-06,
+            -31.405078887939453
+          ],
+          [
+            -1.7415732145309448e-06,
+            -1.8998980522155762e-07,
+            1.0000003576278687,
+            4.048235893249512
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "images": {
+        "close0": "canter-q01-02-corrected-t000-close4x.png",
+        "close45": "canter-q01-02-corrected-t045-close4x.png",
+        "close90": "canter-q01-02-corrected-t090-close4x.png",
+        "close135": "canter-q01-02-corrected-t135-close4x.png"
+      }
+    },
+    {
+      "pose": "stationary_attack-q04-17",
+      "action": "lc_stationary_attack",
+      "fraction": [
+        4,
+        17
+      ],
+      "variant": "installed",
+      "spearRotationDegrees": 19.2046,
+      "measure": {
+        "elbow": [
+          39.2122688293457,
+          -33.96372604370117,
+          231.5769500732422
+        ],
+        "wrist": [
+          45.278968811035156,
+          -57.5489616394043,
+          215.7251739501953
+        ],
+        "forearmLength": 29.05764999118569,
+        "forearmRadiusMedian": 10.904134874153439,
+        "armVertexCount": 112,
+        "shieldNormal": [
+          0.938750147819519,
+          -0.10595132410526276,
+          0.3279062509536743
+        ],
+        "shieldCentre": [
+          61.732757568359375,
+          -10.323980331420898,
+          209.69970703125
+        ],
+        "shieldStrapOrigin": [
+          41.16638946533203,
+          -30.461612701416016,
+          227.11416625976562
+        ],
+        "shieldRadius": 44.61708746678289,
+        "shieldThickness": 28.819609746336937,
+        "forearmToShieldPlaneAngleDegrees": 5.918231134090102,
+        "backPlaneToElbowMidWrist": [
+          4.048142060637474,
+          5.546196803450584,
+          7.044248089194298
+        ],
+        "armSurfaceMinGapToShield": 3.367903232574463,
+        "armSurfaceMedianGapToShield": 19.718021392822266,
+        "armVerticesPenetratingShield": 12,
+        "armVerticesThroughShell": 0,
+        "armMaxPenetrationDepth": 14.229044303297997,
+        "strapOriginToForearmAxis": 5.999985396844259,
+        "strapOriginForearmParam": 0.0,
+        "shieldCentreToForearmAxis": 39.30170198982323,
+        "shieldCentreForearmParam": 0.0,
+        "handToShieldSurface": 14.864288330078125,
+        "shieldInForearmBoneSpace": [
+          [
+            4.470348358154297e-08,
+            -0.9946699142456055,
+            0.10310965776443481,
+            2.86102294921875e-06
+          ],
+          [
+            1.0000001192092896,
+            -1.0803341865539551e-07,
+            4.917383193969727e-07,
+            5.999993324279785
+          ],
+          [
+            1.3597309589385986e-07,
+            0.10310960561037064,
+            0.9946708679199219,
+            -3.4570693969726562e-06
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "images": {
+        "close0": "stationary_attack-q04-17-installed-t000-close4x.png",
+        "sprite0": "stationary_attack-q04-17-installed-t000-sprite1x.png",
+        "sprite0Focus": [
+          288.3843994140625,
+          272.4736328125
+        ],
+        "close45": "stationary_attack-q04-17-installed-t045-close4x.png",
+        "sprite45": "stationary_attack-q04-17-installed-t045-sprite1x.png",
+        "sprite45Focus": [
+          275.0696105957031,
+          283.13011169433594
+        ],
+        "close90": "stationary_attack-q04-17-installed-t090-close4x.png",
+        "sprite90": "stationary_attack-q04-17-installed-t090-sprite1x.png",
+        "sprite90Focus": [
+          250.5841522216797,
+          285.95790100097656
+        ],
+        "close135": "stationary_attack-q04-17-installed-t135-close4x.png",
+        "sprite135": "stationary_attack-q04-17-installed-t135-sprite1x.png",
+        "sprite135Focus": [
+          229.27117919921875,
+          279.30055236816406
+        ]
+      }
+    },
+    {
+      "pose": "stationary_attack-q04-17",
+      "action": "lc_stationary_attack",
+      "fraction": [
+        4,
+        17
+      ],
+      "variant": "corrected",
+      "spearRotationDegrees": 19.2046,
+      "measure": {
+        "elbow": [
+          39.2122688293457,
+          -33.96372604370117,
+          231.5769500732422
+        ],
+        "wrist": [
+          45.278968811035156,
+          -57.5489616394043,
+          215.7251739501953
+        ],
+        "forearmLength": 29.05764999118569,
+        "forearmRadiusMedian": 10.904134874153439,
+        "armVertexCount": 112,
+        "shieldNormal": [
+          0.9221383333206177,
+          -0.02237864024937153,
+          0.3862125873565674
+        ],
+        "shieldCentre": [
+          57.76215744018555,
+          -50.82050323486328,
+          226.47119140625
+        ],
+        "shieldStrapOrigin": [
+          37.74730682373047,
+          -71.94099426269531,
+          243.35586547851562
+        ],
+        "shieldRadius": 44.61707908792204,
+        "shieldThickness": 28.81960652023554,
+        "forearmToShieldPlaneAngleDegrees": 2.657370473958181e-05,
+        "backPlaneToElbowMidWrist": [
+          7.420778274536133e-06,
+          3.0919909477233887e-06,
+          -4.932284355163574e-06
+        ],
+        "armSurfaceMinGapToShield": 0.08404868096113205,
+        "armSurfaceMedianGapToShield": 14.707464218139648,
+        "armVerticesPenetratingShield": 39,
+        "armVerticesThroughShell": 4,
+        "armMaxPenetrationDepth": 9.93770495057106,
+        "strapOriginToForearmAxis": 31.664942068688188,
+        "strapOriginForearmParam": 0.8291597889904526,
+        "shieldCentreToForearmAxis": 15.510890943407972,
+        "shieldCentreForearmParam": 0.7000001255983395,
+        "handToShieldSurface": 11.314188957214355,
+        "shieldInForearmBoneSpace": [
+          [
+            9.760260581970215e-07,
+            -1.0,
+            1.1175870895385742e-08,
+            24.093429565429688
+          ],
+          [
+            1.0,
+            7.82310962677002e-07,
+            2.2919848561286926e-06,
+            -31.405088424682617
+          ],
+          [
+            -1.6642734408378601e-06,
+            -1.30385160446167e-07,
+            1.0000004768371582,
+            4.048215866088867
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "images": {
+        "close0": "stationary_attack-q04-17-corrected-t000-close4x.png",
+        "close45": "stationary_attack-q04-17-corrected-t045-close4x.png",
+        "close90": "stationary_attack-q04-17-corrected-t090-close4x.png",
+        "close135": "stationary_attack-q04-17-corrected-t135-close4x.png"
+      }
+    },
+    {
+      "pose": "stationary_attack-q12-17",
+      "action": "lc_stationary_attack",
+      "fraction": [
+        12,
+        17
+      ],
+      "variant": "installed",
+      "spearRotationDegrees": 39.4652,
+      "measure": {
+        "elbow": [
+          35.24063491821289,
+          -16.11874008178711,
+          243.63722229003906
+        ],
+        "wrist": [
+          44.60365295410156,
+          -43.591644287109375,
+          245.0231170654297
+        ],
+        "forearmLength": 29.057653872159566,
+        "forearmRadiusMedian": 10.822176299977027,
+        "armVertexCount": 112,
+        "shieldNormal": [
+          0.9556160569190979,
+          0.2261512577533722,
+          0.18882158398628235
+        ],
+        "shieldCentre": [
+          52.46966552734375,
+          -9.296978950500488,
+          208.97824096679688
+        ],
+        "shieldStrapOrigin": [
+          36.382564544677734,
+          -16.02666473388672,
+          237.74761962890625
+        ],
+        "shieldRadius": 44.6170660694242,
+        "shieldThickness": 28.819589346647263,
+        "forearmToShieldPlaneAngleDegrees": 5.918228719984687,
+        "backPlaneToElbowMidWrist": [
+          4.048169136047363,
+          5.546219825744629,
+          7.044273853302002
+        ],
+        "armSurfaceMinGapToShield": 3.367893695831299,
+        "armSurfaceMedianGapToShield": 19.461984634399414,
+        "armVerticesPenetratingShield": 12,
+        "armVerticesThroughShell": 0,
+        "armMaxPenetrationDepth": 14.22905969619751,
+        "strapOriginToForearmAxis": 5.999991749950911,
+        "strapOriginForearmParam": 0.0,
+        "shieldCentreToForearmAxis": 39.301665737192586,
+        "shieldCentreForearmParam": 0.0,
+        "handToShieldSurface": 14.86427116394043,
+        "shieldInForearmBoneSpace": [
+          [
+            5.587935447692871e-08,
+            -0.9946699142456055,
+            0.1031097024679184,
+            2.86102294921875e-06
+          ],
+          [
+            1.0000003576278687,
+            -7.078051567077637e-08,
+            4.575122147798538e-07,
+            5.99998140335083
+          ],
+          [
+            1.6111880540847778e-07,
+            0.10310957580804825,
+            0.9946708679199219,
+            -1.33514404296875e-05
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "images": {
+        "close0": "stationary_attack-q12-17-installed-t000-close4x.png",
+        "sprite0": "stationary_attack-q12-17-installed-t000-sprite1x.png",
+        "sprite0Focus": [
+          283.52508544921875,
+          272.5320281982422
+        ],
+        "close45": "stationary_attack-q12-17-installed-t045-close4x.png",
+        "sprite45": "stationary_attack-q12-17-installed-t045-sprite1x.png",
+        "sprite45Focus": [
+          272.0145263671875,
+          281.54937744140625
+        ],
+        "close90": "stationary_attack-q12-17-installed-t090-close4x.png",
+        "sprite90": "stationary_attack-q12-17-installed-t090-sprite1x.png",
+        "sprite90Focus": [
+          251.12289428710938,
+          283.85601806640625
+        ],
+        "close135": "stationary_attack-q12-17-installed-t135-close4x.png",
+        "sprite135": "stationary_attack-q12-17-installed-t135-sprite1x.png",
+        "sprite135Focus": [
+          233.08819580078125,
+          278.10076904296875
+        ]
+      }
+    },
+    {
+      "pose": "stationary_attack-q12-17",
+      "action": "lc_stationary_attack",
+      "fraction": [
+        12,
+        17
+      ],
+      "variant": "corrected",
+      "spearRotationDegrees": 39.4652,
+      "measure": {
+        "elbow": [
+          35.24063491821289,
+          -16.11874008178711,
+          243.63722229003906
+        ],
+        "wrist": [
+          44.60365295410156,
+          -43.591644287109375,
+          245.0231170654297
+        ],
+        "forearmLength": 29.057653872159566,
+        "forearmRadiusMedian": 10.822176299977027,
+        "armVertexCount": 112,
+        "shieldNormal": [
+          0.9273347854614258,
+          0.32537180185317993,
+          0.18488748371601105
+        ],
+        "shieldCentre": [
+          56.17853546142578,
+          -30.302988052368164,
+          247.47506713867188
+        ],
+        "shieldStrapOrigin": [
+          40.78097915649414,
+          -38.062965393066406,
+          276.362060546875
+        ],
+        "shieldRadius": 44.61708591578533,
+        "shieldThickness": 28.819557789713144,
+        "forearmToShieldPlaneAngleDegrees": 4.300884742992808e-05,
+        "backPlaneToElbowMidWrist": [
+          5.245208740234375e-06,
+          -7.763504981994629e-06,
+          -1.6748905181884766e-05
+        ],
+        "armSurfaceMinGapToShield": 0.08403460681438446,
+        "armSurfaceMedianGapToShield": 14.748482704162598,
+        "armVerticesPenetratingShield": 41,
+        "armVerticesThroughShell": 4,
+        "armMaxPenetrationDepth": 11.496823489665985,
+        "strapOriginToForearmAxis": 31.664892930728186,
+        "strapOriginForearmParam": 0.8291601717758106,
+        "shieldCentreToForearmAxis": 15.510874471404756,
+        "shieldCentreForearmParam": 0.7000002565616473,
+        "handToShieldSurface": 11.314172744750977,
+        "shieldInForearmBoneSpace": [
+          [
+            9.639188647270203e-07,
+            -0.9999998211860657,
+            -3.166496753692627e-08,
+            24.09343910217285
+          ],
+          [
+            1.0000001192092896,
+            7.832422852516174e-07,
+            2.27196142077446e-06,
+            -31.405054092407227
+          ],
+          [
+            -1.6354024410247803e-06,
+            -2.039596438407898e-07,
+            1.0000003576278687,
+            4.048211097717285
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "images": {
+        "close0": "stationary_attack-q12-17-corrected-t000-close4x.png",
+        "close45": "stationary_attack-q12-17-corrected-t045-close4x.png",
+        "close90": "stationary_attack-q12-17-corrected-t090-close4x.png",
+        "close135": "stationary_attack-q12-17-corrected-t135-close4x.png"
+      }
+    }
+  ]
+}

@@ -1,0 +1,387 @@
+{
+  "purpose": "Offline model/attachment motion proof only; no game build or final sprite atlas",
+  "modelSha256": "edd3b70f153edd485e4488687ca623394831fb2f72c1f81251610d37db615035",
+  "animationSha256": "80f8ffc6bbb83bd1b0578b0cfd68ec4e227ab755f816f9e0068560b581960d70",
+  "diffuseSha256": "12b81303a48cb5c5c6b272e8177cd4b59bad813aba71a2f6270156fb7f717717",
+  "teamMaskSha256": "8ffefe2402646725d8dbb7d6d3c550150a08a7d2c36389da9d77cc9c2f3eaa61",
+  "quality": "full",
+  "baseFrameCountPerDonor": 5,
+  "shieldPolicy": "Attached in every action; visual visibility and clearance require review",
+  "limitations": [
+    "Native donor poses with rigid attached props are unapproved candidates.",
+    "The generic stab has 0.45s blended entry and exit, but needs visual approval.",
+    "spear_thrust_native_alt is a short endpoint-matched comparator, not an approved spear motion.",
+    "Lord right-arm draw/sheath retarget is a candidate; scabbard grip fit needs visual approval.",
+    "No spear stow transition or thrown projectile is animated here.",
+    "Draw-sword preview assumes the right hand is empty after spear release; it is not a seamless spear-to-sword action.",
+    "The draw helper's transfer grip is reset before isolated sword attacks; draw-to-attack continuity is unproven.",
+    "This review timing does not prove DE runtime animation timing or mechanics."
+  ],
+  "actions": [
+    {
+      "name": "idle",
+      "donorClip": "soldier.man_of_arms.attack_idle_01",
+      "secondDonorClip": null,
+      "loadout": "spear",
+      "precondition": null,
+      "durationSeconds": 1.1666667461395264,
+      "donorDurationSeconds": 1.1666667461395264,
+      "transitionSeconds": 0,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": null,
+      "needsSheathRefit": null,
+      "frameCount": 5,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "donor",
+          "sourceSeconds": 0.0,
+          "image": "idle\\frame_000.png",
+          "sha256": "583b0aac5410720f6293bca074550413a518909f570fe3a914f574619c58a213"
+        },
+        {
+          "seconds": 0.291667,
+          "phase": "donor",
+          "sourceSeconds": 0.291667,
+          "image": "idle\\frame_001.png",
+          "sha256": "0f439e8b88b32631fca64e4d20958c97c9f2d1bcec26020d8583bcd0603c592f"
+        },
+        {
+          "seconds": 0.583333,
+          "phase": "donor",
+          "sourceSeconds": 0.583333,
+          "image": "idle\\frame_002.png",
+          "sha256": "c64a8305cddf8ce92f1211d8c3b98be89294d97e10e9e95269d7960eeef25056"
+        },
+        {
+          "seconds": 0.875,
+          "phase": "donor",
+          "sourceSeconds": 0.875,
+          "image": "idle\\frame_003.png",
+          "sha256": "dd3aa067cfb8889e1497190009ea588845a6c88356b9bf3010d5ffa895694aed"
+        },
+        {
+          "seconds": 1.166667,
+          "phase": "donor",
+          "sourceSeconds": 1.166667,
+          "image": "idle\\frame_004.png",
+          "sha256": "c7d8ff1a165d7b6e9625f54c17bd6850908bbabbda736915487e214f5856add8"
+        }
+      ]
+    },
+    {
+      "name": "sheath_sword",
+      "donorClip": "soldier.man_of_arms.attack_idle_01",
+      "secondDonorClip": "hero.lord.idle_weapon_in_01",
+      "loadout": "sheathe",
+      "precondition": null,
+      "durationSeconds": 1.5,
+      "donorDurationSeconds": 1.1666667461395264,
+      "transitionSeconds": 0,
+      "throwHandoffSeconds": 0,
+      "spearReleaseSeconds": null,
+      "gripGapAtTransferUnits": 22.42820480266574,
+      "needsSheathRefit": false,
+      "frameCount": 8,
+      "frames": [
+        {
+          "seconds": 0.0,
+          "phase": "sheathe",
+          "sourceSeconds": 0.0,
+          "image": "sheath_sword\\frame_000.png",
+          "sha256": "7846ca4cb978acf4ff4c3f8f8d60f10f0b49b7c100b73cd1dd8bc4541d8254c9",
+          "transition": {
+            "direction": "sheathe",
+            "fraction": 0.0,
+            "donorClip": "hero.lord.idle_weapon_in_01",
+            "durationSeconds": 1.5,
+            "transferFraction": 0.86,
+            "soundFraction": 0.86,
+            "gripGapAtTransferUnits": 22.42820480266574,
+            "needsSheathRefit": false,
+            "precondition": "post-spear-throw empty right hand; no spear stow/rearm transition",
+            "drawnVisible": true
+          }
+        },
+        {
+          "seconds": 0.375,
+          "phase": "sheathe",
+          "sourceSeconds": 0.375,
+          "image": "sheath_sword\\frame_001.png",
+          "sha256": "7343db5b9d4d565193829d8376c2aa4ca047c77b01cd8996bb9623370f824220",
+          "transition": {
+            "direction": "sheathe",
+            "fraction": 0.25,
+            "donorClip": "hero.lord.idle_weapon_in_01",
+            "durationSeconds": 1.5,
+            "transferFraction": 0.86,
+            "soundFraction": 0.86,
+            "gripGapAtTransferUnits": 22.42820480266574,
+            "needsSheathRefit": false,
+            "precondition": "post-spear-throw empty right hand; no spear stow/rearm transition",
+            "drawnVisible": true
+          }
+        },
+        {
+          "seconds": 0.75,
+          "phase": "sheathe",
+          "sourceSeconds": 0.75,
+          "image": "sheath_sword\\frame_002.png",
+          "sha256": "decb8ab2b5251e7bc47ab5559ab5a6141a885a3e198b220b94c642087828a2da",
+          "transition": {
+            "direction": "sheathe",
+            "fraction": 0.5,
+            "donorClip": "hero.lord.idle_weapon_in_01",
+            "durationSeconds": 1.5,
+            "transferFraction": 0.86,
+            "soundFraction": 0.86,
+            "gripGapAtTransferUnits": 22.42820480266574,
+            "needsSheathRefit": false,
+            "precondition": "post-spear-throw empty right hand; no spear stow/rearm transition",
+            "drawnVisible": true
+          }
+        },
+        {
+          "seconds": 1.125,
+          "phase": "sheathe",
+          "sourceSeconds": 1.125,
+          "image": "sheath_sword\\frame_003.png",
+          "sha256": "235758940bfb65537711c14a0090546c02176d8fc087471c7aca44594600af05",
+          "transition": {
+            "direction": "sheathe",
+            "fraction": 0.75,
+            "donorClip": "hero.lord.idle_weapon_in_01",
+            "durationSeconds": 1.5,
+            "transferFraction": 0.86,
+            "soundFraction": 0.86,
+            "gripGapAtTransferUnits": 22.42820480266574,
+            "needsSheathRefit": false,
+            "precondition": "post-spear-throw empty right hand; no spear stow/rearm transition",
+            "drawnVisible": true
+          }
+        },
+        {
+          "seconds": 1.2675,
+          "phase": "sheathe",
+          "sourceSeconds": 1.2675,
+          "image": "sheath_sword\\frame_004.png",
+          "sha256": "cac9a2a211eb6e3511295fdbf266c01f2860d2363c09697f180e7f808b124c0a",
+          "transition": {
+            "direction": "sheathe",
+            "fraction": 0.845,
+            "donorClip": "hero.lord.idle_weapon_in_01",
+            "durationSeconds": 1.5,
+            "transferFraction": 0.86,
+            "soundFraction": 0.86,
+            "gripGapAtTransferUnits": 22.42820480266574,
+            "needsSheathRefit": false,
+            "precondition": "post-spear-throw empty right hand; no spear stow/rearm transition",
+            "drawnVisible": true
+          }
+        },
+        {
+          "seconds": 1.29,
+          "phase": "sheathe",
+          "sourceSeconds": 1.29,
+          "image": "sheath_sword\\frame_005.png",
+          "sha256": "746648010d911f9f8e3e99f9ef26d0428848d6d7e7bfc0d8b2c62bc842b81eb1",
+          "transition": {
+            "direction": "sheathe",
+            "fraction": 0.86,
+            "donorClip": "hero.lord.idle_weapon_in_01",
+            "durationSeconds": 1.5,
+            "transferFraction": 0.86,
+            "soundFraction": 0.86,
+            "gripGapAtTransferUnits": 22.42820480266574,
+            "needsSheathRefit": false,
+            "precondition": "post-spear-throw empty right hand; no spear stow/rearm transition",
+            "drawnVisible": false
+          }
+        },
+        {
+          "seconds": 1.3125,
+          "phase": "sheathe",
+          "sourceSeconds": 1.3125,
+          "image": "sheath_sword\\frame_006.png",
+          "sha256": "15e9fee9e94dfcb9836156df340ac0939d55b372d124744f30430b6a8c54768c",
+          "transition": {
+            "direction": "sheathe",
+            "fraction": 0.875,
+            "donorClip": "hero.lord.idle_weapon_in_01",
+            "durationSeconds": 1.5,
+            "transferFraction": 0.86,
+            "soundFraction": 0.86,
+            "gripGapAtTransferUnits": 22.42820480266574,
+            "needsSheathRefit": false,
+            "precondition": "post-spear-throw empty right hand; no spear stow/rearm transition",
+            "drawnVisible": false
+          }
+        },
+        {
+          "seconds": 1.5,
+          "phase": "sheathe",
+          "sourceSeconds": 1.5,
+          "image": "sheath_sword\\frame_007.png",
+          "sha256": "b04ef5036b4b8c133cfab6315e7058b5d16e6145911b1f786c690566d79928ca",
+          "transition": {
+            "direction": "sheathe",
+            "fraction": 1.0,
+            "donorClip": "hero.lord.idle_weapon_in_01",
+            "durationSeconds": 1.5,
+            "transferFraction": 0.86,
+            "soundFraction": 0.86,
+            "gripGapAtTransferUnits": 22.42820480266574,
+            "needsSheathRefit": false,
+            "precondition": "post-spear-throw empty right hand; no spear stow/rearm transition",
+            "drawnVisible": false
+          }
+        }
+      ]
+    }
+  ],
+  "props": {
+    "sword": {
+      "sourceBounds": {
+        "min": [
+          -0.08606544137001038,
+          -3.25840425491333,
+          -0.07466916739940643
+        ],
+        "max": [
+          0.08605782687664032,
+          -2.3483760356903076,
+          -0.05102042108774185
+        ]
+      },
+      "longAxis": "Y",
+      "hiltAtLowEnd": false,
+      "endWidths": {
+        "low": 0.030836421996355057,
+        "high": 0.1721232682466507
+      },
+      "scale": 95.60143099109627,
+      "totalLengthTarget": 87.0,
+      "normalizedBounds": {
+        "min": [
+          -8.227615356445312,
+          -1.1304266452789307,
+          -13.92000961303711
+        ],
+        "max": [
+          8.227615356445312,
+          1.130427360534668,
+          73.07999420166016
+        ]
+      },
+      "parts": [
+        "Box1399",
+        "Box1400",
+        "Box1401",
+        "Box1402",
+        "Cylinder1000"
+      ],
+      "assignedMaterials": {
+        "Box1399": "MAA_ArmingSword_LeatherGrip",
+        "Box1400": "MAA_ArmingSword_Steel",
+        "Box1401": "MAA_ArmingSword_Steel",
+        "Box1402": "MAA_ArmingSword_Steel",
+        "Cylinder1000": "MAA_ArmingSword_Steel"
+      }
+    },
+    "sourceFiles": {
+      "output\\shc2-men-at-arms\\props-proof-v1\\spear-high-model.json": "85af6c3dbd2f5735ac7779881be44f91c6af7cfdb9740b8465c177020a9ebcef",
+      "output\\shc2-men-at-arms\\shield-source-v1\\Kite_Shield_OBJ.obj": "f7134b8810b8743c77fa0b2d6e0b5dcd142f332ab83dcf6cb1ebdba72be39ae1",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-neutral-basecolor.png": "ee3f35c3aecc2890f8df239b9c83cfbc3eb36c97caac0c6d8c5b669370ff1582",
+      "output\\shc2-men-at-arms\\2d-candidates\\shield-team-cross-v1\\kite-shield-cross-team-mask.png": "779642d7368f06de2e89d98ad8786508fc4ed4723eccb4b8a933fc9a85c022c1",
+      "output\\shc2-men-at-arms\\sword-source-v1\\source\\arming sword 241012.fbx": "8a0c9a7bff246b20b967b92b8fa85509d08dbf35aebf609da22fc7ac55e38e5f"
+    },
+    "geometryBounds": {
+      "spear": {
+        "min": [
+          -11.754049301147461,
+          -2.342787504196167,
+          -114.86450958251953
+        ],
+        "max": [
+          9.233858108520508,
+          3.4188737869262695,
+          144.2545166015625
+        ]
+      },
+      "shield": {
+        "min": [
+          -16.717920303344727,
+          -3.106675148010254,
+          -41.97102355957031
+        ],
+        "max": [
+          16.717920303344727,
+          3.106675148010254,
+          41.97102355957031
+        ]
+      },
+      "sword": {
+        "min": [
+          -8.227615356445312,
+          -1.1304266452789307,
+          -13.92000961303711
+        ],
+        "max": [
+          8.227615356445312,
+          1.130427360534668,
+          73.07999420166016
+        ]
+      },
+      "sheath": {
+        "min": [
+          -4.449999809265137,
+          -3.115000009536743,
+          -75.0
+        ],
+        "max": [
+          4.449999809265137,
+          3.115000009536743,
+          1.5
+        ]
+      }
+    },
+    "rightSocket": [
+      -36.07511520385742,
+      -11.882776260375977,
+      106.37535095214844
+    ],
+    "leftSocket": [
+      44.232147216796875,
+      -12.87844181060791,
+      117.78156280517578
+    ],
+    "pelvisSocket": [
+      0.018315106630325317,
+      4.619665145874023,
+      112.84990692138672
+    ]
+  },
+  "drawTransitionAudit": {
+    "donor": "animations/characters/hero_master.anim",
+    "donorSha256": "a1c78931830d8d3fa83805771b5f8eeeb3fdf0842dd78d804e9a40585f1940bb",
+    "draw": {
+      "clip": "hero.lord.idle_weapon_out_01",
+      "durationSeconds": 2.0,
+      "transferFraction": 0.42,
+      "nativeSwordpullSoundFraction": 0.55
+    },
+    "sheathe": {
+      "clip": "hero.lord.idle_weapon_in_01",
+      "durationSeconds": 1.5,
+      "transferFraction": 0.86,
+      "nativeSwordreplaceSoundFraction": 0.86
+    },
+    "limits": [
+      "Unapproved right-arm retarget from Lord rig to MAA rig",
+      "Spear must already have been thrown/released before draw",
+      "No spear rearm/stow transition",
+      "Shield clearance awaits 3D render"
+    ]
+  }
+}
