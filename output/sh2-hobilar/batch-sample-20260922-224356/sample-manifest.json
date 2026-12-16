@@ -1,0 +1,157 @@
+{
+  "schema": "hobilar-batch-sample-v1",
+  "plan": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\batch-plan-20260922-v3.json",
+  "mode": "Workbench assembly diagnostic, not color/mask sprites",
+  "flagRotationEnabled": false,
+  "frames": [
+    {
+      "key": "lc_canter_attack_d01_f006",
+      "image": "lc_canter_attack_d01_f006.png",
+      "timelineFrame": 60.210527,
+      "sourceFrames": {
+        "rider": 23.5,
+        "horse": 23.5,
+        "flag": 23.5
+      },
+      "pivotBottomOrigin": [
+        0.5,
+        0.28704285621643066
+      ],
+      "projectedBounds": [
+        [
+          0.34655866026878357,
+          0.26747414469718933
+        ],
+        [
+          0.609714925289154,
+          0.5548557639122009
+        ]
+      ],
+      "shieldRigLocalX": 60.85,
+      "flagRegistration": {
+        "frame": 60,
+        "target": [
+          -45.406,
+          -38.878,
+          243.144
+        ],
+        "rootAfter": [
+          -45.406,
+          -38.878,
+          243.144
+        ],
+        "rootError": 0.0,
+        "clothTrailingDot": -0.95712,
+        "rigidRotationDegrees": 0.0,
+        "teamSelectedFaces": 18
+      },
+      "timelines": {
+        "rider": {
+          "name": "lc_canter_attack.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "repeat": 1,
+          "frozen": false,
+          "proofStripScale": 2.6315789222717285
+        },
+        "horse": {
+          "name": "ha_canter.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "repeat": 1,
+          "frozen": false,
+          "proofStripScale": 2.6315789222717285
+        },
+        "flag": {
+          "name": "light_cavalry_canter_attack_flag.max",
+          "range": [
+            1.0,
+            39.0
+          ],
+          "repeat": 1,
+          "frozen": false,
+          "proofStripScale": 2.6315789222717285
+        }
+      }
+    },
+    {
+      "key": "lc_stationary_attack_d01_f011",
+      "image": "lc_stationary_attack_d01_f011.png",
+      "timelineFrame": 52.562498,
+      "sourceFrames": {
+        "rider": 42.249999,
+        "horse": 12.0,
+        "flag": 42.249999
+      },
+      "pivotBottomOrigin": [
+        0.5,
+        0.28704285621643066
+      ],
+      "projectedBounds": [
+        [
+          0.34755077958106995,
+          0.24687933921813965
+        ],
+        [
+          0.5971440672874451,
+          0.5965675711631775
+        ]
+      ],
+      "shieldRigLocalX": 50.705,
+      "flagRegistration": {
+        "frame": 52,
+        "target": [
+          -46.215,
+          -8.869,
+          251.223
+        ],
+        "rootAfter": [
+          -46.215,
+          -8.869,
+          251.223
+        ],
+        "rootError": 0.0,
+        "clothTrailingDot": -0.99045,
+        "rigidRotationDegrees": 0.0,
+        "teamSelectedFaces": 18
+      },
+      "timelines": {
+        "rider": {
+          "name": "lc_stationary_attack.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "repeat": 1,
+          "frozen": false,
+          "proofStripScale": 1.25
+        },
+        "horse": {
+          "name": "ha_look.max",
+          "range": [
+            1.0,
+            441.0
+          ],
+          "repeat": 1,
+          "frozen": true,
+          "proofStripScale": 100.0
+        },
+        "flag": {
+          "name": "lc_stationary_attack_flag.max",
+          "range": [
+            1.0,
+            81.0
+          ],
+          "repeat": 1,
+          "frozen": false,
+          "proofStripScale": 1.25
+        }
+      }
+    }
+  ],
+  "warnings": []
+}

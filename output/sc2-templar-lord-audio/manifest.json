@@ -1,0 +1,730 @@
+{
+  "donor": "Stronghold Crusader 2 English Templar overlord speech",
+  "source": "en.v/sound/en/speech_overlord_def.fsb",
+  "sourceSha256": "b3262e8bdb6de7296b312dff231d5be192c6f6b809091dc696c436dbabe94193",
+  "eventTable": "assets/sound/speech.txt",
+  "eventTableSha256": "d21ff7979012a46d6e7c1a0c53924d69a5168bc7de58486205843fd77ce1bde0",
+  "fevIndex": "assets/sound/speech.fev",
+  "fevIndexSha256": "3a060b84561752c677747996814fcba84929fe7c94fa7c138019d48dc28d8d58",
+  "captionSource": "en.v/interface/i18n/en.xml",
+  "captionSourceSha256": "40cead06db54aa8831d2fd48da4168609abd9d9ec9729b7de8ba54a02093b662",
+  "deRoleSource": "Stronghold Crusader Definitive Edition_Data/StreamingAssets/CustomMediaExample/ReadMe.txt",
+  "deRoleSourceSha256": "7962a7cded30b14a2022d40011078d41631bb2e1b337bf521e134b975acdd2f9",
+  "decoder": "fmod_toolkit/pyfmodex with explicit NOSOUND; no playback",
+  "roleCount": 32,
+  "deDialogueTextRoles": 30,
+  "deNicknameTextKeys": 8,
+  "roles": [
+    {
+      "deRole": "about2siege.wav",
+      "sc2Event": "te_siege_01",
+      "stagedFile": "te_siege_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "add_player.wav",
+      "sc2Event": "te_add_player",
+      "stagedFile": "te_add_player.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "ally_need_help.wav",
+      "sc2Event": "te_need_help_01",
+      "stagedFile": "te_need_help_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "angry_castle_damaged.wav",
+      "sc2Event": null,
+      "stagedFile": null,
+      "status": "gap"
+    },
+    {
+      "deRole": "angry_siege_lost.wav",
+      "sc2Event": "te_anger_01",
+      "stagedFile": "te_anger_01.wav",
+      "status": "approximate"
+    },
+    {
+      "deRole": "boast_of_kill.wav",
+      "sc2Event": "te_boast_01",
+      "stagedFile": "te_boast_01.wav",
+      "status": "approximate"
+    },
+    {
+      "deRole": "cant_attack.wav",
+      "sc2Event": "te_noattack_01",
+      "stagedFile": "te_noattack_01.wav",
+      "status": "approximate"
+    },
+    {
+      "deRole": "cant_help.wav",
+      "sc2Event": "te_nohelp_01",
+      "stagedFile": "te_nohelp_01.wav",
+      "status": "approximate"
+    },
+    {
+      "deRole": "congrats_on_kill.wav",
+      "sc2Event": "te_congrats_01",
+      "stagedFile": "te_congrats_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "defeat.wav",
+      "sc2Event": "te_defeat_01",
+      "stagedFile": "te_defeat_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "die_ally.wav",
+      "sc2Event": "te_ally_death_01",
+      "stagedFile": "te_ally_death_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "kick_player.wav",
+      "sc2Event": "te_kick_player",
+      "stagedFile": "te_kick_player.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "kill_npc.wav",
+      "sc2Event": "te_vict_04",
+      "stagedFile": "te_vict_04.wav",
+      "status": "approximate"
+    },
+    {
+      "deRole": "kill_player.wav",
+      "sc2Event": "te_vict_02",
+      "stagedFile": "te_vict_02.wav",
+      "status": "approximate"
+    },
+    {
+      "deRole": "nerv_pre_siege.wav",
+      "sc2Event": null,
+      "stagedFile": null,
+      "status": "gap"
+    },
+    {
+      "deRole": "nerv_weak.wav",
+      "sc2Event": "te_weak_01",
+      "stagedFile": "te_weak_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "not_sending_goods.wav",
+      "sc2Event": "te_notsent_01",
+      "stagedFile": "te_notsent_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "request_goods.wav",
+      "sc2Event": "te_req_01",
+      "stagedFile": "te_req_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "sent_goods.wav",
+      "sc2Event": "te_sent_01",
+      "stagedFile": "te_sent_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "taunt1.wav",
+      "sc2Event": "te_taunt_01",
+      "stagedFile": "te_taunt_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "taunt2.wav",
+      "sc2Event": "te_taunt_02",
+      "stagedFile": "te_taunt_02.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "taunt3.wav",
+      "sc2Event": "te_taunt_03",
+      "stagedFile": "te_taunt_03.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "taunt4.wav",
+      "sc2Event": "te_taunt_04",
+      "stagedFile": "te_taunt_04.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "team_losing.wav",
+      "sc2Event": "te_team_losing_01",
+      "stagedFile": "te_team_losing_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "team_winning.wav",
+      "sc2Event": "te_team_winning_01",
+      "stagedFile": "te_team_winning_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "thank_goods.wav",
+      "sc2Event": "te_thanks_01",
+      "stagedFile": "te_thanks_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "victory_good.wav",
+      "sc2Event": "te_vict_03",
+      "stagedFile": "te_vict_03.wav",
+      "status": "approximate"
+    },
+    {
+      "deRole": "victory_harass.wav",
+      "sc2Event": null,
+      "stagedFile": null,
+      "status": "gap"
+    },
+    {
+      "deRole": "will_attack_enemy.wav",
+      "sc2Event": "te_willattack_01",
+      "stagedFile": "te_willattack_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "will_send_troops.wav",
+      "sc2Event": "te_helpsent_01",
+      "stagedFile": "te_helpsent_01.wav",
+      "status": "direct"
+    },
+    {
+      "deRole": "wont_attack.wav",
+      "sc2Event": "te_noattack_02",
+      "stagedFile": "te_noattack_02.wav",
+      "status": "approximate"
+    },
+    {
+      "deRole": "wont_help.wav",
+      "sc2Event": "te_nohelp_02",
+      "stagedFile": "te_nohelp_02.wav",
+      "status": "approximate"
+    }
+  ],
+  "eventCount": 43,
+  "samples": [
+    {
+      "index": 602,
+      "event": "te_add_player",
+      "eventId": 874,
+      "caption": "Yes?",
+      "file": "te_add_player.wav",
+      "sha256": "55b1d47fa1b3abc25263dee3747a11902e183b1993bdb0ddb53a26c95ef7ed10",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 46080,
+      "seconds": 1.0449
+    },
+    {
+      "index": 603,
+      "event": "te_ally_death_01",
+      "eventId": 875,
+      "caption": "I depart for a better world. Fight on in my stead.",
+      "file": "te_ally_death_01.wav",
+      "sha256": "9e4cbcbb493fbf72198af70eb7e23fed8cb6bcd104496ff6c4a46c1993608fd1",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 225792,
+      "seconds": 5.12
+    },
+    {
+      "index": 604,
+      "event": "te_anger_01",
+      "eventId": 876,
+      "caption": "A simple setback on the road to your destruction.",
+      "file": "te_anger_01.wav",
+      "sha256": "5bdb83e4bca8b111016c5ee2eb72a1f730bba692d5326517583f30b0ac574bfb",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 178560,
+      "seconds": 4.049
+    },
+    {
+      "index": 605,
+      "event": "te_anger_02",
+      "eventId": 877,
+      "caption": "The devil himself is on my back.",
+      "file": "te_anger_02.wav",
+      "sha256": "91812fd7de6a7fc8d056bb7c976c261877ccffdc61da230d1520013204450b04",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 118656,
+      "seconds": 2.6906
+    },
+    {
+      "index": 606,
+      "event": "te_anger_03",
+      "eventId": 878,
+      "caption": "What mischief is this?",
+      "file": "te_anger_03.wav",
+      "sha256": "783fff6380ec25b0a7d71c7d896b1d7a939914660e9736e23f85fbb9d2e1098c",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 89856,
+      "seconds": 2.0376
+    },
+    {
+      "index": 607,
+      "event": "te_anger_04",
+      "eventId": 879,
+      "caption": "My faith is unshakeable.",
+      "file": "te_anger_04.wav",
+      "sha256": "8e714788d6dff39424edcbed810c05eed62c4b8b48d4bbe9dcbdf351de63b94e",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 124416,
+      "seconds": 2.8212
+    },
+    {
+      "index": 608,
+      "event": "te_boast_01",
+      "eventId": 880,
+      "caption": "The righteous have triumphed again.",
+      "file": "te_boast_01.wav",
+      "sha256": "bbddd583557cd396ceebd5076ed99e41917007a275882f9c8bf3d04fb2bb2456",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 127872,
+      "seconds": 2.8996
+    },
+    {
+      "index": 609,
+      "event": "te_congrats_01",
+      "eventId": 881,
+      "caption": "Their flesh was weak and you have purged it. Oh joyous day.",
+      "file": "te_congrats_01.wav",
+      "sha256": "175cb779fa41d1ee2e47c3fcfef572418997abce270d2ca5bfdab1f15ffedbe7",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 276480,
+      "seconds": 6.2694
+    },
+    {
+      "index": 610,
+      "event": "te_defeat_01",
+      "eventId": 882,
+      "caption": "The lord calls to me.",
+      "file": "te_defeat_01.wav",
+      "sha256": "8c27c00ad9a60c5aa764d49e13e65740a68cc07975e129f9a372a4dc743a2dd3",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 115200,
+      "seconds": 2.6122
+    },
+    {
+      "index": 611,
+      "event": "te_defeat_02",
+      "eventId": 883,
+      "caption": "Heavens gates are before me.",
+      "file": "te_defeat_02.wav",
+      "sha256": "4f8c09d6decee81fa87ae07867b2ac77c5a0dd9a6f27f19b8d1eecc3be9f5eb3",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 111744,
+      "seconds": 2.5339
+    },
+    {
+      "index": 612,
+      "event": "te_extra_01",
+      "eventId": 884,
+      "caption": "The law of the templar is coming to the desert.",
+      "file": "te_extra_01.wav",
+      "sha256": "c857f0517eb7f92144ef84269ed4cdecaea9b9494e99240e4286945da5187284",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 180864,
+      "seconds": 4.1012
+    },
+    {
+      "index": 613,
+      "event": "te_gain_estate_01",
+      "eventId": 885,
+      "caption": "These lands are now under now templar jurisdiction.",
+      "file": "te_gain_estate_01.wav",
+      "sha256": "5b78086e270045665dc8b1fcce8552af8f4e3fd0b283d7333375af7bd263f4b8",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 182016,
+      "seconds": 4.1273
+    },
+    {
+      "index": 614,
+      "event": "te_helpsent_01",
+      "eventId": 886,
+      "caption": "The templars will march to your assistance.",
+      "file": "te_helpsent_01.wav",
+      "sha256": "e639e6d068c3c321ea25c82700634ee99937e19866ba006b7b568e309b595a7e",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 125568,
+      "seconds": 2.8473
+    },
+    {
+      "index": 615,
+      "event": "te_kick_player",
+      "eventId": 887,
+      "caption": "A mistake.",
+      "file": "te_kick_player.wav",
+      "sha256": "c2d3d9d49365428a9e17456e915aa86c212340b7f8612ecf760608b9ac8e8907",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 58752,
+      "seconds": 1.3322
+    },
+    {
+      "index": 616,
+      "event": "te_lose_estate_01",
+      "eventId": 888,
+      "caption": "How dare you steal from the templars.",
+      "file": "te_lose_estate_01.wav",
+      "sha256": "2bbb6d0a8c263ffedaf62a75578527bff4af112bb0676caef21fb4a18762fa0a",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 118656,
+      "seconds": 2.6906
+    },
+    {
+      "index": 617,
+      "event": "te_lose_estate_02",
+      "eventId": 889,
+      "caption": "Your invasion will be punished.",
+      "file": "te_lose_estate_02.wav",
+      "sha256": "eb5701737be82891921e1df24ca39dba6b9557a7fdae3c510fc67dda1aef9cca",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 120960,
+      "seconds": 2.7429
+    },
+    {
+      "index": 618,
+      "event": "te_need_help_01",
+      "eventId": 890,
+      "caption": "The devil is on our back, brother. We need your assistance.",
+      "file": "te_need_help_01.wav",
+      "sha256": "968fe01525a90f2478897810c5c66533f3e1a69579abf1e39bfc7bead9fb83e1",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 203904,
+      "seconds": 4.6237
+    },
+    {
+      "index": 619,
+      "event": "te_noattack_01",
+      "eventId": 891,
+      "caption": "I would question your logic. There will be no attack.",
+      "file": "te_noattack_01.wav",
+      "sha256": "eaf0a7b51faf905a07c790e1ea9ad12cd88a99dfa9a27129850a2c5d4eeb4a50",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 183168,
+      "seconds": 4.1535
+    },
+    {
+      "index": 620,
+      "event": "te_noattack_02",
+      "eventId": 892,
+      "caption": "You disturb my prayers. There will be no attack.",
+      "file": "te_noattack_02.wav",
+      "sha256": "a310660812c32ff2fe151c029cb6d7ca4ff08ced2a1a7530e351f09b1109e8af",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 215424,
+      "seconds": 4.8849
+    },
+    {
+      "index": 621,
+      "event": "te_nohelp_01",
+      "eventId": 893,
+      "caption": "The brothers are otherwise engaged.",
+      "file": "te_nohelp_01.wav",
+      "sha256": "11366c905a0d13475eed3cae0df934bc75a69865d1c6696a9b7bfe1c324d1774",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 148608,
+      "seconds": 3.3698
+    },
+    {
+      "index": 622,
+      "event": "te_nohelp_02",
+      "eventId": 894,
+      "caption": "You test my patience. There are more pressing issues to hand.",
+      "file": "te_nohelp_02.wav",
+      "sha256": "9314b2f3c2842e8ef2510a25a333783da2c5b66d6044b1707506a9c6f5043021",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 205056,
+      "seconds": 4.6498
+    },
+    {
+      "index": 623,
+      "event": "te_notsent_01",
+      "eventId": 895,
+      "caption": "Impossible, we do not have the stocks.",
+      "file": "te_notsent_01.wav",
+      "sha256": "e2c6645ad601d844e9a40cc90bdd4014bebf55d64ae41b2b970ff4fc628a9d71",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 148608,
+      "seconds": 3.3698
+    },
+    {
+      "index": 624,
+      "event": "te_plead_01",
+      "eventId": 896,
+      "caption": "The lord will protect me",
+      "file": "te_plead_01.wav",
+      "sha256": "2ff7c4328f40de018ce9de77dff9cb80d7ba31778508d15bddd190353349f357",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 111744,
+      "seconds": 2.5339
+    },
+    {
+      "index": 625,
+      "event": "te_req_01",
+      "eventId": 897,
+      "caption": "We need vital supplies.",
+      "file": "te_req_01.wav",
+      "sha256": "490c1c52e492296890b232f61d10cd53cce28d19e4e639817089c768f60d3f52",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 108288,
+      "seconds": 2.4555
+    },
+    {
+      "index": 626,
+      "event": "te_sent_01",
+      "eventId": 898,
+      "caption": "Use these goods wisely brother.",
+      "file": "te_sent_01.wav",
+      "sha256": "ac5d94a8e415145533259aaa7c360dc7ba732801aca0204759f963eaa2a4607b",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 130176,
+      "seconds": 2.9518
+    },
+    {
+      "index": 627,
+      "event": "te_siege_01",
+      "eventId": 899,
+      "caption": "With Gods grace, our enemy shall soon be laid low. ",
+      "file": "te_siege_01.wav",
+      "sha256": "ace50a381b412d3a8dfcde2d7be4b3a46055143fa60357e5ec2447e37158fdb8",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 147456,
+      "seconds": 3.3437
+    },
+    {
+      "index": 628,
+      "event": "te_taunt_01",
+      "eventId": 900,
+      "caption": "Repent of your sins, for you will soon be cleansed. ",
+      "file": "te_taunt_01.wav",
+      "sha256": "960cb794f92ec503a0a4883cc5489c9b858898fc30b205a44e9f986e7636225c",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 221184,
+      "seconds": 5.0155
+    },
+    {
+      "index": 629,
+      "event": "te_taunt_02",
+      "eventId": 901,
+      "caption": "Your day of judgment is close at hand.",
+      "file": "te_taunt_02.wav",
+      "sha256": "d68503cb8afcef090b78f552537dcacd29cc629fa4f474a1fe5bb8c9744d2101",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 144000,
+      "seconds": 3.2653
+    },
+    {
+      "index": 630,
+      "event": "te_taunt_03",
+      "eventId": 902,
+      "caption": "Repent now sinner, before it is too late.",
+      "file": "te_taunt_03.wav",
+      "sha256": "418f9245a87ae806b244d7ad93baee45d826014c889e5c1c4bf0adee28d3420f",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 200448,
+      "seconds": 4.5453
+    },
+    {
+      "index": 631,
+      "event": "te_taunt_04",
+      "eventId": 903,
+      "caption": "Justice will be served",
+      "file": "te_taunt_04.wav",
+      "sha256": "5de65b0f957e53c7fced3339ba9e87565de4d82595d470bec5dabf5068c3931a",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 110592,
+      "seconds": 2.5078
+    },
+    {
+      "index": 632,
+      "event": "te_taunt_05",
+      "eventId": 904,
+      "caption": "Say your prayers. Judgment is at hand.",
+      "file": "te_taunt_05.wav",
+      "sha256": "bdea3b18e373d6a434fce129bd9f0542111149ee1dd2b1014232f580d6c6754b",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 171648,
+      "seconds": 3.8922
+    },
+    {
+      "index": 633,
+      "event": "te_taunt_06",
+      "eventId": 905,
+      "caption": "We march to cleanse these heathen lands.",
+      "file": "te_taunt_06.wav",
+      "sha256": "63dbeac75c526a96051bc53d0d11184591545683190c88c0d06bba0bcc3f8fd1",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 144000,
+      "seconds": 3.2653
+    },
+    {
+      "index": 634,
+      "event": "te_taunt_07",
+      "eventId": 906,
+      "caption": "You will roast in hell this day.",
+      "file": "te_taunt_07.wav",
+      "sha256": "a473cb92ab4dc63520e5ea0280e0c9cda6a8a8fb32affe01a40d1622616e1a54",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 134784,
+      "seconds": 3.0563
+    },
+    {
+      "index": 635,
+      "event": "te_taunt_08",
+      "eventId": 907,
+      "caption": "Onward Templars. Onwards to victory.",
+      "file": "te_taunt_08.wav",
+      "sha256": "906b3207fe42ef73299ca55cc7c3d0d33a80c244295b990177ab37fffbb447cd",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 162432,
+      "seconds": 3.6833
+    },
+    {
+      "index": 636,
+      "event": "te_team_losing_01",
+      "eventId": 908,
+      "caption": "These are troubling times. We must keep the faith.",
+      "file": "te_team_losing_01.wav",
+      "sha256": "8bdef06c9209d01bb6a66f4a09cec4eae8b1f1cba7e66d5e8c087704e021dfaa",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 173952,
+      "seconds": 3.9445
+    },
+    {
+      "index": 637,
+      "event": "te_team_winning_01",
+      "eventId": 909,
+      "caption": "Together we will root out the evil in this land.",
+      "file": "te_team_winning_01.wav",
+      "sha256": "3f39c8466b342534e0b812f4a4ac411c7e859a8f23dd82352ee39af802031063",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 187776,
+      "seconds": 4.258
+    },
+    {
+      "index": 638,
+      "event": "te_thanks_01",
+      "eventId": 910,
+      "caption": "Many thanks brother for the goods you have sent. ",
+      "file": "te_thanks_01.wav",
+      "sha256": "8f4c646d8e2141f578405ffa99bd4166013ec78a6c498acf7a65d9d8d6139bf9",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 180864,
+      "seconds": 4.1012
+    },
+    {
+      "index": 639,
+      "event": "te_vict_01",
+      "eventId": 911,
+      "caption": "I pray for you.",
+      "file": "te_vict_01.wav",
+      "sha256": "d473207aa14db4e72b0bbc5f8c902ac884b59815a97fc7e0b3192b8046504758",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 88704,
+      "seconds": 2.0114
+    },
+    {
+      "index": 640,
+      "event": "te_vict_02",
+      "eventId": 912,
+      "caption": "God's vengeance is upon you.",
+      "file": "te_vict_02.wav",
+      "sha256": "fec05eaa6140b95768f43f4a4aa2cad57733bacaf4419b2d56799eb2bb1307bf",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 127872,
+      "seconds": 2.8996
+    },
+    {
+      "index": 641,
+      "event": "te_vict_03",
+      "eventId": 913,
+      "caption": "Now you will be judged in the highest of courts.",
+      "file": "te_vict_03.wav",
+      "sha256": "bda09c3847dbbdfe6415efe5b7551aa32a140444d89f836e7e5271db58dde643",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 173952,
+      "seconds": 3.9445
+    },
+    {
+      "index": 642,
+      "event": "te_vict_04",
+      "eventId": 914,
+      "caption": "Another heretic soul has been saved.",
+      "file": "te_vict_04.wav",
+      "sha256": "f9b5aaec9145be955a8253e5746eafb1da7dfc411b222d9673994ebe5c6c7b06",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 165888,
+      "seconds": 3.7616
+    },
+    {
+      "index": 643,
+      "event": "te_weak_01",
+      "eventId": 915,
+      "caption": "Tis satans work that brings us to our knees.",
+      "file": "te_weak_01.wav",
+      "sha256": "534cfdaf20c2ee35e375f5ae6cf209968f8b2725495052cac8e208fec1b63774",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 152064,
+      "seconds": 3.4482
+    },
+    {
+      "index": 644,
+      "event": "te_willattack_01",
+      "eventId": 916,
+      "caption": "We will purge them.",
+      "file": "te_willattack_01.wav",
+      "sha256": "dfde70048bdde3d03006ba6d67f8384a01b19215b9c34bb0f8c327321224af00",
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleFrames": 96768,
+      "seconds": 2.1943
+    }
+  ]
+}

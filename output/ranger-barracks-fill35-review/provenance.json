@@ -1,0 +1,859 @@
+{
+  "actualDonorOnly": true,
+  "previewOnly": true,
+  "AIArtwork": false,
+  "sourceClip": "soldier.ranger.attack_front_01",
+  "sourceAnimation": "source-assets/animations/characters/soldier_master_02.anim",
+  "sourceScene": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-sword-actions.blend",
+  "sourceHashes": {
+    "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-sword-actions.blend": "093b134cfb17f07c5233a6d9c59708b8b26df4948ff441f5ec88ad39d1921036",
+    "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\render_ranger_refinement.py": "1d8fa5dfc4bead7573f6c3463eaa1b4f4a1badcbb98654637e2a4989ac1ec7a2",
+    "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\ui-research\\Assets\\ranger-icon.png": "4d8bfef8ea658c0cd116fe13124e4a660ed2418dc58c0c63be345568954be0f6",
+    "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\ranger-recruitment-portrait\\ranger-recruitment-portrait-compact-red.png": "91c5efebcc7109690aeee297f83ed4d1234bb6c98d00f7e2607dfe9830615b59"
+  },
+  "settings": {
+    "version": 6,
+    "materialBinding": "preserved-per-polygon",
+    "samples": 64,
+    "denoise": false,
+    "pixelFilter": 0.75,
+    "sword": {
+      "profile": "readable-v3",
+      "widthFactor": 1.45,
+      "thicknessFactor": 1.2,
+      "lengthFactor": 1,
+      "centerline": [
+        -1.0258,
+        0.01763
+      ],
+      "metallic": 0,
+      "roughness": 0.4,
+      "neutralReflectanceGain": 1.35,
+      "emission": false,
+      "bladeVertices": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171
+      ],
+      "bladeFaces": [
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167
+      ],
+      "sourceTexture": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sword-readability-audit\\crusader_swordsman-ultrahigh.colour.dds",
+      "sourceTextureHash": "90e0e8a3db1f301fddb9d99c539756c651aa4923c1aeb56e227d5e09d3b94b08",
+      "gripAndGuardExact": true
+    },
+    "colourTexture": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\team-color-audit\\proposals\\ranger-neutral-cloth-512-shoulder20-cool.png",
+    "colourTextureHash": "328cbba468ffa467552b8aee0dd349b527ca64fca4d27b683b7bb6dfad9a2c37",
+    "normalTexture": null,
+    "normalTextureHash": null,
+    "normalStrength": 0,
+    "textureAlphaMode": "CHANNEL_PACKED",
+    "lighting": "balanced-v6",
+    "cameraElevation": 30,
+    "pixelsPerWorld": 0.5245901639344263,
+    "pixelsPerUnit": 82,
+    "keyLocation": [
+      -195.0,
+      -280.0,
+      615.0
+    ],
+    "keyEnergy": 3250000.0,
+    "keySize": 160.0,
+    "fillLocation": [
+      260.0,
+      -80.0,
+      300.0
+    ],
+    "fillEnergy": 700000.0,
+    "fillSize": 400.0,
+    "ambient": 0.18000000715255737,
+    "shadowSlope": [
+      0.035,
+      -0.09
+    ],
+    "shadowAlpha": 149,
+    "maskGreenIntercept": 189.84,
+    "maskGreenSlope": 1.7440546341463417,
+    "outlineRadius": 1,
+    "outlineAlpha": 0.62,
+    "outlineRGB": [
+      20,
+      16,
+      11
+    ]
+  },
+  "portraitCamera": {
+    "defaultElevation": 30,
+    "elevationPerCandidate": true,
+    "orthographicScale": 420,
+    "renderSize": 768
+  },
+  "productionCameraOrAssetsChanged": false,
+  "attachmentExplicitInRangerXML": false,
+  "frames": [
+    {
+      "key": "fill_000k",
+      "seconds": 0.28,
+      "yaw": 0,
+      "cameraElevation": 35,
+      "portraitFaceFillEnergy": 0,
+      "description": "35 degree camera; original attack-front pose at .28 s; front fill 0 W",
+      "grips": {
+        "R": {
+          "weapon": "RangerSword",
+          "handBone": "Bip01 R Hand",
+          "handVertices": 216,
+          "handFaces": 265,
+          "gripSegmentLocal": [
+            [
+              -1,
+              0,
+              -14
+            ],
+            [
+              -1,
+              0,
+              0
+            ]
+          ],
+          "gripSegmentWorld": [
+            [
+              -70.58898162841797,
+              43.09043884277344,
+              175.17970275878906
+            ],
+            [
+              -59.505775451660156,
+              50.609039306640625,
+              179.25808715820312
+            ]
+          ],
+          "minGripAxisToHandSurface": 0.002279906300827861,
+          "closestGripWorld": [
+            -59.505775451660156,
+            50.609039306640625,
+            179.25808715820312
+          ],
+          "nearestHandSurfaceWorld": [
+            -59.505558013916016,
+            50.61130142211914,
+            179.25827026367188
+          ],
+          "closestGripScreen": [
+            275.18943786621094,
+            242.15899658203125
+          ],
+          "nearestHandSurfaceScreen": [
+            275.18982696533203,
+            242.15634155273438
+          ],
+          "wristWorld": [
+            -55.8813591003418,
+            43.69125747680664,
+            168.24728393554688
+          ],
+          "wristScreen": [
+            281.8169403076172,
+            265.90736389160156
+          ],
+          "handBounds": [
+            254.2482147216797,
+            231.98277282714844,
+            288.7067413330078,
+            270.43894958496094
+          ],
+          "weaponBounds": [
+            251.49529266357422,
+            115.37640380859375,
+            458.8451843261719,
+            260.93650817871094
+          ]
+        },
+        "L": {
+          "weapon": "RangerBow",
+          "handBone": "Bip01 L Hand",
+          "handVertices": 178,
+          "handFaces": 231,
+          "gripSegmentLocal": [
+            [
+              0,
+              0,
+              -10
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "gripSegmentWorld": [
+            [
+              -31.98807716369629,
+              -51.2088508605957,
+              129.302001953125
+            ],
+            [
+              -28.2589054107666,
+              -50.42538070678711,
+              148.93563842773438
+            ]
+          ],
+          "minGripAxisToHandSurface": 0.012016326189041138,
+          "closestGripWorld": [
+            -31.093074798583984,
+            -51.02082061767578,
+            134.0140838623047
+          ],
+          "nearestHandSurfaceWorld": [
+            -31.091461181640625,
+            -51.0223388671875,
+            134.0022735595703
+          ],
+          "closestGripScreen": [
+            327.14408111572266,
+            416.5209274291992
+          ],
+          "nearestHandSurfaceScreen": [
+            327.14703369140625,
+            416.54019927978516
+          ],
+          "wristWorld": [
+            -16.18408966064453,
+            -46.55501174926758,
+            142.03353881835938
+          ],
+          "wristScreen": [
+            354.40624237060547,
+            399.82491302490234
+          ],
+          "handBounds": [
+            319.3605422973633,
+            390.64540100097656,
+            350.6377716064453,
+            422.4228286743164
+          ],
+          "weaponBounds": [
+            316.7972946166992,
+            260.6794738769531,
+            394.4593048095703,
+            537.6935119628906
+          ]
+        }
+      },
+      "bowTranslationWorld": [
+        -14.102365493774414,
+        -4.586448669433594,
+        -2.795318603515625
+      ],
+      "portraitFaceFillLocation": [
+        12.320987701416016,
+        -242.20352172851562,
+        224.74978637695312
+      ],
+      "bowTranslationMagnitude": 15.090593959755097,
+      "palmAnchorWorld": [
+        -30.32325553894043,
+        -51.01399230957031,
+        139.1875457763672
+      ],
+      "alphaCrop": [
+        247,
+        111,
+        478,
+        585
+      ],
+      "bodyAlphaExact": true,
+      "portraitSize": [
+        231,
+        474
+      ]
+    },
+    {
+      "key": "fill_250k",
+      "seconds": 0.28,
+      "yaw": 0,
+      "cameraElevation": 35,
+      "portraitFaceFillEnergy": 250000,
+      "description": "35 degree camera; original attack-front pose at .28 s; front fill 250000 W",
+      "grips": {
+        "R": {
+          "weapon": "RangerSword",
+          "handBone": "Bip01 R Hand",
+          "handVertices": 216,
+          "handFaces": 265,
+          "gripSegmentLocal": [
+            [
+              -1,
+              0,
+              -14
+            ],
+            [
+              -1,
+              0,
+              0
+            ]
+          ],
+          "gripSegmentWorld": [
+            [
+              -70.58898162841797,
+              43.09043884277344,
+              175.17970275878906
+            ],
+            [
+              -59.505775451660156,
+              50.609039306640625,
+              179.25808715820312
+            ]
+          ],
+          "minGripAxisToHandSurface": 0.002279906300827861,
+          "closestGripWorld": [
+            -59.505775451660156,
+            50.609039306640625,
+            179.25808715820312
+          ],
+          "nearestHandSurfaceWorld": [
+            -59.505558013916016,
+            50.61130142211914,
+            179.25827026367188
+          ],
+          "closestGripScreen": [
+            275.18943786621094,
+            242.15899658203125
+          ],
+          "nearestHandSurfaceScreen": [
+            275.18982696533203,
+            242.15634155273438
+          ],
+          "wristWorld": [
+            -55.8813591003418,
+            43.69125747680664,
+            168.24728393554688
+          ],
+          "wristScreen": [
+            281.8169403076172,
+            265.90736389160156
+          ],
+          "handBounds": [
+            254.2482147216797,
+            231.98277282714844,
+            288.7067413330078,
+            270.43894958496094
+          ],
+          "weaponBounds": [
+            251.49529266357422,
+            115.37640380859375,
+            458.8451843261719,
+            260.93650817871094
+          ]
+        },
+        "L": {
+          "weapon": "RangerBow",
+          "handBone": "Bip01 L Hand",
+          "handVertices": 178,
+          "handFaces": 231,
+          "gripSegmentLocal": [
+            [
+              0,
+              0,
+              -10
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "gripSegmentWorld": [
+            [
+              -31.98807716369629,
+              -51.2088508605957,
+              129.302001953125
+            ],
+            [
+              -28.2589054107666,
+              -50.42538070678711,
+              148.93563842773438
+            ]
+          ],
+          "minGripAxisToHandSurface": 0.012016326189041138,
+          "closestGripWorld": [
+            -31.093074798583984,
+            -51.02082061767578,
+            134.0140838623047
+          ],
+          "nearestHandSurfaceWorld": [
+            -31.091461181640625,
+            -51.0223388671875,
+            134.0022735595703
+          ],
+          "closestGripScreen": [
+            327.14408111572266,
+            416.5209274291992
+          ],
+          "nearestHandSurfaceScreen": [
+            327.14703369140625,
+            416.54019927978516
+          ],
+          "wristWorld": [
+            -16.18408966064453,
+            -46.55501174926758,
+            142.03353881835938
+          ],
+          "wristScreen": [
+            354.40624237060547,
+            399.82491302490234
+          ],
+          "handBounds": [
+            319.3605422973633,
+            390.64540100097656,
+            350.6377716064453,
+            422.4228286743164
+          ],
+          "weaponBounds": [
+            316.7972946166992,
+            260.6794738769531,
+            394.4593048095703,
+            537.6935119628906
+          ]
+        }
+      },
+      "bowTranslationWorld": [
+        -14.102365493774414,
+        -4.586448669433594,
+        -2.795318603515625
+      ],
+      "portraitFaceFillLocation": [
+        12.320987701416016,
+        -242.20352172851562,
+        224.74978637695312
+      ],
+      "bowTranslationMagnitude": 15.090593959755097,
+      "palmAnchorWorld": [
+        -30.32325553894043,
+        -51.01399230957031,
+        139.1875457763672
+      ],
+      "alphaCrop": [
+        247,
+        111,
+        478,
+        585
+      ],
+      "bodyAlphaExact": true,
+      "portraitSize": [
+        231,
+        474
+      ]
+    },
+    {
+      "key": "fill_500k",
+      "seconds": 0.28,
+      "yaw": 0,
+      "cameraElevation": 35,
+      "portraitFaceFillEnergy": 500000,
+      "description": "35 degree camera; original attack-front pose at .28 s; front fill 500000 W",
+      "grips": {
+        "R": {
+          "weapon": "RangerSword",
+          "handBone": "Bip01 R Hand",
+          "handVertices": 216,
+          "handFaces": 265,
+          "gripSegmentLocal": [
+            [
+              -1,
+              0,
+              -14
+            ],
+            [
+              -1,
+              0,
+              0
+            ]
+          ],
+          "gripSegmentWorld": [
+            [
+              -70.58898162841797,
+              43.09043884277344,
+              175.17970275878906
+            ],
+            [
+              -59.505775451660156,
+              50.609039306640625,
+              179.25808715820312
+            ]
+          ],
+          "minGripAxisToHandSurface": 0.002279906300827861,
+          "closestGripWorld": [
+            -59.505775451660156,
+            50.609039306640625,
+            179.25808715820312
+          ],
+          "nearestHandSurfaceWorld": [
+            -59.505558013916016,
+            50.61130142211914,
+            179.25827026367188
+          ],
+          "closestGripScreen": [
+            275.18943786621094,
+            242.15899658203125
+          ],
+          "nearestHandSurfaceScreen": [
+            275.18982696533203,
+            242.15634155273438
+          ],
+          "wristWorld": [
+            -55.8813591003418,
+            43.69125747680664,
+            168.24728393554688
+          ],
+          "wristScreen": [
+            281.8169403076172,
+            265.90736389160156
+          ],
+          "handBounds": [
+            254.2482147216797,
+            231.98277282714844,
+            288.7067413330078,
+            270.43894958496094
+          ],
+          "weaponBounds": [
+            251.49529266357422,
+            115.37640380859375,
+            458.8451843261719,
+            260.93650817871094
+          ]
+        },
+        "L": {
+          "weapon": "RangerBow",
+          "handBone": "Bip01 L Hand",
+          "handVertices": 178,
+          "handFaces": 231,
+          "gripSegmentLocal": [
+            [
+              0,
+              0,
+              -10
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "gripSegmentWorld": [
+            [
+              -31.98807716369629,
+              -51.2088508605957,
+              129.302001953125
+            ],
+            [
+              -28.2589054107666,
+              -50.42538070678711,
+              148.93563842773438
+            ]
+          ],
+          "minGripAxisToHandSurface": 0.012016326189041138,
+          "closestGripWorld": [
+            -31.093074798583984,
+            -51.02082061767578,
+            134.0140838623047
+          ],
+          "nearestHandSurfaceWorld": [
+            -31.091461181640625,
+            -51.0223388671875,
+            134.0022735595703
+          ],
+          "closestGripScreen": [
+            327.14408111572266,
+            416.5209274291992
+          ],
+          "nearestHandSurfaceScreen": [
+            327.14703369140625,
+            416.54019927978516
+          ],
+          "wristWorld": [
+            -16.18408966064453,
+            -46.55501174926758,
+            142.03353881835938
+          ],
+          "wristScreen": [
+            354.40624237060547,
+            399.82491302490234
+          ],
+          "handBounds": [
+            319.3605422973633,
+            390.64540100097656,
+            350.6377716064453,
+            422.4228286743164
+          ],
+          "weaponBounds": [
+            316.7972946166992,
+            260.6794738769531,
+            394.4593048095703,
+            537.6935119628906
+          ]
+        }
+      },
+      "bowTranslationWorld": [
+        -14.102365493774414,
+        -4.586448669433594,
+        -2.795318603515625
+      ],
+      "portraitFaceFillLocation": [
+        12.320987701416016,
+        -242.20352172851562,
+        224.74978637695312
+      ],
+      "bowTranslationMagnitude": 15.090593959755097,
+      "palmAnchorWorld": [
+        -30.32325553894043,
+        -51.01399230957031,
+        139.1875457763672
+      ],
+      "alphaCrop": [
+        247,
+        111,
+        478,
+        585
+      ],
+      "bodyAlphaExact": true,
+      "portraitSize": [
+        231,
+        474
+      ]
+    },
+    {
+      "key": "fill_800k",
+      "seconds": 0.28,
+      "yaw": 0,
+      "cameraElevation": 35,
+      "portraitFaceFillEnergy": 800000,
+      "description": "35 degree camera; original attack-front pose at .28 s; front fill 800000 W",
+      "grips": {
+        "R": {
+          "weapon": "RangerSword",
+          "handBone": "Bip01 R Hand",
+          "handVertices": 216,
+          "handFaces": 265,
+          "gripSegmentLocal": [
+            [
+              -1,
+              0,
+              -14
+            ],
+            [
+              -1,
+              0,
+              0
+            ]
+          ],
+          "gripSegmentWorld": [
+            [
+              -70.58898162841797,
+              43.09043884277344,
+              175.17970275878906
+            ],
+            [
+              -59.505775451660156,
+              50.609039306640625,
+              179.25808715820312
+            ]
+          ],
+          "minGripAxisToHandSurface": 0.002279906300827861,
+          "closestGripWorld": [
+            -59.505775451660156,
+            50.609039306640625,
+            179.25808715820312
+          ],
+          "nearestHandSurfaceWorld": [
+            -59.505558013916016,
+            50.61130142211914,
+            179.25827026367188
+          ],
+          "closestGripScreen": [
+            275.18943786621094,
+            242.15899658203125
+          ],
+          "nearestHandSurfaceScreen": [
+            275.18982696533203,
+            242.15634155273438
+          ],
+          "wristWorld": [
+            -55.8813591003418,
+            43.69125747680664,
+            168.24728393554688
+          ],
+          "wristScreen": [
+            281.8169403076172,
+            265.90736389160156
+          ],
+          "handBounds": [
+            254.2482147216797,
+            231.98277282714844,
+            288.7067413330078,
+            270.43894958496094
+          ],
+          "weaponBounds": [
+            251.49529266357422,
+            115.37640380859375,
+            458.8451843261719,
+            260.93650817871094
+          ]
+        },
+        "L": {
+          "weapon": "RangerBow",
+          "handBone": "Bip01 L Hand",
+          "handVertices": 178,
+          "handFaces": 231,
+          "gripSegmentLocal": [
+            [
+              0,
+              0,
+              -10
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "gripSegmentWorld": [
+            [
+              -31.98807716369629,
+              -51.2088508605957,
+              129.302001953125
+            ],
+            [
+              -28.2589054107666,
+              -50.42538070678711,
+              148.93563842773438
+            ]
+          ],
+          "minGripAxisToHandSurface": 0.012016326189041138,
+          "closestGripWorld": [
+            -31.093074798583984,
+            -51.02082061767578,
+            134.0140838623047
+          ],
+          "nearestHandSurfaceWorld": [
+            -31.091461181640625,
+            -51.0223388671875,
+            134.0022735595703
+          ],
+          "closestGripScreen": [
+            327.14408111572266,
+            416.5209274291992
+          ],
+          "nearestHandSurfaceScreen": [
+            327.14703369140625,
+            416.54019927978516
+          ],
+          "wristWorld": [
+            -16.18408966064453,
+            -46.55501174926758,
+            142.03353881835938
+          ],
+          "wristScreen": [
+            354.40624237060547,
+            399.82491302490234
+          ],
+          "handBounds": [
+            319.3605422973633,
+            390.64540100097656,
+            350.6377716064453,
+            422.4228286743164
+          ],
+          "weaponBounds": [
+            316.7972946166992,
+            260.6794738769531,
+            394.4593048095703,
+            537.6935119628906
+          ]
+        }
+      },
+      "bowTranslationWorld": [
+        -14.102365493774414,
+        -4.586448669433594,
+        -2.795318603515625
+      ],
+      "portraitFaceFillLocation": [
+        12.320987701416016,
+        -242.20352172851562,
+        224.74978637695312
+      ],
+      "bowTranslationMagnitude": 15.090593959755097,
+      "palmAnchorWorld": [
+        -30.32325553894043,
+        -51.01399230957031,
+        139.1875457763672
+      ],
+      "alphaCrop": [
+        247,
+        111,
+        478,
+        585
+      ],
+      "bodyAlphaExact": true,
+      "portraitSize": [
+        231,
+        474
+      ]
+    }
+  ],
+  "refinedWeaponGeometry": null,
+  "swordPolishPortraitOnly": false,
+  "portraitOnlyBowAttachment": {
+    "method": "Translate donor Prop2 orientation to actual hand-mesh median anchor",
+    "handLocalPalmAnchor": [
+      14.800200462341309,
+      2.6668999195098877,
+      1.319000005722046
+    ],
+    "uniqueHandVertices": 121,
+    "bowGripVertices": [
+      16,
+      17,
+      18,
+      19,
+      36,
+      37,
+      38,
+      39
+    ],
+    "bowLocalGripCenter": [
+      0.2870512008666992,
+      0.022003978490829468,
+      0.02250838279724121
+    ],
+    "sourceRuntimeRuleRecovered": false
+  },
+  "protectedFilesUnchanged": true
+}

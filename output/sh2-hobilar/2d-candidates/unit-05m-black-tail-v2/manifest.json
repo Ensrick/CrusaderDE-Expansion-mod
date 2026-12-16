@@ -1,0 +1,186 @@
+{
+  "schema": "hobilar-unit-05m-black-tail-v2",
+  "status": "four UV-complete black-tail 2D textures; mane unverified and not an installed/final UNIT-05m asset",
+  "geometry": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold 2\\meshes\\units\\animals\\horse_light_cavalry.GR2",
+    "sha256": "0de166837d976dbe5e0eaf7ca42dc031f8df39cde54c24a0b7bbc4dad7f3d0b1",
+    "mesh": "horse_LC",
+    "vertices": 493,
+    "triangles": 405,
+    "materialSlot": "defaultMat9"
+  },
+  "sourceDiffuses": {
+    "brown": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold 2\\meshes\\units\\animals\\horse_light_cavalry.dds",
+      "sha256": "967bac45d3b0d847045391648eba7d19d0683a0fe6c09d3119045c3098ee32a9"
+    },
+    "black": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold 2\\meshes\\units\\animals\\horse_light_cavalry_2.dds",
+      "sha256": "02e7d1108184a170f91b44fd55818cb0c28d53c94140eacf5343027927595377"
+    },
+    "grey": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold 2\\meshes\\units\\animals\\horse_light_cavalry_3.dds",
+      "sha256": "d0de809598a8b78a63d92f871b7df2776c79c21e800db10f5bb0c56114e421e3"
+    },
+    "white": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold 2\\meshes\\units\\animals\\horse_light_cavalry_5.dds",
+      "sha256": "56be8098a591110966e11d72c74d5e106965792a3908fafeb3e0b192954cca94"
+    }
+  },
+  "nativeTailFacesZeroBased": [
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86
+  ],
+  "capFaceZeroBased": 84,
+  "capDestinationTriangleXY": [
+    [
+      194.0128,
+      34.9512
+    ],
+    [
+      211.9594,
+      20.412
+    ],
+    [
+      177.0113,
+      20.412
+    ]
+  ],
+  "capBlackHairSourceTriangleXY": [
+    [
+      41.9,
+      250.5
+    ],
+    [
+      57.2,
+      205.0
+    ],
+    [
+      28.0,
+      205.0
+    ]
+  ],
+  "capMethod": "affine barycentric remap from black donor main-tail hair; bilinear RGB sampling; target alpha retained",
+  "uvIsolation": {
+    "allTailVsOtherOverlapPixelsAt8x": 0,
+    "capDilated2pxVsOtherOverlapPixelsAt8x": 0,
+    "sourceTriangleOutsideMainTailPixelsAt8x": 0
+  },
+  "pixelScope": "RGB may change only where a pixel touches one of nine native tail faces; target alpha is byte-identical",
+  "masks": {
+    "mainEight": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v2\\native-main-tail-uv-mask.png",
+      "sha256": "63e6239e3059d9b5063e7de60efb90ccaff27b741ec57097c9f85f631fb99c56"
+    },
+    "capFace84": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v2\\native-tail-cap-uv-mask.png",
+      "sha256": "88b4f18ffd12271a32ed530699ad7818b87a8f042f91c68b3394ca34d0ef14e4"
+    },
+    "allNine": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v2\\native-all-nine-tail-uv-mask.png",
+      "sha256": "60a5ba01e11450289df1bb287acc1b3db6f842a20f099c6fb32847142d6b2f0a"
+    }
+  },
+  "candidates": {
+    "brown": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v2\\horse-brown-black-tail-v2.png",
+      "sha256": "275115baaeb4c0e16f7667ade7b0951d0188cf716eb028b8c8a4f6d887f981f0",
+      "dimensions": [
+        256,
+        256
+      ],
+      "changedPixels": 3771,
+      "changedBBoxXYXY": [
+        24,
+        20,
+        213,
+        254
+      ],
+      "outsideNineTailFacesChangedPixels": 0,
+      "alphaChangedPixels": 0
+    },
+    "black": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v2\\horse-black-black-tail-v2.png",
+      "sha256": "e8f1e284ec0d44c3a49f67760918e7b910a18d910bba210f274c52cb54437ea5",
+      "dimensions": [
+        256,
+        256
+      ],
+      "changedPixels": 303,
+      "changedBBoxXYXY": [
+        177,
+        20,
+        213,
+        36
+      ],
+      "outsideNineTailFacesChangedPixels": 0,
+      "alphaChangedPixels": 0
+    },
+    "grey": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v2\\horse-grey-black-tail-v2.png",
+      "sha256": "c85ebfe8d758254bb144adc77f0726cbb542d44052e81462c900e7f39d117165",
+      "dimensions": [
+        256,
+        256
+      ],
+      "changedPixels": 3776,
+      "changedBBoxXYXY": [
+        24,
+        20,
+        213,
+        254
+      ],
+      "outsideNineTailFacesChangedPixels": 0,
+      "alphaChangedPixels": 0
+    },
+    "white": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v2\\horse-white-black-tail-v2.png",
+      "sha256": "5fa7bdfb3ce5b65a7617c425e2885bbe9b64e611759f204093d9bb8b309594a9",
+      "dimensions": [
+        256,
+        256
+      ],
+      "changedPixels": 3781,
+      "changedBBoxXYXY": [
+        24,
+        20,
+        213,
+        254
+      ],
+      "outsideNineTailFacesChangedPixels": 0,
+      "alphaChangedPixels": 0
+    }
+  },
+  "previews": {
+    "fullContact": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v2\\coat-tail-contact.png",
+      "sha256": "8b502ca7f5e67e07c6a7eb35dd975caeb5e0eb0b7c028edb95127ee4084501be"
+    },
+    "capDetail": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v2\\tail-tip-contact.png",
+      "sha256": "2c985aaa7a918dca95fb8d2aa68a36acc6712cf4620534e1aaa678777c3dbedd"
+    }
+  },
+  "limitations": [
+    "Mane has no confirmed semantic 3D face/UV guide and is untouched.",
+    "No real-model render or game QA was run; cap edge and filtering need 3D review."
+  ],
+  "scripts": {
+    "v1UvHelper": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\scripts\\build-hobilar-horse-black-tail.py",
+      "sha256": "60d10a45beaa8bce2f42b882d53e874247818b0a1ea45ef0426467f385ebe7da"
+    },
+    "v2Builder": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\scripts\\build-hobilar-horse-black-tail-v2.py",
+      "sha256": "06a16f96f83a9c0e91f2795ea3fd03dbe44fd3b32638b2f1d7006b1f81a8a423"
+    }
+  },
+  "pillowVersion": "12.2.0"
+}

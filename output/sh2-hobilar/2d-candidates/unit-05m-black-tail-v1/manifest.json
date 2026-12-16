@@ -1,0 +1,106 @@
+{
+  "schema": "hobilar-unit-05m-black-tail-v1",
+  "status": "partial 2D tail candidate; not a complete black-mane/tail variant or installed art",
+  "sourceGeometry": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold 2\\meshes\\units\\animals\\horse_light_cavalry.GR2",
+    "sha256": "0de166837d976dbe5e0eaf7ca42dc031f8df39cde54c24a0b7bbc4dad7f3d0b1",
+    "mesh": "horse_LC",
+    "vertices": 493,
+    "triangles": 405,
+    "materialSlot": "defaultMat9"
+  },
+  "sourceDiffuses": {
+    "brown": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold 2\\meshes\\units\\animals\\horse_light_cavalry.dds",
+      "sha256": "967bac45d3b0d847045391648eba7d19d0683a0fe6c09d3119045c3098ee32a9"
+    },
+    "black": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold 2\\meshes\\units\\animals\\horse_light_cavalry_2.dds",
+      "sha256": "02e7d1108184a170f91b44fd55818cb0c28d53c94140eacf5343027927595377"
+    },
+    "grey": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold 2\\meshes\\units\\animals\\horse_light_cavalry_3.dds",
+      "sha256": "d0de809598a8b78a63d92f871b7df2776c79c21e800db10f5bb0c56114e421e3"
+    },
+    "white": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold 2\\meshes\\units\\animals\\horse_light_cavalry_5.dds",
+      "sha256": "56be8098a591110966e11d72c74d5e106965792a3908fafeb3e0b192954cca94"
+    }
+  },
+  "method": "RGB from native black variant _2 under eight native tail-face UV triangles; each target alpha unchanged",
+  "safeTailFacesZeroBased": [
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    85,
+    86
+  ],
+  "excludedTailFaceZeroBased": 84,
+  "excludedReason": "UV x177..212,y20..35 overlaps blue cloth art; no 2D recolor without tack spill",
+  "maneStatus": "no separate material or confirmed semantic mane face guide; no mane pixels changed",
+  "uvMask": {
+    "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v1\\native-tail-safe-uv-mask.png",
+    "sha256": "63e6239e3059d9b5063e7de60efb90ccaff27b741ec57097c9f85f631fb99c56",
+    "nonzeroPixels": 3478,
+    "rasterSupersampling": 8
+  },
+  "candidates": {
+    "brown": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v1\\horse-brown-black-tail.png",
+      "sha256": "31a5ca5f493a9bd7690b81cb728f128689b2e4872898c2df8ab03fe3873693f1",
+      "dimensions": [
+        256,
+        256
+      ],
+      "changedPixels": 3473,
+      "changedBBoxXYXY": [
+        24,
+        112,
+        60,
+        254
+      ]
+    },
+    "grey": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v1\\horse-grey-black-tail.png",
+      "sha256": "0d274110629aa767bc09d7800c90c0e7bb671c2c9bbbdbd70b1ef3a1d8d9c9df",
+      "dimensions": [
+        256,
+        256
+      ],
+      "changedPixels": 3478,
+      "changedBBoxXYXY": [
+        24,
+        112,
+        60,
+        254
+      ]
+    },
+    "white": {
+      "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v1\\horse-white-black-tail.png",
+      "sha256": "a2750dc90a2c15435bd49ff51c75024d56a2e8774aa337f9411763bb37aa069a",
+      "dimensions": [
+        256,
+        256
+      ],
+      "changedPixels": 3478,
+      "changedBBoxXYXY": [
+        24,
+        112,
+        60,
+        254
+      ]
+    }
+  },
+  "contact": {
+    "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\sh2-hobilar\\2d-candidates\\unit-05m-black-tail-v1\\coat-tail-contact.png",
+    "sha256": "e13d9dc1c3cb4a997245b2391f3828db0c4e99069e93f198530b577b3bd07bf7"
+  },
+  "script": {
+    "path": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\scripts\\build-hobilar-horse-black-tail.py",
+    "sha256": "60d10a45beaa8bce2f42b882d53e874247818b0a1ea45ef0426467f385ebe7da"
+  },
+  "pillowVersion": "12.2.0"
+}

@@ -1,0 +1,198 @@
+{
+  "buttonLogical": [
+    45,
+    86
+  ],
+  "spriteSize": [
+    100,
+    190
+  ],
+  "plateFrom": {
+    "normalCodes": [
+      "K001",
+      "K003",
+      "K005",
+      "K007",
+      "K009",
+      "K011",
+      "K013",
+      "K015",
+      "K017",
+      "K019",
+      "K021",
+      "K023",
+      "K025",
+      "K027",
+      "K029",
+      "K031",
+      "K033",
+      "K035",
+      "K037",
+      "K039",
+      "K041",
+      "K043",
+      "K045",
+      "K047",
+      "K049",
+      "K051",
+      "K053",
+      "K055",
+      "K057",
+      "K059",
+      "K061",
+      "K063",
+      "K065",
+      "K067"
+    ],
+    "hoverCodes": [
+      "K002",
+      "K004",
+      "K006",
+      "K008",
+      "K010",
+      "K012",
+      "K014",
+      "K016",
+      "K018",
+      "K020",
+      "K022",
+      "K024",
+      "K026",
+      "K028",
+      "K030",
+      "K032",
+      "K034",
+      "K036",
+      "K038",
+      "K040",
+      "K042",
+      "K044",
+      "K046",
+      "K048",
+      "K050",
+      "K052",
+      "K054",
+      "K056",
+      "K058",
+      "K060",
+      "K062",
+      "K064",
+      "K066",
+      "K068"
+    ],
+    "method": "densest per-pixel colour cluster over all 34 native troop shields, majority alpha, torso residue inpainted",
+    "clusterRadius": 30,
+    "thinPixels": {
+      "normal": 47,
+      "hover": 164
+    },
+    "residueRepaired": {
+      "normal": 116,
+      "hover": 185
+    }
+  },
+  "nativeArcher": {
+    "normalKey": "UI-Buttons K023",
+    "normalRect": [
+      4516,
+      4804,
+      100,
+      190
+    ],
+    "hoverKey": "UI-Buttons K024",
+    "hoverRect": [
+      4724,
+      4782,
+      100,
+      190
+    ],
+    "fullFigureBoxNormal": [
+      5,
+      6,
+      62,
+      161
+    ],
+    "bodyBoxNormal": [
+      30,
+      54,
+      61,
+      152
+    ],
+    "bodyBoxUsedForHover": [
+      30,
+      54,
+      61,
+      152
+    ],
+    "bodyBoxHoverMeasured": [
+      30,
+      52,
+      65,
+      159
+    ],
+    "bodyBoxLogical": {
+      "x": 13.5,
+      "y": 24.44,
+      "width": 13.95,
+      "height": 44.36
+    }
+  },
+  "rangerSource": {
+    "normal": "ui-research\\Assets\\ranger-barracks-fullbody.png",
+    "hover": "ui-research\\Assets\\ranger-barracks-fullbody-hover.png",
+    "normalSha256": "117103c6f103cae8362aee9c88dd142460bc8fa30b335bb615ba2c6c184392ae",
+    "trimmedNormalSize": [
+      111,
+      208
+    ]
+  },
+  "composite": {
+    "normal": {
+      "pastedAt": [
+        14,
+        39
+      ],
+      "pastedSize": [
+        64,
+        119
+      ],
+      "fitScale": 0.5731,
+      "figureScale": 1.0,
+      "fitBasis": "native body height, measured body-to-body",
+      "sourceBodyBox": [
+        0,
+        26,
+        110,
+        197
+      ],
+      "clippedAbovePlate": false
+    },
+    "hover": {
+      "pastedAt": [
+        14,
+        39
+      ],
+      "pastedSize": [
+        64,
+        119
+      ],
+      "fitScale": 0.5731,
+      "figureScale": 1.0,
+      "fitBasis": "native body height, measured body-to-body",
+      "sourceBodyBox": [
+        0,
+        26,
+        110,
+        197
+      ],
+      "clippedAbovePlate": false
+    }
+  },
+  "outputs": {
+    "ranger-troop-normal.png": "a147ec6d0a2a9c16584b505d67c6df900210d0e21a15e0694a9fe1b30c1e3950",
+    "ranger-troop-hover.png": "abe0b9d55979947b79466a62030488f4cad6d6a89f5432ba7dd9a57b9bbc13e2",
+    "plate-normal.png": "37c417a000c0ffa2a15623ad099f95b39ca9114c1067f6a52b26546a06da5cc4",
+    "plate-hover.png": "e23e093b3f2794366b6d5867bd90aa65c1e1d3097d489f4c988740b75509dff3"
+  },
+  "note": "Sprite includes the native plate, so the runtime replaces Sprite1..3 with a shield-bearing image. Sprite4 stays unset, matching HUD_Troops.xaml."
+}

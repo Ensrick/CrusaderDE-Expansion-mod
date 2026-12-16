@@ -1,0 +1,76 @@
+{
+  "schema": "hobilar-knight-target-finished-v1",
+  "key": "lc_stationary_attack_d06_q001-017",
+  "jobSha256": "4896168812246ce4383cf44cf61e6db1f67227d290b331fc9436f32307b84bb7",
+  "rawMetaSha256": "289650e6ed1a86c49c9e22e07e81d716ca5a9847189dd1e0d0219c0114855ff9",
+  "action": "lc_stationary_attack",
+  "direction": 6,
+  "sampleIndex": 1,
+  "timeSeconds": 0.07843137488645666,
+  "sourceFrames": {
+    "rider": 5.705882352941177,
+    "horse": 12.0,
+    "flag": 5.705882352941177
+  },
+  "sourceCanvas": [
+    512,
+    512
+  ],
+  "cropBoundsTopOrigin": [
+    164,
+    191,
+    370,
+    402
+  ],
+  "cropSize": [
+    206,
+    211
+  ],
+  "originalPivotBottomOrigin": [
+    0.5,
+    0.28704285621643066
+  ],
+  "croppedPivotBottomOrigin": [
+    0.44660194174757284,
+    0.1751940397289692
+  ],
+  "shadowOnlyPixels": 3153,
+  "shadowAlphaMax": 149,
+  "shadowGroups": [
+    "rider",
+    "horse",
+    "shield"
+  ],
+  "teamPixels": 1936,
+  "validated": {
+    "alphaIdentical": true,
+    "blueZero": true,
+    "cutawayGreenCorrect": true,
+    "shadowUntinted": true,
+    "pivotPreserved": true,
+    "noCanvasClipping": true
+  },
+  "outputs": {
+    "color": {
+      "file": "color\\lc_stationary_attack_d06_q001-017.png",
+      "sha256": "bf53025d287537c6dace828582f0cb268a7d2b1bb441b401312f90d02eeddb8c"
+    },
+    "mask": {
+      "file": "mask\\lc_stationary_attack_d06_q001-017_m.png",
+      "sha256": "29d628b6752fbccf247f0844cafcfbe80005ab301cf62c5c33087c6d52da6dbc"
+    }
+  },
+  "renderKey": "lc_stationary_attack_d06_q001-017",
+  "representativeSprite": "body_knight-585",
+  "nativeAliases": [
+    "body_knight-585",
+    "body_knight-1305"
+  ],
+  "targetPhaseFraction": {
+    "numerator": 1,
+    "denominator": 17
+  },
+  "targetPhaseCount": 18,
+  "renderMethod": "direct_donor_rig_evaluation",
+  "shieldMaterialPolicy": "face-neutral-uvmask-v1"
+}

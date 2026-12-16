@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "provisional": true,
+  "tracks": [
+    {
+      "key": "run_native",
+      "sourceClip": "run_01",
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.06041666865348816,
+          "arrow": false
+        },
+        {
+          "seconds": 0.12083333730697632,
+          "arrow": false
+        },
+        {
+          "seconds": 0.18125000596046448,
+          "arrow": false
+        },
+        {
+          "seconds": 0.24166667461395264,
+          "arrow": false
+        },
+        {
+          "seconds": 0.3020833432674408,
+          "arrow": false
+        },
+        {
+          "seconds": 0.36250001192092896,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4229166805744171,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4833333492279053,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5437500178813934,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6041666865348816,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6645833551883698,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7250000238418579,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7854166924953461,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8458333611488342,
+          "arrow": false
+        },
+        {
+          "seconds": 0.9062500298023224,
+          "arrow": false
+        }
+      ]
+    },
+    {
+      "key": "idle_native",
+      "sourceClip": "idle_01",
+      "directions": [
+        0
+      ],
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.375,
+          "arrow": false
+        },
+        {
+          "seconds": 0.75,
+          "arrow": false
+        },
+        {
+          "seconds": 1.125,
+          "arrow": false
+        },
+        {
+          "seconds": 1.5,
+          "arrow": false
+        },
+        {
+          "seconds": 1.875,
+          "arrow": false
+        },
+        {
+          "seconds": 2.25,
+          "arrow": false
+        },
+        {
+          "seconds": 2.625,
+          "arrow": false
+        },
+        {
+          "seconds": 3.0,
+          "arrow": false
+        },
+        {
+          "seconds": 3.375,
+          "arrow": false
+        },
+        {
+          "seconds": 3.75,
+          "arrow": false
+        },
+        {
+          "seconds": 4.125,
+          "arrow": false
+        },
+        {
+          "seconds": 4.5,
+          "arrow": false
+        },
+        {
+          "seconds": 4.875,
+          "arrow": false
+        },
+        {
+          "seconds": 5.25,
+          "arrow": false
+        },
+        {
+          "seconds": 5.625,
+          "arrow": false
+        }
+      ]
+    },
+    {
+      "key": "draw_native",
+      "sourceClip": "shoot_bow_01",
+      "samples": [
+        {
+          "seconds": 0.25,
+          "arrow": true
+        },
+        {
+          "seconds": 0.43333334582192556,
+          "arrow": true
+        },
+        {
+          "seconds": 0.6166666916438511,
+          "arrow": true
+        },
+        {
+          "seconds": 0.8000000374657767,
+          "arrow": true
+        },
+        {
+          "seconds": 0.9833333832877023,
+          "arrow": true
+        },
+        {
+          "seconds": 1.166666729109628,
+          "arrow": true
+        },
+        {
+          "seconds": 1.3500000749315535,
+          "arrow": true
+        },
+        {
+          "seconds": 1.533333420753479,
+          "arrow": true
+        }
+      ]
+    },
+    {
+      "key": "aim_native",
+      "sourceClip": "shoot_bow_end_01",
+      "samples": [
+        {
+          "seconds": 0,
+          "arrow": true
+        }
+      ]
+    },
+    {
+      "key": "release_native",
+      "sourceClip": "shoot_bow_end_01",
+      "samples": [
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0.03,
+          "arrow": false
+        },
+        {
+          "seconds": 0.065,
+          "arrow": false
+        },
+        {
+          "seconds": 0.10000000149011612,
+          "arrow": false
+        }
+      ]
+    }
+  ],
+  "timingNotes": [
+    "Draw begins at donor0.25s to omit the previous shot/recovery pose.",
+    "Release nativephase6 is donor0.03s, matching the native projectile trigger and donor release event."
+  ]
+}
