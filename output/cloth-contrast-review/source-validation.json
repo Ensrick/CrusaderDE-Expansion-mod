@@ -1,0 +1,39 @@
+{
+  "method": "Cloth material only, before lighting. Ylift=Y+.20*sin(piY); target=Ylift-strength*Ylift*max(1-Ylift/.75,0)^2; same neutral/cool hue treatment. Upper tones >=.75 exactly unchanged.",
+  "baselineReconstructedExactly": true,
+  "installedAssetsChanged": false,
+  "candidates": [
+    {
+      "label": "gentle",
+      "strength": 0.4,
+      "texture": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\cloth-contrast-review\\ranger-cloth-gentle.png",
+      "sha256": "102205adad11c329d357a501f8b29bde599912fc144155f34329664074f0250a",
+      "originalAlphaExact": true,
+      "zeroWeightPixelsExact": true,
+      "upperClothTonesExact": true,
+      "monotone": true,
+      "maximumChannelReduction": 14,
+      "strongClothMeanReduction": [
+        3.0617972128784237,
+        3.072574998283792,
+        3.230562229697261
+      ]
+    },
+    {
+      "label": "moderate",
+      "strength": 0.55,
+      "texture": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\cloth-contrast-review\\ranger-cloth-moderate.png",
+      "sha256": "3c0ec3817dccdd4cf6ae5041434b6cee2dd282ff51685985f84a882775c9b3c5",
+      "originalAlphaExact": true,
+      "zeroWeightPixelsExact": true,
+      "upperClothTonesExact": true,
+      "monotone": true,
+      "maximumChannelReduction": 20,
+      "strongClothMeanReduction": [
+        4.2741127205327105,
+        4.275705361433377,
+        4.496684286400769
+      ]
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+{
+  "version": 1,
+  "provisional": true,
+  "baseline": {
+    "elevationDegrees": 30,
+    "pixelsPerUnit": 82,
+    "donorDirection": "(3-nativeDirection)%8",
+    "status": "User-approved camera/scale baseline; unchanged by this plan."
+  },
+  "tracks": [
+    {
+      "key": "rest_feedback",
+      "sourceClip": "idle_02",
+      "directions": [
+        0
+      ],
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.375,
+          "arrow": false
+        },
+        {
+          "seconds": 0.75,
+          "arrow": false
+        },
+        {
+          "seconds": 1.125,
+          "arrow": false
+        },
+        {
+          "seconds": 1.5,
+          "arrow": false
+        },
+        {
+          "seconds": 1.875,
+          "arrow": false
+        },
+        {
+          "seconds": 2.25,
+          "arrow": false
+        },
+        {
+          "seconds": 2.625,
+          "arrow": false
+        },
+        {
+          "seconds": 3.0,
+          "arrow": false
+        },
+        {
+          "seconds": 3.375,
+          "arrow": false
+        },
+        {
+          "seconds": 3.75,
+          "arrow": false
+        },
+        {
+          "seconds": 4.125,
+          "arrow": false
+        },
+        {
+          "seconds": 4.5,
+          "arrow": false
+        },
+        {
+          "seconds": 4.875,
+          "arrow": false
+        },
+        {
+          "seconds": 5.25,
+          "arrow": false
+        },
+        {
+          "seconds": 5.625,
+          "arrow": false
+        }
+      ],
+      "approximation": "Standing donor idle replaces native kneeling/sitting; no Ranger kneeling clip exists in the extracted set."
+    },
+    {
+      "key": "volley_aim_feedback",
+      "sourceClip": "volley_pullback_01",
+      "samples": [
+        {
+          "seconds": 1.1,
+          "arrow": true
+        },
+        {
+          "seconds": 1.244444473584493,
+          "arrow": true
+        },
+        {
+          "seconds": 1.388888947168986,
+          "arrow": true
+        },
+        {
+          "seconds": 1.533333420753479,
+          "arrow": true
+        }
+      ]
+    },
+    {
+      "key": "volley_release_feedback",
+      "sourceClip": "volley_release_01",
+      "samples": [
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0.03,
+          "arrow": false
+        },
+        {
+          "seconds": 0.0983333358168602,
+          "arrow": false
+        },
+        {
+          "seconds": 0.1666666716337204,
+          "arrow": false
+        }
+      ]
+    },
+    {
+      "key": "melee_front_feedback",
+      "sourceClip": "attack_front_01",
+      "samples": [
+        {
+          "seconds": 0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.1,
+          "arrow": false
+        },
+        {
+          "seconds": 0.2,
+          "arrow": false
+        },
+        {
+          "seconds": 0.3,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4666667,
+          "arrow": false
+        }
+      ],
+      "requires": "Correct donor sword prop/weapon visibility; bow-only render is not a finished melee action.",
+      "approximation": "Native table reverses these six donor samples for recovery; donor recovery is not identical."
+    },
+    {
+      "key": "melee_alternate_feedback",
+      "sourceClip": "attack_front_02",
+      "samples": [
+        {
+          "seconds": 0.2,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6,
+          "arrow": false
+        }
+      ],
+      "requires": "Correct donor sword prop/weapon visibility; bow-only render is not a finished melee action.",
+      "approximation": "Native p10,11,12,11,10 retimes the real donor clip; p11 at native damage counter4 matches donor OnHitFX0.5s."
+    },
+    {
+      "key": "melee_smooth_primary",
+      "sourceClip": "attack_front_01",
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.05,
+          "arrow": false
+        },
+        {
+          "seconds": 0.1,
+          "arrow": false
+        },
+        {
+          "seconds": 0.15000000000000002,
+          "arrow": false
+        },
+        {
+          "seconds": 0.2,
+          "arrow": false
+        },
+        {
+          "seconds": 0.25,
+          "arrow": false
+        },
+        {
+          "seconds": 0.30000000000000004,
+          "arrow": false
+        },
+        {
+          "seconds": 0.35000000000000003,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4355555558204651,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4711111116409302,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5066666674613953,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5422222232818603,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5777777791023255,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6133333349227905,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6488888907432556,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6844444465637207,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7200000023841857,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7555555582046509,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7911111140251159,
+          "arrow": false
+        },
+        {
+          "seconds": 0.826666669845581,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8622222256660461,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8977777814865112,
+          "arrow": false
+        },
+        {
+          "seconds": 0.9333333373069763,
+          "arrow": false
+        }
+      ],
+      "requires": "Evaluate existing imported donor rig at exact subframe; no image interpolation; preserve approved camera/scale/shadow conventions."
+    },
+    {
+      "key": "melee_smooth_alternate",
+      "sourceClip": "attack_front_02",
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.03125,
+          "arrow": false
+        },
+        {
+          "seconds": 0.0625,
+          "arrow": false
+        },
+        {
+          "seconds": 0.09375,
+          "arrow": false
+        },
+        {
+          "seconds": 0.125,
+          "arrow": false
+        },
+        {
+          "seconds": 0.15625,
+          "arrow": false
+        },
+        {
+          "seconds": 0.1875,
+          "arrow": false
+        },
+        {
+          "seconds": 0.21875,
+          "arrow": false
+        },
+        {
+          "seconds": 0.25,
+          "arrow": false
+        },
+        {
+          "seconds": 0.28125,
+          "arrow": false
+        },
+        {
+          "seconds": 0.3125,
+          "arrow": false
+        },
+        {
+          "seconds": 0.34375,
+          "arrow": false
+        },
+        {
+          "seconds": 0.375,
+          "arrow": false
+        },
+        {
+          "seconds": 0.40625,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4375,
+          "arrow": false
+        },
+        {
+          "seconds": 0.46875,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5952381065913609,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6904762131827218,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7857143197740828,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8809524263654436,
+          "arrow": false
+        },
+        {
+          "seconds": 0.9761905329568046,
+          "arrow": false
+        },
+        {
+          "seconds": 1.0714286395481656,
+          "arrow": false
+        },
+        {
+          "seconds": 1.1666667461395264,
+          "arrow": false
+        }
+      ],
+      "requires": "Evaluate existing imported donor rig at exact subframe; no image interpolation; preserve approved camera/scale/shadow conventions."
+    },
+    {
+      "key": "walk_smooth",
+      "sourceClip": "walk_01",
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.06666667014360428,
+          "arrow": false
+        },
+        {
+          "seconds": 0.13333334028720856,
+          "arrow": false
+        },
+        {
+          "seconds": 0.20000001043081284,
+          "arrow": false
+        },
+        {
+          "seconds": 0.2666666805744171,
+          "arrow": false
+        },
+        {
+          "seconds": 0.3333333507180214,
+          "arrow": false
+        },
+        {
+          "seconds": 0.40000002086162567,
+          "arrow": false
+        },
+        {
+          "seconds": 0.46666669100522995,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5333333611488342,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6000000312924385,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6666667014360428,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7333333715796471,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8000000417232513,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8666667118668556,
+          "arrow": false
+        },
+        {
+          "seconds": 0.9333333820104599,
+          "arrow": false
+        },
+        {
+          "seconds": 1.0000000521540642,
+          "arrow": false
+        }
+      ],
+      "requires": "Evaluate existing imported donor rig at exact subframe; no image interpolation; preserve approved camera/scale/shadow conventions."
+    }
+  ],
+  "timingNotes": [
+    "Native movement, attack timing, recruitment, damage, and ordinary Archer graphics are unchanged.",
+    "Native walking phase p now uses donor sample p%8 instead of floor(p/2): two donor cycles per native 16-phase cycle.",
+    "The frame CSV deduplicates combinations and has no timestamps; its row counts are not frame frequency or elapsed time.",
+    "Supported normal frames also answer alternate requests when no separately authored alternate exists.",
+    "Native release p6 and donor volley-release sound event0.03s are aligned.",
+    "Private smooth tracks are selected by per-unit native phase/subphase; stock phase IDs remain unchanged."
+  ]
+}

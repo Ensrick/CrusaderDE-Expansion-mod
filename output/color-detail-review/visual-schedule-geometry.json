@@ -1,0 +1,197 @@
+{
+  "renderedTotal": 1232,
+  "expectedTotal": 1232,
+  "completeRender": true,
+  "tracks": {
+    "melee_smooth_primary": {
+      "sourceClip": "soldier.ranger.attack_front_01",
+      "duration": 0.9333333373069763,
+      "sampleSeconds": [
+        0.0,
+        0.05,
+        0.1,
+        0.15000000000000002,
+        0.2,
+        0.25,
+        0.30000000000000004,
+        0.35000000000000003,
+        0.4,
+        0.4355555558204651,
+        0.4711111116409302,
+        0.5066666674613953,
+        0.5422222232818603,
+        0.5777777791023255,
+        0.6133333349227905,
+        0.6488888907432556,
+        0.6844444465637207,
+        0.7200000023841857,
+        0.7555555582046509,
+        0.7911111140251159,
+        0.826666669845581,
+        0.8622222256660461,
+        0.8977777814865112,
+        0.9333333373069763
+      ],
+      "samplesExpected": 192,
+      "samplesRendered": 192,
+      "sourceRootPositionRange": [
+        3.759851097129285e-09,
+        43.36759853363037,
+        10.54962158203125
+      ],
+      "sourceRootEndpointDelta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maxBonePositionEndpointDelta": 0.0002296672695967424,
+      "maxBoneRotationEndpointAngleDeg": 0.5411833345135874,
+      "maxRotationEndpointBone": "Bip01 R Foot",
+      "canvasGeometries": [
+        [
+          384,
+          384
+        ]
+      ],
+      "ppuValues": [
+        82
+      ],
+      "pixelsPerWorldRange": [
+        0.5245901639344263,
+        0.5245901639344263
+      ],
+      "groundPixelOffsetYRange": [
+        54.517032623291016,
+        54.517032623291016
+      ],
+      "canvasEdgeContacts": []
+    },
+    "melee_smooth_alternate": {
+      "sourceClip": "soldier.ranger.attack_front_02",
+      "duration": 1.1666667461395264,
+      "sampleSeconds": [
+        0.0,
+        0.03125,
+        0.0625,
+        0.09375,
+        0.125,
+        0.15625,
+        0.1875,
+        0.21875,
+        0.25,
+        0.28125,
+        0.3125,
+        0.34375,
+        0.375,
+        0.40625,
+        0.4375,
+        0.46875,
+        0.5,
+        0.5952381065913609,
+        0.6904762131827218,
+        0.7857143197740828,
+        0.8809524263654436,
+        0.9761905329568046,
+        1.0714286395481656,
+        1.1666667461395264
+      ],
+      "samplesExpected": 192,
+      "samplesRendered": 192,
+      "sourceRootPositionRange": [
+        9.25784021615982,
+        45.933462142944336,
+        7.694007873535156
+      ],
+      "sourceRootEndpointDelta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maxBonePositionEndpointDelta": 0.0001444714293934511,
+      "maxBoneRotationEndpointAngleDeg": 0.9252295309057865,
+      "maxRotationEndpointBone": "Bip01 R Foot",
+      "canvasGeometries": [
+        [
+          384,
+          384
+        ]
+      ],
+      "ppuValues": [
+        82
+      ],
+      "pixelsPerWorldRange": [
+        0.5245901639344263,
+        0.5245901639344263
+      ],
+      "groundPixelOffsetYRange": [
+        54.517032623291016,
+        54.517032623291016
+      ],
+      "canvasEdgeContacts": []
+    },
+    "walk_smooth": {
+      "sourceClip": "soldier.ranger.walk_01",
+      "duration": 1.0666667222976685,
+      "sampleSeconds": [
+        0.0,
+        0.06666667014360428,
+        0.13333334028720856,
+        0.20000001043081284,
+        0.2666666805744171,
+        0.3333333507180214,
+        0.40000002086162567,
+        0.46666669100522995,
+        0.5333333611488342,
+        0.6000000312924385,
+        0.6666667014360428,
+        0.7333333715796471,
+        0.8000000417232513,
+        0.8666667118668556,
+        0.9333333820104599,
+        1.0000000521540642
+      ],
+      "samplesExpected": 128,
+      "samplesRendered": 128,
+      "sourceRootPositionRange": [
+        2.384185791015625e-07,
+        0.0,
+        8.306816101074219
+      ],
+      "sourceRootEndpointDelta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maxBonePositionEndpointDelta": 1.265226165301883,
+      "maxBoneRotationEndpointAngleDeg": 4.126474487480614e-05,
+      "maxRotationEndpointBone": "Bip01 R Finger0",
+      "canvasGeometries": [
+        [
+          256,
+          256
+        ]
+      ],
+      "ppuValues": [
+        82
+      ],
+      "pixelsPerWorldRange": [
+        0.5245901639344263,
+        0.5245901639344263
+      ],
+      "groundPixelOffsetYRange": [
+        54.51703643798828,
+        54.51703643798828
+      ],
+      "canvasEdgeContacts": []
+    }
+  },
+  "violations": [],
+  "notes": [
+    "Completed1232-frame render snapshot; all new track counts are explicitly checked.",
+    "Root endpoint coincidence does not imply all bone poses loop exactly; report gives full-pose endpoint deltas.",
+    "Preserve source root lunge with a fixed world pivot; per-frame recentering would erase authored movement.",
+    "Native default simulation is40Hz. Primary48updates, alternate24updates, standard death81updates.",
+    "Alternate24sample display has one native update per sample; render30Hz undersamples40Hz simulation.60Hz capture is appropriate at default speed.",
+    "Walk16samples spans8 actual native movement intervals, whose durations vary with speed, terrain, and Ranger fractional slowdown."
+  ]
+}

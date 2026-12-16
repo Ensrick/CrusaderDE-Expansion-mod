@@ -1,0 +1,816 @@
+{
+  "version": 1,
+  "provisional": true,
+  "baseline": {
+    "elevationDegrees": 30,
+    "pixelsPerUnit": 82,
+    "donorDirection": "(3-nativeDirection)%8",
+    "status": "User-approved camera/scale baseline; unchanged by this plan."
+  },
+  "tracks": [
+    {
+      "key": "volley_aim_feedback",
+      "sourceClip": "volley_pullback_01",
+      "samples": [
+        {
+          "seconds": 1.1,
+          "arrow": true
+        },
+        {
+          "seconds": 1.244444473584493,
+          "arrow": true
+        },
+        {
+          "seconds": 1.388888947168986,
+          "arrow": true
+        },
+        {
+          "seconds": 1.533333420753479,
+          "arrow": true
+        }
+      ]
+    },
+    {
+      "key": "volley_release_feedback",
+      "sourceClip": "volley_release_01",
+      "samples": [
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0,
+          "arrow": true
+        },
+        {
+          "seconds": 0.03,
+          "arrow": false
+        },
+        {
+          "seconds": 0.0983333358168602,
+          "arrow": false
+        },
+        {
+          "seconds": 0.1666666716337204,
+          "arrow": false
+        }
+      ]
+    },
+    {
+      "key": "melee_front_feedback",
+      "sourceClip": "attack_front_01",
+      "samples": [
+        {
+          "seconds": 0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.1,
+          "arrow": false
+        },
+        {
+          "seconds": 0.2,
+          "arrow": false
+        },
+        {
+          "seconds": 0.3,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4666667,
+          "arrow": false
+        }
+      ],
+      "requires": "Correct donor sword prop/weapon visibility; bow-only render is not a finished melee action.",
+      "approximation": "Native table reverses these six donor samples for recovery; donor recovery is not identical."
+    },
+    {
+      "key": "melee_alternate_feedback",
+      "sourceClip": "attack_front_02",
+      "samples": [
+        {
+          "seconds": 0.2,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6,
+          "arrow": false
+        }
+      ],
+      "requires": "Correct donor sword prop/weapon visibility; bow-only render is not a finished melee action.",
+      "approximation": "Native p10,11,12,11,10 retimes the real donor clip; p11 at native damage counter4 matches donor OnHitFX0.5s."
+    },
+    {
+      "key": "melee_smooth_primary",
+      "sourceClip": "attack_front_01",
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.05,
+          "arrow": false
+        },
+        {
+          "seconds": 0.1,
+          "arrow": false
+        },
+        {
+          "seconds": 0.15000000000000002,
+          "arrow": false
+        },
+        {
+          "seconds": 0.2,
+          "arrow": false
+        },
+        {
+          "seconds": 0.25,
+          "arrow": false
+        },
+        {
+          "seconds": 0.30000000000000004,
+          "arrow": false
+        },
+        {
+          "seconds": 0.35000000000000003,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4355555558204651,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4711111116409302,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5066666674613953,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5422222232818603,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5777777791023255,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6133333349227905,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6488888907432556,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6844444465637207,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7200000023841857,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7555555582046509,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7911111140251159,
+          "arrow": false
+        },
+        {
+          "seconds": 0.826666669845581,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8622222256660461,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8977777814865112,
+          "arrow": false
+        },
+        {
+          "seconds": 0.9333333373069763,
+          "arrow": false
+        }
+      ],
+      "requires": "Evaluate existing imported donor rig at exact subframe; no image interpolation; preserve approved camera/scale/shadow conventions."
+    },
+    {
+      "key": "melee_smooth_alternate",
+      "sourceClip": "attack_front_02",
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.0625,
+          "arrow": false
+        },
+        {
+          "seconds": 0.125,
+          "arrow": false
+        },
+        {
+          "seconds": 0.1875,
+          "arrow": false
+        },
+        {
+          "seconds": 0.25,
+          "arrow": false
+        },
+        {
+          "seconds": 0.3125,
+          "arrow": false
+        },
+        {
+          "seconds": 0.375,
+          "arrow": false
+        },
+        {
+          "seconds": 0.4375,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5444444497426351,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5888888994852701,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6333333492279053,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6777777989705404,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7222222487131754,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7666666984558106,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8111111481984457,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8555555979410807,
+          "arrow": false
+        },
+        {
+          "seconds": 0.9000000476837158,
+          "arrow": false
+        },
+        {
+          "seconds": 0.9444444974263508,
+          "arrow": false
+        },
+        {
+          "seconds": 0.988888947168986,
+          "arrow": false
+        },
+        {
+          "seconds": 1.0333333969116212,
+          "arrow": false
+        },
+        {
+          "seconds": 1.0777778466542562,
+          "arrow": false
+        },
+        {
+          "seconds": 1.1222222963968913,
+          "arrow": false
+        },
+        {
+          "seconds": 1.1666667461395264,
+          "arrow": false
+        }
+      ],
+      "requires": "Evaluate existing imported donor rig at exact subframe; no image interpolation; preserve approved camera/scale/shadow conventions."
+    },
+    {
+      "key": "walk_smooth",
+      "sourceClip": "walk_01",
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false
+        },
+        {
+          "seconds": 0.06666667014360428,
+          "arrow": false
+        },
+        {
+          "seconds": 0.13333334028720856,
+          "arrow": false
+        },
+        {
+          "seconds": 0.20000001043081284,
+          "arrow": false
+        },
+        {
+          "seconds": 0.2666666805744171,
+          "arrow": false
+        },
+        {
+          "seconds": 0.3333333507180214,
+          "arrow": false
+        },
+        {
+          "seconds": 0.40000002086162567,
+          "arrow": false
+        },
+        {
+          "seconds": 0.46666669100522995,
+          "arrow": false
+        },
+        {
+          "seconds": 0.5333333611488342,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6000000312924385,
+          "arrow": false
+        },
+        {
+          "seconds": 0.6666667014360428,
+          "arrow": false
+        },
+        {
+          "seconds": 0.7333333715796471,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8000000417232513,
+          "arrow": false
+        },
+        {
+          "seconds": 0.8666667118668556,
+          "arrow": false
+        },
+        {
+          "seconds": 0.9333333820104599,
+          "arrow": false
+        },
+        {
+          "seconds": 1.0000000521540642,
+          "arrow": false
+        }
+      ],
+      "requires": "Evaluate existing imported donor rig at exact subframe; no image interpolation; preserve approved camera/scale/shadow conventions."
+    },
+    {
+      "key": "idle_native",
+      "sourceClip": "idle_01",
+      "directions": [
+        0
+      ],
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false,
+          "sampleIndex": 0
+        },
+        {
+          "seconds": 0.0,
+          "arrow": false,
+          "sampleIndex": 1
+        },
+        {
+          "seconds": 0.114438,
+          "arrow": false,
+          "sampleIndex": 2
+        },
+        {
+          "seconds": 0.216216,
+          "arrow": false,
+          "sampleIndex": 3
+        },
+        {
+          "seconds": 0.316875,
+          "arrow": false,
+          "sampleIndex": 4
+        },
+        {
+          "seconds": 0.426487,
+          "arrow": false,
+          "sampleIndex": 5
+        },
+        {
+          "seconds": 0.571622,
+          "arrow": false,
+          "sampleIndex": 6
+        },
+        {
+          "seconds": 1.66535,
+          "arrow": false,
+          "sampleIndex": 7
+        },
+        {
+          "seconds": 3.269147,
+          "arrow": false,
+          "sampleIndex": 8
+        },
+        {
+          "seconds": 4.203491,
+          "arrow": false,
+          "sampleIndex": 9
+        },
+        {
+          "seconds": 5.356031,
+          "arrow": false,
+          "sampleIndex": 10
+        },
+        {
+          "seconds": 5.430451,
+          "arrow": false,
+          "sampleIndex": 11
+        },
+        {
+          "seconds": 5.501121,
+          "arrow": false,
+          "sampleIndex": 12
+        },
+        {
+          "seconds": 5.572758,
+          "arrow": false,
+          "sampleIndex": 13
+        },
+        {
+          "seconds": 5.650748,
+          "arrow": false,
+          "sampleIndex": 14
+        },
+        {
+          "seconds": 5.748127,
+          "arrow": false,
+          "sampleIndex": 15
+        }
+      ],
+      "note": "15 displayed slots spaced by motion, not by clock: even arc length in pose space blended with 15% even time. Worst/best motion per displayed frame 2.442x, against 94.927x for the even-time sampling 0.5.0 shipped. Native sprite frames 1..15 sit on indices 689..703; 688 is never displayed, so sample 0 duplicates sample 1 to keep the 16-entry shape.",
+      "motionPacing": {
+        "timeWeight": 0.15,
+        "totalArc": 19.5986,
+        "loopClosureArc": 1e-06,
+        "motionPerDisplayedStep": [
+          1.4712,
+          1.4785,
+          1.4791,
+          1.474,
+          1.4535,
+          0.9067,
+          0.6127,
+          0.9986,
+          0.8728,
+          1.4943,
+          1.4964,
+          1.4959,
+          1.4922,
+          1.481,
+          1.392
+        ],
+        "motionPerDisplayedStepEvenTime": [
+          5.5705,
+          2.4512,
+          0.1023,
+          0.1233,
+          0.2322,
+          0.2342,
+          0.0773,
+          0.0588,
+          0.3731,
+          0.5422,
+          0.185,
+          0.1204,
+          0.1276,
+          5.5817,
+          3.8187
+        ],
+        "worstStepRatio": 2.442,
+        "worstStepRatioEvenTime": 94.927
+      }
+    },
+    {
+      "key": "rest_feedback",
+      "sourceClip": "idle_02",
+      "directions": [
+        0
+      ],
+      "samples": [
+        {
+          "seconds": 0.0,
+          "arrow": false,
+          "sampleIndex": 0
+        },
+        {
+          "seconds": 0.0,
+          "arrow": false,
+          "sampleIndex": 1
+        },
+        {
+          "seconds": 0.31658,
+          "arrow": false,
+          "sampleIndex": 2
+        },
+        {
+          "seconds": 0.767224,
+          "arrow": false,
+          "sampleIndex": 3
+        },
+        {
+          "seconds": 1.40429,
+          "arrow": false,
+          "sampleIndex": 4
+        },
+        {
+          "seconds": 1.808139,
+          "arrow": false,
+          "sampleIndex": 5
+        },
+        {
+          "seconds": 1.962785,
+          "arrow": false,
+          "sampleIndex": 6
+        },
+        {
+          "seconds": 2.150923,
+          "arrow": false,
+          "sampleIndex": 7
+        },
+        {
+          "seconds": 2.955278,
+          "arrow": false,
+          "sampleIndex": 8
+        },
+        {
+          "seconds": 3.996312,
+          "arrow": false,
+          "sampleIndex": 9
+        },
+        {
+          "seconds": 4.1799,
+          "arrow": false,
+          "sampleIndex": 10
+        },
+        {
+          "seconds": 4.298592,
+          "arrow": false,
+          "sampleIndex": 11
+        },
+        {
+          "seconds": 4.464573,
+          "arrow": false,
+          "sampleIndex": 12
+        },
+        {
+          "seconds": 4.917509,
+          "arrow": false,
+          "sampleIndex": 13
+        },
+        {
+          "seconds": 5.425175,
+          "arrow": false,
+          "sampleIndex": 14
+        },
+        {
+          "seconds": 5.727482,
+          "arrow": false,
+          "sampleIndex": 15
+        }
+      ],
+      "note": "ART-08: 15 slots spaced by motion, not clock. Worst/best motion per displayed frame 1.567x against 25.664x for even time. Native indices 704-719; sample 0 duplicates sample 1, mirroring idle_native, which is an assumption rather than trace evidence - see scripts/build-idle-loop-plan.py.",
+      "motionPacing": {
+        "timeWeight": 0.15,
+        "totalArc": 8.8072,
+        "loopClosureArc": 2e-06,
+        "worstStepRatio": 1.567,
+        "worstStepRatioEvenTime": 25.664
+      }
+    },
+    {
+      "key": "draw_native",
+      "sourceClip": "shoot_bow_01",
+      "samples": [
+        {
+          "seconds": 0.25,
+          "arrow": true
+        },
+        {
+          "seconds": 0.511577,
+          "arrow": true
+        },
+        {
+          "seconds": 0.684658,
+          "arrow": true
+        },
+        {
+          "seconds": 0.740379,
+          "arrow": true
+        },
+        {
+          "seconds": 0.794347,
+          "arrow": true
+        },
+        {
+          "seconds": 0.882469,
+          "arrow": true
+        },
+        {
+          "seconds": 1.042856,
+          "arrow": true
+        },
+        {
+          "seconds": 1.241667,
+          "arrow": true
+        }
+      ],
+      "note": "ART-14: 14 distinct pre-loose poses across draw f00-f07, aim and release f00-f04; pre-nock paced by pose arc, the pull by string draw, both at native start counters. See scripts/build-draw-pacing-plan.py for the slot evidence."
+    },
+    {
+      "key": "aim_native",
+      "sourceClip": "shoot_bow_end_01",
+      "samples": [
+        {
+          "seconds": 1.346686,
+          "arrow": true,
+          "sourceClip": "shoot_bow_01"
+        }
+      ],
+      "note": "ART-14: 14 distinct pre-loose poses across draw f00-f07, aim and release f00-f04; pre-nock paced by pose arc, the pull by string draw, both at native start counters. See scripts/build-draw-pacing-plan.py for the slot evidence."
+    },
+    {
+      "key": "release_native",
+      "sourceClip": "shoot_bow_end_01",
+      "samples": [
+        {
+          "seconds": 1.384831,
+          "arrow": true,
+          "sourceClip": "shoot_bow_01"
+        },
+        {
+          "seconds": 1.421614,
+          "arrow": true,
+          "sourceClip": "shoot_bow_01"
+        },
+        {
+          "seconds": 1.452109,
+          "arrow": true,
+          "sourceClip": "shoot_bow_01"
+        },
+        {
+          "seconds": 1.487891,
+          "arrow": true,
+          "sourceClip": "shoot_bow_01"
+        },
+        {
+          "seconds": 0.0,
+          "arrow": true
+        },
+        {
+          "seconds": 0.03,
+          "arrow": false
+        },
+        {
+          "seconds": 0.065,
+          "arrow": false
+        },
+        {
+          "seconds": 0.10000000149011612,
+          "arrow": false
+        }
+      ],
+      "note": "ART-14: 14 distinct pre-loose poses across draw f00-f07, aim and release f00-f04; pre-nock paced by pose arc, the pull by string draw, both at native start counters. See scripts/build-draw-pacing-plan.py for the slot evidence."
+    }
+  ],
+  "timingNotes": [
+    "Native movement, attack timing, recruitment, damage, and ordinary Archer graphics are unchanged.",
+    "Native walking phase p now uses donor sample p%8 instead of floor(p/2): two donor cycles per native 16-phase cycle.",
+    "The frame CSV deduplicates combinations and has no timestamps; its row counts are not frame frequency or elapsed time.",
+    "Supported normal frames also answer alternate requests when no separately authored alternate exists.",
+    "Native release p6 and donor volley-release sound event0.03s are aligned.",
+    "Private smooth tracks are selected by per-unit native phase/subphase; stock phase IDs remain unchanged.",
+    "Alternate smooth art now places source0.5s at sample8; use atlas-declared hitSample8 selection. The existing exact-Ranger native48-update cycle/32-update recovery remains unchanged: all24 alternate samples hold2 updates. Missing atlas timing metadata retains legacy hitSample16.",
+    "ART-06: idle sampled by measured motion rather than by clock, so the cross and the uncross each get frames instead of eleven slots landing inside the still hold.",
+    "ART-14: aim and release phases 1-5 continue the pull instead of repeating the full-draw pose."
+  ],
+  "animationTiming": {
+    "alternateMeleeHitSample": 8
+  },
+  "drawPacing": {
+    "slotBudgetPerFacing": {
+      "draw": 8,
+      "aim": 1,
+      "release": 8,
+      "total": 17,
+      "preLooseCounters": 35,
+      "projectileAtReleasePhase": 6
+    },
+    "nockSeconds": 1.241667,
+    "fullDrawSeconds": 1.533333460489909,
+    "old": {
+      "distinctPreLoosePoses": 9,
+      "posesInPull": 2,
+      "drawSeconds": [
+        0.25,
+        0.43333334582192556,
+        0.6166666916438511,
+        0.8000000374657767,
+        0.9833333832877023,
+        1.166666729109628,
+        1.3500000749315535,
+        1.533333420753479
+      ],
+      "identicalHoldSlots": 6
+    },
+    "new": {
+      "distinctPreLoosePoses": 14,
+      "posesInPull": 7,
+      "drawSeconds": [
+        0.25,
+        0.511577,
+        0.684658,
+        0.740379,
+        0.794347,
+        0.882469,
+        1.042856,
+        1.241667,
+        1.346686,
+        1.384831,
+        1.421614,
+        1.452109,
+        1.487891,
+        1.533333460489909
+      ],
+      "stringDrawAtPullSlots": [
+        15.15,
+        20.15,
+        22.54,
+        25.75,
+        31.41,
+        43.21,
+        55.72
+      ],
+      "bendAtPullSlots": [
+        17.88,
+        20.6,
+        22.1,
+        24.31,
+        28.74,
+        39.51,
+        52.66
+      ]
+    },
+    "bow": {
+      "limbLengthFactor": 1.27,
+      "limbCrossSectionFactor": 1.7,
+      "gripCrossSectionFactor": 1.45,
+      "braceFactor": 0.95,
+      "braceAngleDegrees": 13.65089364660662,
+      "unstrungTipSpan": 223.76307582919466,
+      "strungTipSpan": 212.57492605249686,
+      "restStringLength": 212.57492203773492,
+      "maxBendDegrees": 95.0,
+      "drawGain": 2.4,
+      "drawAxisMaxDegrees": 40.0,
+      "maxDraw": 60.0
+    }
+  }
+}

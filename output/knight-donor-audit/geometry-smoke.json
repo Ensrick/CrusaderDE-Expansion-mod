@@ -1,0 +1,269 @@
+{
+  "scope": "Static Vision parser smoke; not visual or animation QA",
+  "models": [
+    {
+      "game": "SHC2",
+      "label": "rider",
+      "member": "meshes/characters/knight_templar/knight_templar.high.model",
+      "sourceSha256": "ad653fa9aca2d85a03bb0ed741be74e2d1a3a23842a0edf4c32ef716304c5cff",
+      "geometry": {
+        "vertices": 1768,
+        "triangles": 2301,
+        "bones": 28,
+        "weight_sum_range": [
+          0.9999084458686198,
+          1.0
+        ],
+        "bounds": [
+          [
+            -110.7977294921875,
+            -32.270057678222656,
+            0.039947509765625
+          ],
+          [
+            110.79776000976562,
+            33.536834716796875,
+            259.48443603515625
+          ]
+        ]
+      },
+      "materialSegments": [
+        {
+          "firstFace": 0,
+          "faceCount": 2301,
+          "materialIndex": 0
+        }
+      ],
+      "animationBank": "hero",
+      "missingModelBonesInAnimationBank": []
+    },
+    {
+      "game": "SHC2",
+      "label": "horse",
+      "member": "meshes/characters/knight_horse/knight_horse.high.model",
+      "sourceSha256": "9ed2d9d0bd2f2cc3a87840c5816264152b3bc158578f99d98d6c117af29cf2b0",
+      "geometry": {
+        "vertices": 1805,
+        "triangles": 2376,
+        "bones": 26,
+        "weight_sum_range": [
+          0.9999237048905165,
+          1.0
+        ],
+        "bounds": [
+          [
+            -43.41197204589844,
+            -220.730712890625,
+            -0.26715087890625
+          ],
+          [
+            43.41197204589844,
+            148.64608764648438,
+            272.585205078125
+          ]
+        ]
+      },
+      "materialSegments": [
+        {
+          "firstFace": 0,
+          "faceCount": 2376,
+          "materialIndex": 0
+        }
+      ],
+      "animationBank": "horse",
+      "missingModelBonesInAnimationBank": []
+    },
+    {
+      "game": "SHC2",
+      "label": "mace",
+      "member": "meshes/props/weapons/knight_templar_mace.high.model",
+      "sourceSha256": "e1ea4a90517722778089434b407cb8d6d640365390b5d0759780d27454ef3793",
+      "geometry": {
+        "vertices": 146,
+        "triangles": 184,
+        "bones": 0,
+        "weight_sum_range": [
+          0,
+          0
+        ],
+        "bounds": [
+          [
+            -13.493800163269043,
+            -13.308235168457031,
+            -21.144454956054688
+          ],
+          [
+            13.49380111694336,
+            13.30824089050293,
+            144.28555297851562
+          ]
+        ]
+      },
+      "materialSegments": [
+        {
+          "firstFace": 0,
+          "faceCount": 184,
+          "materialIndex": 0
+        }
+      ],
+      "animationBank": null,
+      "missingModelBonesInAnimationBank": []
+    },
+    {
+      "game": "SH3",
+      "label": "rider",
+      "member": "meshes/characters/knight/knight.high.model",
+      "sourceSha256": "7800844a85d674bdcccd3920e4800052dbfd5d26650682296f2e64228092b563",
+      "geometry": {
+        "vertices": 1596,
+        "triangles": 1630,
+        "bones": 23,
+        "weight_sum_range": [
+          0.9998779278248264,
+          1.0
+        ],
+        "bounds": [
+          [
+            -108.058349609375,
+            -43.131473541259766,
+            0.0
+          ],
+          [
+            108.058349609375,
+            43.131473541259766,
+            254.31906127929688
+          ]
+        ]
+      },
+      "materialSegments": [
+        {
+          "firstFace": 0,
+          "faceCount": 1230,
+          "materialIndex": 0
+        },
+        {
+          "firstFace": 1230,
+          "faceCount": 400,
+          "materialIndex": 1
+        }
+      ],
+      "animationBank": "hero",
+      "missingModelBonesInAnimationBank": [
+        "Bip01 Spine1"
+      ]
+    },
+    {
+      "game": "SH3",
+      "label": "horse",
+      "member": "meshes/characters/knight_horse/knight_horse.high.model",
+      "sourceSha256": "524897069ed28421abe142545ed198222497f289bec7b44ebe1870f94097975d",
+      "geometry": {
+        "vertices": 1957,
+        "triangles": 2376,
+        "bones": 26,
+        "weight_sum_range": [
+          0.9999237048905165,
+          1.0
+        ],
+        "bounds": [
+          [
+            -44.1693000793457,
+            -220.730712890625,
+            -0.26715087890625
+          ],
+          [
+            43.47431182861328,
+            148.64608764648438,
+            272.585205078125
+          ]
+        ]
+      },
+      "materialSegments": [
+        {
+          "firstFace": 0,
+          "faceCount": 1326,
+          "materialIndex": 0
+        },
+        {
+          "firstFace": 1326,
+          "faceCount": 1050,
+          "materialIndex": 1
+        }
+      ],
+      "animationBank": "horse",
+      "missingModelBonesInAnimationBank": []
+    },
+    {
+      "game": "SH3",
+      "label": "sword",
+      "member": "meshes/props/weapons/sword.high.MODEL",
+      "sourceSha256": "074d4638082f3545db21b25891023204013dfcb251387f32e32c0d524219443b",
+      "geometry": {
+        "vertices": 92,
+        "triangles": 64,
+        "bones": 0,
+        "weight_sum_range": [
+          0,
+          0
+        ],
+        "bounds": [
+          [
+            -18.062158584594727,
+            -2.381962776184082,
+            -17.7564697265625
+          ],
+          [
+            18.251432418823242,
+            4.045034885406494,
+            139.573974609375
+          ]
+        ]
+      },
+      "materialSegments": [
+        {
+          "firstFace": 0,
+          "faceCount": 64,
+          "materialIndex": 0
+        }
+      ],
+      "animationBank": null,
+      "missingModelBonesInAnimationBank": []
+    },
+    {
+      "game": "SH3",
+      "label": "shield",
+      "member": "meshes/props/weapons/shield.high.MODEL",
+      "sourceSha256": "374dbed9128f519975fd63eb3a21e37a04e90b81827176d5af918063deb5d8ca",
+      "geometry": {
+        "vertices": 185,
+        "triangles": 218,
+        "bones": 0,
+        "weight_sum_range": [
+          0,
+          0
+        ],
+        "bounds": [
+          [
+            -42.04094314575195,
+            -2.5649971961975098,
+            -65.71343231201172
+          ],
+          [
+            39.65814208984375,
+            15.572518348693848,
+            50.90435791015625
+          ]
+        ]
+      },
+      "materialSegments": [
+        {
+          "firstFace": 0,
+          "faceCount": 218,
+          "materialIndex": 0
+        }
+      ],
+      "animationBank": null,
+      "missingModelBonesInAnimationBank": []
+    }
+  ]
+}

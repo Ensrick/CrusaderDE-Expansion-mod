@@ -1,0 +1,341 @@
+{
+  "scope": "Static low-sample original-donor pose proof only; no atlas/runtime",
+  "sourceManifestSha256": "57bed3df75bb38d6a565e094a08abea19b74773c9d26415f941f2ee1ba11fb7d",
+  "limitations": [
+    "Donor diffuse and SH3 reflection masks are used with approximate Blender PBR; original Vision shaders/normals and final team-color masks are not recreated.",
+    "Rigid prop placement uses raw Prop1/Prop2 bone transforms and needs visual grip/orientation QA.",
+    "SH3 Spine1 is held in its model bind pose because the hero bank lacks that track.",
+    "Horse and rider native clips are sampled at the same time; synchronized full motion and mount transition are not proved.",
+    "Camera/light/shadow are first-pass proof values, not approved sprite settings."
+  ],
+  "renders": [
+    {
+      "game": "SHC2",
+      "mode": "foot",
+      "output": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\knight-donor-audit\\static-preview-v1\\shc2-foot.png",
+      "pose": {
+        "name": "hero.knight.idle_01",
+        "seconds": 0.15,
+        "durationSeconds": 2.6666667461395264,
+        "missingModelBoneTracks": []
+      },
+      "horsePose": {
+        "name": "animal.horse.idle_01",
+        "seconds": 0.15,
+        "durationSeconds": 7.333333492279053,
+        "missingModelBoneTracks": []
+      },
+      "meshSourceSha256": {
+        "body": "9e754b2f8863e62929154e0ef1c38616eca487dd3d9aa46b98857676e02ee5b3",
+        "horse": "ad3a0be2bdd4dbeffb3d1194c9504a9fb2ec04b1ff507f841142e05375e0e566",
+        "weapon": "787dc524d75c3e0ce908114c664684296f35360168b2a0330a081ba825553810"
+      },
+      "donorTextureSha256": {
+        "bodyTexture": "9f0e981203fa817401614e1242a739eda4ebb43144c75faf445ab55a5353ac44",
+        "horseTexture": "7239503f5601eecd9be07cbdd0e543923615284e28c7ac240680b1a6a2f8c3f8",
+        "weaponTexture": "9f0e981203fa817401614e1242a739eda4ebb43144c75faf445ab55a5353ac44"
+      },
+      "evaluatedBounds": {
+        "rider": {
+          "min": [
+            -62.3378,
+            -57.8652,
+            0.6958
+          ],
+          "max": [
+            59.8978,
+            59.7767,
+            248.5875
+          ]
+        },
+        "horse": {
+          "min": [
+            -1.3588,
+            -309.7978,
+            -186.3967
+          ],
+          "max": [
+            221.1991,
+            -7.5646,
+            101.7821
+          ]
+        },
+        "weapon": {
+          "min": [
+            -21.0655,
+            -91.8872,
+            114.4954
+          ],
+          "max": [
+            81.2103,
+            -41.7273,
+            236.8793
+          ]
+        }
+      },
+      "materialMode": "single SC2 source material, approximate Blender PBR",
+      "nativeShieldOnlyMounted": false,
+      "turnDegrees": 35.0,
+      "cameraElevationDegrees": 30,
+      "cameraOrthographicScale": 520,
+      "samples": 8,
+      "imageSize": 448
+    },
+    {
+      "game": "SHC2",
+      "mode": "mounted",
+      "output": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\knight-donor-audit\\static-preview-v1\\shc2-mounted.png",
+      "pose": {
+        "name": "hero.knight.horseback_idle_01",
+        "seconds": 0.15,
+        "durationSeconds": 1.2000000476837158,
+        "missingModelBoneTracks": []
+      },
+      "horsePose": {
+        "name": "animal.horse.idle_01",
+        "seconds": 0.15,
+        "durationSeconds": 7.333333492279053,
+        "missingModelBoneTracks": []
+      },
+      "meshSourceSha256": {
+        "body": "9e754b2f8863e62929154e0ef1c38616eca487dd3d9aa46b98857676e02ee5b3",
+        "horse": "ad3a0be2bdd4dbeffb3d1194c9504a9fb2ec04b1ff507f841142e05375e0e566",
+        "weapon": "787dc524d75c3e0ce908114c664684296f35360168b2a0330a081ba825553810"
+      },
+      "donorTextureSha256": {
+        "bodyTexture": "9f0e981203fa817401614e1242a739eda4ebb43144c75faf445ab55a5353ac44",
+        "horseTexture": "7239503f5601eecd9be07cbdd0e543923615284e28c7ac240680b1a6a2f8c3f8",
+        "weaponTexture": "9f0e981203fa817401614e1242a739eda4ebb43144c75faf445ab55a5353ac44"
+      },
+      "evaluatedBounds": {
+        "rider": {
+          "min": [
+            -90.6434,
+            -54.537,
+            108.822
+          ],
+          "max": [
+            66.3984,
+            109.5464,
+            360.8813
+          ]
+        },
+        "horse": {
+          "min": [
+            -1.3588,
+            -309.7978,
+            -186.3967
+          ],
+          "max": [
+            221.1991,
+            -7.5646,
+            101.7821
+          ]
+        },
+        "weapon": {
+          "min": [
+            -27.4396,
+            -118.6038,
+            231.5633
+          ],
+          "max": [
+            43.8917,
+            -24.7872,
+            349.5381
+          ]
+        }
+      },
+      "materialMode": "single SC2 source material, approximate Blender PBR",
+      "nativeShieldOnlyMounted": false,
+      "turnDegrees": 35.0,
+      "cameraElevationDegrees": 30,
+      "cameraOrthographicScale": 520,
+      "samples": 8,
+      "imageSize": 448
+    },
+    {
+      "game": "SH3",
+      "mode": "foot",
+      "output": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\knight-donor-audit\\static-preview-v1\\sh3-foot.png",
+      "pose": {
+        "name": "hero.knight.idle",
+        "seconds": 0.15,
+        "durationSeconds": 3.8333334922790527,
+        "missingModelBoneTracks": [
+          "Bip01 Spine1"
+        ]
+      },
+      "horsePose": {
+        "name": "animal.horse.idle_01",
+        "seconds": 0.15,
+        "durationSeconds": 7.333333492279053,
+        "missingModelBoneTracks": []
+      },
+      "meshSourceSha256": {
+        "body": "47cbed0a0b5415747d92273878171f3a9a4522c0fc661226ba2564c8f210d591",
+        "horse": "285c772a744f6dd0c9a440c6d680a249e2f56f34ceb0fb4b1fb6fe2d6e859475",
+        "weapon": "3ed54e9db20dd0a6c0757be50b9a59b09b5a38cd08887bdc5de2ef16e3f0763b",
+        "shield": "5e90c2b462be0bbb56e1fa9ee4952701e1617138090e3f4cd14ff347751cb60c"
+      },
+      "donorTextureSha256": {
+        "bodyTexture": "b8b084db5327b89912358a638af2a412251f99ddc078c9cfc001c3835a495d27",
+        "horseTexture": "798861114b0d995bcf6292b1a2b220d46aca209d6a0952c3fef8125a26803e3b",
+        "weaponTexture": "2f3438c885732c14192b62d056446a04ba1254278c755ec5d5265630a4e7c55d",
+        "shieldTexture": "561159b96cd239bee747cd5d98a013205d0baa6443ef22b0f9b7ca7b646f8024",
+        "bodyReflection": "c15fa70c802658bec4719b2a905e9223879d906caa341260daec50705506b0a1",
+        "horseReflection": "535ba41c958e9c115087077370e4a211b948cd68c2f55216126e4d898aa1b4d0",
+        "weaponReflection": "fb85c16395d61c77fdea0a325ce7573b61bfec2bbce83af3b1cd9c451ff49d7b",
+        "shieldReflection": "df4955d731eac671a6d6642f92423fe4b230f353fc65e8d11ef761e7b21e3d1d"
+      },
+      "evaluatedBounds": {
+        "rider": {
+          "min": [
+            -29.7635,
+            -63.3853,
+            -0.4214
+          ],
+          "max": [
+            69.1319,
+            52.7522,
+            267.7279
+          ]
+        },
+        "horse": {
+          "min": [
+            -96.6831,
+            -178.7334,
+            -9.3967
+          ],
+          "max": [
+            129.4268,
+            123.4997,
+            278.7821
+          ]
+        },
+        "weapon": {
+          "min": [
+            -13.2311,
+            -73.0065,
+            96.0788
+          ],
+          "max": [
+            58.3113,
+            -34.6679,
+            234.3295
+          ]
+        },
+        "shield": {
+          "min": [
+            19.4418,
+            -17.1103,
+            59.8753
+          ],
+          "max": [
+            78.5845,
+            48.1663,
+            178.6413
+          ]
+        }
+      },
+      "materialMode": "SH3 MBUS reflection/texture split with approximate Blender metallic/roughness from reflection map",
+      "nativeShieldOnlyMounted": true,
+      "turnDegrees": 35.0,
+      "cameraElevationDegrees": 30,
+      "cameraOrthographicScale": 520,
+      "samples": 8,
+      "imageSize": 448
+    },
+    {
+      "game": "SH3",
+      "mode": "mounted",
+      "output": "C:\\Users\\danjo\\source\\repos\\ranger-sprite-prototype\\output\\knight-donor-audit\\static-preview-v1\\sh3-mounted.png",
+      "pose": {
+        "name": "hero.knight.horseback_idle",
+        "seconds": 0.15,
+        "durationSeconds": 1.2000000476837158,
+        "missingModelBoneTracks": [
+          "Bip01 Spine1"
+        ]
+      },
+      "horsePose": {
+        "name": "animal.horse.idle_01",
+        "seconds": 0.15,
+        "durationSeconds": 7.333333492279053,
+        "missingModelBoneTracks": []
+      },
+      "meshSourceSha256": {
+        "body": "47cbed0a0b5415747d92273878171f3a9a4522c0fc661226ba2564c8f210d591",
+        "horse": "285c772a744f6dd0c9a440c6d680a249e2f56f34ceb0fb4b1fb6fe2d6e859475",
+        "weapon": "3ed54e9db20dd0a6c0757be50b9a59b09b5a38cd08887bdc5de2ef16e3f0763b",
+        "shield": "5e90c2b462be0bbb56e1fa9ee4952701e1617138090e3f4cd14ff347751cb60c"
+      },
+      "donorTextureSha256": {
+        "bodyTexture": "b8b084db5327b89912358a638af2a412251f99ddc078c9cfc001c3835a495d27",
+        "horseTexture": "798861114b0d995bcf6292b1a2b220d46aca209d6a0952c3fef8125a26803e3b",
+        "weaponTexture": "2f3438c885732c14192b62d056446a04ba1254278c755ec5d5265630a4e7c55d",
+        "shieldTexture": "561159b96cd239bee747cd5d98a013205d0baa6443ef22b0f9b7ca7b646f8024",
+        "bodyReflection": "c15fa70c802658bec4719b2a905e9223879d906caa341260daec50705506b0a1",
+        "horseReflection": "535ba41c958e9c115087077370e4a211b948cd68c2f55216126e4d898aa1b4d0",
+        "weaponReflection": "fb85c16395d61c77fdea0a325ce7573b61bfec2bbce83af3b1cd9c451ff49d7b",
+        "shieldReflection": "df4955d731eac671a6d6642f92423fe4b230f353fc65e8d11ef761e7b21e3d1d"
+      },
+      "evaluatedBounds": {
+        "rider": {
+          "min": [
+            -60.358,
+            -51.2688,
+            109.3658
+          ],
+          "max": [
+            62.1718,
+            76.3777,
+            377.7459
+          ]
+        },
+        "horse": {
+          "min": [
+            -96.6831,
+            -178.7334,
+            -9.3967
+          ],
+          "max": [
+            129.4268,
+            123.4997,
+            278.7821
+          ]
+        },
+        "weapon": {
+          "min": [
+            -27.4165,
+            -103.8768,
+            220.275
+          ],
+          "max": [
+            14.9473,
+            -14.6763,
+            346.7667
+          ]
+        },
+        "shield": {
+          "min": [
+            39.4339,
+            -35.3632,
+            175.7254
+          ],
+          "max": [
+            71.7411,
+            43.9674,
+            293.0479
+          ]
+        }
+      },
+      "materialMode": "SH3 MBUS reflection/texture split with approximate Blender metallic/roughness from reflection map",
+      "nativeShieldOnlyMounted": true,
+      "turnDegrees": 35.0,
+      "cameraElevationDegrees": 30,
+      "cameraOrthographicScale": 520,
+      "samples": 8,
+      "imageSize": 448
+    }
+  ]
+}

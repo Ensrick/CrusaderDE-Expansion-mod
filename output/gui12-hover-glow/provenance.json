@@ -1,0 +1,77 @@
+{
+  "issue": "GUI-12",
+  "glowRgb": [
+    248.68,
+    234.7,
+    181.0
+  ],
+  "alphaByDistancePx": {
+    "1.0": 0.6475,
+    "1.5": 0.6559,
+    "2.0": 0.4932,
+    "2.5": 0.3909,
+    "3.0": 0.1856,
+    "3.5": 0.1088,
+    "4.0": 0.0569,
+    "4.5": 0.0461,
+    "5.0": 0.0,
+    "5.5": 0.0,
+    "6.0": 0.0,
+    "6.5": 0.0,
+    "7.0": 0.0,
+    "7.5": 0.0,
+    "8.0": 0.0
+  },
+  "fittedOn": [
+    "archer",
+    "knight",
+    "spearman",
+    "crossbowman",
+    "pikeman",
+    "maceman",
+    "swordsman"
+  ],
+  "nativeRebuildMeanAbsError": {
+    "archer": 39.31,
+    "knight": 32.57,
+    "spearman": 13.97,
+    "crossbowman": 21.78,
+    "pikeman": 36.96,
+    "maceman": 16.11,
+    "swordsman": 25.3
+  },
+  "targets": {
+    "ranger-red": {
+      "source": "ranger-troop-normal.png",
+      "sourceSha256": "A147EC6D0A2A9C16584B505D67C6DF900210D0E21A15E0694A9FE1B30C1E3950",
+      "silhouettePx": 3207,
+      "glowPx": 2082,
+      "residuePxCleaned": 223,
+      "edgePxUnmixed": 332
+    },
+    "ranger-neutral": {
+      "source": "ranger-troop-normal-neutral.png",
+      "sourceSha256": "822266A06DB75D424B523EECC6671119E383BDC5901B59362EEF3063F9B36936",
+      "silhouettePx": 3206,
+      "glowPx": 2083,
+      "residuePxCleaned": 224,
+      "edgePxUnmixed": 334
+    },
+    "hobilar-neutral": {
+      "source": "hobilar-troop-normal-neutral.png",
+      "sourceSha256": "09F42C386ECFF0602B6AAA662C70A8788F7AB4EC261F78F919CE0745B91A0F0F",
+      "silhouettePx": 3457,
+      "glowPx": 2129,
+      "residuePxCleaned": 308,
+      "edgePxUnmixed": 414
+    }
+  },
+  "plateNormalSha256": "37C417A000C0FFA2A15623AD099F95B39CA9114C1067F6A52B26546A06DA5CC4",
+  "method": "hover = approved normal sprite, plate torso residue inpainted outside the figure, + native K<even>-K<odd> glow profile outside the silhouette only",
+  "written": {
+    "ranger-troop-hover.png": "9439B0419B94A8B1AF81A36D42A69490E84FBC49E088A236B541C96735FBA7C4",
+    "ranger-troop-hover-neutral.png": "94AACE08E948D30467CD0B6557D3F8CC267F13B087CA8962657473EEAA793B1E",
+    "hobilar-troop-hover-neutral.png": "F725A1086E5920F79A07027DCF6DEE17B715C788C230CE8E64076776706EAD90",
+    "hobilar-troop-hover-mask.png": "F10110C52BB37BF6CC90CC7511045DC9AD7C99288D7DD8337272BC76D0CF7A01"
+  }
+}

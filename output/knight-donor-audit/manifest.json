@@ -1,0 +1,2946 @@
+{
+  "scope": "Read-only inventory; no extracted donor binaries or rendered art",
+  "games": {
+    "SHC2": {
+      "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\assets.v",
+      "modelFiles": [
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\assets.v",
+          "path": "meshes/characters/knight_templar/knight_templar.high.model",
+          "bytes": 214635,
+          "sha256": "ad653fa9aca2d85a03bb0ed741be74e2d1a3a23842a0edf4c32ef716304c5cff"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\assets.v",
+          "path": "meshes/characters/knight_horse/knight_horse.high.model",
+          "bytes": 220406,
+          "sha256": "9ed2d9d0bd2f2cc3a87840c5816264152b3bc158578f99d98d6c117af29cf2b0"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\assets.v",
+          "path": "meshes/props/weapons/knight_templar_mace.high.model",
+          "bytes": 16868,
+          "sha256": "e1ea4a90517722778089434b407cb8d6d640365390b5d0759780d27454ef3793"
+        }
+      ],
+      "materialFiles": [
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\assets.v",
+          "path": "meshes/characters/knight_templar/knight_templar.high.model_data/materials.xml",
+          "bytes": 396,
+          "sha256": "d63439369fa16f3641cfaf0f615193d4eed9a24a50a7e0aa5cc7260a0fbf3b89"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\assets.v",
+          "path": "meshes/characters/knight_horse/knight_horse.high.model_data/materials.xml",
+          "bytes": 424,
+          "sha256": "c85b2dbd4bbab527d32f6851a53cb888446336f7a95b0250afc448ac64f28c95"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\assets.v",
+          "path": "meshes/props/weapons/knight_templar_mace.high.model_data/materials.xml",
+          "bytes": 406,
+          "sha256": "ad7b0014f1f3d941215c171e1c7ea69bf2fb572e5d65d9761a8cbaa8a9b31be4"
+        }
+      ],
+      "modelDefinitions": [
+        {
+          "name": "TEMPLAR_KNIGHT",
+          "attributes": {
+            "name": "TEMPLAR_KNIGHT"
+          },
+          "elements": [
+            {
+              "tag": "shader_override",
+              "attributes": {
+                "shader": "team",
+                "surface": "*"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight_templar/knight_templar.high.model",
+                "distance": "0.0"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight_templar/knight_templar.med.model",
+                "distance": "3000.0"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight_templar/knight_templar.low.model",
+                "distance": "5000.0"
+              }
+            },
+            {
+              "tag": "animation",
+              "attributes": {
+                "name": "Knight.*"
+              }
+            },
+            {
+              "tag": "animation",
+              "attributes": {
+                "name": "Soldier.*"
+              }
+            },
+            {
+              "tag": "animation",
+              "attributes": {
+                "name": "Hero.*"
+              }
+            }
+          ]
+        },
+        {
+          "name": "KNIGHT_HORSE",
+          "attributes": {
+            "name": "KNIGHT_HORSE"
+          },
+          "elements": [
+            {
+              "tag": "shader_override",
+              "attributes": {
+                "shader": "team",
+                "surface": "*"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight_horse/knight_horse.high.model",
+                "distance": "0.0"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight_horse/knight_horse.low.model",
+                "distance": "5000.0"
+              }
+            },
+            {
+              "tag": "animation",
+              "attributes": {
+                "name": "Horse.*"
+              }
+            }
+          ]
+        },
+        {
+          "name": "KNIGHT_TEMPLAR_MACE",
+          "attributes": {
+            "name": "KNIGHT_TEMPLAR_MACE"
+          },
+          "elements": [
+            {
+              "tag": "shader_override",
+              "attributes": {
+                "shader": "team",
+                "surface": "*"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/props/weapons/knight_templar_mace.high.model",
+                "distance": "0.0"
+              }
+            }
+          ]
+        }
+      ],
+      "actorDefinitions": [
+        {
+          "name": "Knight",
+          "attributes": {
+            "name": "Knight",
+            "groups": "Soldier, Melee"
+          },
+          "elements": [
+            {
+              "tag": "model",
+              "attributes": {
+                "name": "TEMPLAR_KNIGHT"
+              }
+            },
+            {
+              "tag": "job",
+              "attributes": {
+                "home_building": "Barracks"
+              }
+            }
+          ]
+        }
+      ],
+      "animationGroups": {
+        "Knight": [
+          {
+            "name": "WALK",
+            "sequence": "hero.knight.walk_01",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.4",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              },
+              {
+                "frame_time": "0.9",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              }
+            ]
+          },
+          {
+            "name": "WALK_HORSEBACK",
+            "sequence": "hero.knight.horseback_walk",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "CANTER_HORSEBACK",
+            "sequence": "hero.knight.horseback_canter",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "RUN",
+            "sequence": "hero.knight.run_01",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "IDLE_01",
+            "sequence": "hero.knight.idle_01",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.21",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "2.75",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "IDLE_02",
+            "sequence": "hero.knight.idle_02",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.21",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "2.75",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "IDLE_03",
+            "sequence": "hero.knight.idle_03",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.21",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "2.75",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "HORSEBACK_01",
+            "sequence": "hero.knight.horseback_idle_01",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "HORSEBACK_02",
+            "sequence": "hero.knight.horseback_idle_02",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "HORSE_STAND_1",
+            "sequence": "hero.knight.horseback_stand_attack_01",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.36",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.10",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "HORSE_STAND_2",
+            "sequence": "hero.knight.horseback_stand_attack_02",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "HORSE_STAND_LEFT",
+            "sequence": "hero.knight.horseback_stand_attack_left",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "CANTER",
+            "sequence": "hero.knight.horseback_canter_attack",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.25",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.30",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "WALK",
+            "sequence": "hero.knight.horseback_walk_attack",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.35",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.08",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "FRONT_01",
+            "sequence": "hero.lord.attack_front_01",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.40",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.40",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "0.34",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.65",
+                "name": "OnHitFX"
+              }
+            ]
+          },
+          {
+            "name": "FRONT_02",
+            "sequence": "hero.lord.attack_front_02",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.20",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "0.55",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.75",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "0.80",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "FRONT_03",
+            "sequence": "hero.lord.attack_front_03",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.50",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.65",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.85",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "1.20",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              }
+            ]
+          },
+          {
+            "name": "SIDE_01",
+            "sequence": "hero.lord.attack_side_01",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.28",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "0.45",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.63",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "0.92",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.93",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "1.0",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "0.75",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "SIDE_02",
+            "sequence": "hero.lord.attack_side_02",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.45",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "0.50",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.75",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "0.80",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "SIDE_03",
+            "sequence": "hero.lord.attack_side_03",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.13",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.41",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.61",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "0.83",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.93",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "0.45",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              }
+            ]
+          },
+          {
+            "name": "IDLE",
+            "sequence": "hero.knight.attack_idle_01",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "DEFEND_01",
+            "sequence": "hero.knight.defend_01",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.27",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.63",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "1.33",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "1.75",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              }
+            ]
+          },
+          {
+            "name": "MOUNT_HORSE",
+            "sequence": "hero.knight.mount_horse",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.15",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_swordsman2"
+              },
+              {
+                "frame_time": "1.55",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              }
+            ]
+          },
+          {
+            "name": "DISMOUNT_HORSE",
+            "sequence": "hero.knight.mount_horse",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "1.40",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.70",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              },
+              {
+                "frame_time": "0.40",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              }
+            ]
+          },
+          {
+            "name": "GEES_HORSE",
+            "sequence": "hero.knight.gees_horse",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "HORSEBACK_REAR_UP",
+            "sequence": "hero.knight.horseback_rear_up",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          }
+        ],
+        "Horse": [
+          {
+            "name": "WALK",
+            "sequence": "animal.horse.walk_01",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": [
+              {
+                "frame_time": "0.01",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps_horse/horse_walk"
+              },
+              {
+                "frame_time": "0.65",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps_horse/horse_walk"
+              }
+            ]
+          },
+          {
+            "name": "WALK_LEFT",
+            "sequence": "animal.horse_walking_left_01",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": [
+              {
+                "frame_time": "0.01",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps_horse/horse_walk"
+              },
+              {
+                "frame_time": "0.65",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps_horse/horse_walk"
+              }
+            ]
+          },
+          {
+            "name": "WALK_RIGHT",
+            "sequence": "animal.horse_walking_right_01",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": [
+              {
+                "frame_time": "0.01",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps_horse/horse_walk"
+              },
+              {
+                "frame_time": "0.65",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps_horse/horse_walk"
+              }
+            ]
+          },
+          {
+            "name": "GALLOP",
+            "sequence": "animal.horse.gallop",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "STAND_TURN_LEFT",
+            "sequence": "animal.horse.stand_turn_left_01",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "STAND_TURN_RIGHT",
+            "sequence": "animal.horse.stand_turn_right_01",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "IDLE_01",
+            "sequence": "animal.horse.idle_01",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "IDLE_02",
+            "sequence": "animal.horse.idle_02",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "GRAZE",
+            "sequence": "animal.horse.graze",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "DIE",
+            "sequence": "animal.horse.die",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "DIE_LEFT",
+            "sequence": "animal.horse.death_fall_left_01",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": [
+              {
+                "frame_time": "1.18",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/animal/horse/horse_bodyfall"
+              }
+            ]
+          },
+          {
+            "name": "DIE_RIGHT",
+            "sequence": "animal.horse.death_fall_right_01",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": [
+              {
+                "frame_time": "1.18",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/animal/horse/horse_bodyfall"
+              }
+            ]
+          },
+          {
+            "name": "REAR_UP",
+            "sequence": "animal.horse.rear_up",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          }
+        ]
+      },
+      "animationBanks": {
+        "hero": {
+          "asset": {
+            "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\assets.v",
+            "path": "animations/characters/hero_master.anim",
+            "bytes": 2797749,
+            "sha256": "a1c78931830d8d3fa83805771b5f8eeeb3fdf0842dd78d804e9a40585f1940bb"
+          },
+          "groups": [
+            {
+              "prefix": "hero.knight",
+              "skeletonBones": 40,
+              "clips": [
+                {
+                  "name": "hero.knight.attack_front_01",
+                  "keys": 25,
+                  "seconds": 1.2667
+                },
+                {
+                  "name": "hero.knight.attack_front_02",
+                  "keys": 26,
+                  "seconds": 1.3333
+                },
+                {
+                  "name": "hero.knight.attack_front_03",
+                  "keys": 37,
+                  "seconds": 1.5
+                },
+                {
+                  "name": "hero.knight.attack_idle_01",
+                  "keys": 4,
+                  "seconds": 1.1667
+                },
+                {
+                  "name": "hero.knight.attack_side_01",
+                  "keys": 20,
+                  "seconds": 1.6667
+                },
+                {
+                  "name": "hero.knight.attack_side_02",
+                  "keys": 15,
+                  "seconds": 1.3333
+                },
+                {
+                  "name": "hero.knight.attack_side_03",
+                  "keys": 25,
+                  "seconds": 1.6667
+                },
+                {
+                  "name": "hero.knight.death_fall_left_01",
+                  "keys": 17,
+                  "seconds": 2.0
+                },
+                {
+                  "name": "hero.knight.death_fall_right_01",
+                  "keys": 17,
+                  "seconds": 2.0
+                },
+                {
+                  "name": "hero.knight.defend_01",
+                  "keys": 16,
+                  "seconds": 1.2
+                },
+                {
+                  "name": "hero.knight.gees_horse",
+                  "keys": 28,
+                  "seconds": 2.4
+                },
+                {
+                  "name": "hero.knight.get_up_from_death_fall_left_01",
+                  "keys": 71,
+                  "seconds": 2.3333
+                },
+                {
+                  "name": "hero.knight.get_up_from_death_fall_right_01",
+                  "keys": 71,
+                  "seconds": 2.3333
+                },
+                {
+                  "name": "hero.knight.horseback_canter",
+                  "keys": 12,
+                  "seconds": 0.68
+                },
+                {
+                  "name": "hero.knight.horseback_canter_attack",
+                  "keys": 13,
+                  "seconds": 0.68
+                },
+                {
+                  "name": "hero.knight.horseback_idle_01",
+                  "keys": 6,
+                  "seconds": 1.2
+                },
+                {
+                  "name": "hero.knight.horseback_idle_02",
+                  "keys": 47,
+                  "seconds": 7.5
+                },
+                {
+                  "name": "hero.knight.horseback_rear_up",
+                  "keys": 35,
+                  "seconds": 2.3333
+                },
+                {
+                  "name": "hero.knight.horseback_stand_attack_01",
+                  "keys": 13,
+                  "seconds": 0.84
+                },
+                {
+                  "name": "hero.knight.horseback_stand_attack_02",
+                  "keys": 34,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.knight.horseback_stand_attack_left",
+                  "keys": 12,
+                  "seconds": 0.8
+                },
+                {
+                  "name": "hero.knight.horseback_walk",
+                  "keys": 23,
+                  "seconds": 1.3333
+                },
+                {
+                  "name": "hero.knight.horseback_walk_attack",
+                  "keys": 22,
+                  "seconds": 1.3333
+                },
+                {
+                  "name": "hero.knight.idle_01",
+                  "keys": 46,
+                  "seconds": 2.6667
+                },
+                {
+                  "name": "hero.knight.idle_02",
+                  "keys": 17,
+                  "seconds": 11.3333
+                },
+                {
+                  "name": "hero.knight.idle_03",
+                  "keys": 19,
+                  "seconds": 2.3333
+                },
+                {
+                  "name": "hero.knight.mount_horse",
+                  "keys": 23,
+                  "seconds": 2.0333
+                },
+                {
+                  "name": "hero.knight.run_01",
+                  "keys": 29,
+                  "seconds": 1.12
+                },
+                {
+                  "name": "hero.knight.walk_01",
+                  "keys": 31,
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
+              "prefix": "hero.generic",
+              "skeletonBones": 40,
+              "clips": [
+                {
+                  "name": "hero.generic.attack_walls_01",
+                  "keys": 14,
+                  "seconds": 1.3333
+                },
+                {
+                  "name": "hero.generic.die_arrow",
+                  "keys": 69,
+                  "seconds": 2.2667
+                },
+                {
+                  "name": "hero.generic.die_hit",
+                  "keys": 57,
+                  "seconds": 2.2333
+                },
+                {
+                  "name": "hero.generic.die_surrender",
+                  "keys": 419,
+                  "seconds": 13.9333
+                },
+                {
+                  "name": "hero.generic.die_sword",
+                  "keys": 48,
+                  "seconds": 2.2333
+                },
+                {
+                  "name": "hero.generic.run",
+                  "keys": 25,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.generic.walk",
+                  "keys": 43,
+                  "seconds": 1.0
+                }
+              ]
+            },
+            {
+              "prefix": "hero.lord",
+              "skeletonBones": 40,
+              "clips": [
+                {
+                  "name": "hero.lord.arabic.idle_pray",
+                  "keys": 4,
+                  "seconds": 13.3333
+                },
+                {
+                  "name": "hero.lord.attack_front_01",
+                  "keys": 26,
+                  "seconds": 1.2667
+                },
+                {
+                  "name": "hero.lord.attack_front_02",
+                  "keys": 26,
+                  "seconds": 1.3333
+                },
+                {
+                  "name": "hero.lord.attack_front_03",
+                  "keys": 25,
+                  "seconds": 1.5
+                },
+                {
+                  "name": "hero.lord.attack_idle_01",
+                  "keys": 8,
+                  "seconds": 1.5
+                },
+                {
+                  "name": "hero.lord.attack_side_01",
+                  "keys": 26,
+                  "seconds": 1.6667
+                },
+                {
+                  "name": "hero.lord.attack_side_02",
+                  "keys": 17,
+                  "seconds": 1.6667
+                },
+                {
+                  "name": "hero.lord.attack_side_03",
+                  "keys": 28,
+                  "seconds": 1.6667
+                },
+                {
+                  "name": "hero.lord.death_01",
+                  "keys": 87,
+                  "seconds": 3.3333
+                },
+                {
+                  "name": "hero.lord.idle_basic_pose_01",
+                  "keys": 41,
+                  "seconds": 10.0
+                },
+                {
+                  "name": "hero.lord.idle_basic_pose_02",
+                  "keys": 15,
+                  "seconds": 2.8333
+                },
+                {
+                  "name": "hero.lord.idle_look_at_weapon_01",
+                  "keys": 26,
+                  "seconds": 6.0
+                },
+                {
+                  "name": "hero.lord.idle_look_out_01",
+                  "keys": 52,
+                  "seconds": 10.6333
+                },
+                {
+                  "name": "hero.lord.idle_praying_01",
+                  "keys": 59,
+                  "seconds": 16.3333
+                },
+                {
+                  "name": "hero.lord.idle_stack_sword_01",
+                  "keys": 46,
+                  "seconds": 17.0
+                },
+                {
+                  "name": "hero.lord.idle_stretching_01",
+                  "keys": 32,
+                  "seconds": 7.3333
+                },
+                {
+                  "name": "hero.lord.idle_stretching_neck_01",
+                  "keys": 51,
+                  "seconds": 9.3333
+                },
+                {
+                  "name": "hero.lord.idle_weapon_in_01",
+                  "keys": 20,
+                  "seconds": 1.5
+                },
+                {
+                  "name": "hero.lord.idle_weapon_out_01",
+                  "keys": 28,
+                  "seconds": 2.0
+                },
+                {
+                  "name": "hero.lord.walking_no_weapon_01",
+                  "keys": 58,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.lord.walking_unsheathing_weapon_01",
+                  "keys": 57,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.lord.walking_with_weapon_01",
+                  "keys": 58,
+                  "seconds": 1.0
+                }
+              ]
+            }
+          ]
+        },
+        "horse": {
+          "asset": {
+            "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\assets.v",
+            "path": "animations/characters/animal.horse_master.anim",
+            "bytes": 507549,
+            "sha256": "f6e072a619c9bdb7d0c106386a823ccfa01c7ceae2c1c820087711344e06b051"
+          },
+          "groups": [
+            {
+              "prefix": "animal.horse",
+              "skeletonBones": 26,
+              "clips": [
+                {
+                  "name": "animal.horse.death_fall_left_01",
+                  "keys": 29,
+                  "seconds": 2.0
+                },
+                {
+                  "name": "animal.horse.death_fall_right_01",
+                  "keys": 29,
+                  "seconds": 2.0
+                },
+                {
+                  "name": "animal.horse.die",
+                  "keys": 37,
+                  "seconds": 1.2
+                },
+                {
+                  "name": "animal.horse.gallop",
+                  "keys": 12,
+                  "seconds": 0.6333
+                },
+                {
+                  "name": "animal.horse.graze",
+                  "keys": 16,
+                  "seconds": 2.6667
+                },
+                {
+                  "name": "animal.horse.idle_01",
+                  "keys": 32,
+                  "seconds": 7.3333
+                },
+                {
+                  "name": "animal.horse.idle_02",
+                  "keys": 25,
+                  "seconds": 7.3333
+                },
+                {
+                  "name": "animal.horse.rear_up",
+                  "keys": 71,
+                  "seconds": 2.3333
+                },
+                {
+                  "name": "animal.horse.stand_turn_left_01",
+                  "keys": 5,
+                  "seconds": 0.2667
+                },
+                {
+                  "name": "animal.horse.stand_turn_right_01",
+                  "keys": 5,
+                  "seconds": 0.2667
+                },
+                {
+                  "name": "animal.horse.walk_01",
+                  "keys": 41,
+                  "seconds": 1.3333
+                },
+                {
+                  "name": "animal.horse_archer_horse.death_01",
+                  "keys": 29,
+                  "seconds": 2.0
+                },
+                {
+                  "name": "animal.horse_archer_horse.gallop_01",
+                  "keys": 13,
+                  "seconds": 0.6333
+                },
+                {
+                  "name": "animal.horse_archer_horse.hand_combat_01",
+                  "keys": 15,
+                  "seconds": 1.5333
+                },
+                {
+                  "name": "animal.horse_archer_horse.idle_01",
+                  "keys": 20,
+                  "seconds": 7.3333
+                },
+                {
+                  "name": "animal.horse_archer_horse.idle_02",
+                  "keys": 35,
+                  "seconds": 10.0
+                },
+                {
+                  "name": "animal.horse_archer_horse.walk_01",
+                  "keys": 41,
+                  "seconds": 1.2667
+                },
+                {
+                  "name": "animal.horse_walking_left_01",
+                  "keys": 41,
+                  "seconds": 1.2667
+                },
+                {
+                  "name": "animal.horse_walking_right_01",
+                  "keys": 42,
+                  "seconds": 1.2667
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "voiceEventIds": [
+        {
+          "name": "AGGRESSIVE",
+          "bank": 5,
+          "id": 252
+        },
+        {
+          "name": "ATKW",
+          "bank": 5,
+          "id": 253
+        },
+        {
+          "name": "BATTLE_CRY",
+          "bank": 5,
+          "id": 254
+        },
+        {
+          "name": "COLUMN",
+          "bank": 5,
+          "id": 255
+        },
+        {
+          "name": "DEFENSIVE",
+          "bank": 5,
+          "id": 256
+        },
+        {
+          "name": "DEMOTE",
+          "bank": 5,
+          "id": 257
+        },
+        {
+          "name": "DISBAND",
+          "bank": 5,
+          "id": 258
+        },
+        {
+          "name": "DISMOUNT",
+          "bank": 5,
+          "id": 259
+        },
+        {
+          "name": "GUARD",
+          "bank": 5,
+          "id": 260
+        },
+        {
+          "name": "KNOT",
+          "bank": 5,
+          "id": 261
+        },
+        {
+          "name": "LADDER",
+          "bank": 5,
+          "id": 262
+        },
+        {
+          "name": "LINE",
+          "bank": 5,
+          "id": 263
+        },
+        {
+          "name": "M",
+          "bank": 5,
+          "id": 264
+        },
+        {
+          "name": "MC",
+          "bank": 5,
+          "id": 265
+        },
+        {
+          "name": "MH",
+          "bank": 5,
+          "id": 266
+        },
+        {
+          "name": "MK",
+          "bank": 5,
+          "id": 267
+        },
+        {
+          "name": "ML",
+          "bank": 5,
+          "id": 268
+        },
+        {
+          "name": "MOAT",
+          "bank": 5,
+          "id": 269
+        },
+        {
+          "name": "MOUNT",
+          "bank": 5,
+          "id": 270
+        },
+        {
+          "name": "MS",
+          "bank": 5,
+          "id": 271
+        },
+        {
+          "name": "MW",
+          "bank": 5,
+          "id": 272
+        },
+        {
+          "name": "NOTMOUNT",
+          "bank": 5,
+          "id": 273
+        },
+        {
+          "name": "OPEN",
+          "bank": 5,
+          "id": 274
+        },
+        {
+          "name": "PATROL",
+          "bank": 5,
+          "id": 275
+        },
+        {
+          "name": "S",
+          "bank": 5,
+          "id": 276
+        }
+      ],
+      "textures": [
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\textures.ultrahigh.pak",
+          "path": "textures/characters/knight_horse/knight_templar_horse.colour.dds",
+          "bytes": 349680,
+          "sha256": "7239503f5601eecd9be07cbdd0e543923615284e28c7ac240680b1a6a2f8c3f8"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\textures.ultrahigh.pak",
+          "path": "textures/characters/knight_horse/knight_templar_horse.normals.dds",
+          "bytes": 349680,
+          "sha256": "47b85f2a83770d640dec61912368bdb9f779e3e701db3f0854f17a032e19270f"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\textures.ultrahigh.pak",
+          "path": "textures/characters/knight_templar/knight_templar.colour.dds",
+          "bytes": 349680,
+          "sha256": "9f0e981203fa817401614e1242a739eda4ebb43144c75faf445ab55a5353ac44"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\textures.ultrahigh.pak",
+          "path": "textures/characters/knight_templar/knight_templar.normals.dds",
+          "bytes": 349680,
+          "sha256": "912e57bd8871e4e91d4fa40e8f13458b2a7d2eef2ff30509d42ef07d14ac0231"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\textures.ultrahigh.pak",
+          "path": "textures/characters/knight_templar/knight_templar_low.colour.dds",
+          "bytes": 22000,
+          "sha256": "757e61087d6cf8f4aa24894d51a1d31d72063d52b2c91412f37216095d109c7b"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\textures.ultrahigh.pak",
+          "path": "textures/characters/knight_templar/knight_templar_low.normals.dds",
+          "bytes": 22000,
+          "sha256": "4fb62689042769abcac9ee3f4e887848972e4deb906be14548c1f545b501aefb"
+        }
+      ],
+      "voiceBank": {
+        "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader 2\\assets\\en.v",
+        "path": "sound/en/milspeech_knight_def.fsb",
+        "bytes": 1784256,
+        "sha256": "b84c8ea16ded64c5eed5eb6c067a2c009ca39f241b9d511cc15167ac0e2fa27a"
+      }
+    },
+    "SH3": {
+      "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+      "modelFiles": [
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "meshes/characters/knight/knight.high.model",
+          "bytes": 177129,
+          "sha256": "7800844a85d674bdcccd3920e4800052dbfd5d26650682296f2e64228092b563"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "meshes/characters/knight_horse/knight_horse.high.model",
+          "bytes": 229687,
+          "sha256": "524897069ed28421abe142545ed198222497f289bec7b44ebe1870f94097975d"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "meshes/props/weapons/sword.high.MODEL",
+          "bytes": 8518,
+          "sha256": "074d4638082f3545db21b25891023204013dfcb251387f32e32c0d524219443b"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "meshes/props/weapons/shield.high.MODEL",
+          "bytes": 20384,
+          "sha256": "374dbed9128f519975fd63eb3a21e37a04e90b81827176d5af918063deb5d8ca"
+        }
+      ],
+      "materialFiles": [
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "meshes/characters/knight/knight.high.model_data/materials.xml",
+          "bytes": 1554,
+          "sha256": "72b6619192259d50ece9e825560a6d77e5e57cdb2d7833215b040e631fa416d7"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "meshes/characters/knight_horse/knight_horse.high.model_data/materials.xml",
+          "bytes": 1263,
+          "sha256": "db6118d8a27c3c3ea17d3466440a793ce18ae70f6246c672d181d5f8a4ff27b4"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "meshes/props/weapons/sword.high.MODEL_data/materials.xml",
+          "bytes": 808,
+          "sha256": "9a8d05ca49a6769ceb93f1b207f1cdfd6b68a5e13d6d9f1c5161df338d8b8b8a"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "meshes/props/weapons/shield.high.MODEL_data/materials.xml",
+          "bytes": 833,
+          "sha256": "68c175cd242e1f106beaf64aaf17ced57b88c31c068cd90d888f86b362e0a27b"
+        }
+      ],
+      "modelDefinitions": [
+        {
+          "name": "KNIGHT",
+          "attributes": {
+            "name": "KNIGHT"
+          },
+          "elements": [
+            {
+              "tag": "shader_override",
+              "attributes": {
+                "shader": "team",
+                "surface": "texture"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight/knight.high.model",
+                "distance": "0.0"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight/knight.med.model",
+                "distance": "4000.0"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight/knight.low.model",
+                "distance": "7000.0"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight/knight.ultralow.model",
+                "distance": "15000.0",
+                "unscaled_distance": "15000.0"
+              }
+            },
+            {
+              "tag": "animation",
+              "attributes": {
+                "name": "Knight.*"
+              }
+            },
+            {
+              "tag": "animation",
+              "attributes": {
+                "name": "Soldier.*"
+              }
+            },
+            {
+              "tag": "animation",
+              "attributes": {
+                "name": "Hero.*"
+              }
+            }
+          ]
+        },
+        {
+          "name": "KNIGHT_HORSE",
+          "attributes": {
+            "name": "KNIGHT_HORSE"
+          },
+          "elements": [
+            {
+              "tag": "shader_override",
+              "attributes": {
+                "shader": "team",
+                "surface": "texture"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight_horse/knight_horse.high.model",
+                "distance": "0.0"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/characters/knight_horse/knight_horse.low.model",
+                "distance": "5000.0"
+              }
+            },
+            {
+              "tag": "animation",
+              "attributes": {
+                "name": "Horse.*"
+              }
+            }
+          ]
+        },
+        {
+          "name": "SWORD",
+          "attributes": {
+            "name": "SWORD"
+          },
+          "elements": [
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/props/weapons/sword.high.model",
+                "distance": "0.0"
+              }
+            }
+          ]
+        },
+        {
+          "name": "SHIELD",
+          "attributes": {
+            "name": "SHIELD"
+          },
+          "elements": [
+            {
+              "tag": "shader_override",
+              "attributes": {
+                "shader": "team",
+                "surface": "texture"
+              }
+            },
+            {
+              "tag": "lod",
+              "attributes": {
+                "path": "meshes/props/weapons/shield.high.model",
+                "distance": "0.0"
+              }
+            }
+          ]
+        }
+      ],
+      "actorDefinitions": [
+        {
+          "name": "Knight",
+          "attributes": {
+            "name": "Knight",
+            "groups": "Soldier, Melee"
+          },
+          "elements": [
+            {
+              "tag": "model",
+              "attributes": {
+                "name": "KNIGHT"
+              }
+            },
+            {
+              "tag": "scripting",
+              "attributes": {
+                "path": "scripts/actors/military/knight.lua"
+              }
+            }
+          ]
+        }
+      ],
+      "animationGroups": {
+        "Knight": [
+          {
+            "name": "WALK",
+            "sequence": "hero.knight.walk",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.4",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              },
+              {
+                "frame_time": "0.9",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              }
+            ]
+          },
+          {
+            "name": "WALK_HORSEBACK",
+            "sequence": "hero.knight.horseback_walk",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "CANTER_HORSEBACK",
+            "sequence": "hero.knight.horseback_canter",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "RUN",
+            "sequence": "hero.knight.run",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "IDLE",
+            "sequence": "hero.generic.idle",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.15",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "2.68",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "IDLE_01",
+            "sequence": "hero.knight.idle",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.21",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "2.75",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "HORSEBACK_01",
+            "sequence": "hero.knight.horseback_idle",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "HORSEBACK_02",
+            "sequence": "hero.knight.horseback_idle_2",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "HORSE_STAND_1",
+            "sequence": "hero.knight.horseback_stand_attack",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.36",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.10",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "HORSE_STAND_2",
+            "sequence": "hero.knight.horseback_stand_attack_2",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "HORSE_STAND_LEFT",
+            "sequence": "hero.knight.horseback_stand_attack_left",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "CANTER",
+            "sequence": "hero.knight.horseback_canter_attack",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.25",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.30",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "WALK",
+            "sequence": "hero.knight.horseback_walk_attack",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.35",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.08",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "CIRCLE",
+            "sequence": "hero.knight.attack_circle",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.69",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.61",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "HACK",
+            "sequence": "hero.knight.attack_hack",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.60",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.45",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "WIELDSWORD",
+            "sequence": "hero.generic.wield_sword",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.42",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/swordpull"
+              },
+              {
+                "frame_time": "0.63",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.90",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "SLASH_1",
+            "sequence": "hero.lord.slash_1",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.40",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.24",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "0.34",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.5",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "1.03",
+                "name": "OnHitFX"
+              }
+            ]
+          },
+          {
+            "name": "SLASH_2",
+            "sequence": "hero.lord.slash_2",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.40",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "1.20",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.30",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "0.63",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.8",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "1.48",
+                "name": "OnHitFX"
+              }
+            ]
+          },
+          {
+            "name": "COMBO",
+            "sequence": "hero.generic.attack_combo",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.43",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.88",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "1.90",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "2.90",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "4.30",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "5.00",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "5.60",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "5.90",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "6.10",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "0.33",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "1.13",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "2.2",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "3.00",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "0.29",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "1.25",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "2.26",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "3.36",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/swish/sword"
+              },
+              {
+                "frame_time": "0.48",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "1.36",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "2.4",
+                "name": "OnHitFX"
+              },
+              {
+                "frame_time": "3.56",
+                "name": "OnHitFX"
+              }
+            ]
+          },
+          {
+            "name": "LUNGE",
+            "sequence": "hero.generic.attack_lunge",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.39",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "0.91",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "2.48",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "2.77",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "0.64",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/combat_and_death/vocal_knight_attacks"
+              },
+              {
+                "frame_time": "1.04",
+                "name": "OnHitFX"
+              }
+            ]
+          },
+          {
+            "name": "IDLE",
+            "sequence": "hero.knight.idle_attack",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "DEFEND_01",
+            "sequence": "hero.generic.defend",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.27",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.63",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "1.33",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "1.75",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              }
+            ]
+          },
+          {
+            "name": "DEFEND_02",
+            "sequence": "hero.generic.defend_2",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.67",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "1.70",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_lord"
+              },
+              {
+                "frame_time": "0.27",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              }
+            ]
+          },
+          {
+            "name": "MOUNT_HORSE",
+            "sequence": "hero.knight.mount_horse",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.15",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_swordsman2"
+              },
+              {
+                "frame_time": "1.55",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              }
+            ]
+          },
+          {
+            "name": "DISMOUNT_HORSE",
+            "sequence": "hero.knight.mount_horse",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "1.40",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.70",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              },
+              {
+                "frame_time": "0.40",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              }
+            ]
+          },
+          {
+            "name": "MOUNT_HORSE_02",
+            "sequence": "hero.knight_mount_horse_2",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "0.15",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_swordsman2"
+              },
+              {
+                "frame_time": "1.55",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              }
+            ]
+          },
+          {
+            "name": "DISMOUNT_HORSE_02",
+            "sequence": "hero.knight_mount_horse_2",
+            "file": "animations/characters/hero_master.anim",
+            "events": [
+              {
+                "frame_time": "1.40",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/armor_misc/armor_mvmt"
+              },
+              {
+                "frame_time": "0.70",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              },
+              {
+                "frame_time": "0.4",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps/fs_knight"
+              }
+            ]
+          },
+          {
+            "name": "GEES_HORSE",
+            "sequence": "hero.knight.gees_horse",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          },
+          {
+            "name": "HORSEBACK_REAR_UP",
+            "sequence": "hero.knight.horseback_rear_up",
+            "file": "animations/characters/hero_master.anim",
+            "events": []
+          }
+        ],
+        "Horse": [
+          {
+            "name": "WALK",
+            "sequence": "animal.horse.walk_01",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": [
+              {
+                "frame_time": "0.01",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps_horse/horse_walk"
+              },
+              {
+                "frame_time": "0.65",
+                "args_type": "SoundEventArgs",
+                "id": "sfx/mil/footsteps_horse/horse_walk"
+              }
+            ]
+          },
+          {
+            "name": "GALLOP",
+            "sequence": "animal.horse.gallop",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": [
+              {
+                "frame_time": "0.1",
+                "name": "OnHorseStep"
+              },
+              {
+                "frame_time": "0.5",
+                "name": "OnHorseStep"
+              }
+            ]
+          },
+          {
+            "name": "IDLE_01",
+            "sequence": "animal.horse.idle_01",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "IDLE_02",
+            "sequence": "animal.horse.idle_02",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "GRAZE",
+            "sequence": "animal.horse.graze",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "DIE",
+            "sequence": "animal.horse.die",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          },
+          {
+            "name": "REAR_UP",
+            "sequence": "animal.horse.rear_up",
+            "file": "animations/characters/animal.horse_master.anim",
+            "events": []
+          }
+        ]
+      },
+      "animationBanks": {
+        "hero": {
+          "asset": {
+            "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+            "path": "animations/characters/hero_master.anim",
+            "bytes": 12583032,
+            "sha256": "1d58d895dc69f7a02118789bb82af0a5fe4547dd34a6c5cd749c510a14b5c173"
+          },
+          "groups": [
+            {
+              "prefix": "hero.knight",
+              "skeletonBones": 40,
+              "clips": [
+                {
+                  "name": "hero.knight.attack_circle",
+                  "keys": 57,
+                  "seconds": 1.8667
+                },
+                {
+                  "name": "hero.knight.attack_front_01",
+                  "keys": 19,
+                  "seconds": 2.0
+                },
+                {
+                  "name": "hero.knight.attack_front_02",
+                  "keys": 26,
+                  "seconds": 2.2
+                },
+                {
+                  "name": "hero.knight.attack_front_03",
+                  "keys": 15,
+                  "seconds": 2.32
+                },
+                {
+                  "name": "hero.knight.attack_hack",
+                  "keys": 49,
+                  "seconds": 1.6
+                },
+                {
+                  "name": "hero.knight.attack_idle_01",
+                  "keys": 4,
+                  "seconds": 1.4
+                },
+                {
+                  "name": "hero.knight.attack_side_01",
+                  "keys": 19,
+                  "seconds": 2.0
+                },
+                {
+                  "name": "hero.knight.attack_side_02",
+                  "keys": 16,
+                  "seconds": 1.6
+                },
+                {
+                  "name": "hero.knight.attack_side_03",
+                  "keys": 19,
+                  "seconds": 1.92
+                },
+                {
+                  "name": "hero.knight.attack_slash_1",
+                  "keys": 46,
+                  "seconds": 1.5
+                },
+                {
+                  "name": "hero.knight.attack_slash_2",
+                  "keys": 50,
+                  "seconds": 1.6333
+                },
+                {
+                  "name": "hero.knight.defend_01",
+                  "keys": 14,
+                  "seconds": 1.2
+                },
+                {
+                  "name": "hero.knight.gees_horse",
+                  "keys": 28,
+                  "seconds": 2.4
+                },
+                {
+                  "name": "hero.knight.horseback_canter",
+                  "keys": 12,
+                  "seconds": 0.68
+                },
+                {
+                  "name": "hero.knight.horseback_canter_attack",
+                  "keys": 13,
+                  "seconds": 0.68
+                },
+                {
+                  "name": "hero.knight.horseback_idle",
+                  "keys": 6,
+                  "seconds": 1.2
+                },
+                {
+                  "name": "hero.knight.horseback_idle_2",
+                  "keys": 46,
+                  "seconds": 7.5
+                },
+                {
+                  "name": "hero.knight.horseback_rear_up",
+                  "keys": 34,
+                  "seconds": 2.3333
+                },
+                {
+                  "name": "hero.knight.horseback_stand_attack",
+                  "keys": 13,
+                  "seconds": 0.84
+                },
+                {
+                  "name": "hero.knight.horseback_stand_attack_2",
+                  "keys": 25,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.knight.horseback_stand_attack_left",
+                  "keys": 13,
+                  "seconds": 0.8
+                },
+                {
+                  "name": "hero.knight.horseback_walk",
+                  "keys": 23,
+                  "seconds": 1.3333
+                },
+                {
+                  "name": "hero.knight.horseback_walk_attack",
+                  "keys": 20,
+                  "seconds": 1.3333
+                },
+                {
+                  "name": "hero.knight.idle",
+                  "keys": 103,
+                  "seconds": 3.8333
+                },
+                {
+                  "name": "hero.knight.idle_01",
+                  "keys": 10,
+                  "seconds": 12.0
+                },
+                {
+                  "name": "hero.knight.idle_02",
+                  "keys": 11,
+                  "seconds": 12.0
+                },
+                {
+                  "name": "hero.knight.idle_attack",
+                  "keys": 4,
+                  "seconds": 1.08
+                },
+                {
+                  "name": "hero.knight.mount_horse",
+                  "keys": 23,
+                  "seconds": 2.0333
+                },
+                {
+                  "name": "hero.knight.run",
+                  "keys": 25,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.knight.run_01",
+                  "keys": 29,
+                  "seconds": 1.12
+                },
+                {
+                  "name": "hero.knight.walk",
+                  "keys": 42,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.knight.walk_01",
+                  "keys": 31,
+                  "seconds": 1.2
+                },
+                {
+                  "name": "hero.knight.wield",
+                  "keys": 66,
+                  "seconds": 2.1333
+                },
+                {
+                  "name": "hero.knight_mount_horse_2",
+                  "keys": 23,
+                  "seconds": 2.0333
+                }
+              ]
+            },
+            {
+              "prefix": "hero.generic",
+              "skeletonBones": 40,
+              "clips": [
+                {
+                  "name": "hero.generic.attack_circle",
+                  "keys": 91,
+                  "seconds": 2.3442
+                },
+                {
+                  "name": "hero.generic.attack_combo",
+                  "keys": 155,
+                  "seconds": 6.16
+                },
+                {
+                  "name": "hero.generic.attack_combo_2",
+                  "keys": 117,
+                  "seconds": 5.2
+                },
+                {
+                  "name": "hero.generic.attack_idle",
+                  "keys": 6,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.generic.attack_lunge",
+                  "keys": 137,
+                  "seconds": 3.4577
+                },
+                {
+                  "name": "hero.generic.attack_swing",
+                  "keys": 97,
+                  "seconds": 2.4
+                },
+                {
+                  "name": "hero.generic.attack_wield",
+                  "keys": 65,
+                  "seconds": 2.1333
+                },
+                {
+                  "name": "hero.generic.attack_with_honor",
+                  "keys": 160,
+                  "seconds": 5.3
+                },
+                {
+                  "name": "hero.generic.court_anim1",
+                  "keys": 27,
+                  "seconds": 6.6667
+                },
+                {
+                  "name": "hero.generic.dance",
+                  "keys": 242,
+                  "seconds": 9.76
+                },
+                {
+                  "name": "hero.generic.dance_together",
+                  "keys": 850,
+                  "seconds": 29.1667
+                },
+                {
+                  "name": "hero.generic.danceclap",
+                  "keys": 740,
+                  "seconds": 29.84
+                },
+                {
+                  "name": "hero.generic.death_drowning",
+                  "keys": 131,
+                  "seconds": 5.2
+                },
+                {
+                  "name": "hero.generic.defend",
+                  "keys": 81,
+                  "seconds": 1.9458
+                },
+                {
+                  "name": "hero.generic.defend_2",
+                  "keys": 85,
+                  "seconds": 1.9458
+                },
+                {
+                  "name": "hero.generic.die_arrow",
+                  "keys": 69,
+                  "seconds": 2.2667
+                },
+                {
+                  "name": "hero.generic.die_hit",
+                  "keys": 57,
+                  "seconds": 2.2333
+                },
+                {
+                  "name": "hero.generic.die_surrender",
+                  "keys": 419,
+                  "seconds": 13.9333
+                },
+                {
+                  "name": "hero.generic.die_sword",
+                  "keys": 48,
+                  "seconds": 2.2333
+                },
+                {
+                  "name": "hero.generic.down_steps",
+                  "keys": 26,
+                  "seconds": 1.04
+                },
+                {
+                  "name": "hero.generic.feasting",
+                  "keys": 29,
+                  "seconds": 8.6667
+                },
+                {
+                  "name": "hero.generic.feasting_idle",
+                  "keys": 8,
+                  "seconds": 3.3333
+                },
+                {
+                  "name": "hero.generic.idle",
+                  "keys": 103,
+                  "seconds": 3.8333
+                },
+                {
+                  "name": "hero.generic.idle_1",
+                  "keys": 103,
+                  "seconds": 3.8333
+                },
+                {
+                  "name": "hero.generic.judging",
+                  "keys": 27,
+                  "seconds": 6.6667
+                },
+                {
+                  "name": "hero.generic.judging_2",
+                  "keys": 101,
+                  "seconds": 3.3333
+                },
+                {
+                  "name": "hero.generic.run",
+                  "keys": 25,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.generic.slash_1",
+                  "keys": 27,
+                  "seconds": 1.9
+                },
+                {
+                  "name": "hero.generic.tumble",
+                  "keys": 12,
+                  "seconds": 1.2
+                },
+                {
+                  "name": "hero.generic.tumble_end",
+                  "keys": 29,
+                  "seconds": 0.92
+                },
+                {
+                  "name": "hero.generic.tumble_stand_up_01",
+                  "keys": 64,
+                  "seconds": 5.7
+                },
+                {
+                  "name": "hero.generic.up_steps",
+                  "keys": 23,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.generic.walk",
+                  "keys": 43,
+                  "seconds": 1.0
+                },
+                {
+                  "name": "hero.generic.watch_show",
+                  "keys": 2570,
+                  "seconds": 102.72
+                },
+                {
+                  "name": "hero.generic.wc",
+                  "keys": 8,
+                  "seconds": 3.3333
+                },
+                {
+                  "name": "hero.generic.wield_sword",
+                  "keys": 65,
+                  "seconds": 2.1333
+                }
+              ]
+            },
+            {
+              "prefix": "hero.lord",
+              "skeletonBones": 40,
+              "clips": [
+                {
+                  "name": "hero.lord.apothecary_layingdown",
+                  "keys": 20,
+                  "seconds": 7.3333
+                },
+                {
+                  "name": "hero.lord.church_praying_1",
+                  "keys": 9,
+                  "seconds": 5.3333
+                },
+                {
+                  "name": "hero.lord.church_sitdown",
+                  "keys": 12,
+                  "seconds": 1.4
+                },
+                {
+                  "name": "hero.lord.church_sitting_1",
+                  "keys": 119,
+                  "seconds": 5.3333
+                },
+                {
+                  "name": "hero.lord.church_standup",
+                  "keys": 13,
+                  "seconds": 1.6
+                },
+                {
+                  "name": "hero.lord.eating_1",
+                  "keys": 31,
+                  "seconds": 8.6667
+                },
+                {
+                  "name": "hero.lord.eating_2",
+                  "keys": 12,
+                  "seconds": 3.9333
+                },
+                {
+                  "name": "hero.lord.eating_3",
+                  "keys": 14,
+                  "seconds": 5.3333
+                },
+                {
+                  "name": "hero.lord.eating_idle",
+                  "keys": 8,
+                  "seconds": 3.3333
+                },
+                {
+                  "name": "hero.lord.eating_idle_2",
+                  "keys": 10,
+                  "seconds": 4.3333
+                },
+                {
+                  "name": "hero.lord.genuflecting",
+                  "keys": 40,
+                  "seconds": 4.1667
+                },
+                {
+                  "name": "hero.lord.hack",
+                  "keys": 22,
+                  "seconds": 2.2
+                },
+                {
+                  "name": "hero.lord.idle",
+                  "keys": 103,
+                  "seconds": 3.8333
+                },
+                {
+                  "name": "hero.lord.idle_2",
+                  "keys": 519,
+                  "seconds": 17.5
+                },
+                {
+                  "name": "hero.lord.idle_aggressive_01",
+                  "keys": 14,
+                  "seconds": 7.2
+                },
+                {
+                  "name": "hero.lord.idle_basic_pose_01",
+                  "keys": 15,
+                  "seconds": 16.0
+                },
+                {
+                  "name": "hero.lord.idle_look_at_sword_01",
+                  "keys": 12,
+                  "seconds": 8.0
+                },
+                {
+                  "name": "hero.lord.idle_look_out_01",
+                  "keys": 20,
+                  "seconds": 16.0
+                },
+                {
+                  "name": "hero.lord.idle_praying_01",
+                  "keys": 66,
+                  "seconds": 19.6
+                },
+                {
+                  "name": "hero.lord.idle_stack_sword_01",
+                  "keys": 46,
+                  "seconds": 20.4
+                },
+                {
+                  "name": "hero.lord.idle_stretching_01",
+                  "keys": 17,
+                  "seconds": 6.8
+                },
+                {
+                  "name": "hero.lord.idle_stretching_neck_01",
+                  "keys": 28,
+                  "seconds": 16.0
+                },
+                {
+                  "name": "hero.lord.idle_sword_in_01",
+                  "keys": 9,
+                  "seconds": 2.4
+                },
+                {
+                  "name": "hero.lord.idle_sword_out_01",
+                  "keys": 22,
+                  "seconds": 2.4
+                },
+                {
+                  "name": "hero.lord.idle_thinking_01",
+                  "keys": 22,
+                  "seconds": 16.0
+                },
+                {
+                  "name": "hero.lord.sermon_1",
+                  "keys": 27,
+                  "seconds": 10.0
+                },
+                {
+                  "name": "hero.lord.sermon_2",
+                  "keys": 22,
+                  "seconds": 10.0
+                },
+                {
+                  "name": "hero.lord.slash_1",
+                  "keys": 27,
+                  "seconds": 1.9
+                },
+                {
+                  "name": "hero.lord.slash_2",
+                  "keys": 109,
+                  "seconds": 2.0667
+                }
+              ]
+            }
+          ]
+        },
+        "horse": {
+          "asset": {
+            "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+            "path": "animations/characters/animal.horse_master.anim",
+            "bytes": 274439,
+            "sha256": "ae38c6e69280c8c19a38e12d9c207a5d81436361e33dfb9c0efadecbc7b1cd70"
+          },
+          "groups": [
+            {
+              "prefix": "animal.horse",
+              "skeletonBones": 40,
+              "clips": [
+                {
+                  "name": "animal.horse.die",
+                  "keys": 37,
+                  "seconds": 1.2
+                },
+                {
+                  "name": "animal.horse.gallop",
+                  "keys": 12,
+                  "seconds": 0.6333
+                },
+                {
+                  "name": "animal.horse.graze",
+                  "keys": 16,
+                  "seconds": 2.6667
+                },
+                {
+                  "name": "animal.horse.idle_01",
+                  "keys": 32,
+                  "seconds": 7.3333
+                },
+                {
+                  "name": "animal.horse.idle_02",
+                  "keys": 25,
+                  "seconds": 7.3333
+                },
+                {
+                  "name": "animal.horse.rear_up",
+                  "keys": 71,
+                  "seconds": 2.3333
+                },
+                {
+                  "name": "animal.horse.walk_01",
+                  "keys": 41,
+                  "seconds": 1.3333
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "voiceEventIds": [
+        {
+          "name": "AGGRESSIVE",
+          "bank": 5,
+          "id": 111
+        },
+        {
+          "name": "ATKW",
+          "bank": 5,
+          "id": 112
+        },
+        {
+          "name": "BATTLE_CRY",
+          "bank": 5,
+          "id": 113
+        },
+        {
+          "name": "COLUMN",
+          "bank": 5,
+          "id": 114
+        },
+        {
+          "name": "DEFENSIVE",
+          "bank": 5,
+          "id": 115
+        },
+        {
+          "name": "DEMOTE",
+          "bank": 5,
+          "id": 116
+        },
+        {
+          "name": "DISBAND",
+          "bank": 5,
+          "id": 117
+        },
+        {
+          "name": "DISMOUNT",
+          "bank": 5,
+          "id": 118
+        },
+        {
+          "name": "GUARD",
+          "bank": 5,
+          "id": 119
+        },
+        {
+          "name": "KNOT",
+          "bank": 5,
+          "id": 120
+        },
+        {
+          "name": "LADDER",
+          "bank": 5,
+          "id": 121
+        },
+        {
+          "name": "LINE",
+          "bank": 5,
+          "id": 122
+        },
+        {
+          "name": "M",
+          "bank": 5,
+          "id": 123
+        },
+        {
+          "name": "MC",
+          "bank": 5,
+          "id": 124
+        },
+        {
+          "name": "MH",
+          "bank": 5,
+          "id": 125
+        },
+        {
+          "name": "MK",
+          "bank": 5,
+          "id": 126
+        },
+        {
+          "name": "ML",
+          "bank": 5,
+          "id": 127
+        },
+        {
+          "name": "MOAT",
+          "bank": 5,
+          "id": 128
+        },
+        {
+          "name": "MOUNT",
+          "bank": 5,
+          "id": 129
+        },
+        {
+          "name": "MS",
+          "bank": 5,
+          "id": 130
+        },
+        {
+          "name": "MW",
+          "bank": 5,
+          "id": 131
+        },
+        {
+          "name": "NOTMOUNT",
+          "bank": 5,
+          "id": 132
+        },
+        {
+          "name": "OPEN",
+          "bank": 5,
+          "id": 133
+        },
+        {
+          "name": "PATROL",
+          "bank": 5,
+          "id": 134
+        },
+        {
+          "name": "S",
+          "bank": 5,
+          "id": 135
+        }
+      ],
+      "knightLua": {
+        "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+        "path": "scripts/actors/military/knight.lua",
+        "bytes": 23544,
+        "sha256": "a7fcf9d839bdeed6713f77c23bab30430c11f282d6262812e36c5788e5fa10ea"
+      },
+      "textures": [
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "textures/characters/knight/knight.colour.dds",
+          "bytes": 87536,
+          "sha256": "b8b084db5327b89912358a638af2a412251f99ddc078c9cfc001c3835a495d27"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "textures/characters/knight/knight.reflection.dds",
+          "bytes": 43832,
+          "sha256": "c15fa70c802658bec4719b2a905e9223879d906caa341260daec50705506b0a1"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "textures/characters/knight/knight_low.colour.dds",
+          "bytes": 22000,
+          "sha256": "2f78fa16e9e3b54f71c8a9e73800eca47e517c0fe00f243b435d07a9ecb06416"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "textures/characters/knight_horse/knight_horse.colour.dds",
+          "bytes": 349680,
+          "sha256": "798861114b0d995bcf6292b1a2b220d46aca209d6a0952c3fef8125a26803e3b"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "textures/characters/knight_horse/knight_horse.reflection.dds",
+          "bytes": 699192,
+          "sha256": "535ba41c958e9c115087077370e4a211b948cd68c2f55216126e4d898aa1b4d0"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "textures/props/weapon_shield.colour.dds",
+          "bytes": 87536,
+          "sha256": "561159b96cd239bee747cd5d98a013205d0baa6443ef22b0f9b7ca7b646f8024"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "textures/props/weapon_shield.reflection.dds",
+          "bytes": 43832,
+          "sha256": "df4955d731eac671a6d6642f92423fe4b230f353fc65e8d11ef761e7b21e3d1d"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "textures/props/weapons.colour.dds",
+          "bytes": 87536,
+          "sha256": "2f3438c885732c14192b62d056446a04ba1254278c755ec5d5265630a4e7c55d"
+        },
+        {
+          "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\core.v",
+          "path": "textures/props/weapons.specular.dds",
+          "bytes": 43832,
+          "sha256": "fb85c16395d61c77fdea0a325ce7573b61bfec2bbce83af3b1cd9c451ff49d7b"
+        }
+      ],
+      "voiceBank": {
+        "container": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\sound\\en\\milspeech_knight.fsb",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold3\\assets\\sound\\en\\milspeech_knight.fsb",
+        "bytes": 1787264,
+        "sha256": "0634327b2e0847b331a5b42ed63a095eb021f4ac8db6af13c616588d43baeb61"
+      }
+    }
+  }
+}
