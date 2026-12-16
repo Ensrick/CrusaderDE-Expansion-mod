@@ -50,6 +50,8 @@ right and the unit reads as native at any zoom.
 | View transform | **Standard**, Look None, exposure 0, gamma 1 | **Raw** |
 | Output | RGBA PNG, straight alpha, transparent film | RGBA PNG |
 
+GPU Cycles gives the same look; we used CPU only to keep our own PC usable. What makes the look is the lights and colour management, not the device.
+
 Blender 4.x defaults to AgX. AgX tone-maps highlights and shifts hue; it is the single biggest
 reason a render looks "off" next to stock units. Always set Standard.
 
