@@ -32,8 +32,10 @@
 > checks and `ISSUES.md` for work; only the user's displayed-game verdict establishes visual QA.
 > **Lesson worth keeping:** an auxiliary hook must never gate a core feature, and headless runs
 > cannot see this class of bug - four clean runs missed what the user's first windowed session hit. Remotes: GitHub `Ensrick/CrusaderDE-Expansion-mod` (`github`) and GitLab
-> `ensrick7/CrusaderDE-Expansion-mod` (`origin`), both **private**; push both on every commit.
-> Asset policy in `ASSETS.md` - donor originals, including the voice pack, never enter git.
+> `ensrick7/CrusaderDE-Expansion-mod` (`origin`), both **public since 2026-12-16**, MIT (`LICENSE`); push both on every commit.
+> **Author's rule 2026-12-16:** all created art goes in the repo. Third-party art keeps its own licence and is
+> recorded in `CREDITS.md`; only raw downloads whose licence forbids redistribution stay out. The older
+> privacy rules in `ASSETS.md` and `HISTORY_PURGE_PLAN.md` are withdrawn.
 
 Stronghold Crusader DE (SHCDE) mod that ports 3D unit models from Stronghold Crusader 2 / Stronghold 2 /
 Stronghold 3 into 2.5D sprite units on top of SHCDE-SE + BepInEx. First unit: the SC2 **Ranger**.

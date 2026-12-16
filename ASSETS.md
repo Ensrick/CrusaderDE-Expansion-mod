@@ -1,3 +1,6 @@
+> **Superseded 2026-12-16 by the author:** the repository is public under MIT and all created art is
+> committed. Credits and third-party licences: `CREDITS.md`. The policy below is kept as history only.
+
 # Asset policy
 
 This mod builds Stronghold Crusader DE units from 3D models in other Firefly Stronghold titles

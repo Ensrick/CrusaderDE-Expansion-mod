@@ -1,3 +1,16 @@
+# CrusaderDE Expansion mod
+
+New units for Stronghold Crusader Definitive Edition (Script Extender + BepInEx), drawn as 2.5D
+sprites rendered from 3D models: the Ranger, the Hobilar and planned Men-at-Arms, Templar and Champion.
+
+- **Licence:** MIT, free ([LICENSE](LICENSE)). Third-party art keeps its own licence: [CREDITS.md](CREDITS.md).
+- **Art:** every rendered sprite, portrait and review image is under `output/`, the GUI art under `ui-research/Assets/`.
+- **Building and testing:** [CLAUDE.md](CLAUDE.md) (operating manual), [GRAPHICS_PIPELINE.md](GRAPHICS_PIPELINE.md), [ISSUES.md](ISSUES.md).
+
+The notes below are the development log.
+
+---
+
 # Ranger and Hobilar prototype for Crusader DE
 
 Local singleplayer development prototype using the user's Crusader 2 Ranger and Stronghold 2 Hobilar assets. The plugin lives in `BepInEx/plugins/RangerPrototype`. Extracted donor files remain local and are not a redistribution package.
