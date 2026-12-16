@@ -11,7 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KEEP = {'.png', '.gif', '.webp', '.jpg', '.jpeg', '.webm', '.mp4', '.json'}
-SKIP_DIRS = {'backups', 'dist', 'ranger-audio', 'hobilar-audio', 'hobilar-gr2-importer', 'purge-audit'}
+SKIP_DIRS = {'backups', 'dist', 'ranger-audio', 'hobilar-audio', 'hobilar-gr2-importer', 'purge-audit',
+             # Raw third-party downloads (CGTrader terms forbid raw redistribution) and decoded donor textures.
+             'shield-source-v1', 'sword-source-v1', '2d-sources-v1', 'local-source'}
+SKIP_FILES = {'normal-rgba-decoded.png', 'kite-shield-original-review.png'}
 LIMIT, BATCH = 95 * 2**20, 1200 * 2**20
 TRAILER = ('\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n'
            'Claude-Session: https://claude.ai/code/session_01TgMEYtNo5KduqSJyV1NUpg\n')
@@ -29,7 +32,7 @@ def main():
         rel = path.relative_to(ROOT).as_posix()
         parts = rel.split('/')
         if (not path.is_file() or path.is_symlink() or path.suffix.lower() not in KEEP
-                or SKIP_DIRS & set(parts) or rel in tracked or 'voice' in parts[1].lower()):
+                or SKIP_DIRS & set(parts) or rel in tracked or path.name in SKIP_FILES or 'voice' in parts[1].lower()):
             continue
         size = path.stat().st_size
         if size <= LIMIT:
